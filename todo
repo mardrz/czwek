@@ -13,5 +13,5 @@ x search results flickering
 v in a moment
 v departures sort (timeTill, onStop) : StopActivity
 v sort and limit search results
-- PEKA info
-T check update (only in APK builds)
+T PEKA info
+- check update (only in APK builds)

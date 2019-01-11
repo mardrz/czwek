@@ -138,9 +138,8 @@ class DashActivity : AppCompatActivity(), MessageReceiver.OnTimetableDownloadLis
             }
 
             override fun onSearchConfirmed(text: CharSequence?) {
-                getSuggestions(text as String)
+                getSuggestions(text.toString())
             }
-
         })
     }
 
