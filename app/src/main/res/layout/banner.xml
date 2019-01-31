@@ -20,7 +20,7 @@
         android:id="@+id/banner_more"
         style="@style/Widget.AppCompat.Button.Borderless.Colored"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="36dp"
         android:layout_marginEnd="8dp"
         android:layout_marginBottom="8dp"
         android:text="@string/more"
@@ -30,15 +30,20 @@
 
     <TextView
         android:id="@+id/banner_text"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="24dp"
+        android:layout_marginEnd="16dp"
         android:layout_marginBottom="20dp"
         android:ellipsize="end"
+        android:maxLines="2"
+        android:minLines="1"
+        android:singleLine="false"
         android:text=""
         android:textAppearance="@style/TextAppearance.AppCompat.Body2"
         app:layout_constraintBottom_toTopOf="@+id/banner_more"
+        app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@+id/banner_icon"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -47,11 +52,8 @@
         android:layout_width="40dp"
         android:layout_height="40dp"
         android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:contentDescription="@string/vm_message_icon"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:srcCompat="@drawable/ic_message"
-        android:contentDescription="@string/vm_message_icon" />
+        app:layout_constraintTop_toTopOf="@+id/banner_text"
+        app:srcCompat="@drawable/ic_message" />
 </androidx.constraintlayout.widget.ConstraintLayout>
