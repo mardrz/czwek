@@ -63,7 +63,7 @@ class StopSpecifyActivity : AppCompatActivity() {
             }
             holder.stopCode.text = values.keys.sorted()[position]
             holder.stopHeadlines.text = values.entries.sortedBy { it.key }[position].value
-                    .sortedBy { it.split(" → ")[0].toInt() }
+                    .sortedBy { it.split(" → ")[0].padStart(4, '0') }
                     .joinToString()
         }
 

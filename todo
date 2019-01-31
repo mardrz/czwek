@@ -15,3 +15,5 @@ v departures sort (timeTill, onStop) : StopActivity
 v sort and limit search results
 T PEKA info
 - check update (only in APK builds)
+- settings day/night
+- ‘no conn…’ only w/o timetable
