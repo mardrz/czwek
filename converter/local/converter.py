@@ -60,15 +60,19 @@ class TimetableDownloader:
 
         for file in to_download:
             print('getting {}.zip'.format(file))
-            self.__get_timetable(file)
-            checksum = self.__converter()
-            for p in Path('.').glob('*.txt'):
-                p.unlink()
-            size_u = os.path.getsize('timetable.db')
-            self.__compress(checksum)
-            meta = self.__archive(file, checksum, size_u, os.path
-                                  .getsize('{}.db.gz'.format(checksum)))
-            self.__upload(checksum, meta)
+            try:
+                self.__get_timetable(file)
+            except zipfile.BadZipFile:
+                print('ERROR: file {} is not a zip'.format(file))
+            else:
+                checksum = self.__converter()
+                for p in Path('.').glob('*.txt'):
+                    p.unlink()
+                size_u = os.path.getsize('timetable.db')
+                self.__compress(checksum)
+                meta = self.__archive(file, checksum, size_u, os.path
+                                      .getsize('{}.db.gz'.format(checksum)))
+                self.__upload(checksum, meta)
 
     def __is_valid(self, name):
         today = date.today().strftime('%Y%m%d')
@@ -155,7 +159,10 @@ dla-deweloperow/getGTFSFile?file={}.zip'
             if item['id'] not in to_remove:
                 new_metadata.append(item)
             else:
-                Path('{}.db.gz'.format(item['id'])).unlink()
+                try:
+                    Path('{}.db.gz'.format(item['id'])).unlink()
+                except FileNotFoundError:
+                    pass
                 self.__upload_del(item['id'])
 
         self.__metadata = new_metadata

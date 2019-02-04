@@ -1,22 +1,35 @@
 package ml.adamsprogs.bimba.activities
 
-import android.content.*
-import android.support.design.widget.*
+import android.content.DialogInterface
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
-import android.view.*
-import android.support.v4.content.res.ResourcesCompat
-import android.support.v7.app.AppCompatActivity
-import android.support.v7.widget.*
+import android.text.Html
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
 import android.widget.AdapterView
-
-import java.util.Calendar
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.res.ResourcesCompat
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.android.synthetic.main.activity_stop.*
+import kotlinx.android.synthetic.main.banner.*
 import ml.adamsprogs.bimba.*
 import ml.adamsprogs.bimba.collections.FavouriteStorage
-import ml.adamsprogs.bimba.datasources.*
-import ml.adamsprogs.bimba.models.*
+import ml.adamsprogs.bimba.datasources.TimetableDownloader
+import ml.adamsprogs.bimba.datasources.VmService
+import ml.adamsprogs.bimba.models.Departure
+import ml.adamsprogs.bimba.models.Favourite
+import ml.adamsprogs.bimba.models.Plate
+import ml.adamsprogs.bimba.models.StopSegment
 import ml.adamsprogs.bimba.models.adapters.DeparturesAdapter
 import ml.adamsprogs.bimba.models.adapters.ServiceAdapter
+import java.util.Calendar
+import kotlin.collections.HashMap
+import kotlin.collections.HashSet
+import kotlin.collections.set
 
 class StopActivity : AppCompatActivity(), MessageReceiver.OnTimetableDownloadListener, ProviderProxy.OnDeparturesReadyListener {
     companion object {
@@ -26,10 +39,6 @@ class StopActivity : AppCompatActivity(), MessageReceiver.OnTimetableDownloadLis
         const val SOURCE_TYPE = "sourceType"
         const val SOURCE_TYPE_STOP = "stop"
         const val SOURCE_TYPE_FAV = "favourite"
-
-        const val MODE_WORKDAYS = 0
-        const val MODE_SATURDAYS = 1
-        const val MODE_SUNDAYS = 2
 
         const val TIMETABLE_TYPE_DEPARTURE = "timetable_type_departure"
         const val TIMETABLE_TYPE_FULL = "timetable_type_full"
@@ -71,19 +80,43 @@ class StopActivity : AppCompatActivity(), MessageReceiver.OnTimetableDownloadLis
 
         showFab()
 
-        val layoutManager = LinearLayoutManager(this)
-        departuresList.addItemDecoration(DividerItemDecoration(departuresList.context, layoutManager.orientation))
+        val layoutManager = androidx.recyclerview.widget.LinearLayoutManager(this)
+        departuresList.addItemDecoration(androidx.recyclerview.widget.DividerItemDecoration(departuresList.context, layoutManager.orientation))
         departuresList.adapter = DeparturesAdapter(this, null, true)
         adapter = departuresList.adapter as DeparturesAdapter
         departuresList.layoutManager = layoutManager
 
-        departuresList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {}
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+        departuresList.addOnScrollListener(object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: androidx.recyclerview.widget.RecyclerView, newState: Int) {}
+            override fun onScrolled(recyclerView: androidx.recyclerview.widget.RecyclerView, dx: Int, dy: Int) {
                 updateFabVisibility(dy)
                 super.onScrolled(recyclerView, dx, dy)
             }
         })
+
+        if (stopCode != "")
+            providerProxy.getVmMessage(stopCode) { message ->
+                if (message != null) {
+                    val rendered =
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                                Html.fromHtml(message, Html.FROM_HTML_MODE_LEGACY)
+                            } else {
+                                @Suppress("DEPRECATION")
+                                Html.fromHtml(message)
+                            }
+
+                    banner.visibility = View.VISIBLE
+                    banner_text.text = rendered
+                    banner_more.setOnClickListener {
+                        AlertDialog.Builder(context)
+                                .setPositiveButton(context.getText(android.R.string.ok))
+                                { dialog: DialogInterface, _: Int -> dialog.cancel() }
+                                .setCancelable(true)
+                                .setMessage(rendered)
+                                .create().show()
+                    }
+                }
+            }
 
         prepareOnDownloadListener()
         subscribeForDepartures()
@@ -138,6 +171,7 @@ class StopActivity : AppCompatActivity(), MessageReceiver.OnTimetableDownloadLis
     }
 
     override fun onDeparturesReady(departures: List<Departure>, plateId: Plate.ID?, code: Int) {
+        progressBar.visibility = View.GONE
         showError(stop_layout, code, this)
         if (plateId == null) {
             this.departures.clear()
@@ -149,6 +183,15 @@ class StopActivity : AppCompatActivity(), MessageReceiver.OnTimetableDownloadLis
         if (timetableType == TIMETABLE_TYPE_FULL)
             return
         refreshAdapter()
+        if (adapter.departures?.isEmpty() != false) {
+            emptyStateIcon.visibility = View.VISIBLE
+            emptyStateText.visibility = View.VISIBLE
+            departuresList.visibility = View.GONE
+        } else {
+            emptyStateIcon.visibility = View.GONE
+            emptyStateText.visibility = View.GONE
+            departuresList.visibility = View.VISIBLE
+        }
     }
 
     private fun refreshAdapter() {
@@ -158,7 +201,7 @@ class StopActivity : AppCompatActivity(), MessageReceiver.OnTimetableDownloadLis
         } else {
             val now = Calendar.getInstance()
             val seconds = now.secondsAfterMidnight()
-            adapter.departures = this.departures.flatMap { it.value }.sortedBy { it.timeTill(seconds) }
+            adapter.departures = this.departures.flatMap { it.value }.sortedBy { (if (it.onStop) 0 else 1) * 172800 + it.timeTill(seconds) }  // todo sorted by also onStop
         }
         adapter.notifyDataSetChanged()
     }

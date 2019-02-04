@@ -1,5 +1,19 @@
-v:2.0
-favourites:view:[selecting](https://enoent.fr/blog/2015/01/18/recyclerview-basics/)
-favourites:view:sort
-timetable:model:gtfs (#3)
-search:controller:lines
+- acra: https://stackoverflow.com/questions/601503/how-do-i-obtain-crash-data-from-my-android-application
+v empty search result
+- search results loading [?]
+- search results history [?]
+v shed loading
+v departures loading
+v departures empty
+- search result retry
+- shed retry
+- departures retry
+x search results flickering
+- favourite cache
+v in a moment
+v departures sort (timeTill, onStop) : StopActivity
+v sort and limit search results
+T PEKA info
+- check update (only in APK builds)
+- settings day/night
+- ‘no conn…’ only w/o timetable

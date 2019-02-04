@@ -3,39 +3,22 @@ package ml.adamsprogs.bimba.models.adapters
 import android.app.AlertDialog
 import android.content.Context
 import android.content.DialogInterface
-import android.support.v4.content.res.ResourcesCompat
-import android.support.v7.widget.RecyclerView
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.res.ResourcesCompat
 import ml.adamsprogs.bimba.R
-import android.view.LayoutInflater
-import ml.adamsprogs.bimba.Declinator
 import ml.adamsprogs.bimba.models.Departure
-import ml.adamsprogs.bimba.rollTime
-import java.util.*
 
 class DeparturesAdapter(val context: Context, var departures: List<Departure>?, var relativeTime: Boolean) :
-        RecyclerView.Adapter<DeparturesAdapter.ViewHolder>() {
-
-    companion object {
-        const val VIEW_TYPE_LOADING: Int = 0
-        const val VIEW_TYPE_CONTENT: Int = 1
-    }
+        androidx.recyclerview.widget.RecyclerView.Adapter<DeparturesAdapter.ViewHolder>() {
 
     override fun getItemCount(): Int {
         if (departures == null || departures!!.isEmpty())
             return 1
         return departures!!.size
-    }
-
-    override fun getItemViewType(position: Int): Int {
-        return when {
-            departures == null -> VIEW_TYPE_LOADING //empty
-            departures!!.isEmpty() -> VIEW_TYPE_LOADING
-            else -> VIEW_TYPE_CONTENT
-        }
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -54,20 +37,8 @@ class DeparturesAdapter(val context: Context, var departures: List<Departure>?, 
             return
         }
         val departure = departures!![position]
-        val now = Calendar.getInstance()
-        val departureTime = Calendar.getInstance().rollTime(departure.time)
-        if (departure.tomorrow)
-            departureTime.add(Calendar.DAY_OF_MONTH, 1)
 
-        val departureIn = ((departureTime.timeInMillis - now.timeInMillis) / (1000 * 60)).toInt()
-        val timeString: String
-
-        timeString = if (departureIn > 60 || departureIn < 0 || !relativeTime)
-            context.getString(R.string.departure_at, "${String.format("%02d", departureTime.get(Calendar.HOUR_OF_DAY))}:${String.format("%02d", departureTime.get(Calendar.MINUTE))}")
-        else if (departureIn > 0 && !departure.onStop)
-            context.getString(Declinator.decline(departureIn), departureIn.toString())
-        else
-            context.getString(R.string.now)
+        val timeString = departure.timeTillText(context, relativeTime)
 
         line.text = departure.lineText
         time.text = timeString
@@ -87,14 +58,7 @@ class DeparturesAdapter(val context: Context, var departures: List<Departure>?, 
                     .setPositiveButton(context.getText(android.R.string.ok)
                     ) { dialog: DialogInterface, _: Int -> dialog.cancel() }
                     .setCancelable(true)
-                    .setMessage(
-                            context.getString(R.string.departure_at,
-                                    "${String.format("%02d",
-                                            departureTime.get(Calendar.HOUR_OF_DAY))}:${String.format("%02d",
-                                            departureTime.get(Calendar.MINUTE))}")
-                                    + if (departure.isModified)
-                                " " + departure.modification.joinToString("; ", "(", ")")
-                            else "")
+                    .setMessage(departure.timeAtMessage(context))
                     .create().show()
         }
     }
@@ -107,7 +71,7 @@ class DeparturesAdapter(val context: Context, var departures: List<Departure>?, 
         return ViewHolder(rowView)
     }
 
-    inner class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+    inner class ViewHolder(itemView: View) : androidx.recyclerview.widget.RecyclerView.ViewHolder(itemView) {
         val root = itemView.findViewById<View>(R.id.departureRow)!!
         val lineTextView: TextView = itemView.findViewById(R.id.lineNumber)
         val timeTextView: TextView = itemView.findViewById(R.id.departureTime)

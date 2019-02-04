@@ -7,12 +7,6 @@
         <item name="colorAccent">@color/colorAccent</item>
     </style>
 
-    <style name="AppTheme.ActionBar" parent="Theme.AppCompat.DayNight">
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
-        <item name="colorAccent">@color/colorAccent</item>
-    </style>
-
     <style name="SplashTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
@@ -23,8 +17,26 @@
 
     <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 
-    <style name="DividerTheme">
-        <item name="android:background">?android:attr/dividerVertical</item>
+    <style name="SearchBarTheme" parent="MaterialSearchBarLight">
+        <item name="mt_navIconTint">@color/textDark</item>
+        <item name="mt_backIconTint">@color/textDark</item>
+        <item name="mt_clearIconTint">@color/textDark</item>
+        <item name="mt_searchIconTint">@color/textDark</item>
+        <item name="mt_textCursorTint">@color/colorAccent</item>
+        <item name="mt_highlightedTextColor">@color/colorAccent</item>
+        <item name="mt_handlesTintEnabled">true</item>
+        <item name="mt_leftTextSelectorTint">@color/colorAccent</item>
+        <item name="mt_rightTextSelectorTint">@color/colorAccent</item>
+        <item name="mt_middleTextSelectorTint">@color/colorAccent</item>
+        <item name="mt_leftTextSelectorDrawable">
+            @drawable/ic_texthandle_start
+        </item>
+        <item name="mt_middleTextSelectorDrawable">
+            @drawable/ic_texthandle_middle
+        </item>
+        <item name="mt_rightTextSelectorDrawable">
+            @drawable/ic_texthandle_end
+        </item>
     </style>
 
 </resources>
