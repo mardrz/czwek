@@ -1,8 +1,18 @@
-- oficjalny rozkład od ZTM
-- VM może być używany bez rozkładu offline
-- rozkład offline operuje na dokładnych datach (zamiast dni powszednie/soboty/święta)
-- VM jest szybszy i pewniejszy (ponieważ jest generowany w ten sam sposób, co odjazdy offline)
-- ulubione przepisane od zera
-- aplikacja może być przenoszona do pamięci zewnętrznej
-- nowe kolory — szary i zielony — pasujące do nowego stylu Poznania
-- naprawiono wiele błędów
+[2.1] – 2019-02-04
+==================
+
+Dodane
+-----
+
++ pokazywanie braku wynków wyszukiwania
++ ładowanie w ekranie wyboru wiaty i ekranie przystanku
++ wiadomości WM
+
+Zmienione
+-------
+
+* pasek wyszukiwania
+* stan braku odjazdów
+* ‘teraz’ odjazd jest ‘za moment’ jeżeli pojazd nie jest na przystanku
+* sortowanie odjazdów: na przystanku są na górze
+* sortowanie wyników wyszukiwania wg podobieństwa
