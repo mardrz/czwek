@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.res.ResourcesCompat
+import kotlinx.android.synthetic.main.row_departure.view.*
 import ml.adamsprogs.bimba.R
 import ml.adamsprogs.bimba.models.Departure
 
@@ -53,6 +54,14 @@ class DeparturesAdapter(val context: Context, var departures: List<Departure>?, 
             holder.floorIcon.visibility = View.VISIBLE
         if (departure.isModified)
             holder.infoIcon.visibility = View.VISIBLE
+        if (departure.ticketMachine == Departure.TICKET_MACHINE_AUTOMAT) {
+            holder.ticketMachineIcon.setImageDrawable(ResourcesCompat.getDrawable(context.resources, R.drawable.ic_ticket_machine, context.theme))
+            holder.ticketMachineIcon.visibility = View.VISIBLE
+        }
+        if (departure.ticketMachine == Departure.TICKET_MACHINE_DRIVER) {
+            holder.ticketMachineIcon.setImageDrawable(ResourcesCompat.getDrawable(context.resources, R.drawable.ic_ticket, context.theme))
+            holder.ticketMachineIcon.visibility = View.VISIBLE
+        }
         holder.root.setOnClickListener {
             AlertDialog.Builder(context)
                     .setPositiveButton(context.getText(android.R.string.ok)
@@ -79,5 +88,6 @@ class DeparturesAdapter(val context: Context, var departures: List<Departure>?, 
         val typeIcon: ImageView = itemView.findViewById(R.id.departureTypeIcon)
         val infoIcon: ImageView = itemView.findViewById(R.id.departureInfoIcon)
         val floorIcon: ImageView = itemView.findViewById(R.id.departureFloorIcon)
+        val ticketMachineIcon: ImageView = itemView.findViewById(R.id.ticketMachineIcon)
     }
 }

@@ -9,7 +9,7 @@ import java.util.*
 
 data class Departure(val line: String, val mode: List<Int>, val time: Int, val lowFloor: Boolean, //time in seconds since midnight
                      val modification: List<String>, val headsign: String, val vm: Boolean = false,
-                     var tomorrow: Boolean = false, val onStop: Boolean = false) {
+                     var tomorrow: Boolean = false, val onStop: Boolean = false, val ticketMachine: Int= TICKET_MACHINE_NONE) {
 
     val isModified: Boolean
         get() {
@@ -17,7 +17,7 @@ data class Departure(val line: String, val mode: List<Int>, val time: Int, val l
         }
 
     override fun toString(): String {
-        return "$line|${mode.joinToString(";")}|$time|$lowFloor|${modification.joinToString(";")}|$headsign|$vm|$tomorrow|$onStop"
+        return "$line|${mode.joinToString(";")}|$time|$lowFloor|${modification.joinToString(";")}|$headsign|$vm|$tomorrow|$onStop|$ticketMachine"
     }
 
     fun copy(): Departure {
@@ -25,16 +25,19 @@ data class Departure(val line: String, val mode: List<Int>, val time: Int, val l
     }
 
     companion object {
+        const val TICKET_MACHINE_NONE = 0
+        const val TICKET_MACHINE_AUTOMAT = 1
+        const val TICKET_MACHINE_DRIVER = 2
         fun fromString(string: String): Departure {
             val array = string.split("|")
-            if (array.size != 9)
+            if (array.size != 10)
                 throw IllegalArgumentException()
             val modification = array[4].safeSplit(";")!!
             return Departure(array[0],
                     array[1].safeSplit(";")!!.map { Integer.parseInt(it) },
                     Integer.parseInt(array[2]), array[3] == "true",
                     modification, array[5], array[6] == "true",
-                    array[7] == "true", array[8] == "true")
+                    array[7] == "true", array[8] == "true", Integer.parseInt(array[9]))
         }
     }
 

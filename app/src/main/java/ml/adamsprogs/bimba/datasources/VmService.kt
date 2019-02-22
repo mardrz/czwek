@@ -7,9 +7,7 @@ import android.os.HandlerThread
 import android.os.IBinder
 import android.os.Process.THREAD_PRIORITY_BACKGROUND
 import com.google.gson.JsonObject
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.Runnable
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import ml.adamsprogs.bimba.NetworkStateReceiver
 import ml.adamsprogs.bimba.calendarFromIso
 import ml.adamsprogs.bimba.models.Departure
@@ -122,7 +120,9 @@ class VmService : Service() {
             return
         }
 
-        val (code, javaRootMapObject) = VmClient.getVmClient().makeRequest("getTimes", """{"symbol": "$stopCode"}""")
+        val (code, javaRootMapObject) = withContext(Dispatchers.Default) {
+            VmClient.getVmClient().makeRequest("getTimes", """{"symbol": "$stopCode"}""")
+        }
 
         if (!javaRootMapObject.has("success")) {
             sendResult(stopCode, null, null, code)
@@ -147,9 +147,19 @@ class VmService : Service() {
                 departures[thisPlateId] = HashSet()
             val departureDay = (it["departure"].asString).split("T")[0].split("-")[2]
             val departureTime = calendarFromIso(it["departure"].asString).secondsAfterMidnight()
-            val departure = Departure(thisLine, listOf(-1), departureTime, false,
+            var ticketMachine = Departure.TICKET_MACHINE_NONE
+            if (it.has("ticketMachine")) {
+                if (it["ticketMachine"].asBoolean)
+                    ticketMachine = Departure.TICKET_MACHINE_AUTOMAT
+            }
+            if (it.has("driversTicketMachine")) {
+                if (it["driversTicketMachine"].asBoolean)
+                    ticketMachine = Departure.TICKET_MACHINE_DRIVER
+            }
+            val lowFloor = if (it.has("lowFloorBus")) it["lowFloorBus"].asBoolean else false
+            val departure = Departure(thisLine, listOf(-1), departureTime, lowFloor,
                     ArrayList(), it["direction"].asString, it["realTime"].asBoolean,
-                    departureDay != todayDay, it["onStopPoint"].asBoolean)
+                    departureDay != todayDay, it["onStopPoint"].asBoolean, ticketMachine)
             departures[thisPlateId]!!.add(departure)
         }
 

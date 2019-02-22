@@ -125,7 +125,9 @@ class VmClient {
 
     suspend fun getDirections(symbol: String): StopSegment? {
         val name = getName(symbol)
-        val (_, directionsResponse) = makeRequest("getBollardsByStopPoint", """{"name": "$name"}""")
+        val (_, directionsResponse) = withContext(Dispatchers.Default) {
+            makeRequest("getBollardsByStopPoint", """{"name": "$name"}""")
+        }
 
         if (!directionsResponse.has("success"))
             return null
