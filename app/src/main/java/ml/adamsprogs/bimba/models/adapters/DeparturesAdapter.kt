@@ -45,7 +45,7 @@ class DeparturesAdapter(val context: Context, var departures: List<Departure>?, 
         time.text = timeString
         direction.text = context.getString(R.string.departure_to, departure.headsign)
         val icon = holder.typeIcon
-        if (departure.vm)
+        if (departure.vm || departure.onStop)
             icon.setImageDrawable(ResourcesCompat.getDrawable(context.resources, R.drawable.ic_departure_vm, context.theme))
         else
             icon.setImageDrawable(ResourcesCompat.getDrawable(context.resources, R.drawable.ic_departure_timetable, context.theme))
