@@ -113,6 +113,7 @@ class VmService : Service() {
         }
     }
 
+    @Synchronized
     private suspend fun downloadVM(stopCode: String) {
         if (!NetworkStateReceiver.isNetworkAvailable()) {
             vms[stopCode] = emptySet()
@@ -148,13 +149,13 @@ class VmService : Service() {
             val departureDay = (it["departure"].asString).split("T")[0].split("-")[2]
             val departureTime = calendarFromIso(it["departure"].asString).secondsAfterMidnight()
             var ticketMachine = Departure.TICKET_MACHINE_NONE
-            if (it.has("ticketMachine")) {
-                if (it["ticketMachine"].asBoolean)
-                    ticketMachine = Departure.TICKET_MACHINE_AUTOMAT
-            }
             if (it.has("driversTicketMachine")) {
                 if (it["driversTicketMachine"].asBoolean)
                     ticketMachine = Departure.TICKET_MACHINE_DRIVER
+            }
+            if (it.has("ticketMachine")) {
+                if (it["ticketMachine"].asBoolean)
+                    ticketMachine = Departure.TICKET_MACHINE_AUTOMAT
             }
             val lowFloor = if (it.has("lowFloorBus")) it["lowFloorBus"].asBoolean else false
             val departure = Departure(thisLine, listOf(-1), departureTime, lowFloor,
