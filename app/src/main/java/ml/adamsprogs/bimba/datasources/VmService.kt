@@ -107,6 +107,7 @@ class VmService : Service() {
     override fun onDestroy() {
     }
 
+    @Synchronized
     private suspend fun downloadVM() {
         vms.forEach {
             downloadVM(it.key)
