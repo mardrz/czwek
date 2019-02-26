@@ -1,18 +1,12 @@
-[2.1] – 2019-02-04
-==================
+[2.2.0] – 2019-02-26
+====================
 
 Dodane
------
+------
 
-+ pokazywanie braku wynków wyszukiwania
-+ ładowanie w ekranie wyboru wiaty i ekranie przystanku
-+ wiadomości WM
++ oznaczanie odjazdów WM niskopodłogowych i z możliwością kupna biletów
 
 Zmienione
--------
+---------
 
-* pasek wyszukiwania
-* stan braku odjazdów
-* ‘teraz’ odjazd jest ‘za moment’ jeżeli pojazd nie jest na przystanku
-* sortowanie odjazdów: na przystanku są na górze
-* sortowanie wyników wyszukiwania wg podobieństwa
+* pusty stan odjazdów jest półprzezroczysty

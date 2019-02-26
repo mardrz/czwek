@@ -18,7 +18,8 @@
             android:background="@color/colorAccentDark"
             android:paddingTop="@dimen/appbar_padding_top"
             android:theme="@style/AppTheme.AppBarOverlay"
-            android:visibility="invisible">
+            android:visibility="invisible"
+            app:layout_constraintTop_toTopOf="parent">
 
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/toolbar"
@@ -44,7 +45,6 @@
         <com.mancj.materialsearchbar.MaterialSearchBar
             android:id="@+id/search_view"
             style="@style/SearchBarTheme"
-            app:mt_searchBarColor="@color/cardColor"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
@@ -58,6 +58,7 @@
             app:mt_navIconEnabled="true"
             app:mt_placeholder="@string/search_placeholder"
             app:mt_roundedSearchBarEnabled="true"
+            app:mt_searchBarColor="@color/cardColor"
             app:mt_speechMode="false" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 

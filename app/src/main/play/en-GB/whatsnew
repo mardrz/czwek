@@ -1,18 +1,12 @@
-[2.1] – 2019-02-04
-==================
+[2.2.0] – 2019-02-26
+====================
 
 Added
 -----
 
-+ showing empty search result
-+ loading in shed selection and stop screen
-+ VM messages
++ showing low floor and ticket checkouts in VM departures
 
 Changed
 -------
 
-* search bar
-* empty departures state
-* ‘now’ departure is ‘in a moment’ if the vehicle is not on-stop
-* sorting departures: on-stop at the top
-* sorting search results by similarity
+* departures empty state is semi-transparent
