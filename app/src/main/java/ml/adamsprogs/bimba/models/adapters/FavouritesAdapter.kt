@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ml.adamsprogs.bimba.R
 import ml.adamsprogs.bimba.collections.FavouriteStorage
+import ml.adamsprogs.bimba.models.Departure
 import ml.adamsprogs.bimba.models.Favourite
 import java.util.*
 
@@ -89,10 +90,19 @@ class FavouritesAdapter(private val appContext: Context, var favourites: Favouri
             holder.timeTextView.text = nextDepartureText
             holder.lineTextView.text = nextDepartureLineText
             if (nextDeparture != null) {
-                if (nextDeparture.vm)
+                if (nextDeparture.vm || nextDeparture.onStop)
                     holder.typeIcon.setImageDrawable(ResourcesCompat.getDrawable(appContext.resources, R.drawable.ic_departure_vm, appContext.theme))
                 else
                     holder.typeIcon.setImageDrawable(ResourcesCompat.getDrawable(appContext.resources, R.drawable.ic_departure_timetable, appContext.theme))
+                if (nextDeparture.lowFloor)
+                    holder.floorIcon.visibility = View.VISIBLE
+                if (nextDeparture.ticketMachine != Departure.TICKET_MACHINE_NONE) {
+                    holder.ticketIcon.visibility = View.VISIBLE
+                    if (nextDeparture.ticketMachine == Departure.TICKET_MACHINE_DRIVER)
+                        holder.ticketIcon.setImageDrawable(ResourcesCompat.getDrawable(appContext.resources, R.drawable.ic_ticket, appContext.theme))
+                    if (nextDeparture.ticketMachine == Departure.TICKET_MACHINE_AUTOMAT)
+                        holder.ticketIcon.setImageDrawable(ResourcesCompat.getDrawable(appContext.resources, R.drawable.ic_ticket_machine, appContext.theme))
+                }
             }
         }
     }
@@ -128,6 +138,8 @@ class FavouritesAdapter(private val appContext: Context, var favourites: Favouri
         val lineTextView: TextView = itemView.findViewById(R.id.favourite_line)
         val moreButton: ImageView = itemView.findViewById(R.id.favourite_more_button)
         val typeIcon: ImageView = itemView.findViewById(R.id.departureTypeIcon)
+        val floorIcon: ImageView = itemView.findViewById(R.id.departureFloorIcon)
+        val ticketIcon: ImageView = itemView.findViewById(R.id.ticketMachineIcon)
 
         init {
             itemView.setOnClickListener(this)

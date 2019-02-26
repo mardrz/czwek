@@ -76,9 +76,10 @@ Issues will be tracked in both services. Pull requests on Github will be asked t
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-- Icons [Material](https://material.io/icons), ⓒ Google Apache 2.0
-- Feature image [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Poznan._Kaponiera_finally_opened_(44).jpg), ⓒ MOs810 CC BY-SA 4.0
-- [Search View](https://github.com/arimorty/floatingsearchview), ⓒ arimorty Apache 2.0
-- JSON [gson](https://github.com/google/gson), ⓒ Google Apache 2.0
-- HTTP [okhttp](https://github.com/square/okhttp), ⓒ square Apache 2.0
-- [SQLite](https://github.com/requery/sqlite-android), ⓒ requery Apache 2.0
+- Ticket machine icon [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Ticket_machine_icon.svg), © [Therud](https://commons.wikimedia.org/wiki/User:Therud) CC-BY-SA 4.0
+- Icons [Material](https://material.io/icons), © Google Apache 2.0
+- Feature image [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Poznan._Kaponiera_finally_opened_(44).jpg), © MOs810 CC BY-SA 4.0
+- [Search View](https://github.com/arimorty/floatingsearchview), © arimorty Apache 2.0
+- JSON [gson](https://github.com/google/gson), © Google Apache 2.0
+- HTTP [okhttp](https://github.com/square/okhttp), © square Apache 2.0
+- [SQLite](https://github.com/requery/sqlite-android), © requery Apache 2.0

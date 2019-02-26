@@ -30,6 +30,19 @@ Changed
 * VM messages appear also in favourites (if it contains 1 stop only)
 * ‘no connectivity’ warning only when offline timetable is not present
 
+[2.2.0] – 2019-02-26
+====================
+
+Added
+-----
+
++ showing low floor and ticket checkouts in VM departures
+
+Changed
+-------
+
+* departures empty state is semi-transparent
+
 [2.1] – 2019-02-04
 ==================
 
