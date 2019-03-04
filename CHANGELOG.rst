@@ -30,6 +30,14 @@ Changed
 * VM messages appear also in favourites (if it contains 1 stop only)
 * ‘no connectivity’ warning only when offline timetable is not present
 
+[2.2.1] – 2019-03-04
+====================
+
+Changed
+-------
+
+* white icons (low floor, tickets) in night mode
+
 [2.2.0] – 2019-02-26
 ====================
 
