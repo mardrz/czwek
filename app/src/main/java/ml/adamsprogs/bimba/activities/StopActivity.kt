@@ -99,10 +99,10 @@ class StopActivity : AppCompatActivity(), MessageReceiver.OnTimetableDownloadLis
                 if (message != null) {
                     val rendered =
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                                Html.fromHtml(message, Html.FROM_HTML_MODE_LEGACY)
+                                Html.fromHtml(message, Html.FROM_HTML_MODE_LEGACY).toString()
                             } else {
                                 @Suppress("DEPRECATION")
-                                Html.fromHtml(message)
+                                Html.fromHtml(message).toString()
                             }
 
                     banner.visibility = View.VISIBLE
