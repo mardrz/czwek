@@ -30,6 +30,14 @@ Changed
 * VM messages appear also in favourites (if it contains 1 stop only)
 * ‘no connectivity’ warning only when offline timetable is not present
 
+[2.2.2] – 2019-03-11
+====================
+
+Changed
+-------
+
+* drop HTML formatting in PEKA messages
+
 [2.2.1] – 2019-03-04
 ====================
 
