@@ -29,7 +29,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			onClickListener: (Item) -> Unit
 		) {
 			when (item) {
-				is Stop -> bindStop(item, holder)
+				is Stop -> bindStop(item, holder, context)
 				is Line -> bindLine(item, holder, context)
 				else -> throw NotImplementedError("Shouldn't happen")
 			}
@@ -39,8 +39,8 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 		}
 
 		@SuppressLint("SetTextI18n")
-		fun bindStop(stop: Stop, holder: BimbaViewHolder?) {
-			holder?.icon?.setImageResource(R.drawable.stop)
+		fun bindStop(stop: Stop, holder: BimbaViewHolder?, context: Context?) {
+			holder?.icon?.setImageDrawable(stop.icon(context!!))
 			holder?.title?.text = "${stop.name} [${stop.code}]"
 			holder?.description?.text = stop.changeOptions()
 		}

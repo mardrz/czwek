@@ -88,10 +88,12 @@ class MapFragment : Fragment() {
 				AppCompatResources.getDrawable(it, R.drawable.navigation_arrow)?.mutate()
 					?.toBitmap(dpToPixelI(36f), dpToPixelI(36f), Bitmap.Config.ARGB_8888)
 			)
+			locationOverlay.setDirectionAnchor(.5f, .5f)
 			locationOverlay.setPersonIcon(
 				AppCompatResources.getDrawable(it, R.drawable.navigation_circle)?.mutate()
-					?.toBitmap(dpToPixelI(36f), dpToPixelI(36f), Bitmap.Config.ARGB_8888)
+					?.toBitmap(dpToPixelI(24f), dpToPixelI(24f), Bitmap.Config.ARGB_8888)
 			)
+			locationOverlay.setPersonAnchor(.5f, .5f)
 		}
 
 		binding.floatingActionButton.setOnClickListener {
@@ -152,7 +154,7 @@ class MapFragment : Fragment() {
 				val marker = Marker(binding.map)
 				marker.position = GeoPoint(locatable.location().latitude, locatable.location().longitude)
 				marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-				marker.icon = context?.let { ctx -> locatable.icon(ctx) }
+				marker.icon = context?.let { ctx -> locatable.icon(ctx, 2f) }
 
 				context?.let { ctx ->
 					marker.setOnMarkerClickListener { _, _ ->

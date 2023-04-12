@@ -177,8 +177,8 @@ data class Vehicle(
 
 	override fun id(): String = ID
 
-	override fun icon(context: Context): Drawable {
-		return BitmapDrawable(context.resources, Line.icon(context, 1f))
+	override fun icon(context: Context, scale: Float): Drawable {
+		return BitmapDrawable(context.resources, Line.icon(context, scale))
 	}
 
 	override fun location(): Position = Position
@@ -254,7 +254,7 @@ data class Departure(
 
 interface Item
 interface Locatable {
-	fun icon(context: Context): Drawable
+	fun icon(context: Context, scale: Float = 1f): Drawable
 	fun location(): Position
 	fun id(): String
 }
@@ -266,7 +266,7 @@ data class Stop(
 	val changeOptions: List<ChangeOption>,
 	val name: String
 ) : Item, Locatable {
-	override fun icon(context: Context): Drawable {
+	override fun icon(context: Context, scale: Float): Drawable {
 		val saturationArray = arrayOf(0.5f, 0.65f, 0.8f)
 		val sal = saturationArray.size
 		val lightnessArray = arrayOf(.5f)
@@ -284,7 +284,11 @@ data class Stop(
 				.apply {
 					setTint(HSLToColor(arrayOf(h, s, l).toFloatArray()))
 				}
-		return LayerDrawable(arrayOf(bg, fg))
+		return BitmapDrawable(
+			context.resources,
+			LayerDrawable(arrayOf(bg, fg)).mutate()
+				.toBitmap(dpToPixelI(24f / scale), dpToPixelI(24f / scale), Bitmap.Config.ARGB_8888)
+		)
 	}
 
 	override fun id(): String = code
@@ -356,23 +360,23 @@ interface LineAbstract {
 
 	fun icon(context: Context, type: LineType, colour: Colour, scale: Float): Bitmap {
 		val drawingBitmap = Bitmap.createBitmap(
-			dpToPixelI(24f/scale),
-			dpToPixelI(24f/scale),
+			dpToPixelI(24f / scale),
+			dpToPixelI(24f / scale),
 			Bitmap.Config.ARGB_8888
 		)
 		val canvas = Canvas(drawingBitmap)
 
 		canvas.drawPath(
 			getSquirclePath(
-				dpToPixel(.8f/scale),
-				dpToPixel(.8f/scale),
-				dpToPixelI(11.2f/scale)
+				dpToPixel(.8f / scale),
+				dpToPixel(.8f / scale),
+				dpToPixelI(11.2f / scale)
 			), Paint().apply { color = textColour(colour) })
 		canvas.drawPath(
 			getSquirclePath(
-				dpToPixel(1.6f/scale),
-				dpToPixel(1.6f/scale),
-				dpToPixelI(10.4f/scale)
+				dpToPixel(1.6f / scale),
+				dpToPixel(1.6f / scale),
+				dpToPixelI(10.4f / scale)
 			), Paint().apply { color = colour.toInt() })
 
 		val iconID = when (type) {
@@ -384,11 +388,11 @@ interface LineAbstract {
 			AppCompatResources.getDrawable(context, iconID)?.mutate()  // todo(code) move context out
 				?.apply {
 					setTint(textColour(colour))
-				}?.toBitmap(dpToPixelI(19.2f/scale), dpToPixelI(19.2f/scale), Bitmap.Config.ARGB_8888)
+				}?.toBitmap(dpToPixelI(19.2f / scale), dpToPixelI(19.2f / scale), Bitmap.Config.ARGB_8888)
 		canvas.drawBitmap(
 			icon!!,
-			dpToPixel(2.4f/scale),
-			dpToPixel(2.4f/scale),
+			dpToPixel(2.4f / scale),
+			dpToPixel(2.4f / scale),
 			Paint()
 		)
 		return drawingBitmap
