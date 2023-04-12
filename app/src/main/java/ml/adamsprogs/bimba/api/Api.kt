@@ -18,10 +18,19 @@ data class Error(val statusCode: Int, val stringResource: Int, val imageResource
 
 @Suppress("BlockingMethodInNonBlockingContext")
 suspend fun getFeeds(cm: ConnectivityManager, server: Server): Result {
-	return rawRequest(URL("${hostWithScheme(server.host)}/api/"), server, cm)  // todo(error-handling) if is not a valid URL
+	return rawRequest(
+		URL("${hostWithScheme(server.host)}/api/"),
+		server,
+		cm
+	)  // todo(error-handling) if is not a valid URL
 }
 
-suspend fun queryItems(cm: ConnectivityManager, server: Server, query: String, limit: Int? = null): Result {
+suspend fun queryItems(
+	cm: ConnectivityManager,
+	server: Server,
+	query: String,
+	limit: Int? = null
+): Result {
 	val params = mutableMapOf("q" to query)
 	if (limit != null) {
 		params["limit"] = limit.toString()
@@ -29,11 +38,16 @@ suspend fun queryItems(cm: ConnectivityManager, server: Server, query: String, l
 	return request(server, "items", params, cm)
 }
 
-suspend fun locateItems(cm:ConnectivityManager, server: Server, plusCode: String): Result {
+suspend fun locateItems(cm: ConnectivityManager, server: Server, plusCode: String): Result {
 	return request(server, "items", mapOf("near" to plusCode), cm)
 }
 
-suspend fun getDepartures(cm: ConnectivityManager, server: Server, stop: String, line: String? = null): Result {
+suspend fun getDepartures(
+	cm: ConnectivityManager,
+	server: Server,
+	stop: String,
+	line: String? = null
+): Result {
 	val params = mutableMapOf("code" to stop)
 	if (line != null) {
 		params["line"] = line

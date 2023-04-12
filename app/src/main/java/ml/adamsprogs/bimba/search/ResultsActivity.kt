@@ -19,11 +19,11 @@ import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.openlocationcode.OpenLocationCode
 import kotlinx.coroutines.*
-import ml.adamsprogs.bimba.departures.DeparturesActivity
 import kotlinx.coroutines.Runnable
 import ml.adamsprogs.bimba.R
 import ml.adamsprogs.bimba.api.*
 import ml.adamsprogs.bimba.databinding.ActivityResultsBinding
+import ml.adamsprogs.bimba.departures.DeparturesActivity
 import java.io.InputStream
 
 class ResultsActivity : AppCompatActivity(), LocationListener {
@@ -88,10 +88,10 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 	}
 
 	@SuppressLint("MissingPermission")
-	private fun locate() {  // todo also on back to this activity (onRestart?)
+	private fun locate() {
 		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 		locationManager.requestLocationUpdates(
-			LocationManager.GPS_PROVIDER, 5000, 10f, this
+			LocationManager.GPS_PROVIDER, 1000 * 60 * 10, 100f, this
 		)
 		handler.removeCallbacks(runnable)
 		runnable = Runnable {
@@ -105,8 +105,6 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 	override fun onLocationChanged(location: Location) {
 		handler.removeCallbacks(runnable)
 		val code = OpenLocationCode.encode(location.latitude, location.longitude)
-		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
-		locationManager.removeUpdates(this)
 		val host = preferences.getString("host", "bimba.apiote.xyz")!!
 		getItemsByLocation(
 			Server(
@@ -116,7 +114,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		)
 	}
 
-	override fun onDestroy() {  // todo also on hide this activity (onPause?)
+	override fun onDestroy() {
 		super.onDestroy()
 		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 		locationManager.removeUpdates(this)

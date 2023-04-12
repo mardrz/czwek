@@ -44,7 +44,7 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.departuresRecycler.layoutManager = LinearLayoutManager(this)
 		adapter = BimbaDeparturesAdapter(layoutInflater, this, listOf()) {
 			Log.v("Departure", "clicked: $it")
-			val modalBottomSheet = ModalBottomSheet(it).apply {
+			ModalBottomSheet(it).apply {
 				show(supportFragmentManager, ModalBottomSheet.TAG)
 			}
 		}

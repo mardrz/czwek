@@ -92,7 +92,6 @@ class BimbaDeparturesAdapter(
 
 	fun update(items: List<Departure>) {
 		departures = items
-		Log.v("Departures", departures.toString())
 		notifyDataSetChanged()
 	}
 }
