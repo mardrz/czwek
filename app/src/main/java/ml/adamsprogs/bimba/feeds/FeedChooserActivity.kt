@@ -113,6 +113,8 @@ class FeedChooserActivity : AppCompatActivity() {
 		val wasFirstRun = preferences.getBoolean("firstRun", true)
 		preferences.edit(true) {
 			putBoolean("firstRun", false)
+			putString("server", binding.serverField.editText!!.text.toString())
+			putString("token", binding.tokenField.editText!!.text.toString())
 		}
 		if (wasFirstRun) {
 			finish()
