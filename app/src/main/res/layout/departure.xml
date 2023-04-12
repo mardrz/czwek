@@ -2,8 +2,8 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
-	android:layout_width="match_parent"
 	android:id="@+id/departure"
+	android:layout_width="match_parent"
 	android:layout_height="wrap_content">
 
 	<ImageView
@@ -13,7 +13,8 @@
 		android:layout_marginStart="8dp"
 		app:layout_constraintBottom_toTopOf="@+id/departure_headsign"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toTopOf="@+id/departure_time" />
+		app:layout_constraintTop_toTopOf="@+id/departure_time"
+		tools:srcCompat="@drawable/ic_bus_black_24dp" />
 
 	<TextView
 		android:id="@+id/departure_time"

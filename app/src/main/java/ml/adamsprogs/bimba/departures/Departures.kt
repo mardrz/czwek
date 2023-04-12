@@ -20,7 +20,6 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 	val departureTime: TextView = itemView.findViewById(R.id.departure_time)
 	val headsign: TextView = itemView.findViewById(R.id.departure_headsign)
 
-
 	companion object {
 		@SuppressLint("SetTextI18n")
 		fun bind(

@@ -1,5 +1,5 @@
 package ml.adamsprogs.bimba.feeds
-// git:fixup feeds
+
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -140,8 +140,8 @@ class FeedChooserActivity : AppCompatActivity() {
 		binding.circularProgressIndicator.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.VISIBLE
 		binding.feedInfo.visibility = View.VISIBLE
-		binding.feedInfo.text =
-			if(response.rateLimited) {
+		binding.feedInfo.text = // todo(ui) table
+			if (response.rateLimited) {
 				getString(R.string.server_info_rate_limited, response.adminContact)
 			} else {
 				getString(R.string.server_info_not_rate_limited, response.adminContact)

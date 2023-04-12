@@ -63,6 +63,7 @@ class DeparturesActivity : AppCompatActivity() {
 	}
 
 	private fun getCode(): String {
+		@Suppress("SpellCheckingInspection")
 		return when (intent?.action) {
 			Intent.ACTION_VIEW -> intent?.data?.getQueryParameter("przystanek") ?: ""
 			null -> intent?.extras?.getString("code") ?: ""

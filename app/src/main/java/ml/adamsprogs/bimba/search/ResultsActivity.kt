@@ -20,7 +20,6 @@ import ml.adamsprogs.bimba.api.*
 import ml.adamsprogs.bimba.databinding.ActivityResultsBinding
 import java.io.InputStream
 
-@SuppressLint("MissingPermission")
 class ResultsActivity : AppCompatActivity(), LocationListener {
 	enum class Mode {
 		MODE_LOCATION, MODE_SEARCH
@@ -79,6 +78,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		}
 	}
 
+	@SuppressLint("MissingPermission")
 	private fun locate() {  // todo also on back to this activity (onRestart?)
 		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 		locationManager.requestLocationUpdates(
@@ -89,7 +89,6 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 	}
 
 	override fun onLocationChanged(location: Location) {
-		Log.v("Location", "found $location")
 		val code = OpenLocationCode.encode(location.latitude, location.longitude)
 		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 		locationManager.removeUpdates(this)
@@ -116,7 +115,6 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 			} else {
 				updateItems(unmarshallItemResponse(itemsStream))
 			}
-			Log.v("RESPONSE", "getItemsByQuery")
 		}
 	}
 
@@ -129,7 +127,6 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 			} else {
 				updateItems(unmarshallItemResponse(itemsStream))
 			}
-			Log.v("RESPONSE", "getItemsByLocation")
 		}
 	}
 

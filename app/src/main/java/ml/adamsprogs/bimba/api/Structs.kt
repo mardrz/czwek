@@ -1,17 +1,16 @@
 package ml.adamsprogs.bimba.api
 
 import android.content.Context
-import android.content.res.Resources
 import android.graphics.*
-import android.util.DisplayMetrics
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toBitmap
 import ml.adamsprogs.bimba.R
+import ml.adamsprogs.bimba.dpToPixel
+import ml.adamsprogs.bimba.dpToPixelI
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
 import kotlin.math.abs
 import kotlin.math.pow
-import kotlin.math.roundToInt
 
 data class DateTime(
 	val year: Int,
@@ -172,10 +171,6 @@ data class LineStub(
 	fun icon(context: Context): Bitmap {
 		return super.icon(context, type, colour)
 	}
-
-	fun textColour(): Int {
-		return super.textColour(colour)
-	}
 }
 
 data class Departure(
@@ -269,13 +264,6 @@ interface LineAbstract {
 			((part + 0.055) / 1.055).pow(2.4)
 		}
 	}
-
-	private fun dpToPixel(dp: Float): Float {
-		val metrics: DisplayMetrics = Resources.getSystem().displayMetrics
-		return dp * (metrics.densityDpi / 160f)
-	}
-
-	private fun dpToPixelI(dp: Float): Int = dpToPixel(dp).roundToInt()
 
 	fun icon(context: Context, type: LineType, colour: Colour): Bitmap {
 		val drawingBitmap = Bitmap.createBitmap(

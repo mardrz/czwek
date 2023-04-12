@@ -61,9 +61,13 @@ class HomeViewModel : ViewModel() {
 					Server(
 						host, preferences.getString("token", "")!!,
 						preferences.getString("${host}_feeds", "")!!
-					), text)
+					), text
+				)
 			}
-			handler.postDelayed(workRunnable, 1000) // todo(ux,low) make good time (probably between 500, 1000ms)
+			handler.postDelayed(
+				workRunnable,
+				1000
+			) // todo(ux,low) make good time (probably between 500, 1000ms)
 		}
 	}
 }
