@@ -7,12 +7,14 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.Toast
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import ml.adamsprogs.bimba.R
 import ml.adamsprogs.bimba.api.*
 import ml.adamsprogs.bimba.databinding.ActivityDeparturesBinding
 import java.io.InputStream
@@ -30,9 +32,13 @@ class DeparturesActivity : AppCompatActivity() {
 		_binding = ActivityDeparturesBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
-//		setSupportActionBar(binding.departuresAppBar)
-//		supportActionBar?.title = "Półwiejska"
-		binding.collapsingLayout.title = intent?.extras?.getString("name")
+		binding.collapsingLayout.apply {
+			title = intent?.extras?.getString("name")
+			val tf = ResourcesCompat.getFont(this@DeparturesActivity, R.font.railway)
+			setCollapsedTitleTypeface(tf)
+			setExpandedTitleTypeface(tf)
+		}
+
 		binding.departuresRecycler.layoutManager = LinearLayoutManager(this)
 		adapter = BimbaDeparturesAdapter(layoutInflater, this, listOf()) {
 			Log.v("Departure", "clicked: $it")

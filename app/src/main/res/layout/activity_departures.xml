@@ -24,7 +24,6 @@
 		android:layout_height="wrap_content"
 		android:fitsSystemWindows="true">
 
-		<!-- todo toolbar font family -->
 		<com.google.android.material.appbar.CollapsingToolbarLayout
 			android:id="@+id/collapsing_layout"
 			style="?attr/collapsingToolbarLayoutMediumStyle"
