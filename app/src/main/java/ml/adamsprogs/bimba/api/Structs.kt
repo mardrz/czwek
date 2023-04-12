@@ -133,8 +133,9 @@ data class Colour(val R: UByte, val G: UByte, val B: UByte) {
 }
 
 data class Vehicle(
+	val ID: String,
 	val Position: String,
-	val Capabilities: UByte,
+	val Capabilities: UShort,
 	val Speed: Float,
 	val CongestionLevel: UByte,
 	val OccupancyStatus: UByte
@@ -144,7 +145,8 @@ data class Vehicle(
 			val reader = Reader(stream)
 			return Vehicle(
 				reader.readString(),
-				reader.readU8(),
+				reader.readString(),
+				reader.readU16(),
 				reader.readFloat32(),
 				reader.readU8(),
 				reader.readU8()
