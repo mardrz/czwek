@@ -84,6 +84,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		locationManager.requestLocationUpdates(
 			LocationManager.GPS_PROVIDER, 5000, 10f, this
 		)
+		// todo(error-handling) timeout
 		locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
 			?.let { onLocationChanged(it) }
 	}

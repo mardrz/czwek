@@ -33,6 +33,7 @@
 
 	</com.google.android.material.appbar.AppBarLayout>
 
+	<!-- todo padding bottom -->
 	<androidx.recyclerview.widget.RecyclerView
 		android:id="@+id/results_recycler"
 		android:layout_width="match_parent"
