@@ -6,7 +6,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.appcompat.app.AppCompatActivity
+import android.widget.FrameLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.mancj.materialsearchbar.MaterialSearchBar
@@ -33,6 +35,15 @@ class HomeFragment : Fragment() {
 			ViewModelProvider(this)[HomeViewModel::class.java]
 		homeViewModel.items.observe(viewLifecycleOwner) {
 			binding.searchBar.updateLastSuggestions(it)
+		}
+
+		val root = binding.root
+		ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
+			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			view.layoutParams = (view.layoutParams as FrameLayout.LayoutParams).apply {
+				topMargin = insets.top
+			}
+			WindowInsetsCompat.CONSUMED
 		}
 
 		binding.searchBar.lastSuggestions = lastSuggestions
