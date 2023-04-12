@@ -4,13 +4,15 @@ import android.util.Log
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
 
+interface Item
+
 data class Stop(
-	val name: String,
 	val code: String,
 	val zone: String,
 	val position: String,
-	val changeOptions: List<ChangeOption>
-) {
+	val changeOptions: List<ChangeOption>,
+	val name: String
+) : Item {
 	override fun toString(): String {
 		var result = "$name ($code) [$zone] $position\n"
 		for (chOpt in changeOptions)
@@ -42,15 +44,15 @@ data class Stop(
 }
 
 data class Line(
-	val name: String,
-	val textColour: UInt,
-	val colour: UInt,
+	val textColour: Int,
+	val colour: Int,
 	val type: LineType,
 	val headsignsThere: List<String>,
 	val headsignsBack: List<String>,
 	val graphThere: LineGraph,
-	val graphBack: LineGraph
-) {
+	val graphBack: LineGraph,
+	val name: String
+) : Item {
 	override fun toString(): String {
 		return "$name ($type) [$textColour/$colour]\n→ [${headsignsThere.joinToString()}]\n→ [${headsignsBack.joinToString()}]\n"
 	}
@@ -58,8 +60,8 @@ data class Line(
 	companion object {
 		fun unmarshall(stream: InputStream): Line {
 			val reader = Reader(stream)
-			val textColour = reader.readUInt().toUInt()
-			val colour = reader.readUInt().toUInt()
+			val textColour = reader.readInt().toInt()
+			val colour = reader.readInt().toInt()
 			val type = reader.readUInt()
 			val headsignsThereNum = reader.readUInt()
 			val headsignsThere = mutableListOf<String>()

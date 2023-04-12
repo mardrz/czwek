@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
 	<style name="Theme.Bimba" parent="Theme.Material3.Dark.NoActionBar">
 		<item name="android:fontFamily">@font/railway</item>
@@ -28,7 +28,10 @@
 		<item name="colorOnSurfaceInverse">@color/md_theme_dark_inverseOnSurface</item>
 		<item name="colorSurfaceInverse">@color/md_theme_dark_inverseSurface</item>
 		<item name="colorPrimaryInverse">@color/md_theme_dark_inversePrimary</item>
-		<item name="statusBarBackground">@color/md_theme_dark_surfaceVariant</item>
+
+		<item name="statusBarBackground">@android:color/transparent</item>
+		<item name="android:statusBarColor">@android:color/transparent</item>
+		<item name="android:enforceStatusBarContrast" tools:targetApi="q">false</item>
 		<item name="lightStatusBar">false</item>
 	</style>
 
@@ -36,18 +39,24 @@
 		<attr name="lightStatusBar" format="boolean" />
 	</declare-styleable>
 
-	<style name="Theme.Bimba.BottomNavigationHome" parent="Widget.Material3.BottomNavigationView">
-		<item name="materialThemeOverlay">@style/ThemeOverlay.App.BottomNavigationView</item>
-	</style>
-
-	<style name="ThemeOverlay.App.BottomNavigationView" parent="">
-		<item name="colorSurface">@color/md_theme_dark_surface</item>
-		<item name="colorOnSurfaceVariant">@color/md_theme_dark_onSurfaceVariant</item>
-	</style>
-
 	<style name="Theme.Bimba.SearchBar" parent="MaterialSearchBarLight">
-		<item name="mt_searchBarColor">@color/md_theme_dark_surface</item>
-		<item name="mt_textColor">@color/md_theme_dark_onSurface</item>
-		<item name="mt_placeholderColor">@color/md_theme_dark_onSurface</item> <!-- todo grey out -->
+		<item name="mt_searchBarColor">@color/md_theme_dark_surfaceVariant</item>
+		<item name="mt_textColor">@color/md_theme_dark_onSurfaceVariant</item>
+		<item name="mt_placeholderColor">@color/md_theme_dark_onSurfaceVariant</item> <!-- todo grey out -->
+		<item name="mt_backIconTint">@color/md_theme_dark_onSurfaceVariant</item>
+		<item name="mt_navIconTint">@color/md_theme_dark_onSurfaceVariant</item>
+		<item name="mt_searchIconTint">@color/md_theme_dark_onSurfaceVariant</item>
+		<item name="mt_menuIconTint">@color/md_theme_dark_onSurfaceVariant</item>
+		<item name="mt_clearIconTint">@color/md_theme_dark_onSurfaceVariant</item>
+	</style>
+
+	<style name="Theme.Bimba.SearchResult.Title" parent="Theme.Bimba">
+		<item name="android:textColor">@color/md_theme_dark_onSurfaceVariant</item>
+		<item name="android:textSize">16sp</item>
+	</style>
+
+	<style name="Theme.Bimba.SearchResult.Description" parent="Theme.Bimba">
+		<item name="android:textColor">@color/md_theme_dark_onSurfaceVariant</item> <!-- todo grey out -->
+		<item name="android:textSize">9sp</item>
 	</style>
 </resources>

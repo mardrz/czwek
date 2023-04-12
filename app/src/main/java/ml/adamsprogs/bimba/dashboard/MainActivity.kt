@@ -1,8 +1,15 @@
-package ml.adamsprogs.bimba
+package ml.adamsprogs.bimba.dashboard
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.get
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
@@ -10,15 +17,18 @@ import androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import ml.adamsprogs.bimba.R
 import ml.adamsprogs.bimba.databinding.ActivityMainBinding
-import ml.adamsprogs.bimba.ui.home.HomeFragment
-import ml.adamsprogs.bimba.ui.map.MapFragment
-import ml.adamsprogs.bimba.ui.voyage.VoyageFragment
+import ml.adamsprogs.bimba.search.ResultsActivity
+import ml.adamsprogs.bimba.dashboard.ui.home.HomeFragment
+import ml.adamsprogs.bimba.dashboard.ui.map.MapFragment
+import ml.adamsprogs.bimba.dashboard.ui.voyage.VoyageFragment
 
 
 class MainActivity : AppCompatActivity() {
 
 	private lateinit var binding: ActivityMainBinding
+	private lateinit var locationPermissionRequest: ActivityResultLauncher<Array<String>>
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -42,12 +52,26 @@ class MainActivity : AppCompatActivity() {
 			supportFragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main) as NavHostFragment
 		val navController = navHostFragment.navController
 		navView.setupWithNavController(navController)
+
+		locationPermissionRequest = registerForActivityResult(
+			ActivityResultContracts.RequestMultiplePermissions()
+		) { permissions ->
+			when {
+				permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false ||
+								permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false -> {
+					showResults(ResultsActivity.Mode.MODE_LOCATION)
+				}
+				else -> {
+					Toast.makeText(this, "No location access given", Toast.LENGTH_SHORT).show()
+				}
+			}
+		}
 	}
 
 	override fun onBackPressed() {
 		if (binding.container.isDrawerOpen(binding.navigationDrawer)) {
 			binding.container.closeDrawer(binding.navigationDrawer)
-		}else {
+		} else {
 			super.onBackPressed()
 		}
 	}
@@ -58,6 +82,42 @@ class MainActivity : AppCompatActivity() {
 		} else {
 			binding.container.openDrawer(binding.navigationDrawer)
 		}
+	}
+
+	fun onGpsClicked(fab: View) {
+
+		when (PackageManager.PERMISSION_GRANTED) {
+			ContextCompat.checkSelfPermission(
+				this,
+				Manifest.permission.ACCESS_COARSE_LOCATION
+			) -> {
+				/* todo animation
+					https://developer.android.com/guide/fragments/animate
+					https://github.com/raheemadamboev/fab-explosion-animation-app
+				*/
+				showResults(ResultsActivity.Mode.MODE_LOCATION)
+			}
+			else -> {
+				locationPermissionRequest.launch(
+					arrayOf(
+						Manifest.permission.ACCESS_FINE_LOCATION,
+						Manifest.permission.ACCESS_COARSE_LOCATION
+					)
+				)
+			}
+		}
+	}
+
+	fun onSearchClicked(text: CharSequence?) {
+		showResults(ResultsActivity.Mode.MODE_SEARCH, text.toString())
+	}
+
+	private fun showResults(mode: ResultsActivity.Mode, query: String = "") {
+		val intent = Intent(this, ResultsActivity::class.java).apply {
+			putExtra("mode", mode)
+			putExtra("query", query)
+		}
+		startActivity(intent)
 	}
 
 	private fun setNavbarIcons(f: Fragment) {

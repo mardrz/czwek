@@ -1,4 +1,4 @@
-package ml.adamsprogs.bimba.ui.home
+package ml.adamsprogs.bimba.dashboard.ui.home
 
 import android.os.Bundle
 import android.os.Handler
@@ -11,10 +11,10 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.mancj.materialsearchbar.MaterialSearchBar
-import com.mancj.materialsearchbar.MaterialSearchBar.BUTTON_BACK
 import com.mancj.materialsearchbar.MaterialSearchBar.BUTTON_NAVIGATION
-import ml.adamsprogs.bimba.MainActivity
-import ml.adamsprogs.bimba.R
+import ml.adamsprogs.bimba.search.BimbaSuggestionsAdapter
+import ml.adamsprogs.bimba.dashboard.MainActivity
+import ml.adamsprogs.bimba.api.Item
 import ml.adamsprogs.bimba.databinding.FragmentHomeBinding
 
 class HomeFragment : Fragment() {
@@ -34,8 +34,8 @@ class HomeFragment : Fragment() {
 		_binding = FragmentHomeBinding.inflate(inflater, container, false)
 		val root: View = binding.root
 
-		binding.searchBar.lastSuggestions = listOf<String>()
-		homeViewModel.text.observe(viewLifecycleOwner) {
+		binding.searchBar.lastSuggestions = listOf<Item>()
+		homeViewModel.items.observe(viewLifecycleOwner) {
 			binding.searchBar.updateLastSuggestions(it.take(6))  // xxx workaround for suggestions behind navbar; should be paginated server-side
 		}
 		binding.searchBar.addTextChangeListener(SearchBarWatcher(homeViewModel))
@@ -52,14 +52,21 @@ class HomeFragment : Fragment() {
 			}
 
 			override fun onSearchConfirmed(text: CharSequence?) {
-				// todo on search show results activity with more results
+				binding.searchBar.clearSuggestions()
+				(context as MainActivity).onSearchClicked(text)
 			}
 		})
 		binding.searchBar.setCardViewElevation(0)
-		// todo on suggestion click go to line or stop
-		// todo adapter for suggestions
+		binding.searchBar.setCustomSuggestionAdapter(BimbaSuggestionsAdapter(layoutInflater, context){
+			TODO("On click suggestion")
+		})
 
-		// todo gps button in fab (with animation https://stackoverflow.com/questions/68663679/how-to-transform-the-floating-action-buttons-to-full-screen-and-open-new-activit https://codesnipps.simolation.com/post/android/create-circular-reveal-animation-when-starting-activitys/)
+		binding.floatingActionButton.setOnClickListener {
+			binding.searchBar.clearSuggestions()
+			(context as MainActivity).onGpsClicked(it)
+		}
+		// todo on suggestion click go to line or stop
+		// todo on searchbar focus && if != '' -> populate suggestions
 
 		return root
 	}

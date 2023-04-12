@@ -1,5 +1,6 @@
 package xyz.apiote.fruchtfleisch
 
+import java.io.DataInputStream
 import java.io.EOFException
 import java.io.InputStream
 
@@ -41,6 +42,38 @@ class Reader(private val stream: InputStream) {
 			throw EOFException("while reading byte")
 		}
 		return b.toUByte()
+	}
+
+	fun readU16(): UShort {
+		var result = 0U
+		for (i in 0 until 2) {
+			result = result or (readU8().toUInt().shl(2U.shl(i).toInt()))
+		}
+		return result.toUShort()
+	}
+
+	fun readU32(): UInt {
+		var result = 0U
+		for (i in 0 until 4) {
+			result = result or (readU8().toUInt().shl(2U.shl(i).toInt()))
+		}
+		return result
+	}
+
+	fun readU64(): UShort {
+		var result = 0U
+		for (i in 0 until 8) {
+			result = result or (readU8().toUInt().shl(2U.shl(i).toInt()))
+		}
+		return result.toUShort()
+	}
+
+	fun readFloat32(): Float {
+		return DataInputStream(stream).readFloat()
+	}
+
+	fun readFloat64(): Double {
+		return DataInputStream(stream).readDouble()
 	}
 
 	fun readData(length: UByte): ByteArray {

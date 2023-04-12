@@ -3,12 +3,23 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	android:id="@+id/container"
 	android:layout_width="match_parent"
-	android:layout_height="match_parent"
-	android:fitsSystemWindows="true">
+	android:layout_height="match_parent">
 
 	<androidx.coordinatorlayout.widget.CoordinatorLayout
 		android:layout_width="match_parent"
 		android:layout_height="match_parent">
+
+		<com.google.android.material.appbar.AppBarLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:fitsSystemWindows="true">
+
+			<com.google.android.material.appbar.MaterialToolbar
+				android:id="@+id/topAppBar"
+				android:layout_width="match_parent"
+				android:layout_height="?attr/actionBarSize"
+				app:title="" />
+		</com.google.android.material.appbar.AppBarLayout>
 
 		<androidx.constraintlayout.widget.ConstraintLayout
 			android:layout_width="match_parent"
@@ -19,7 +30,6 @@
 				android:name="androidx.navigation.fragment.NavHostFragment"
 				android:layout_width="match_parent"
 				android:layout_height="0dp"
-				android:background="?attr/colorSurfaceVariant"
 				app:defaultNavHost="true"
 				app:layout_constraintBottom_toTopOf="@+id/bottom_navigation"
 				app:layout_constraintEnd_toEndOf="parent"
@@ -29,12 +39,9 @@
 
 			<com.google.android.material.bottomnavigation.BottomNavigationView
 				android:id="@+id/bottom_navigation"
-				style="@style/Theme.Bimba.BottomNavigationHome"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
 				android:layout_gravity="bottom"
-				android:background="?attr/colorSurfaceVariant"
-				app:elevation="0dp"
 				app:layout_constraintBottom_toBottomOf="parent"
 				app:layout_constraintEnd_toEndOf="parent"
 				app:layout_constraintStart_toStartOf="parent"

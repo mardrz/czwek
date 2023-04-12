@@ -5,7 +5,7 @@
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
 	android:tag="@string/title_home"
-	tools:context=".ui.home.HomeFragment">
+	tools:context=".dashboard.ui.home.HomeFragment">
 
 	<com.mancj.materialsearchbar.MaterialSearchBar
 		android:id="@+id/search_bar"

@@ -1,4 +1,4 @@
-package ml.adamsprogs.bimba.ui.voyage
+package ml.adamsprogs.bimba.dashboard.ui.map
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -7,11 +7,11 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import ml.adamsprogs.bimba.databinding.FragmentVoyageBinding
+import ml.adamsprogs.bimba.databinding.FragmentMapBinding
 
-class VoyageFragment : Fragment() {
+class MapFragment : Fragment() {
 
-	private var _binding: FragmentVoyageBinding? = null
+	private var _binding: FragmentMapBinding? = null
 
 	// This property is only valid between onCreateView and
 	// onDestroyView.
@@ -22,14 +22,14 @@ class VoyageFragment : Fragment() {
 		container: ViewGroup?,
 		savedInstanceState: Bundle?
 	): View {
-		val voyageViewModel =
-			ViewModelProvider(this).get(VoyageViewModel::class.java)
+		val mapViewModel =
+			ViewModelProvider(this).get(MapViewModel::class.java)
 
-		_binding = FragmentVoyageBinding.inflate(inflater, container, false)
+		_binding = FragmentMapBinding.inflate(inflater, container, false)
 		val root: View = binding.root
 
-		val textView: TextView = binding.textDashboard
-		voyageViewModel.text.observe(viewLifecycleOwner) {
+		val textView: TextView = binding.textNotifications
+		mapViewModel.text.observe(viewLifecycleOwner) {
 			textView.text = it
 		}
 		return root

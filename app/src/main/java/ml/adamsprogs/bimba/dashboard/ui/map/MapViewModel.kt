@@ -1,13 +1,13 @@
-package ml.adamsprogs.bimba.ui.voyage
+package ml.adamsprogs.bimba.dashboard.ui.map
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 
-class VoyageViewModel : ViewModel() {
+class MapViewModel : ViewModel() {
 
 	private val _text = MutableLiveData<String>().apply {
-		value = "This is dashboard Fragment"
+		value = "This is notifications Fragment"
 	}
 	val text: LiveData<String> = _text
 }
