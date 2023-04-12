@@ -1,0 +1,8 @@
+Bimba lets you check public transport timetable with realtime departures. Currently Poznań agglomeration (ZTM Poznań) is supported but more feeds will be added in the future.
+
+Current features:
+* checking departures by stop,
+* searching nearby stops,
+* (ZTM Poznań only) searching stops by QR code
+* vehicle attributes for departures
+* vehicles and stops on map in real time

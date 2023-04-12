@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tool="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:paddingBottom="16dp">
+
+	<com.google.android.material.bottomsheet.BottomSheetDragHandleView
+		android:id="@+id/drag_handle"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		app:layout_constraintTop_toTopOf="parent" />
+
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/title"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
+		android:layout_marginTop="48dp"
+		android:layout_marginEnd="8dp"
+		android:textAlignment="center"
+		android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent" />
+
+	<androidx.constraintlayout.widget.Group
+		android:id="@+id/stop_group"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		app:constraint_referenced_ids="change_options,departures_button,navigation_button" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/change_options"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_margin="16dp"
+		android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/title" />
+
+	<Button
+		android:id="@+id/departures_button"
+		style="@style/Widget.Material3.Button.TextButton.Icon"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_margin="4dp"
+		android:text="@string/show_departures"
+		app:icon="@drawable/departure"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/change_options" />
+
+	<Button
+		android:id="@+id/navigation_button"
+		style="@style/Widget.Material3.Button.TextButton.Icon"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_margin="4dp"
+		android:text="@string/open_in_maps_app"
+		app:icon="@drawable/open_outside"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/departures_button" />
+
+	<androidx.constraintlayout.widget.Group
+		android:id="@+id/vehicle_group"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		app:constraint_referenced_ids="speed_icon,speed_text,congestion_icon,congestion_text,occupancy_icon,occupancy_text,ac,bike,voice,ticket,usb" />
+
+	<ImageView
+		android:id="@+id/speed_icon"
+		android:layout_width="16dp"
+		android:layout_height="16dp"
+		android:layout_marginEnd="8dp"
+		android:importantForAccessibility="no"
+		app:layout_constraintBottom_toBottomOf="@+id/speed_text"
+		app:layout_constraintEnd_toStartOf="@+id/speed_text"
+		app:layout_constraintTop_toTopOf="@+id/speed_text"
+		app:srcCompat="@drawable/speed" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/speed_text"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="8dp"
+		android:layout_marginEnd="8dp"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintEnd_toStartOf="@+id/middle"
+		app:layout_constraintTop_toBottomOf="@id/title"
+		tool:text="10 Vl" />
+
+	<ImageView
+		android:id="@+id/congestion_icon"
+		android:layout_width="16dp"
+		android:layout_height="16dp"
+		android:layout_marginStart="8dp"
+		android:layout_marginEnd="8dp"
+		android:importantForAccessibility="no"
+		app:layout_constraintBottom_toBottomOf="@+id/congestion_text"
+		app:layout_constraintStart_toStartOf="@+id/middle"
+		app:layout_constraintTop_toTopOf="@+id/congestion_text"
+		app:srcCompat="@drawable/traffic" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/congestion_text"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
+		android:layout_marginTop="8dp"
+		android:layout_marginEnd="8dp"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintStart_toEndOf="@id/congestion_icon"
+		app:layout_constraintTop_toBottomOf="@id/title"
+		tool:text="smooth traffic" />
+
+	<ImageView
+		android:id="@+id/occupancy_icon"
+		android:layout_width="16dp"
+		android:layout_height="16dp"
+		android:layout_marginStart="8dp"
+		android:layout_marginEnd="8dp"
+		android:importantForAccessibility="no"
+		app:layout_constraintBottom_toBottomOf="@+id/occupancy_text"
+		app:layout_constraintStart_toStartOf="@+id/middle"
+		app:layout_constraintTop_toTopOf="@+id/occupancy_text"
+		app:srcCompat="@drawable/crowd" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/occupancy_text"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
+		android:layout_marginTop="8dp"
+		android:layout_marginEnd="8dp"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintStart_toEndOf="@id/occupancy_icon"
+		app:layout_constraintTop_toBottomOf="@id/congestion_text"
+		tool:text="empty vehicle" />
+
+	<androidx.constraintlayout.widget.Guideline
+		android:id="@+id/middle"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:orientation="vertical"
+		app:layout_constraintGuide_percent=".5" />
+
+	<androidx.constraintlayout.helper.widget.Flow
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
+		android:layout_marginTop="16dp"
+		android:layout_marginEnd="8dp"
+		app:constraint_referenced_ids="ac,bike,voice,ticket,usb"
+		app:flow_horizontalGap="4dp"
+		app:flow_horizontalStyle="packed"
+		app:flow_verticalGap="4dp"
+		app:flow_wrapMode="chain"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/occupancy_text" />
+
+	<ImageView
+		android:id="@+id/ac"
+		android:layout_width="24dp"
+		android:layout_height="24dp"
+		android:contentDescription="@string/air_condition_content_description"
+		app:srcCompat="@drawable/ac"
+		tool:ignore="MissingConstraints" />
+
+	<ImageView
+		android:id="@+id/bike"
+		android:layout_width="24dp"
+		android:layout_height="24dp"
+		android:contentDescription="@string/bicycles_allowed_content_description"
+		app:srcCompat="@drawable/bike"
+		tool:ignore="MissingConstraints" />
+
+	<ImageView
+		android:id="@+id/voice"
+		android:layout_width="24dp"
+		android:layout_height="24dp"
+		android:contentDescription="@string/voice_announcements_content_description"
+		app:srcCompat="@drawable/voice"
+		tool:ignore="MissingConstraints" />
+
+	<ImageView
+		android:id="@+id/ticket"
+		android:layout_width="24dp"
+		android:layout_height="24dp"
+		android:contentDescription="@string/tickets_sold_content_description"
+		app:srcCompat="@drawable/ticket"
+		tool:ignore="MissingConstraints" />
+
+	<ImageView
+		android:id="@+id/usb"
+		android:layout_width="24dp"
+		android:layout_height="24dp"
+		android:contentDescription="@string/usb_charging_content_description"
+		app:srcCompat="@drawable/usb"
+		tool:ignore="MissingConstraints" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

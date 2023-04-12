@@ -1,69 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    package="ml.adamsprogs.bimba"
-    android:installLocation="auto">
+	xmlns:tool="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.INTERNET" />
+	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+	<uses-permission android:name="android.permission.INTERNET" />
+	<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
-    <application
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
-        android:supportsRtl="true"
-        android:theme="@style/AppTheme"
-        tools:ignore="GoogleAppIndexingWarning">
-        <activity android:name=".activities.DashActivity" />
+	<application
+		android:name="xyz.apiote.bimba.czwek.Bimba"
+		android:allowBackup="true"
+		android:dataExtractionRules="@xml/data_extraction_rules"
+		android:fullBackupContent="@xml/backup_rules"
+		android:icon="@mipmap/ic_launcher"
+		android:label="@string/app_name"
+		android:roundIcon="@mipmap/ic_launcher_round"
+		android:supportsRtl="true"
+		android:theme="@style/Theme.Bimba.Style"
+		tool:targetApi="31">
+		<activity
+			android:name="xyz.apiote.bimba.czwek.settings.ServerChooserActivity"
+			android:exported="false">
+			<meta-data
+				android:name="android.app.lib_name"
+				android:value="" />
+		</activity>
+		<activity
+			android:name="xyz.apiote.bimba.czwek.onboarding.OnboardingActivity">
+		</activity>
+		<activity
+			android:name="xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity"
+			android:exported="false" />
+		<activity
+			android:name="xyz.apiote.bimba.czwek.onboarding.FirstRunActivity"
+			android:exported="true"
+			android:theme="@style/Theme.Bimba.Splash">
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
 
-        <service
-            android:name=".datasources.TimetableDownloader"
-            android:exported="false" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity>
+		<activity
+			android:name="xyz.apiote.bimba.czwek.departures.DeparturesActivity"
+			android:exported="true">
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW" />
 
-        <activity
-            android:name=".activities.SplashActivity"
-            android:theme="@style/SplashTheme">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<category android:name="android.intent.category.BROWSABLE" />
 
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <activity android:name=".activities.EditFavouriteActivity" />
-        <activity
-            android:name=".activities.SettingsActivity"
-            android:label="@string/title_activity_settings"
-            android:parentActivityName=".activities.DashActivity"
-            android:theme="@style/AppTheme">
-            <meta-data
-                android:name="android.support.PARENT_ACTIVITY"
-                android:value="ml.adamsprogs.bimba.activities.DashActivity" />
-        </activity>
-
-        <service
-            android:name=".datasources.VmService"
-            android:enabled="true"
-            android:exported="false" />
-
-        <activity android:name=".activities.StopSpecifyActivity" />
-        <activity
-            android:name=".activities.StopActivity"
-            android:label="@string/title_activity_stop"
-            android:parentActivityName=".activities.StopSpecifyActivity"
-            android:theme="@style/AppTheme">
-            <meta-data
-                android:name="android.support.PARENT_ACTIVITY"
-                android:value="ml.adamsprogs.bimba.activities.StopSpecifyActivity" />
-        </activity>
-        <activity
-            android:name=".activities.LineSpecifyActivity"
-            android:label="@string/title_activity_main"
-            android:parentActivityName=".activities.DashActivity"
-            android:theme="@style/AppTheme">
-            <meta-data
-                android:name="android.support.PARENT_ACTIVITY"
-                android:value="ml.adamsprogs.bimba.activities.DashActivity" />
-        </activity>
-    </application>
+				<data android:scheme="http" />
+				<data android:scheme="https" />
+				<data android:host="www.peka.poznan.pl" />
+				<data android:pathPrefix="/vm" />
+			</intent-filter>
+		</activity>
+		<activity
+			android:name="xyz.apiote.bimba.czwek.search.ResultsActivity"
+			android:exported="false"
+			android:label="@string/title_activity_results" />
+		<activity
+			android:name="xyz.apiote.bimba.czwek.dashboard.MainActivity"
+			android:exported="false"
+			android:windowSoftInputMode="adjustPan" />
+	</application>
 
 </manifest>

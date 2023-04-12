@@ -1,76 +1,87 @@
 <resources>
-    <string name="app_name" translatable="false">Bimba</string>
-    <string name="timetable_downloaded">New timetable downloaded</string>
-    <string name="title_activity_stop" translatable="false">StopActivity</string>
-    <string name="action_change_type">Type</string>
-    <string name="departure_type_icon_description" translatable="false">departure type (timetable, VM)</string>
-    <string name="departure_to">→ %1$s</string>
-    <string name="departure_to_line">%1$s → %2$s</string>
-    <string name="departure_at">At %1$s</string>
-    <string name="timetable_downloading">Downloading timetable</string>
-    <string name="timetable_downloading_progress" translatable="false">%1$1.2f MiB/%2$1.2f MiB</string>
-    <string name="timetable_decompressing">Decompressing timetable</string>
-    <string name="search_placeholder">Stop…</string>
-    <string name="no_connectivity_cant_update">No connectivity – can’t update timetable</string>
-    <string name="no_connectivity">No connectivity</string>
-    <string name="timetable_up_to_date">Timetable is up-to-date</string>
-    <string name="error_try_later">Error. Try again later</string>
-    <string name="now">Now</string>
-    <string name="stop_already_fav">This stop is already in favourites</string>
-    <string name="favourite_row_more_button" translatable="false">favourite row more button</string>
-    <string name="action_edit">Edit</string>
-    <string name="action_delete">Delete</string>
-    <string name="favourite_name">Favourite name</string>
-    <string name="edit_favourite_title">Edit ‘%1$s’</string>
-    <string name="favourite_element_delete_button" translatable="false">favourite element delete button</string>
-    <string name="no_next_departure">No next departure</string>
-    <string name="action_merge">Merge</string>
-    <string name="merge_favourites">Merge favourites</string>
-    <string name="loading">Loading…</string>
-    <string name="departure_in__singular_genitive">In %1$s minute</string>
-    <string name="departure_in__plural_genitive">In %1$s minutes</string>
-    <string name="departure_in__plural_nominative">In %1$s minutes</string>
-
-    <string name="refresh">Update timetable</string>
-    <string name="title_activity_help">Help</string>
-    <string name="departure_row_getting_departures">Getting departures…</string>
-    <string name="valid_since">Valid since %1$s</string>
-    <string name="valid_till">Valid till %1$s</string>
-    <string name="departure_floor" translatable="false">departure floor type (lowFloor)</string>
-    <string name="departure_info" translatable="false">departure info icon</string>
-
-    <string name="no_departures">No departures</string>
-    <string name="title_activity_main" translatable="false">LineSpecifyActivity</string>
-    <string name="tab_text_line_to">To</string>
-    <string name="tab_text_line_fro">Fro</string>
-    <string name="timetable_validity_finished">Timetable validity has ended. Connect to the Internet to download a new one in order to continue.</string>
-    <string name="timetable_validity_today">Timetable validity ends today.</string>
-    <string name="timetable_validity_tomorrow">Timetable validity ends tomorrow.</string>
-    <string name="just_departed">Just departed</string>
-    <string name="validity_offline_unavailable">Offline timetable unavailable</string>
-    <string name="pref_category_timetable">Timetable</string>
-    <string name="timetable_source_url" translatable="false">https://bimba.tk/gtfs</string>
-    <string name="key_timetable_source_url" translatable="false">key_timetable_source_url</string>
-    <string name="title_timetable_source_url">Timetable source</string>
-    <string name="title_activity_settings">Settings</string>
-    <string name="settings">Settings</string>
-    <string name="key_timetable_automatic_update" translatable="false">key_timetable_automatic_update</string>
-    <string name="title_timetable_automatic_update">Automatic updates</string>
-
-    <string name="Mon">Mon</string>
-    <string name="Tue">Tue</string>
-    <string name="Wed">Wed</string>
-    <string name="Thu">Thu</string>
-    <string name="Fri">Fri</string>
-    <string name="Sat">Sat</string>
-    <string name="Sun">Sun</string>
-    <string name="summary_timetable_automatic_update">Automatically check for and download timetable updates</string>
-    <string name="server_error">Server error</string>
-    <string name="suggestion_row_image" translatable="false">suggestion row image</string>
-    <string name="nothing_found">Not found</string>
-    <string name="departures_empty_state_icon" translatable="false">departures empty state icon</string>
-    <string name="in_a_moment">In a moment</string>
-    <string name="more">More</string>
-    <string name="vm_message_icon" translatable="false">vm message icon</string>
-    <string name="ticket_machine_icon" translatable="false">ticket machine icon</string>
+	<string name="app_name">Bimba</string>
+	<string name="title_home">Home</string>
+	<string name="title_map">Map</string>
+	<string name="title_voyage">Voyage</string>
+	<string name="home_fab_description">GPS icon</string>
+	<string name="search_placeholder">Search stops and lines</string>
+	<string name="title_activity_results">Results</string>
+	<string name="cont">Continue</string>
+	<string name="save">Save</string>
+	<string name="error_400">The application made a malformed request</string>
+	<string name="error_401">A token is needed to use this server</string>
+	<string name="error_403">The token you provided is incorrect</string>
+	<string name="error_404">Not found</string>
+	<string name="error_429">Rate limit exceeded. Try again later</string>
+	<string name="error_50x">There was an error on the sever. Try again later</string>
+	<string name="error_unknown">Unknown error happened</string>
+	<string name="error_connecting">Error connecting to the server. Try again later</string> <!-- send a bug report to bimba@git.apiote.xyz, details are: url=$URL, response=$response -->
+	<string name="error_offline">You are offline. Connect to the Internet</string>
+	<string name="error_gps">Cannot obtain location</string>
+	<string name="no_departures">No departures</string>
+	<string name="waiting_position">waiting for position</string>
+	<string name="vehicle_headsign">%s » %s</string>
+	<string name="vehicle_headsign_content_description">%s towards %s</string>
+	<string name="speed_in_km_per_h">%.3f km/h</string>
+	<string name="congestion_unknown">unknown</string>
+	<string name="congestion_smooth">smooth</string>
+	<string name="congestion_stop_and_go">stop and go</string>
+	<string name="congestion_congestion">congestion</string>
+	<string name="congestion_jams">jams</string>
+	<string name="occupancy_unknown">unknown</string>
+	<string name="occupancy_empty">empty</string>
+	<string name="occupancy_many_seats">many seats</string>
+	<string name="occupancy_few_seats">few seats</string>
+	<string name="occupancy_standing_only">standing only</string>
+	<string name="occupancy_crowded">crowded</string>
+	<string name="occupancy_full">full</string>
+	<string name="occupancy_wont_let">won’t let in</string>
+	<string name="stop_title">%s [%s]</string>
+	<string name="no_map_app">No maps app installed</string>
+	<string name="departure_headsign">» %s</string>
+	<string name="departure_headsign_content_description">towards %s</string>
+	<string name="departure_momentarily">momentarily</string>
+	<string name="departure_departed">departed</string>
+	<string name="departure_now">now</string>
+	<string name="at_time">at %02d:%02d</string>
+	<string name="at_time_realtime">at %02d:%02d:%02d</string>
+	<string name="on_demand">on demand</string>
+	<string name="no_boarding">no boarding</string>
+	<string name="on_boarding">on-boarding</string>
+	<string name="off_boarding">off-boarding</string>
+	<string name="boarding">can board</string>
+	<string name="line_headsigns">%s «» %s</string>
+	<string name="line_headsigns_content_description">between %s and %s</string>
+	<string name="stops_nearby">Stops nearby</string>
+	<string name="results_for">Results for ‘%s’</string>
+	<string name="bimba_server_address_hint">Bimba server</string>
+	<string name="bimba_server_token_hint">Token</string>
+	<string name="bimba_server_continue_button">Continue</string>
+	<string name="realtime_content_description">departure is realtime</string>
+	<string name="wheelchair_content_description">vehicle is wheelchair accessible</string>
+	<string name="air_condition_content_description">air conditioning</string>
+	<string name="bicycles_allowed_content_description">bicycles allowed</string>
+	<string name="voice_announcements_content_description">voice announcements</string>
+	<string name="tickets_sold_content_description">tickets sold on board</string>
+	<string name="usb_charging_content_description">USB charging</string>
+	<string name="show_departures">Show departures</string>
+	<string name="open_in_maps_app">Open in maps app</string>
+	<string name="stop_content_description">stop</string>
+	<string name="seatbelts_everyone">Seatbelts, everyone!</string> <!-- taken from ‘Magic School Bus’. Should be translated like in the series -->
+	<string name="onboarding_question">How would you like to start?</string>
+	<string name="onboarding_simple">Simple</string>
+	<string name="onboarding_simple_action">choose cities</string>
+	<string name="onboarding_advanced">Advanced</string>
+	<string name="onboarding_advanced_action">choose server</string>
+	<string name="cancel">Cancel</string>
+	<string name="error">Error</string>
+	<string name="rate_limit">Rate limit</string>
+	<string name="server_rate_limited_question">This server is rate-limited and no token was given. Do you want to continue?</string>
+	<string name="server_private_question">This server is private and no token was given</string>
+	<string name="last_update">Last update: %s</string>
+	<string name="title_feeds">Feeds</string>
+	<string name="title_servers">Servers</string>
+	<string name="title_cities">Cities</string>
+	<string name="error_url">Malformed URL provided</string>
+	<string name="error_traffic_spec">Cannot verify traffic server</string>
 </resources>
