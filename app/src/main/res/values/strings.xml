@@ -82,4 +82,5 @@
 	<string name="title_feeds">Feeds</string>
 	<string name="title_servers">Servers</string>
 	<string name="title_cities">Cities</string>
+	<string name="error_url">Malformed URL provided</string>
 </resources>

@@ -24,16 +24,11 @@ class HomeViewModel : ViewModel() {
 	fun getItems(cm: ConnectivityManager, server: Server, query: String) {
 		viewModelScope.launch {
 			val itemsResult = queryItems(cm, server, query, limit = 6)
-			if (itemsResult.stream == null) { // todo first check error
+			if (itemsResult.error != null) {
 				Log.e("HVM.getItems", "$itemsResult")
 			} else {
-				val response = unmarshallItemResponse(itemsResult.stream)
-				if (itemsResult.error == null) {
-					mutableItems.value = (response as ItemsSuccess).items
-				} else {
-					Log.w("HVM.getItems", "$itemsResult")
-					Log.w("HVM.getItems", "$response")
-				}
+				val response = unmarshallItemResponse(itemsResult.stream!!)
+				mutableItems.value = (response as ItemsSuccess).items
 			}
 		}
 	}

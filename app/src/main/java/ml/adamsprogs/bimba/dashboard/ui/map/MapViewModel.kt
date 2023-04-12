@@ -34,16 +34,11 @@ class MapViewModel : ViewModel() {
 	fun getLocatablesIn(cm: ConnectivityManager, server: Server, bl: Position, tr: Position) {
 		viewModelScope.launch {
 			val locatablesResult = ml.adamsprogs.bimba.api.getLocatablesIn(cm, server, bl, tr)
-			val response = if (locatablesResult.stream != null) { // todo first check error
-				unmarshallLocatablesResponse(locatablesResult.stream)
-			} else {
-				null
-			}
 			if (locatablesResult.error != null) {
 				Log.e("Results.location", "$locatablesResult")
-				Log.e("Results.location", "$response")
 				//todo showError(itemsResult.error)
 			} else {
+				val response = unmarshallLocatablesResponse(locatablesResult.stream!!)
 				_items.value = (response as LocatablesSuccess).locatables
 			}
 		}

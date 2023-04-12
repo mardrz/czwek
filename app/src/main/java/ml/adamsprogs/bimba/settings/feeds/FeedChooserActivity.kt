@@ -9,10 +9,8 @@ import android.util.Log
 import android.view.View
 import androidx.core.content.edit
 import androidx.recyclerview.widget.LinearLayoutManager
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import ml.adamsprogs.bimba.api.FeedsResponse
 import ml.adamsprogs.bimba.api.FeedsSuccess
 import ml.adamsprogs.bimba.api.Server
@@ -58,14 +56,8 @@ class FeedChooserActivity : AppCompatActivity() {
 				Log.w("FeedChooser", "$feedsResult")
 				return@launch
 			}
-			val response = withContext(Dispatchers.IO) {
-				FeedsResponse.unmarshal(feedsResult.stream!!)
-			}
-			if (response is FeedsSuccess) {
-				updateItems(response)
-			} else {
-				// todo error handling
-			}
+			val response = FeedsResponse.unmarshal(feedsResult.stream!!)
+			updateItems(response as FeedsSuccess)
 		}
 	}
 

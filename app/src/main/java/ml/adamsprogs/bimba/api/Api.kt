@@ -9,6 +9,7 @@ import ml.adamsprogs.bimba.R
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
+import java.net.MalformedURLException
 import java.net.URL
 import java.net.URLEncoder
 
@@ -32,11 +33,15 @@ data class Result(val stream: InputStream?, val error: Error?)
 data class Error(val statusCode: Int, val stringResource: Int, val imageResource: Int)
 
 suspend fun getFeeds(cm: ConnectivityManager, server: Server): Result {
-	return rawRequest(
-		URL("${hostWithScheme(server.host)}/api/"),
-		server,
-		cm
-	)  // todo(error-handling) if is not a valid URL
+	return try {
+		rawRequest(
+			URL("${hostWithScheme(server.host)}/api/"),
+			server,
+			cm
+		)
+	} catch(_: MalformedURLException) {
+		Result(null, Error(0, R.string.error_url, R.drawable.error_url))
+	}
 }
 
 suspend fun queryItems(

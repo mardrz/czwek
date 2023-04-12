@@ -16,7 +16,6 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import kotlinx.coroutines.*
-import kotlinx.coroutines.Runnable
 import ml.adamsprogs.bimba.R
 import ml.adamsprogs.bimba.api.*
 import ml.adamsprogs.bimba.databinding.ActivityResultsBinding
@@ -124,16 +123,11 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
 			val itemsResult = queryItems(cm, server, query)
-			val response = if (itemsResult.stream != null) { // todo first check error
-				unmarshallItemResponse(itemsResult.stream)
-			} else {
-				null
-			}
 			if (itemsResult.error != null) {
 				Log.e("Results.query", "$itemsResult")
-				Log.e("Results.query", "$response")
 				showError(itemsResult.error)
 			} else {
+				val response = unmarshallItemResponse(itemsResult.stream!!)
 				updateItems((response as ItemsSuccess).items)
 			}
 		}
@@ -143,16 +137,11 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
 			val itemsResult = locateItems(cm, server, position)
-			val response = if (itemsResult.stream != null) {  // todo first check error
-				unmarshallItemResponse(itemsResult.stream)
-			} else {
-				null
-			}
 			if (itemsResult.error != null) {
 				Log.e("Results.location", "$itemsResult")
-				Log.e("Results.location", "$response")
 				showError(itemsResult.error)
 			} else {
+				val response = unmarshallItemResponse(itemsResult.stream!!)
 				updateItems((response as ItemsSuccess).items)
 			}
 		}

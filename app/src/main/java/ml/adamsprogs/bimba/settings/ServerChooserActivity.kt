@@ -12,10 +12,8 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.edit
 import androidx.core.widget.addTextChangedListener
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import ml.adamsprogs.bimba.R
 import ml.adamsprogs.bimba.api.FeedsResponse
 import ml.adamsprogs.bimba.api.FeedsSuccess
@@ -108,30 +106,23 @@ class ServerChooserActivity : AppCompatActivity() {
 				return@launch
 			}
 
-			val response = withContext(Dispatchers.IO) {
-				FeedsResponse.unmarshal(result.stream!!)
+			val response = FeedsResponse.unmarshal(result.stream!!) as FeedsSuccess
+			val token = preferences.getString("token", "")
+			if (response.private && token == "") {
+				showDialog(R.string.error, R.string.server_private_question, R.drawable.error_sec, null)
+				return@launch
 			}
-			if (response is FeedsSuccess) {
-				val token = preferences.getString("token", "")
-				if (response.rateLimited && token == "") {
-					showDialog(
-						R.string.rate_limit,
-						R.string.server_rate_limited_question,
-						R.drawable.error_limit
-					) {
-						runFeedsActivity()
-					}
-					return@launch
+			if (response.rateLimited && token == "") {
+				showDialog(
+					R.string.rate_limit,
+					R.string.server_rate_limited_question,
+					R.drawable.error_limit
+				) {
+					runFeedsActivity()
 				}
-				if (response.private && token == "") {
-					showDialog(R.string.error, R.string.server_private_question, R.drawable.error_sec, null)
-					return@launch
-				}
-				runFeedsActivity()
-			} else {
-				// todo error handling
-				// todo [api-freeze] check api version
+				return@launch
 			}
+			runFeedsActivity()
 		}
 	}
 
