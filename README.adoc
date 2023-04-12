@@ -1,6 +1,6 @@
 = Bimba
 apiote <me@apiote.xyz>
-v3.0 2023-mm-dd
+v3.0 2023-04-11
 :toc:
 
 Bimba is a FLOSS public transport passenger companion; a timetable in your pocket.
