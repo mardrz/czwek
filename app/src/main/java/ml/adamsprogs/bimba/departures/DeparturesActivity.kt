@@ -23,6 +23,8 @@ import ml.adamsprogs.bimba.api.*
 import ml.adamsprogs.bimba.databinding.ActivityDeparturesBinding
 import java.io.InputStream
 
+// todo show stop on map
+
 class DeparturesActivity : AppCompatActivity() {
 	private var _binding: ActivityDeparturesBinding? = null
 	private val binding get() = _binding!!
@@ -52,8 +54,16 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 		binding.departuresRecycler.adapter = adapter
 		WindowCompat.setDecorFitsSystemWindows(window, false)
+	}
 
+	override fun onResume() {
+		super.onResume()
 		getDepartures()
+	}
+
+	override fun onPause() {
+		super.onPause()
+		handler.removeCallbacks(runnable)
 	}
 
 	private fun getName(): String {

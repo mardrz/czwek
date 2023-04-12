@@ -42,10 +42,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 		fun bindStop(stop: Stop, holder: BimbaViewHolder?) {
 			holder?.icon?.setImageResource(R.drawable.stop)
 			holder?.title?.text = "${stop.name} [${stop.code}]"
-			holder?.description?.text =
-				stop.changeOptions.groupBy { it.line }
-					.map { Pair(it.key, it.value.joinToString { co -> co.headsign }) }
-					.joinToString { "${it.first} » ${it.second}" }
+			holder?.description?.text = stop.changeOptions()
 		}
 
 		@SuppressLint("SetTextI18n")

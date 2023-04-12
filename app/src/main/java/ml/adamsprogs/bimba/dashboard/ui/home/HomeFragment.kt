@@ -78,7 +78,7 @@ class HomeFragment : Fragment() {
 
 		binding.floatingActionButton.setOnClickListener {
 			binding.searchBar.clearSuggestions()
-			(context as MainActivity).onGpsClicked(it)
+			(context as MainActivity).onGpsClicked(it, this)
 		}
 		/* todo(ux,low) on searchbar focus && if != '' -> populate suggestions
 		binding.searchBar.searchEditText.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->

@@ -2,13 +2,18 @@ package ml.adamsprogs.bimba.api
 
 import android.content.Context
 import android.graphics.*
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.LayerDrawable
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.ColorUtils.HSLToColor
 import androidx.core.graphics.drawable.toBitmap
 import ml.adamsprogs.bimba.R
 import ml.adamsprogs.bimba.dpToPixel
 import ml.adamsprogs.bimba.dpToPixelI
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
+import java.util.zip.Adler32
 import kotlin.math.abs
 import kotlin.math.pow
 
@@ -137,9 +142,11 @@ data class Vehicle(
 	val Position: String,
 	val Capabilities: UShort,
 	val Speed: Float,
+	val Line: LineStub,
+	val Headsign: String,
 	val CongestionLevel: UByte,
 	val OccupancyStatus: UByte
-) {
+) : Locatable {
 	enum class Capability(val bit: UShort) {
 		RAMP(0b0001u),
 		LOW_FLOOR(0b0010u),
@@ -152,6 +159,14 @@ data class Vehicle(
 		USB_CHARGING(0b1000_0000u)
 	}
 
+	override fun id(): String = ID
+
+	override fun icon(context: Context): Drawable {
+		return BitmapDrawable(context.resources, Line.icon(context, 1f))
+	}
+
+	override fun location(): String = Position
+
 	companion object {
 		fun unmarshal(stream: InputStream): Vehicle {
 			val reader = Reader(stream)
@@ -160,6 +175,8 @@ data class Vehicle(
 				reader.readString(),
 				reader.readU16(),
 				reader.readFloat32(),
+				LineStub.unmarshal(stream),
+				reader.readString(),
 				reader.readU8(),
 				reader.readU8()
 			)
@@ -186,8 +203,8 @@ data class LineStub(
 		}
 	}
 
-	fun icon(context: Context): Bitmap {
-		return super.icon(context, type, colour)
+	fun icon(context: Context, scale: Float = 1f): Bitmap {
+		return super.icon(context, type, colour, scale)
 	}
 }
 
@@ -218,6 +235,11 @@ data class Departure(
 }
 
 interface Item
+interface Locatable {
+	fun icon(context: Context): Drawable
+	fun location(): String
+	fun id(): String
+}
 
 data class Stop(
 	val code: String,
@@ -225,12 +247,43 @@ data class Stop(
 	val position: String,
 	val changeOptions: List<ChangeOption>,
 	val name: String
-) : Item {
+) : Item, Locatable {
+	override fun icon(context: Context): Drawable {
+		val saturationArray = arrayOf(0.5f, 0.65f, 0.8f)
+		val sal = saturationArray.size
+		val lightnessArray = arrayOf(.5f)
+		val lal = lightnessArray.size
+		val md = Adler32().let {
+			it.update(name.toByteArray())
+			it.value
+		}
+		val h = md % 359f
+		val s = saturationArray[(md / 360 % sal).toInt()]
+		val l = lightnessArray[(md / 360 / sal % lal).toInt()]
+		val fg = AppCompatResources.getDrawable(context, R.drawable.stop)
+		val bg =
+			AppCompatResources.getDrawable(context, R.drawable.stop_bg)!!.mutate()
+				.apply {
+					setTint(HSLToColor(arrayOf(h, s, l).toFloatArray()))
+				}
+		return LayerDrawable(arrayOf(bg, fg))
+	}
+
+	override fun id(): String = code
+
+	override fun location(): String = position
+
 	override fun toString(): String {
 		var result = "$name ($code) [$zone] $position\n"
 		for (chOpt in changeOptions)
 			result += "${chOpt.line} → ${chOpt.headsign}\n"
 		return result
+	}
+
+	fun changeOptions(): String {
+		return changeOptions.groupBy { it.line }
+			.map { Pair(it.key, it.value.joinToString { co -> co.headsign }) }
+			.joinToString { "${it.first} » ${it.second}" }
 	}
 
 	companion object {
@@ -283,25 +336,25 @@ interface LineAbstract {
 		}
 	}
 
-	fun icon(context: Context, type: LineType, colour: Colour): Bitmap {
+	fun icon(context: Context, type: LineType, colour: Colour, scale: Float): Bitmap {
 		val drawingBitmap = Bitmap.createBitmap(
-			dpToPixelI(24f),
-			dpToPixelI(24f),
+			dpToPixelI(24f/scale),
+			dpToPixelI(24f/scale),
 			Bitmap.Config.ARGB_8888
 		)
 		val canvas = Canvas(drawingBitmap)
 
 		canvas.drawPath(
 			getSquirclePath(
-				dpToPixel(.8f),
-				dpToPixel(.8f),
-				dpToPixelI(11.2f)
+				dpToPixel(.8f/scale),
+				dpToPixel(.8f/scale),
+				dpToPixelI(11.2f/scale)
 			), Paint().apply { color = textColour(colour) })
 		canvas.drawPath(
 			getSquirclePath(
-				dpToPixel(1.6f),
-				dpToPixel(1.6f),
-				dpToPixelI(10.4f)
+				dpToPixel(1.6f/scale),
+				dpToPixel(1.6f/scale),
+				dpToPixelI(10.4f/scale)
 			), Paint().apply { color = colour.toInt() })
 
 		val iconID = when (type) {
@@ -313,11 +366,11 @@ interface LineAbstract {
 			AppCompatResources.getDrawable(context, iconID)?.mutate()  // todo(code) move context out
 				?.apply {
 					setTint(textColour(colour))
-				}?.toBitmap(dpToPixelI(19.2f), dpToPixelI(19.2f), Bitmap.Config.ARGB_8888)
+				}?.toBitmap(dpToPixelI(19.2f/scale), dpToPixelI(19.2f/scale), Bitmap.Config.ARGB_8888)
 		canvas.drawBitmap(
 			icon!!,
-			dpToPixel(2.4f),
-			dpToPixel(2.4f),
+			dpToPixel(2.4f/scale),
+			dpToPixel(2.4f/scale),
 			Paint()
 		)
 		return drawingBitmap
@@ -360,8 +413,8 @@ data class Line(
 		return "$name ($type) [${textColour()}/$colour]\n→ [${headsignsThere.joinToString()}]\n→ [${headsignsBack.joinToString()}]\n"
 	}
 
-	fun icon(context: Context): Bitmap {
-		return super.icon(context, type, colour)
+	fun icon(context: Context, scale: Float = 1f): Bitmap {
+		return super.icon(context, type, colour, scale)
 	}
 
 	fun textColour(): Int {

@@ -133,7 +133,51 @@ data class FeedsSuccess(
 	}
 }
 
-data class ErrorResponse(val field: String, val message: String) : ItemsResponse, DeparturesResponse, FeedsResponse {
+interface LocatablesResponse {
+	companion object {
+		fun unmarshal(stream: InputStream): LocatablesResponse {
+			val reader = Reader(stream)
+			return when (reader.readUInt()) {
+				0UL -> {
+					ErrorResponse.unmarshal(stream)
+				}
+				1UL -> {
+					LocatablesSuccess.unmarshal(stream)
+				}
+				else -> {
+					TODO("throw unknown tag")
+				}
+			}
+		}
+	}
+}
+
+data class LocatablesSuccess(val locatables: List<Locatable>) : LocatablesResponse {
+	companion object {
+		fun unmarshal(stream: InputStream): LocatablesSuccess {
+			val locatables = mutableListOf<Locatable>()
+			val reader = Reader(stream)
+			val itemsNum = reader.readUInt()
+			for (i in 0UL until itemsNum) {
+				when (reader.readUInt()) {
+					0UL -> {
+						locatables.add(Stop.unmarshal(stream))
+					}
+					1UL -> {
+						locatables.add(Vehicle.unmarshal(stream))
+					}
+					else -> {
+						TODO("throw unknown tag")
+					}
+				}
+			}
+			return LocatablesSuccess(locatables)
+		}
+	}
+}
+
+data class ErrorResponse(val field: String, val message: String) : ItemsResponse,
+	DeparturesResponse, FeedsResponse, LocatablesResponse {
 	companion object {
 		fun unmarshal(stream: InputStream): ErrorResponse {
 			val reader = Reader(stream)

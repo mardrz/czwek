@@ -55,6 +55,10 @@ suspend fun locateItems(cm: ConnectivityManager, server: Server, plusCode: Strin
 	return request(server, "items", mapOf("near" to plusCode), cm)
 }
 
+suspend fun getLocatablesIn(cm: ConnectivityManager, server: Server, bl: String, tr: String): Result {
+	return request(server, "locatables", mapOf("lb" to bl, "rt" to tr), cm)
+}
+
 suspend fun getDepartures(
 	cm: ConnectivityManager,
 	server: Server,

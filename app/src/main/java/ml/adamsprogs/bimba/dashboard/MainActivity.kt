@@ -34,6 +34,8 @@ class MainActivity : AppCompatActivity() {
 	private lateinit var binding: ActivityMainBinding
 	private lateinit var locationPermissionRequest: ActivityResultLauncher<Array<String>>
 
+	private lateinit var permissionAsker: Fragment
+
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		binding = ActivityMainBinding.inflate(layoutInflater)
@@ -63,7 +65,14 @@ class MainActivity : AppCompatActivity() {
 			when {
 				permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false ||
 								permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false -> {
-					showResults(ResultsActivity.Mode.MODE_LOCATION)
+					when (permissionAsker) {
+						is HomeFragment -> {
+							showResults(ResultsActivity.Mode.MODE_LOCATION)
+						}
+						is MapFragment -> {
+							(permissionAsker as MapFragment).showLocation()
+						}
+					}
 				}
 				else -> {
 					// todo(ux,ui) dialog
@@ -93,19 +102,23 @@ class MainActivity : AppCompatActivity() {
 		}
 	}
 
-	fun onGpsClicked(fab: View) {
+	fun onGpsClicked(fab: View, fragment: Fragment) {
 		when (PackageManager.PERMISSION_GRANTED) {
 			ContextCompat.checkSelfPermission(
 				this,
 				Manifest.permission.ACCESS_COARSE_LOCATION
 			) -> {
-				/* todo(ux,low) animation
-					https://developer.android.com/guide/fragments/animate
-					https://github.com/raheemadamboev/fab-explosion-animation-app
-				*/
-				showResults(ResultsActivity.Mode.MODE_LOCATION)
+				when (fragment) {
+					is HomeFragment -> {
+						showResults(ResultsActivity.Mode.MODE_LOCATION)
+					}
+					is MapFragment -> {
+						fragment.showLocation()
+					}
+				}
 			}
 			else -> {
+				permissionAsker = fragment
 				locationPermissionRequest.launch(
 					arrayOf(
 						Manifest.permission.ACCESS_FINE_LOCATION,
