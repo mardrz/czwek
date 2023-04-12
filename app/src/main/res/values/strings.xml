@@ -79,4 +79,7 @@
 	<string name="server_rate_limited_question">This server is rate-limited and no token was given. Do you want to continue?</string>
 	<string name="server_private_question">This server is private and no token was given</string>
 	<string name="last_update">Last update: %s</string>
+	<string name="title_feeds">Feeds</string>
+	<string name="title_servers">Servers</string>
+	<string name="title_cities">Cities</string>
 </resources>

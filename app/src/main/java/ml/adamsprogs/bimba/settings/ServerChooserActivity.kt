@@ -50,13 +50,20 @@ class ServerChooserActivity : AppCompatActivity() {
 		_binding = ActivityServerChooserBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
-		preferences.edit(true){
+		preferences.edit(true) {
 			putBoolean("inFeedsTransaction", true)
 		}
 
 		binding.button.isEnabled = false
 		binding.serverField.editText!!.addTextChangedListener { editable ->
 			binding.button.isEnabled = !editable.isNullOrBlank()
+		}
+
+		if (!preferences.getBoolean("firstRun", true)) {
+			Server.get(this).let { server ->
+				binding.serverField.editText!!.setText(server.host)
+				binding.tokenField.editText!!.setText(server.token)
+			}
 		}
 
 		binding.button.setOnClickListener {
@@ -107,7 +114,11 @@ class ServerChooserActivity : AppCompatActivity() {
 			if (response is FeedsSuccess) {
 				val token = preferences.getString("token", "")
 				if (response.rateLimited && token == "") {
-					showDialog(R.string.rate_limit, R.string.server_rate_limited_question, R.drawable.error_limit) {
+					showDialog(
+						R.string.rate_limit,
+						R.string.server_rate_limited_question,
+						R.drawable.error_limit
+					) {
 						runFeedsActivity()
 					}
 					return@launch

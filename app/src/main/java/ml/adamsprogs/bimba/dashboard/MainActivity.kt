@@ -29,6 +29,8 @@ import ml.adamsprogs.bimba.dashboard.ui.home.HomeFragment
 import ml.adamsprogs.bimba.dashboard.ui.map.MapFragment
 import ml.adamsprogs.bimba.dashboard.ui.voyage.VoyageFragment
 import ml.adamsprogs.bimba.departures.DeparturesActivity
+import ml.adamsprogs.bimba.settings.ServerChooserActivity
+import ml.adamsprogs.bimba.settings.feeds.FeedChooserActivity
 
 
 class MainActivity : AppCompatActivity() {
@@ -56,6 +58,18 @@ class MainActivity : AppCompatActivity() {
 				}
 			}, true
 		)
+
+		binding.navigationDrawer.setNavigationItemSelectedListener {
+			when (it.itemId) {
+				R.id.drawer_servers -> {
+					startActivity(Intent(this, ServerChooserActivity::class.java))
+				}
+				R.id.drawer_cities -> {
+					startActivity(Intent(this, FeedChooserActivity::class.java))
+				}
+			}
+			false
+		}
 
 		WindowCompat.setDecorFitsSystemWindows(window, false)
 		val navView: BottomNavigationView = binding.bottomNavigation
