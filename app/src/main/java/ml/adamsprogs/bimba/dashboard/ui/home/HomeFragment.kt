@@ -73,7 +73,13 @@ class HomeFragment : Fragment() {
 			binding.searchBar.clearSuggestions()
 			(context as MainActivity).onGpsClicked(it)
 		}
-		// todo on searchbar focus && if != '' -> populate suggestions
+		/* todo(ux,low) on searchbar focus && if != '' -> populate suggestions
+		binding.searchBar.searchEditText.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
+			Log.v("Focus", "$hasFocus")
+			if(binding.searchBar.text != "" && hasFocus) {
+				binding.searchBar.lastSuggestions = lastSuggestions
+			}
+		}*/
 
 		return root
 	}

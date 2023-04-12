@@ -27,6 +27,7 @@
 		app:layout_constraintStart_toEndOf="@+id/line_icon"
 		app:layout_constraintTop_toTopOf="parent" />
 
+	<!-- todo(ux) bigger -->
 	<TextView
 		android:id="@+id/departure_headsign"
 		android:layout_width="wrap_content"

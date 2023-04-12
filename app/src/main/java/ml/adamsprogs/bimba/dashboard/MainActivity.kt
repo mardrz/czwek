@@ -66,12 +66,17 @@ class MainActivity : AppCompatActivity() {
 					showResults(ResultsActivity.Mode.MODE_LOCATION)
 				}
 				else -> {
+					// todo(ux,ui) dialog
 					Toast.makeText(this, "No location access given", Toast.LENGTH_SHORT).show()
 				}
 			}
 		}
 	}
 
+	@Suppress(
+		"OVERRIDE_DEPRECATION",
+		"DEPRECATION"
+	)  // fix_later https://developer.android.com/reference/androidx/activity/OnBackPressedDispatcher
 	override fun onBackPressed() {
 		if (binding.container.isDrawerOpen(binding.navigationDrawer)) {
 			binding.container.closeDrawer(binding.navigationDrawer)
@@ -94,7 +99,7 @@ class MainActivity : AppCompatActivity() {
 				this,
 				Manifest.permission.ACCESS_COARSE_LOCATION
 			) -> {
-				/* todo animation
+				/* todo(ux,low) animation
 					https://developer.android.com/guide/fragments/animate
 					https://github.com/raheemadamboev/fab-explosion-animation-app
 				*/

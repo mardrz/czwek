@@ -42,7 +42,7 @@
 	<style name="Theme.Bimba.SearchBar" parent="MaterialSearchBarLight">
 		<item name="mt_searchBarColor">@color/md_theme_dark_surfaceVariant</item>
 		<item name="mt_textColor">@color/md_theme_dark_onSurfaceVariant</item>
-		<item name="mt_placeholderColor">@color/md_theme_dark_onSurfaceVariant</item> <!-- todo grey out -->
+		<item name="mt_placeholderColor">@color/md_theme_dark_onSurfaceVariant</item> <!-- todo(ui) grey out -->
 		<item name="mt_backIconTint">@color/md_theme_dark_onSurfaceVariant</item>
 		<item name="mt_navIconTint">@color/md_theme_dark_onSurfaceVariant</item>
 		<item name="mt_searchIconTint">@color/md_theme_dark_onSurfaceVariant</item>
@@ -56,7 +56,7 @@
 	</style>
 
 	<style name="Theme.Bimba.SearchResult.Description" parent="Theme.Bimba">
-		<item name="android:textColor">@color/md_theme_dark_onSurfaceVariant</item> <!-- todo grey out -->
+		<item name="android:textColor">@color/md_theme_dark_onSurfaceVariant</item> <!-- todo(ui) grey out -->
 		<item name="android:textSize">9sp</item>
 	</style>
 </resources>

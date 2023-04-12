@@ -11,7 +11,7 @@ import java.net.URLEncoder
 data class Server(val host: String, val token: String, val feeds: String)
 
 @Suppress("BlockingMethodInNonBlockingContext")
-suspend fun getFeeds(server: Server): InputStream? {  // todo if 401 then needs token
+suspend fun getFeeds(server: Server): InputStream? {  // todo(error-handling) if 401 then needs token
 	return rawRequest(URL("${hostWithScheme(server.host)}/api/"), server)
 }
 

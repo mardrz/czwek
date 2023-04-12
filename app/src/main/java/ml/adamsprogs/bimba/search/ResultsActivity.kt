@@ -62,6 +62,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 		WindowCompat.setDecorFitsSystemWindows(window, false)
 
+		@Suppress("DEPRECATION")  // fix_later getSerializable in API>=33
 		when (intent.extras?.get("mode")) {
 			Mode.MODE_LOCATION -> {
 				supportActionBar?.title = "Stops nearby"
@@ -114,7 +115,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		MainScope().launch {
 			val itemsStream = queryItems(server, query)
 			if (itemsStream == null) {
-				// todo show empty state
+				// todo(error-handling) show empty state
 			} else {
 				updateItems(unmarshallItemResponse(itemsStream))
 			}
@@ -127,7 +128,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		MainScope().launch {
 			val itemsStream = locateItems(server, plusCode)
 			if (itemsStream == null) {
-				// todo show empty state
+				// todo(error-handling) show empty state
 			} else {
 				updateItems(unmarshallItemResponse(itemsStream))
 			}
