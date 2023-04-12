@@ -10,7 +10,6 @@
 		android:id="@+id/line_icon"
 		android:layout_width="24dp"
 		android:layout_height="24dp"
-
 		android:layout_marginStart="8dp"
 		app:layout_constraintBottom_toTopOf="@+id/departure_headsign"
 		app:layout_constraintStart_toStartOf="parent"

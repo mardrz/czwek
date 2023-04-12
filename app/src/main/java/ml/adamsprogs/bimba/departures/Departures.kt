@@ -1,5 +1,6 @@
 package ml.adamsprogs.bimba.departures
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import android.view.LayoutInflater
@@ -21,6 +22,7 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 
 
 	companion object {
+		@SuppressLint("SetTextI18n")
 		fun bind(
 			departure: Departure,
 			holder: BimbaDepartureViewHolder?,
@@ -31,7 +33,8 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 				onClickListener(departure)
 			}
 			holder?.lineIcon?.setImageBitmap(departure.line.icon(context!!))
-			holder?.headsign?.text = "${departure.line.name} » ${departure.headsign}"
+			holder?.headsign?.text =
+				"${departure.line.name} » ${departure.headsign}"  // check if >> is a11y
 			val now = Calendar.getInstance()
 			val departureTime = Calendar.getInstance().apply {
 				set(Calendar.HOUR_OF_DAY, departure.time.Hour.toInt())
@@ -41,14 +44,11 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 				roll(Calendar.DAY_OF_MONTH, departure.time.DayOffset.toInt())
 			}
 			var duration = departureTime.timeInMillis - now.timeInMillis
-			val days = duration / (24 * 60 * 60 * 1000)
-			duration %= (24 * 60 * 60 * 1000)
 			val hours = duration / (60 * 60 * 1000)
 			duration %= (60 * 60 * 1000)
 			val minutes = duration / (60 * 1000)
 			duration %= (60 * 1000)
-			val seconds = duration / 1000
-			holder?.departureTime?.text = when (departure.status.toInt()) {
+			holder?.departureTime?.text = when (departure.status.toInt()) { // todo(i18n) plurals
 				0 -> {
 					"in " +
 									if (hours > 0) {

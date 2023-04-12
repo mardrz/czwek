@@ -1,6 +1,7 @@
 package ml.adamsprogs.bimba.departures
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
@@ -18,8 +19,9 @@ import java.io.InputStream
 
 class DeparturesActivity : AppCompatActivity() {
 	private var _binding: ActivityDeparturesBinding? = null
-
 	private val binding get() = _binding!!
+
+	private lateinit var preferences: SharedPreferences
 
 	private lateinit var adapter: BimbaDeparturesAdapter
 
@@ -39,8 +41,7 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.departuresRecycler.adapter = adapter
 		WindowCompat.setDecorFitsSystemWindows(window, false)
 
-		val shp = getSharedPreferences("shp", MODE_PRIVATE)
-		val host = shp.getString("host", "bimba.apiote.xyz")!!
+		preferences = getSharedPreferences("shp", MODE_PRIVATE)
 
 		// todo check every 30s
 
@@ -48,8 +49,8 @@ class DeparturesActivity : AppCompatActivity() {
 			intent?.extras?.getString("code")?.let {
 				val departuresStream = getDepartures(
 					Server(
-						host, shp.getString("token", "")!!,
-						shp.getString("${host}_feeds", "")!!
+						host, preferences.getString("token", "")!!,
+						preferences.getString("${host}_feeds", "")!!
 					), it, null
 				)
 				if (departuresStream == null) {

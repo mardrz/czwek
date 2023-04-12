@@ -27,19 +27,17 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 	}
 
 	private var _binding: ActivityResultsBinding? = null
-
 	private val binding get() = _binding!!
 
 	private lateinit var adapter: BimbaResultsAdapter
-
-	private lateinit var shp: SharedPreferences
+	private lateinit var preferences: SharedPreferences
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		_binding = ActivityResultsBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
-		shp = getSharedPreferences("shp", MODE_PRIVATE)
+		preferences = getSharedPreferences("shp", MODE_PRIVATE)
 
 		binding.resultsRecycler.layoutManager = LinearLayoutManager(this)
 		adapter = BimbaResultsAdapter(layoutInflater, this, listOf()) {
@@ -48,12 +46,11 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 					val intent = Intent(this, DeparturesActivity::class.java).apply {
 						putExtra("code", it.code)
 						putExtra("name", it.name)
-						// todo line, date, etc
 					}
 					startActivity(intent)
 				}
 				is Line -> {
-					TODO("start line graph actvity")
+					TODO("start line graph activity")
 				}
 			}
 		}
@@ -71,11 +68,11 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 			Mode.MODE_SEARCH -> {
 				val query = intent.extras?.getString("query")!!
 				supportActionBar?.title = "Results for ‘$query’"
-				val host = shp.getString("host", "bimba.apiote.xyz")!!
+				val host = preferences.getString("host", "bimba.apiote.xyz")!!
 				getItemsByQuery(
 					Server(
-						host, shp.getString("token", "")!!,
-						shp.getString("${host}_feeds", "")!!
+						host, preferences.getString("token", "")!!,
+						preferences.getString("${host}_feeds", "")!!
 					), query
 				)
 			}
@@ -96,11 +93,11 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		val code = OpenLocationCode.encode(location.latitude, location.longitude)
 		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 		locationManager.removeUpdates(this)
-		val host = shp.getString("host", "bimba.apiote.xyz")!!
+		val host = preferences.getString("host", "bimba.apiote.xyz")!!
 		getItemsByLocation(
 			Server(
-				host, shp.getString("token", "")!!,
-				shp.getString("${host}_feeds", "")!!
+				host, preferences.getString("token", "")!!,
+				preferences.getString("${host}_feeds", "")!!
 			), code
 		)
 	}

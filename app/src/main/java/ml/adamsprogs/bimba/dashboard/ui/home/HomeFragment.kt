@@ -15,9 +15,7 @@ import ml.adamsprogs.bimba.api.Item
 import ml.adamsprogs.bimba.databinding.FragmentHomeBinding
 
 class HomeFragment : Fragment() {
-
 	private var _binding: FragmentHomeBinding? = null
-
 	private val binding get() = _binding!!
 
 	private var lastSuggestions = listOf<Item>()
@@ -27,15 +25,10 @@ class HomeFragment : Fragment() {
 		container: ViewGroup?,
 		savedInstanceState: Bundle?
 	): View {
+		_binding = FragmentHomeBinding.inflate(inflater, container, false)
+
 		val homeViewModel =
 			ViewModelProvider(this)[HomeViewModel::class.java]
-
-		_binding = FragmentHomeBinding.inflate(inflater, container, false)
-		val root: View = binding.root
-
-		val shp = requireContext().getSharedPreferences("shp", AppCompatActivity.MODE_PRIVATE)
-
-		binding.searchBar.lastSuggestions = listOf<Item>()
 		homeViewModel.items.observe(viewLifecycleOwner) {
 			binding.searchBar.updateLastSuggestions(it)
 		}
@@ -81,7 +74,7 @@ class HomeFragment : Fragment() {
 			}
 		}*/
 
-		return root
+		return binding.root
 	}
 
 	override fun onDestroyView() {

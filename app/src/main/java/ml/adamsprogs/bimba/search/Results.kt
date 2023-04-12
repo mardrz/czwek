@@ -1,20 +1,18 @@
 package ml.adamsprogs.bimba.search
 
+import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.PorterDuff
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.recyclerview.widget.RecyclerView
 import com.mancj.materialsearchbar.adapter.SuggestionsAdapter
 import ml.adamsprogs.bimba.R
 import ml.adamsprogs.bimba.api.Item
 import ml.adamsprogs.bimba.api.Line
-import ml.adamsprogs.bimba.api.LineType
 import ml.adamsprogs.bimba.api.Stop
 
 class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -31,38 +29,40 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			onClickListener: (Item) -> Unit
 		) {
 			when (item) {
-				is Stop -> {
-					holder?.icon?.setImageResource(R.drawable.ic_stop_black_24dp) // todo stop icon // todo dark theme colour
-					holder?.title?.text = "${item.name} [${item.code}]"
-					holder?.description?.text =
-						item.changeOptions.groupBy { it.line }.map{ Pair(it.key, it.value.joinToString { co-> co.headsign })}.joinToString { "${it.first} » ${it.second}" }
-				}
-				is Line -> {
-					val icon = item.icon(context!!)
-					holder?.icon?.apply {
-						setImageBitmap(icon)
-						colorFilter = null
-						Log.v("Colour", "${item.name}: ${item.colour}, ${item.colour.toInt().toString(16)}")
-						Log.v("Colour", "${item.name}: ${item.textColour()}, ${item.textColour().toString(16)}")
-					}
-					holder?.title?.text = item.name
-					holder?.description?.text =
-						"${item.headsignsThere.joinToString { it }} «» ${item.headsignsBack.joinToString { it }}"
-				}
-				else -> TODO("Shouldn't happen")
+				is Stop -> bindStop(item, holder)
+				is Line -> bindLine(item, holder, context)
+				else -> throw NotImplementedError("Shouldn't happen")
 			}
 			holder?.root?.setOnClickListener {
 				onClickListener(item)
 			}
-			/*holder!!.root.setOnClickListener {
-				onSuggestionClickListener.onSuggestionClickListener(suggestion)
+		}
+
+		@SuppressLint("SetTextI18n")
+		fun bindStop(stop: Stop, holder: BimbaViewHolder?) {
+			holder?.icon?.setImageResource(R.drawable.ic_stop_black_24dp) // todo(ui,dark) stop icon // todo dark theme colour
+			holder?.title?.text = "${stop.name} [${stop.code}]"
+			holder?.description?.text =
+				stop.changeOptions.groupBy { it.line }
+					.map { Pair(it.key, it.value.joinToString { co -> co.headsign }) }
+					.joinToString { "${it.first} » ${it.second}" }
+		}
+
+		@SuppressLint("SetTextI18n")
+		fun bindLine(line: Line, holder: BimbaViewHolder?, context: Context?) {
+			val icon = line.icon(context!!)
+			holder?.icon?.apply {
+				setImageBitmap(icon)
+				colorFilter = null
+				Log.v("Colour", "${line.name}: ${line.colour}, ${line.colour.toInt().toString(16)}")
+				Log.v("Colour", "${line.name}: ${line.textColour()}, ${line.textColour().toString(16)}")
 			}
-			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-				holder.text.text = Html.fromHtml(suggestion.getBody(context), Html.FROM_HTML_MODE_LEGACY)
-			} else {
-				@Suppress("DEPRECATION")
-				holder.text.text = Html.fromHtml(suggestion.getBody(context))
-			}
+			holder?.title?.text = line.name
+			holder?.description?.text =
+				"${line.headsignsThere.joinToString { it }} «» ${line.headsignsBack.joinToString { it }}"
+		}
+	}
+}
 
 interface Adapter {
 	fun createViewHolder(

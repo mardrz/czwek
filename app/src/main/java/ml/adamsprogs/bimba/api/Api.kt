@@ -27,7 +27,7 @@ suspend fun locateItems(server: Server, plusCode: String): InputStream? {
 	return request(server, "items", mapOf("near" to plusCode))
 }
 
-suspend fun getDepartures(server: Server, stop: String, line: String?): InputStream? {
+suspend fun getDepartures(server: Server, stop: String, line: String? = null): InputStream? {
 	val params = mutableMapOf("code" to stop)
 	if (line != null) {
 		params["line"] = line

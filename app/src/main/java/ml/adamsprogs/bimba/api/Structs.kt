@@ -297,6 +297,7 @@ interface LineAbstract {
 				dpToPixel(1.6f),
 				dpToPixelI(10.4f)
 			), Paint().apply { color = colour.toInt() })
+
 		val iconID = when (type) {
 			LineType.BUS -> R.drawable.ic_bus_black_24dp
 			LineType.TRAM -> R.drawable.ic_tram_black_24dp

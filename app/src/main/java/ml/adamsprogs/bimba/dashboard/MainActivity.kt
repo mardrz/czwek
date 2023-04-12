@@ -30,13 +30,11 @@ import ml.adamsprogs.bimba.departures.DeparturesActivity
 
 
 class MainActivity : AppCompatActivity() {
-
 	private lateinit var binding: ActivityMainBinding
 	private lateinit var locationPermissionRequest: ActivityResultLauncher<Array<String>>
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
-
 		binding = ActivityMainBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
@@ -122,7 +120,6 @@ class MainActivity : AppCompatActivity() {
 				val intent = Intent(this, DeparturesActivity::class.java).apply {
 					putExtra("code", item.code)
 					putExtra("name", item.name)
-					// todo line, date, etc
 				}
 				startActivity(intent)
 			}

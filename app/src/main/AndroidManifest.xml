@@ -36,8 +36,7 @@
 		<activity
 			android:name=".search.ResultsActivity"
 			android:exported="false"
-			android:label="@string/title_activity_results"
-			android:theme="@style/Theme.Bimba.Style" />
+			android:label="@string/title_activity_results" />
 		<activity
 			android:name=".dashboard.MainActivity"
 			android:exported="false"

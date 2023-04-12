@@ -16,7 +16,6 @@ import ml.adamsprogs.bimba.api.*
 import java.io.InputStream
 
 class HomeViewModel : ViewModel() {
-
 	private val mutableItems = MutableLiveData<List<Item>>()
 	val items: LiveData<List<Item>> = mutableItems
 
@@ -36,7 +35,7 @@ class HomeViewModel : ViewModel() {
 					return@withContext response.items
 				}
 				else -> {
-					 TODO("Error response")
+					TODO("Error response")
 				}
 			}
 		}
