@@ -19,8 +19,8 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.snackbar.Snackbar
-import com.google.openlocationcode.OpenLocationCode
 import ml.adamsprogs.bimba.R
+import ml.adamsprogs.bimba.api.Position
 import ml.adamsprogs.bimba.api.Server
 import ml.adamsprogs.bimba.dashboard.MainActivity
 import ml.adamsprogs.bimba.databinding.FragmentMapBinding
@@ -150,9 +150,7 @@ class MapFragment : Fragment() {
 
 			it.forEach { locatable ->
 				val marker = Marker(binding.map)
-				marker.position = OpenLocationCode.decode(locatable.location()).let { area ->
-					GeoPoint(area.centerLatitude, area.centerLongitude)
-				}
+				marker.position = GeoPoint(locatable.location().latitude, locatable.location().longitude)
 				marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
 				marker.icon = context?.let { ctx -> locatable.icon(ctx) }
 
@@ -191,8 +189,8 @@ class MapFragment : Fragment() {
 		maybeBinding?.let { binding ->
 			val (bl, tr) = binding.map.boundingBox.let {
 				Pair(
-					OpenLocationCode.encode(it.latSouth, it.lonWest),
-					OpenLocationCode.encode(it.latNorth, it.lonEast)
+					Position(it.latSouth, it.lonWest),
+					Position(it.latNorth, it.lonEast)
 				)
 			}
 			context?.let {

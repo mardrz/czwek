@@ -51,12 +51,12 @@ suspend fun queryItems(
 	return request(server, "items", params, cm)
 }
 
-suspend fun locateItems(cm: ConnectivityManager, server: Server, plusCode: String): Result {
-	return request(server, "items", mapOf("near" to plusCode), cm)
+suspend fun locateItems(cm: ConnectivityManager, server: Server, near: Position): Result {
+	return request(server, "items", mapOf("near" to near.toString()), cm)
 }
 
-suspend fun getLocatablesIn(cm: ConnectivityManager, server: Server, bl: String, tr: String): Result {
-	return request(server, "locatables", mapOf("lb" to bl, "rt" to tr), cm)
+suspend fun getLocatablesIn(cm: ConnectivityManager, server: Server, bl: Position, tr: Position): Result {
+	return request(server, "locatables", mapOf("lb" to bl.toString(), "rt" to tr.toString()), cm)
 }
 
 suspend fun getDepartures(

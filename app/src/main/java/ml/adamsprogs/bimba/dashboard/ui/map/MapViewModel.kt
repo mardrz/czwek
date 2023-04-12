@@ -17,7 +17,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.openlocationcode.OpenLocationCode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -31,7 +30,7 @@ class MapViewModel : ViewModel() {
 	private val _items = MutableLiveData<List<Locatable>>()
 	val items: MutableLiveData<List<Locatable>> = _items
 
-	fun getLocatablesIn(cm: ConnectivityManager, server: Server, bl: String, tr: String) {
+	fun getLocatablesIn(cm: ConnectivityManager, server: Server, bl: Position, tr: Position) {
 		viewModelScope.launch {
 			val locatablesResult = ml.adamsprogs.bimba.api.getLocatablesIn(cm, server, bl, tr)
 			val response = if (locatablesResult.stream != null) {
@@ -149,17 +148,15 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 						startActivity(intent)
 					}
 					findViewById<Button>(R.id.navigation_button).setOnClickListener {
-						OpenLocationCode.decode(locatable.position).let { position ->
-							try {
-								startActivity(
-									Intent(
-										Intent.ACTION_VIEW,
-										Uri.parse("geo:${position.centerLatitude},${position.centerLongitude}")
-									)
+						try {
+							startActivity(
+								Intent(
+									Intent.ACTION_VIEW,
+									Uri.parse("geo:${locatable.location().latitude},${locatable.location().longitude}")
 								)
-							} catch (_: ActivityNotFoundException) {
-								Toast.makeText(context, "No maps app installed", Toast.LENGTH_SHORT).show()
-							}
+							)
+						} catch (_: ActivityNotFoundException) {
+							Toast.makeText(context, "No maps app installed", Toast.LENGTH_SHORT).show()
 						}
 					}
 

@@ -16,7 +16,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.openlocationcode.OpenLocationCode
 import kotlinx.coroutines.*
 import kotlinx.coroutines.Runnable
 import ml.adamsprogs.bimba.R
@@ -94,8 +93,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 	override fun onLocationChanged(location: Location) {
 		handler.removeCallbacks(runnable)
-		val code = OpenLocationCode.encode(location.latitude, location.longitude)
-		getItemsByLocation(Server.get(this), code)
+		getItemsByLocation(Server.get(this), Position(location.latitude, location.longitude))
 	}
 
 	override fun onResume() {
@@ -139,10 +137,10 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		}
 	}
 
-	private fun getItemsByLocation(server: Server, plusCode: String) {
+	private fun getItemsByLocation(server: Server, position: Position) {
 		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
-			val itemsResult = locateItems(cm, server, plusCode)
+			val itemsResult = locateItems(cm, server, position)
 			val response = if (itemsResult.stream != null) {
 				unmarshallItemResponse(itemsResult.stream)
 			} else {

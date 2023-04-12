@@ -17,6 +17,22 @@ import java.util.zip.Adler32
 import kotlin.math.abs
 import kotlin.math.pow
 
+data class Position(
+	val latitude: Double,
+	val longitude: Double
+) {
+	override fun toString(): String = "$latitude,$longitude"
+	companion object {
+		fun unmarshal(stream: InputStream): Position {
+			val reader = Reader(stream)
+			return Position(
+				reader.readFloat64(),
+				reader.readFloat64()
+			)
+		}
+	}
+}
+
 data class DateTime(
 	val year: Int,
 	val month: Int,
@@ -139,7 +155,7 @@ data class Colour(val R: UByte, val G: UByte, val B: UByte) {
 
 data class Vehicle(
 	val ID: String,
-	val Position: String,
+	val Position: Position,
 	val Capabilities: UShort,
 	val Speed: Float,
 	val Line: LineStub,
@@ -165,14 +181,14 @@ data class Vehicle(
 		return BitmapDrawable(context.resources, Line.icon(context, 1f))
 	}
 
-	override fun location(): String = Position
+	override fun location(): Position = Position
 
 	companion object {
 		fun unmarshal(stream: InputStream): Vehicle {
 			val reader = Reader(stream)
 			return Vehicle(
 				reader.readString(),
-				reader.readString(),
+				Position.unmarshal(stream),
 				reader.readU16(),
 				reader.readFloat32(),
 				LineStub.unmarshal(stream),
@@ -209,6 +225,7 @@ data class LineStub(
 }
 
 data class Departure(
+	val ID: String,
 	val line: LineStub,
 	val headsign: String,
 	val time: Time,
@@ -221,6 +238,7 @@ data class Departure(
 	companion object {
 		fun unmarshal(stream: InputStream): Departure {
 			val reader = Reader(stream)
+			val id = reader.readString()
 			val line = LineStub.unmarshal(stream)
 			val headsign = reader.readString()
 			val time = Time.unmarshal(stream)
@@ -229,7 +247,7 @@ data class Departure(
 			val stopOrder = reader.readString()
 			val vehicle = Vehicle.unmarshal(stream)
 			val boarding = reader.readU8()
-			return Departure(line, headsign, time, status, isRealtime, stopOrder, vehicle, boarding)
+			return Departure(id, line, headsign, time, status, isRealtime, stopOrder, vehicle, boarding)
 		}
 	}
 }
@@ -237,14 +255,14 @@ data class Departure(
 interface Item
 interface Locatable {
 	fun icon(context: Context): Drawable
-	fun location(): String
+	fun location(): Position
 	fun id(): String
 }
 
 data class Stop(
 	val code: String,
 	val zone: String,
-	val position: String,
+	val position: Position,
 	val changeOptions: List<ChangeOption>,
 	val name: String
 ) : Item, Locatable {
@@ -271,7 +289,7 @@ data class Stop(
 
 	override fun id(): String = code
 
-	override fun location(): String = position
+	override fun location(): Position = position
 
 	override fun toString(): String {
 		var result = "$name ($code) [$zone] $position\n"
@@ -291,7 +309,7 @@ data class Stop(
 			val reader = Reader(stream)
 			val code = reader.readString()
 			val zone = reader.readString()
-			val position = reader.readString()
+			val position = Position.unmarshal(stream)
 			val chOptionsNum = reader.readUInt()
 			val changeOptions = mutableListOf<ChangeOption>()
 			for (i in 0UL until chOptionsNum) {
