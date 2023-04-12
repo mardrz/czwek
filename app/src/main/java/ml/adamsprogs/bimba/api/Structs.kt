@@ -5,6 +5,7 @@ import android.graphics.*
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.LayerDrawable
+import android.text.format.DateFormat
 import android.text.format.DateUtils
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.ColorUtils.HSLToColor
@@ -51,6 +52,10 @@ data class DateTime(
 	val offsetH: Int,
 	val offsetM: Int
 ) {
+	fun toString(context: Context): String {
+		return DateFormat.getDateFormat(context).format(Date(year, month, day))
+	}
+
 	companion object {
 		fun of(s: String): DateTime {
 			val (oH, oM) = if (s[19] == 'Z') {

@@ -19,10 +19,20 @@
 		android:theme="@style/Theme.Bimba.Style"
 		tools:targetApi="31">
 		<activity
-			android:name=".feeds.FeedChooserActivity"
+			android:name=".settings.ServerChooserActivity"
+			android:exported="false">
+			<meta-data
+				android:name="android.app.lib_name"
+				android:value="" />
+		</activity>
+		<activity
+			android:name=".onboarding.OnboardingActivity">
+		</activity>
+		<activity
+			android:name=".settings.feeds.FeedChooserActivity"
 			android:exported="false" />
 		<activity
-			android:name=".FirstRunActivity"
+			android:name=".onboarding.FirstRunActivity"
 			android:exported="true"
 			android:theme="@style/Theme.Bimba.Splash">
 			<intent-filter>

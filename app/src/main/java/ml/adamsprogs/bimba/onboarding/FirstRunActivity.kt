@@ -1,11 +1,10 @@
-package ml.adamsprogs.bimba
+package ml.adamsprogs.bimba.onboarding
 
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import ml.adamsprogs.bimba.dashboard.MainActivity
-import ml.adamsprogs.bimba.feeds.FeedChooserActivity
 
 class FirstRunActivity : AppCompatActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -14,7 +13,7 @@ class FirstRunActivity : AppCompatActivity() {
 
 		val preferences = getSharedPreferences("shp", MODE_PRIVATE)
 		val intent = if (preferences.getBoolean("firstRun", true)) {
-			Intent(this, FeedChooserActivity::class.java)
+			Intent(this, OnboardingActivity::class.java)
 		} else {
 			Intent(this, MainActivity::class.java)
 		}

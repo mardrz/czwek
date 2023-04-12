@@ -1,14 +1,16 @@
-package ml.adamsprogs.bimba.feeds
+package ml.adamsprogs.bimba.settings.feeds
 
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.core.content.edit
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.materialswitch.MaterialSwitch
 import ml.adamsprogs.bimba.R
 import ml.adamsprogs.bimba.api.FeedInfo
@@ -44,7 +46,10 @@ class BimbaFeedInfoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView
 						enabledFeeds.remove(feed.id)
 					}
 					shp.edit(true) {
-						putString("${host}_feeds", enabledFeeds.map { it.key }.filter { it != "" }.joinToString(separator = ","))
+						putString(
+							"${host}_feeds",
+							enabledFeeds.map { it.key }.filter { it != "" }.joinToString(separator = ",")
+						)
 					}
 				}
 			}
@@ -75,5 +80,28 @@ class BimbaFeedInfoAdapter(
 		feeds = items
 		notifyDataSetChanged()
 	}
+}
 
+class FeedBottomSheet(private var feed: FeedInfo) : BottomSheetDialogFragment() {
+	companion object {
+		const val TAG = "DepartureBottomSheet"
+	}
+
+	override fun onCreateView(
+		inflater: LayoutInflater,
+		container: ViewGroup?,
+		savedInstanceState: Bundle?
+	): View {
+		val content = inflater.inflate(R.layout.feed_bottom_sheet, container, false)
+		content.findViewById<TextView>(R.id.title).text = feed.name
+		content.findViewById<TextView>(R.id.description).text = feed.description
+		content.findViewById<TextView>(R.id.attribution).text = feed.attribution
+		content.findViewById<TextView>(R.id.update_time).text =
+			getString(R.string.last_update, if (context != null) {
+				feed.lastUpdate.toString(requireContext())
+			} else {
+				feed.lastUpdate.let { "${it.year}-${it.month}-${it.day}" }
+			})
+		return content
+	}
 }
