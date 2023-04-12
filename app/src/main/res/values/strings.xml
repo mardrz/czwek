@@ -7,4 +7,8 @@
 	<string name="home_fab_description">GPS icon</string>
 	<string name="search_placeholder">Search stops and lines</string>
 	<string name="title_activity_results">Results</string>
+	<string name="cont">Continue</string>
+	<string name="save">Save</string>
+	<string name="server_info_rate_limited">this server is rate limited;\nthe server admin can be contacted at\n%s\n\nit offers the following feeds:</string>
+	<string name="server_info_not_rate_limited">this server is not rate limited;\nthe server admin can be contacted at\n%s\n\nit offers the following feeds:</string>
 </resources>
