@@ -5,6 +5,7 @@ import android.graphics.*
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.LayerDrawable
+import android.text.format.DateUtils
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.ColorUtils.HSLToColor
 import androidx.core.graphics.drawable.toBitmap
@@ -13,6 +14,7 @@ import ml.adamsprogs.bimba.dpToPixel
 import ml.adamsprogs.bimba.dpToPixelI
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
+import java.util.*
 import java.util.zip.Adler32
 import kotlin.math.abs
 import kotlin.math.pow
@@ -188,6 +190,31 @@ data class Vehicle(
 
 	override fun location(): Position = Position
 
+	fun congestion(context: Context): String {
+		return when (CongestionLevel.toUInt()) { // todo enum
+			0u -> context.getString(R.string.congestion_unknown)
+			1u -> context.getString(R.string.congestion_smooth)
+			2u -> context.getString(R.string.congestion_stop_and_go)
+			3u -> context.getString(R.string.congestion_congestion)
+			4u -> context.getString(R.string.congestion_jams)
+			else -> TODO("throw invalid congestion")
+		}
+	}
+
+	fun occupancy(context: Context): String {
+		return when (OccupancyStatus.toUInt()) { // todo enum
+			0u -> context.getString(R.string.occupancy_unknown)
+			1u -> context.getString(R.string.occupancy_empty)
+			2u -> context.getString(R.string.occupancy_many_seats)
+			3u -> context.getString(R.string.occupancy_few_seats)
+			4u -> context.getString(R.string.occupancy_standing_only)
+			5u -> context.getString(R.string.occupancy_crowded)
+			6u -> context.getString(R.string.occupancy_full)
+			7u -> context.getString(R.string.occupancy_wont_let)
+			else -> TODO("throw invalid occupancy")
+		}
+	}
+
 	companion object {
 		fun unmarshal(stream: InputStream): Vehicle {
 			val reader = Reader(stream)
@@ -220,7 +247,7 @@ data class LineStub(
 			val colour = Colour.unmarshal(stream)
 			val type = reader.readUInt()
 			val name = reader.readString()
-			return LineStub(name = name, colour = colour, type = LineType(type.toUInt()))
+			return LineStub(name = name, colour = colour, type = LineType.of(type.toUInt()))
 		}
 	}
 
@@ -240,6 +267,58 @@ data class Departure(
 	val vehicle: Vehicle,
 	val boarding: UByte
 ) {
+
+	fun statusText(context: Context?): String {
+		val now = Calendar.getInstance()
+		val departureTime = Calendar.getInstance().apply {
+			set(Calendar.HOUR_OF_DAY, this@Departure.time.Hour.toInt())
+			set(Calendar.MINUTE, this@Departure.time.Minute.toInt())
+			set(Calendar.SECOND, this@Departure.time.Second.toInt())
+			set(
+				Calendar.ZONE_OFFSET,
+				TimeZone.getTimeZone(this@Departure.time.Zone).getOffset(now.timeInMillis)
+			)
+			roll(Calendar.DAY_OF_MONTH, this@Departure.time.DayOffset.toInt())
+		}
+		return when (status.toInt()) {
+			0 -> DateUtils.getRelativeTimeSpanString(
+				departureTime.timeInMillis,
+				now.timeInMillis,
+				DateUtils.MINUTE_IN_MILLIS,
+				DateUtils.FORMAT_ABBREV_RELATIVE
+			)
+				.toString()
+			1 -> context?.getString(R.string.departure_momentarily) ?: "momentarily"
+			2 -> context?.getString(R.string.departure_now) ?: "now"
+			3 -> context?.getString(R.string.departure_departed) ?: "departed"
+			else -> TODO("throw invalid")
+		}
+	}
+
+	fun timeString(context: Context): String {
+		return if (isRealtime) {
+			context.getString(
+				R.string.at_time_realtime,
+				time.Hour.toInt(),
+				time.Minute.toInt(),
+				time.Second.toInt()
+			)
+		} else {
+			context.getString(R.string.at_time, time.Hour.toInt(), time.Minute.toInt())
+		}
+	}
+
+	fun boardingText(context: Context): String {
+		// todo [3.x] probably should take into account (on|off)-boarding only, on demand
+		return when {
+			(boarding.and(0b1010u) != (0b0).toUByte()) -> context.getString(R.string.on_demand)
+			(boarding.and(0b0101u) == (0b0101).toUByte()) -> context.getString(R.string.no_boarding)
+			(boarding.and(0b0100u) == (0b0100).toUByte()) -> context.getString(R.string.on_boarding)
+			(boarding.and(0b0001u) == (0b0001).toUByte()) -> context.getString(R.string.off_boarding)
+			else -> context.getString(R.string.boarding)
+		}
+	}
+
 	companion object {
 		fun unmarshal(stream: InputStream): Departure {
 			val reader = Reader(stream)
@@ -307,10 +386,25 @@ data class Stop(
 		return result
 	}
 
-	fun changeOptions(): String {
-		return changeOptions.groupBy { it.line }
+	fun changeOptions(context: Context): Pair<String,String> {
+		return Pair(changeOptions.groupBy { it.line }
 			.map { Pair(it.key, it.value.joinToString { co -> co.headsign }) }
-			.joinToString { "${it.first} » ${it.second}" }
+			.joinToString {
+				context.getString(
+					R.string.vehicle_headsign,
+					it.first,
+					it.second
+				)
+			},
+			changeOptions.groupBy { it.line }
+				.map { Pair(it.key, it.value.joinToString { co -> co.headsign }) }
+				.joinToString {
+					context.getString(
+						R.string.vehicle_headsign_content_description,
+						it.first,
+						it.second
+					)
+				})
 	}
 
 	companion object {
@@ -390,7 +484,7 @@ interface LineAbstract {
 			LineType.UNKNOWN -> R.drawable.vehicle_black
 		}
 		val icon =
-			AppCompatResources.getDrawable(context, iconID)?.mutate()  // todo(code) move context out
+			AppCompatResources.getDrawable(context, iconID)?.mutate()
 				?.apply {
 					setTint(textColour(colour))
 				}?.toBitmap(dpToPixelI(19.2f / scale), dpToPixelI(19.2f / scale), Bitmap.Config.ARGB_8888)
@@ -437,15 +531,11 @@ data class Line(
 	val name: String
 ) : Item, LineAbstract {
 	override fun toString(): String {
-		return "$name ($type) [${textColour()}/$colour]\n→ [${headsignsThere.joinToString()}]\n→ [${headsignsBack.joinToString()}]\n"
+		return "$name ($type) [$colour]\n→ [${headsignsThere.joinToString()}]\n→ [${headsignsBack.joinToString()}]\n"
 	}
 
 	fun icon(context: Context, scale: Float = 1f): Bitmap {
 		return super.icon(context, type, colour, scale)
-	}
-
-	fun textColour(): Int {
-		return super.textColour(colour)
 	}
 
 	companion object {
@@ -467,7 +557,7 @@ data class Line(
 			val graphBack = LineGraph.unmarshal(stream)
 			val name = reader.readString()
 			return Line(
-				name = name, colour = colour, type = LineType(type.toUInt()),
+				name = name, colour = colour, type = LineType.of(type.toUInt()),
 				headsignsThere = headsignsThere, headsignsBack = headsignsBack, graphThere = graphThere,
 				graphBack = graphBack
 			)
@@ -476,14 +566,16 @@ data class Line(
 }
 
 enum class LineType {
-	TRAM, BUS, UNKNOWN
-}
+	TRAM, BUS, UNKNOWN;
 
-fun LineType(type: UInt): LineType {
-	return when (type) {
-		0U -> LineType.valueOf("TRAM")
-		3U -> LineType.valueOf("BUS")
-		else -> LineType.valueOf("UNKNOWN")
+	companion object {
+		fun of(type: UInt): LineType {
+			return when (type) {
+				0U -> valueOf("TRAM")
+				3U -> valueOf("BUS")
+				else -> valueOf("UNKNOWN")
+			}
+		}
 	}
 }
 

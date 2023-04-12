@@ -14,7 +14,7 @@
 			android:layout_height="wrap_content">
 
 			<com.google.android.material.appbar.MaterialToolbar
-				android:id="@+id/topAppBar"
+				android:id="@+id/top_app_bar"
 				android:layout_width="match_parent"
 				android:layout_height="?attr/actionBarSize"
 				app:title="" />
@@ -48,7 +48,7 @@
 		</androidx.constraintlayout.widget.ConstraintLayout>
 	</androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-
+	<!-- todo show feeds and go to chooser (settings) -->
 	<com.google.android.material.navigation.NavigationView
 		android:id="@+id/navigation_drawer"
 		android:layout_width="wrap_content"

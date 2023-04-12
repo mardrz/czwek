@@ -1,6 +1,5 @@
 package ml.adamsprogs.bimba.search
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.location.Location
@@ -53,7 +52,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 					startActivity(intent)
 				}
 				is Line -> {
-					TODO("start line graph activity")
+					TODO("[3.1] start line graph activity")
 				}
 			}
 		}
@@ -62,33 +61,36 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 		WindowCompat.setDecorFitsSystemWindows(window, false)
 
-		@Suppress("DEPRECATION")  // fix_later getSerializable in API>=33
+		@Suppress("DEPRECATION")  // fixme later getSerializable in API>=33
 		when (intent.extras?.get("mode")) {
 			Mode.MODE_LOCATION -> {
-				supportActionBar?.title = "Stops nearby"
+				supportActionBar?.title = getString(R.string.stops_nearby)
 				locate()
 			}
 			Mode.MODE_SEARCH -> {
 				val query = intent.extras?.getString("query")!!
-				supportActionBar?.title = "Results for ‘$query’"
+				supportActionBar?.title = getString(R.string.results_for, query)
 				getItemsByQuery(Server.get(this), query)
 			}
 		}
 	}
 
-	@SuppressLint("MissingPermission")
 	private fun locate() {
-		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
-		locationManager.requestLocationUpdates(
-			LocationManager.GPS_PROVIDER, 1000 * 60 * 10, 100f, this
-		)
-		handler.removeCallbacks(runnable)
-		runnable = Runnable {
-			showError(Error(0, R.string.error_gps, R.drawable.error_gps))
+		try {
+			val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+			locationManager.requestLocationUpdates(
+				LocationManager.GPS_PROVIDER, 1000 * 60 * 10, 100f, this
+			)
+			handler.removeCallbacks(runnable)
+			runnable = Runnable {
+				showError(Error(0, R.string.error_gps, R.drawable.error_gps))
+			}
+			handler.postDelayed(runnable, 60 * 1000)
+			locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+				?.let { onLocationChanged(it) }
+		} catch (_: SecurityException) {
+			// this won’t happen because we don’t start this activity without location permission
 		}
-		handler.postDelayed(runnable, 60 * 1000)
-		locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
-			?.let { onLocationChanged(it) }
 	}
 
 	override fun onLocationChanged(location: Location) {
@@ -98,7 +100,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 	override fun onResume() {
 		super.onResume()
-		@Suppress("DEPRECATION")  // fix_later getSerializable in API>=33
+		@Suppress("DEPRECATION")  // fixme later getSerializable in API>=33
 		if (intent.extras?.get("mode") == Mode.MODE_LOCATION) {
 			locate()
 		}

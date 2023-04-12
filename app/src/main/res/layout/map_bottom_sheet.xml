@@ -24,8 +24,13 @@
 		android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toTopOf="parent"
-		tool:text="Aleje Marcinkowskiego [AMAR01]" />
+		app:layout_constraintTop_toTopOf="parent" />
+
+	<androidx.constraintlayout.widget.Group
+		android:id="@+id/stop_group"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		app:constraint_referenced_ids="change_options,departures_button,navigation_button" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/change_options"
@@ -35,8 +40,7 @@
 		android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/title"
-		tool:text="610 » Górczyn, 215 » Rondo Kaponiera, 392 » Słowiańska" />
+		app:layout_constraintTop_toBottomOf="@+id/title" />
 
 	<Button
 		android:id="@+id/departures_button"
@@ -44,7 +48,7 @@
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_margin="4dp"
-		android:text="Show departures"
+		android:text="@string/show_departures"
 		app:icon="@drawable/departure"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
@@ -56,13 +60,18 @@
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_margin="4dp"
-		android:text="Open in maps app"
+		android:text="@string/open_in_maps_app"
 		app:icon="@drawable/open_outside"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/departures_button" />
 
-	<!--suppress AndroidUnknownAttribute -->
+	<androidx.constraintlayout.widget.Group
+		android:id="@+id/vehicle_group"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		app:constraint_referenced_ids="speed_icon,speed_text,congestion_icon,congestion_text,occupancy_icon,occupancy_text,ac,bike,voice,ticket,usb" />
+
 	<ImageView
 		android:id="@+id/speed_icon"
 		android:layout_width="16dp"
@@ -85,7 +94,6 @@
 		app:layout_constraintTop_toBottomOf="@id/title"
 		tool:text="10 Vl" />
 
-	<!--suppress AndroidUnknownAttribute -->
 	<ImageView
 		android:id="@+id/congestion_icon"
 		android:layout_width="16dp"
@@ -110,7 +118,6 @@
 		app:layout_constraintTop_toBottomOf="@id/title"
 		tool:text="smooth traffic" />
 
-	<!--suppress AndroidUnknownAttribute -->
 	<ImageView
 		android:id="@+id/occupancy_icon"
 		android:layout_width="16dp"
@@ -161,7 +168,7 @@
 		android:id="@+id/ac"
 		android:layout_width="24dp"
 		android:layout_height="24dp"
-		android:contentDescription="air condition"
+		android:contentDescription="@string/air_condition_content_description"
 		app:srcCompat="@drawable/ac"
 		tool:ignore="MissingConstraints" />
 
@@ -169,7 +176,7 @@
 		android:id="@+id/bike"
 		android:layout_width="24dp"
 		android:layout_height="24dp"
-		android:contentDescription="bicycles allowed"
+		android:contentDescription="@string/bicycles_allowed_content_description"
 		app:srcCompat="@drawable/bike"
 		tool:ignore="MissingConstraints" />
 
@@ -177,7 +184,7 @@
 		android:id="@+id/voice"
 		android:layout_width="24dp"
 		android:layout_height="24dp"
-		android:contentDescription="voice announcements"
+		android:contentDescription="@string/voice_announcements_content_description"
 		app:srcCompat="@drawable/voice"
 		tool:ignore="MissingConstraints" />
 
@@ -185,7 +192,7 @@
 		android:id="@+id/ticket"
 		android:layout_width="24dp"
 		android:layout_height="24dp"
-		android:contentDescription="tickets sold"
+		android:contentDescription="@string/tickets_sold_content_description"
 		app:srcCompat="@drawable/ticket"
 		tool:ignore="MissingConstraints" />
 
@@ -193,7 +200,7 @@
 		android:id="@+id/usb"
 		android:layout_width="24dp"
 		android:layout_height="24dp"
-		android:contentDescription="USB charging"
+		android:contentDescription="@string/usb_charging_content_description"
 		app:srcCompat="@drawable/usb"
 		tool:ignore="MissingConstraints" />
 

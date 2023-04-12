@@ -37,10 +37,8 @@ import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
-import java.io.File
 
-
-// todo empty state on no network and long time on entry
+// todo empty state on no network
 
 class MapFragment : Fragment() {
 
@@ -53,7 +51,7 @@ class MapFragment : Fragment() {
 	private val handler = Handler(Looper.getMainLooper())
 	private var workRunnable = Runnable {}
 
-	private var snackbar: Snackbar? = null
+	private var snack: Snackbar? = null
 
 	@SuppressLint("ClickableViewAccessibility")
 	override fun onCreateView(
@@ -96,7 +94,7 @@ class MapFragment : Fragment() {
 		}
 
 		binding.floatingActionButton.setOnClickListener {
-			(context as MainActivity).onGpsClicked(it, this)
+			(context as MainActivity).onGpsClicked(this)
 		}
 
 		binding.map.addMapListener(object : MapListener {
@@ -118,7 +116,7 @@ class MapFragment : Fragment() {
 	}
 
 	private fun onMapMove(): Boolean {
-		snackbar?.dismiss()
+		snack?.dismiss()
 		return delayGetLocatables()
 	}
 
@@ -161,8 +159,9 @@ class MapFragment : Fragment() {
 	}
 
 	fun showLocation() {
-		snackbar = Snackbar.make(binding.root, "waiting for position", Snackbar.LENGTH_INDEFINITE)
-		snackbar!!.show()
+		snack =
+			Snackbar.make(binding.root, getString(R.string.waiting_position), Snackbar.LENGTH_INDEFINITE)
+		snack!!.show()
 		binding.floatingActionButton.hide()
 		binding.map.overlays.removeAll {
 			it is MyLocationNewOverlay
@@ -170,7 +169,7 @@ class MapFragment : Fragment() {
 		locationOverlay.enableFollowLocation()
 		binding.map.overlays.add(locationOverlay)
 		locationOverlay.runOnFirstFix {
-			snackbar?.dismiss()
+			snack?.dismiss()
 		}
 	}
 

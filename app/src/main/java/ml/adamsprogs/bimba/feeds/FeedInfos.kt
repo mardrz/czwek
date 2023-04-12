@@ -1,5 +1,6 @@
 package ml.adamsprogs.bimba.feeds
-// git:fixup feeds
+
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
 import android.view.LayoutInflater
@@ -14,7 +15,7 @@ import ml.adamsprogs.bimba.api.FeedInfo
 
 
 class BimbaFeedInfoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-	val root: View = itemView.findViewById(R.id.feedinfo)
+	val root: View = itemView.findViewById(R.id.feed)
 	val switch: MaterialSwitch = itemView.findViewById(R.id.feed_switch)
 	val name: TextView = itemView.findViewById(R.id.feed_name)
 
@@ -69,6 +70,7 @@ class BimbaFeedInfoAdapter(
 
 	override fun getItemCount(): Int = feeds.size
 
+	@SuppressLint("NotifyDataSetChanged") // todo [3.1] DiffUtil
 	fun update(items: List<FeedInfo>) {
 		feeds = items
 		notifyDataSetChanged()

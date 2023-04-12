@@ -24,6 +24,8 @@ import ml.adamsprogs.bimba.dashboard.MainActivity
 import ml.adamsprogs.bimba.databinding.ActivityFeedChooserBinding
 import java.io.InputStream
 
+// todo split into server+token -> dialog if token not given and (rate limited or access denied), [3.1] check .well-known -> feeds choosing
+
 
 class FeedChooserActivity : AppCompatActivity() {
 	private var _binding: ActivityFeedChooserBinding? = null
@@ -69,7 +71,7 @@ class FeedChooserActivity : AppCompatActivity() {
 		binding.resultsRecycler.layoutManager = LinearLayoutManager(this)
 		adapter = BimbaFeedInfoAdapter(layoutInflater, listOf(), this) {
 			Log.v("FeedInfo", "clicked: $it")
-			// todo show bottom sheet
+			// todo show bottom sheet with attribution and info
 		}
 		binding.resultsRecycler.adapter = adapter
 	}
@@ -82,7 +84,7 @@ class FeedChooserActivity : AppCompatActivity() {
 			putString("token", token)
 		}
 
-		binding.circularProgressIndicator.visibility = View.VISIBLE
+		binding.progress.visibility = View.VISIBLE
 		binding.resultsRecycler.visibility = View.GONE
 		binding.feedInfo.visibility = View.GONE
 
@@ -131,14 +133,10 @@ class FeedChooserActivity : AppCompatActivity() {
 	}
 
 	private fun updateItems(response: FeedsSuccess) {
-		Log.v("items", "${response.adminContact} ${response.rateLimited}")
-		response.feeds.forEach {
-			Log.v("items", "$it")
-		}
-		binding.circularProgressIndicator.visibility = View.GONE
+		binding.progress.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.VISIBLE
 		binding.feedInfo.visibility = View.VISIBLE
-		binding.feedInfo.text = // todo(ui) table
+		binding.feedInfo.text = // todo(ui) remove after splitting
 			if (response.rateLimited) {
 				getString(R.string.server_info_rate_limited, response.adminContact)
 			} else {

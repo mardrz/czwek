@@ -36,7 +36,6 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 	val headsign: TextView = itemView.findViewById(R.id.departure_headsign)
 
 	companion object {
-		@SuppressLint("SetTextI18n")
 		fun bind(
 			departure: Departure,
 			holder: BimbaDepartureViewHolder?,
@@ -47,35 +46,13 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 				onClickListener(departure)
 			}
 			holder?.lineIcon?.setImageBitmap(departure.line.icon(context!!))
+			holder?.lineIcon?.contentDescription = departure.line.type.name
 			holder?.lineName?.text = departure.line.name
-			holder?.headsign?.text = "» ${departure.headsign}"  // todo >> is not a11y
-			val now = Calendar.getInstance()
-			val departureTime = Calendar.getInstance().apply {
-				set(Calendar.HOUR_OF_DAY, departure.time.Hour.toInt())
-				set(Calendar.MINUTE, departure.time.Minute.toInt())
-				set(Calendar.SECOND, departure.time.Second.toInt())
-				// todo zone
-				roll(Calendar.DAY_OF_MONTH, departure.time.DayOffset.toInt())
-			}
-			var duration = departureTime.timeInMillis - now.timeInMillis
-			val hours = duration / (60 * 60 * 1000)
-			duration %= (60 * 60 * 1000)
-			val minutes = duration / (60 * 1000)
-			duration %= (60 * 1000)
-			holder?.departureTime?.text = when (departure.status.toInt()) { // todo(i18n) plurals
-				0 -> {
-					"in " +
-									if (hours > 0) {
-										"$hours h "
-									} else {
-										""
-									} + "$minutes min"
-				}
-				1 -> "momentarily"
-				2 -> "now"
-				3 -> "departed"
-				else -> ""
-			}
+			holder?.headsign?.text = context?.getString(R.string.departure_headsign, departure.headsign)
+			holder?.headsign?.contentDescription =
+				context?.getString(R.string.departure_headsign_content_description, departure.headsign)
+
+			holder?.departureTime?.text = departure.statusText(context)
 		}
 	}
 }
@@ -91,21 +68,23 @@ class BimbaDeparturesAdapter(
 	private var departuresPositions: MutableMap<String, Int> = HashMap()
 
 	init {
-		departures = departures.map { // fixme (!!) does szczanieckiej not populate departure.vehicle.(line,headsign)?
-			Departure(
-				it.ID, it.line, it.headsign, it.time, it.status, it.isRealtime,
-				it.stopOrder, Vehicle(
-					it.vehicle.ID,
-					it.vehicle.Position,
-					it.vehicle.Capabilities,
-					it.vehicle.Speed,
-					it.line,
-					it.headsign,
-					it.vehicle.CongestionLevel,
-					it.vehicle.OccupancyStatus
-				),
-				it.boarding)
-		}
+		departures =
+			departures.map { // fixme (!!) does szczanieckiej not populate departure.vehicle.(line,headsign)?
+				Departure(
+					it.ID, it.line, it.headsign, it.time, it.status, it.isRealtime,
+					it.stopOrder, Vehicle(
+						it.vehicle.ID,
+						it.vehicle.Position,
+						it.vehicle.Capabilities,
+						it.vehicle.Speed,
+						it.line,
+						it.headsign,
+						it.vehicle.CongestionLevel,
+						it.vehicle.OccupancyStatus
+					),
+					it.boarding
+				)
+			}
 		departures.forEachIndexed { i, departure ->
 			departuresPositions[departure.ID] = i
 		}
@@ -131,21 +110,13 @@ class BimbaDeparturesAdapter(
 		}
 	}
 
+	@SuppressLint("NotifyDataSetChanged") // todo [3.1] DiffUtil
 	fun update(items: List<Departure>) {
 		val newPositions: MutableMap<String, Int> = HashMap()
 		items.forEachIndexed { i, departure ->
 			newPositions[departure.ID] = i
 		}
-//		// fixme jumps
-//		departures.minus(items.toSet()).forEach {
-//			notifyItemRemoved(departuresPositions[it.ID]!!)
-//		}
-//		items.minus(departures.toSet()).forEach {
-//			notifyItemInserted(newPositions[it.ID]!!)
-//		}
-//		items.intersect(departures.toSet()).forEach {
-//			notifyItemChanged(newPositions[it.ID]!!)
-//		}
+
 		departures = items.map { // fixme (!!)
 			Departure(
 				it.ID, it.line, it.headsign, it.time, it.status, it.isRealtime,
@@ -159,16 +130,17 @@ class BimbaDeparturesAdapter(
 					it.vehicle.CongestionLevel,
 					it.vehicle.OccupancyStatus
 				),
-				it.boarding)
+				it.boarding
+			)
 		}
 		departuresPositions = newPositions
 		notifyDataSetChanged()
 	}
 }
 
-class ModalBottomSheet(private var departure: Departure) : BottomSheetDialogFragment() {
+class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialogFragment() {
 	companion object {
-		const val TAG = "ModalBottomSheet"
+		const val TAG = "DepartureBottomSheet"
 	}
 
 	private var cancelCallback: (() -> Unit)? = null
@@ -188,18 +160,12 @@ class ModalBottomSheet(private var departure: Departure) : BottomSheetDialogFrag
 
 	fun update(departure: Departure) {
 		this.departure = departure
-		this.view?.let { setContent(it) }
+		this.view?.let { context?.let { ctx -> setContent(it, ctx) } }
 	}
 
-	private fun setContent(view: View) {
-		var timeText = "at ${departure.time.Hour.toString().padStart(2, '0')}:${
-			departure.time.Minute.toString().padStart(2, '0')
-		}"
-		if (departure.isRealtime) {
-			timeText += ":${departure.time.Second.toString().padStart(2, '0')}"
-		}
+	private fun setContent(view: View, ctx: Context) {
 		view.apply {
-			findViewById<TextView>(R.id.time).text = timeText
+			findViewById<TextView>(R.id.time).text = departure.timeString(ctx)
 
 			findViewById<ImageView>(R.id.rt_icon).apply {
 				visibility = if (departure.isRealtime) {
@@ -221,47 +187,20 @@ class ModalBottomSheet(private var departure: Departure) : BottomSheetDialogFrag
 			}
 
 			findViewById<TextView>(R.id.line).apply {
-				contentDescription = "${departure.line.name} towards ${departure.headsign}"
-				text = "${departure.line.name} » ${departure.headsign}"
+				contentDescription = getString(
+					R.string.vehicle_headsign_content_description,
+					departure.line.name,
+					departure.headsign
+				)
+				text = getString(R.string.vehicle_headsign, departure.line.name, departure.headsign)
 			}
 
-			findViewById<TextView>(R.id.boarding_text).apply {
-				text = if (departure.boarding.and(0b1010u) != (0b0).toUByte()) {
-					"on demand"
-				} else if (departure.boarding.and(0b0101u) != (0b0).toUByte()) {
-					"no boarding"
-				} else {
-					"can board"
-				}
-			}
-			findViewById<TextView>(R.id.speed_text).apply {
-				// todo units
-				val speed = departure.vehicle.Speed * 1.703
-				text = "%.3f Vl".format(speed)
-			}
-			findViewById<TextView>(R.id.congestion_text).apply {
-				text = when (departure.vehicle.CongestionLevel.toUInt()) {
-					0u -> "unknown"
-					1u -> "smooth traffic"
-					2u -> "stop and go"
-					3u -> "congestion"
-					4u -> "severe jams"
-					else -> TODO("throw invalid congestion")
-				}
-			}
-			findViewById<TextView>(R.id.occupancy_text).apply {
-				text = when (departure.vehicle.OccupancyStatus.toUInt()) {
-					0u -> "unknown"
-					1u -> "empty"
-					2u -> "many seats"
-					3u -> "few seats"
-					4u -> "standing only"
-					5u -> "crowded"
-					6u -> "full"
-					7u -> "won’t accept passengers"  // todo shorten
-					else -> TODO("throw invalid congestion")
-				}
-			}
+			findViewById<TextView>(R.id.boarding_text).text = departure.boardingText(ctx)
+			// todo units -- [3.1] settings or system-based
+			findViewById<TextView>(R.id.speed_text).text =
+				getString(R.string.speed_in_km_per_h, departure.vehicle.Speed * 3.6)
+			findViewById<TextView>(R.id.congestion_text).text = departure.vehicle.congestion(ctx)
+			findViewById<TextView>(R.id.occupancy_text).text = departure.vehicle.occupancy(ctx)
 
 			findViewById<ImageView>(R.id.ac).visibility =
 				if (departure.vehicle.getCapability(Vehicle.Capability.AC)) {
@@ -300,7 +239,7 @@ class ModalBottomSheet(private var departure: Departure) : BottomSheetDialogFrag
 					map.visibility = View.GONE
 					return@let
 				}
-				map.controller.apply {
+				map.controller.apply { // todo glide to centre, not jump
 					setZoom(19.0f.toDouble())
 					setCenter(
 						GeoPoint(
@@ -317,7 +256,7 @@ class ModalBottomSheet(private var departure: Departure) : BottomSheetDialogFrag
 					position =
 						GeoPoint(departure.vehicle.location().latitude, departure.vehicle.location().longitude)
 					setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-					icon = context?.let { ctx -> departure.vehicle.icon(ctx, 2f) } // fixme colour?
+					icon = context?.let { ctx -> departure.vehicle.icon(ctx, 2f) }
 					setOnClickListener {}
 				}
 				map.overlays.add(marker)
@@ -334,25 +273,27 @@ class ModalBottomSheet(private var departure: Departure) : BottomSheetDialogFrag
 	): View {
 		val content = inflater.inflate(R.layout.departure_bottom_sheet, container, false)
 
-		content.apply {
-			findViewById<MapView>(R.id.map).let { map ->
-				map.setTileSource(TileSourceFactory.MAPNIK)
-				if (((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
-									and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
-				) {
-					map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
+		context?.let { ctx ->
+			content.apply {
+				findViewById<MapView>(R.id.map).let { map ->
+					map.setTileSource(TileSourceFactory.MAPNIK)
+					if (((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
+										and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+					) {
+						map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
+					}
+					map.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
+					map.setOnTouchListener { _, _ -> true }
+					map.setMultiTouchControls(true)
+					map.overlays.add(RotationGestureOverlay(map).apply { isEnabled = true })
 				}
-				map.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
-				map.setOnTouchListener { _, _ ->  true}
-				map.setMultiTouchControls(true)
-				map.overlays.add(RotationGestureOverlay(map).apply { isEnabled = true })
+
+				setContent(this, ctx)
+
+				(dialog as BottomSheetDialog).behavior.peekHeight = dpToPixelI(180f)
+
 			}
-
-			setContent(this)
-
-			(dialog as BottomSheetDialog).behavior.peekHeight = dpToPixelI(180f)
-
-			return content
 		}
+		return content
 	}
 }

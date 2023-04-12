@@ -14,9 +14,10 @@
 		app:layout_constraintBottom_toTopOf="@+id/departure_headsign"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="@+id/departure_time"
-		tools:srcCompat="@drawable/bus_black" />
+		tools:srcCompat="@drawable/bus_black"
+		tools:ignore="ContentDescription" />
 
-	<TextView
+	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/departure_time"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
@@ -25,9 +26,9 @@
 		android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintTop_toTopOf="parent"
-		tools:text="1h 56mins" />
+		tools:text="1hr" />
 
-	<TextView
+	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/departure_line"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
@@ -38,7 +39,7 @@
 		app:layout_constraintTop_toTopOf="parent"
 		tools:text="Metropolitan" />
 
-	<TextView
+	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/departure_headsign"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"

@@ -85,7 +85,7 @@ class MainActivity : AppCompatActivity() {
 	@Suppress(
 		"OVERRIDE_DEPRECATION",
 		"DEPRECATION"
-	)  // fix_later https://developer.android.com/reference/androidx/activity/OnBackPressedDispatcher
+	)  // fixme later https://developer.android.com/reference/androidx/activity/OnBackPressedDispatcher
 	override fun onBackPressed() {
 		if (binding.container.isDrawerOpen(binding.navigationDrawer)) {
 			binding.container.closeDrawer(binding.navigationDrawer)
@@ -102,7 +102,7 @@ class MainActivity : AppCompatActivity() {
 		}
 	}
 
-	fun onGpsClicked(fab: View, fragment: Fragment) {
+	fun onGpsClicked(fragment: Fragment) {
 		when (PackageManager.PERMISSION_GRANTED) {
 			ContextCompat.checkSelfPermission(
 				this,
@@ -139,7 +139,7 @@ class MainActivity : AppCompatActivity() {
 				startActivity(intent)
 			}
 			is Line -> {
-				TODO("start line graph actvity")
+				TODO("[3.1] start line graph activity")
 			}
 		}
 	}
@@ -149,7 +149,7 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	private fun showResults(mode: ResultsActivity.Mode, query: String = "") {
-		/* todo(ux,low) animation
+		/* todo [3.1] (ux,low) animation
 			https://developer.android.com/guide/fragments/animate
 			https://github.com/raheemadamboev/fab-explosion-animation-app
 		*/
@@ -161,7 +161,8 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	private fun setNavbarIcons(f: Fragment) {
-		binding.bottomNavigation.menu[2].setIcon(R.drawable.voyage_outline)
+		// todo [voyage-planning]
+		// binding.bottomNavigation.menu[2].setIcon(R.drawable.voyage_outline)
 		binding.bottomNavigation.menu[1].setIcon(R.drawable.home_outline)
 		binding.bottomNavigation.menu[0].setIcon(R.drawable.map_outline)
 		when (f) {

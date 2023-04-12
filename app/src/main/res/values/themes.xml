@@ -67,4 +67,6 @@
 		<item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
 		<item name="postSplashScreenTheme">@style/Theme.Bimba</item>
 	</style>
+
+	<style name="Theme.Bimba.Style" />
 </resources>

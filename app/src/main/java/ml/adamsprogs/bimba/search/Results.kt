@@ -2,7 +2,6 @@ package ml.adamsprogs.bimba.search
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -38,25 +37,37 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			}
 		}
 
-		@SuppressLint("SetTextI18n")
-		fun bindStop(stop: Stop, holder: BimbaViewHolder?, context: Context?) {
-			holder?.icon?.setImageDrawable(stop.icon(context!!))
-			holder?.title?.text = "${stop.name} [${stop.code}]"
-			holder?.description?.text = stop.changeOptions()
+		private fun bindStop(stop: Stop, holder: BimbaViewHolder?, context: Context?) {
+			holder?.icon?.apply {
+				setImageDrawable(stop.icon(context!!))
+				contentDescription = context.getString(R.string.stop_content_description)
+			}
+			holder?.title?.text = context?.getString(R.string.stop_title, stop.name, stop.code)
+			context?.let {
+				stop.changeOptions(it).let { changeOptions ->
+					holder?.description?.apply {
+						text = changeOptions.first
+						contentDescription = changeOptions.second
+					}
+				}
+			}
 		}
 
-		@SuppressLint("SetTextI18n")
-		fun bindLine(line: Line, holder: BimbaViewHolder?, context: Context?) {
-			val icon = line.icon(context!!)
+		private fun bindLine(line: Line, holder: BimbaViewHolder?, context: Context?) {
 			holder?.icon?.apply {
-				setImageBitmap(icon)
+				setImageBitmap(line.icon(context!!))
+				contentDescription = line.type.name
 				colorFilter = null
-				Log.v("Colour", "${line.name}: ${line.colour}, ${line.colour.toInt().toString(16)}")
-				Log.v("Colour", "${line.name}: ${line.textColour()}, ${line.textColour().toString(16)}")
 			}
 			holder?.title?.text = line.name
-			holder?.description?.text =
-				"${line.headsignsThere.joinToString { it }} «» ${line.headsignsBack.joinToString { it }}"
+			holder?.description?.text = context?.getString(
+				R.string.line_headsigns,
+				line.headsignsThere.joinToString { it },
+				line.headsignsBack.joinToString { it })
+			holder?.description?.contentDescription = context?.getString(
+				R.string.line_headsigns_content_description,
+				line.headsignsThere.joinToString { it },
+				line.headsignsBack.joinToString { it })
 		}
 	}
 }
@@ -98,6 +109,7 @@ class BimbaResultsAdapter(
 
 	override fun getItemCount(): Int = items.size
 
+	@SuppressLint("NotifyDataSetChanged") // todo [3.1] DiffUtil
 	fun update(items: List<Item>) {
 		this.items = items
 		notifyDataSetChanged()

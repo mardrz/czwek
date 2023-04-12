@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- git:fixup feeds -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
@@ -14,7 +13,7 @@
 		android:layout_marginStart="16dp"
 		android:layout_marginTop="16dp"
 		android:layout_marginEnd="16dp"
-		android:hint="Bimba server"
+		android:hint="@string/bimba_server_address_hint"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="parent">
@@ -32,7 +31,7 @@
 		android:layout_marginStart="16dp"
 		android:layout_marginTop="16dp"
 		android:layout_marginEnd="16dp"
-		android:hint="Token"
+		android:hint="@string/bimba_server_token_hint"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@id/server_field">
@@ -48,7 +47,7 @@
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="16dp"
-		android:text="Continue"
+		android:text="@string/bimba_server_continue_button"
 		app:layout_constraintEnd_toEndOf="@+id/token_field"
 		app:layout_constraintStart_toStartOf="@+id/token_field"
 		app:layout_constraintTop_toBottomOf="@+id/token_field" />
@@ -61,7 +60,7 @@
 		app:layout_constraintTop_toBottomOf="@+id/button" />
 
 	<com.google.android.material.progressindicator.CircularProgressIndicator
-		android:id="@+id/circularProgressIndicator"
+		android:id="@+id/progress"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:indeterminate="true"
@@ -71,7 +70,7 @@
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/divider" />
 
-	<TextView
+	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/feed_info"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"

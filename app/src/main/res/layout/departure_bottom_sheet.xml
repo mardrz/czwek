@@ -32,14 +32,14 @@
 		android:visibility="gone"
 		app:layout_constraintBaseline_toBaselineOf="@+id/time"
 		app:layout_constraintStart_toEndOf="@+id/time"
-		tool:text="(+2 mins)" />
+		tool:text="(+2 min)" />
 
 	<ImageView
 		android:id="@+id/rt_icon"
 		android:layout_width="24dp"
 		android:layout_height="24dp"
 		android:layout_marginStart="16dp"
-		android:contentDescription="departure is realtime"
+		android:contentDescription="@string/realtime_content_description"
 		app:layout_constraintBottom_toBottomOf="@+id/time"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="@+id/time"
@@ -50,7 +50,7 @@
 		android:layout_width="24dp"
 		android:layout_height="24dp"
 		android:layout_marginStart="8dp"
-		android:contentDescription="vehicle is wheelchair accessible"
+		android:contentDescription="@string/wheelchair_content_description"
 		app:layout_constraintStart_toEndOf="@id/rt_icon"
 		app:layout_constraintTop_toTopOf="@+id/rt_icon"
 		app:srcCompat="@drawable/wheelchair" />
@@ -66,10 +66,8 @@
 		android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@id/time"
-		tool:text="Metropolitan » Aleje Marcinkowskiego" />
+		app:layout_constraintTop_toBottomOf="@id/time" />
 
-	<!--suppress AndroidUnknownAttribute -->
 	<ImageView
 		android:id="@+id/boarding_icon"
 		android:layout_width="16dp"
@@ -93,7 +91,6 @@
 		app:layout_constraintTop_toTopOf="parent"
 		tool:text="on demand" />
 
-	<!--suppress AndroidUnknownAttribute -->
 	<ImageView
 		android:id="@+id/speed_icon"
 		android:layout_width="16dp"
@@ -116,7 +113,6 @@
 		app:layout_constraintTop_toBottomOf="@id/boarding_text"
 		tool:text="10 Vl" />
 
-	<!--suppress AndroidUnknownAttribute -->
 	<ImageView
 		android:id="@+id/congestion_icon"
 		android:layout_width="16dp"
@@ -141,7 +137,6 @@
 		app:layout_constraintTop_toTopOf="parent"
 		tool:text="smooth traffic" />
 
-	<!--suppress AndroidUnknownAttribute -->
 	<ImageView
 		android:id="@+id/occupancy_icon"
 		android:layout_width="16dp"
@@ -193,7 +188,7 @@
 		android:id="@+id/ac"
 		android:layout_width="24dp"
 		android:layout_height="24dp"
-		android:contentDescription="air condition"
+		android:contentDescription="@string/air_condition_content_description"
 		app:srcCompat="@drawable/ac"
 		tool:ignore="MissingConstraints" />
 
@@ -201,7 +196,7 @@
 		android:id="@+id/bike"
 		android:layout_width="24dp"
 		android:layout_height="24dp"
-		android:contentDescription="bicycles allowed"
+		android:contentDescription="@string/bicycles_allowed_content_description"
 		app:srcCompat="@drawable/bike"
 		tool:ignore="MissingConstraints" />
 
@@ -209,7 +204,7 @@
 		android:id="@+id/voice"
 		android:layout_width="24dp"
 		android:layout_height="24dp"
-		android:contentDescription="voice announcements"
+		android:contentDescription="@string/voice_announcements_content_description"
 		app:srcCompat="@drawable/voice"
 		tool:ignore="MissingConstraints" />
 
@@ -217,7 +212,7 @@
 		android:id="@+id/ticket"
 		android:layout_width="24dp"
 		android:layout_height="24dp"
-		android:contentDescription="tickets sold"
+		android:contentDescription="@string/tickets_sold_content_description"
 		app:srcCompat="@drawable/ticket"
 		tool:ignore="MissingConstraints" />
 
@@ -225,7 +220,7 @@
 		android:id="@+id/usb"
 		android:layout_width="24dp"
 		android:layout_height="24dp"
-		android:contentDescription="USB charging"
+		android:contentDescription="@string/usb_charging_content_description"
 		app:srcCompat="@drawable/usb"
 		tool:ignore="MissingConstraints" />
 

@@ -18,7 +18,7 @@ import ml.adamsprogs.bimba.dashboard.MainActivity
 import ml.adamsprogs.bimba.api.Item
 import ml.adamsprogs.bimba.databinding.FragmentHomeBinding
 
-// todo search: https://github.com/material-components/material-components-android/blob/master/docs/components/Search.md
+// todo [3.1] search: https://github.com/material-components/material-components-android/blob/master/docs/components/Search.md
 
 class HomeFragment : Fragment() {
 	private var _binding: FragmentHomeBinding? = null
@@ -78,15 +78,9 @@ class HomeFragment : Fragment() {
 
 		binding.floatingActionButton.setOnClickListener {
 			binding.searchBar.clearSuggestions()
-			(context as MainActivity).onGpsClicked(it, this)
+			(context as MainActivity).onGpsClicked(this)
 		}
-		/* todo(ux,low) on searchbar focus && if != '' -> populate suggestions
-		binding.searchBar.searchEditText.onFocusChangeListener = View.OnFocusChangeListener { _, hasFocus ->
-			Log.v("Focus", "$hasFocus")
-			if(binding.searchBar.text != "" && hasFocus) {
-				binding.searchBar.lastSuggestions = lastSuggestions
-			}
-		}*/
+		// todo [3.1] (ux,low) on searchbar focus && if != '' -> populate suggestions
 
 		return binding.root
 	}

@@ -69,7 +69,7 @@ class HomeViewModel : ViewModel() {
 			}
 			handler.postDelayed(
 				workRunnable,
-				1000
+				750
 			) // todo(ux,low) make good time (probably between 500, 1000ms)
 		}
 	}

@@ -32,7 +32,7 @@ class DeparturesActivity : AppCompatActivity() {
 	private val handler = Handler(Looper.getMainLooper())
 	private var runnable = Runnable {}
 
-	private var openBottomSheet: ModalBottomSheet? = null
+	private var openBottomSheet: DepartureBottomSheet? = null
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -48,8 +48,8 @@ class DeparturesActivity : AppCompatActivity() {
 
 		binding.departuresRecycler.layoutManager = LinearLayoutManager(this)
 		adapter = BimbaDeparturesAdapter(layoutInflater, this, listOf()) {
-			ModalBottomSheet(it).apply {
-				show(supportFragmentManager, ModalBottomSheet.TAG)
+			DepartureBottomSheet(it).apply {
+				show(supportFragmentManager, DepartureBottomSheet.TAG)
 				openBottomSheet = this
 				setOnCancel { openBottomSheet = null }
 			}
@@ -151,7 +151,7 @@ class DeparturesActivity : AppCompatActivity() {
 			binding.errorText.visibility = View.GONE
 			binding.departuresRecycler.visibility = View.VISIBLE
 		}
-		// todo alerts
-		// todo stop info
+		// todo [3.1] alerts
+		// todo [3.1] stop info
 	}
 }

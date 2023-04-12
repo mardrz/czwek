@@ -12,6 +12,8 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
+// todo [3.1] constants
+
 data class Server(val host: String, val token: String, val feeds: String) {
 	companion object {
 		fun get(context: Context): Server {
@@ -29,7 +31,6 @@ data class Result(val stream: InputStream?, val error: Error?)
 
 data class Error(val statusCode: Int, val stringResource: Int, val imageResource: Int)
 
-@Suppress("BlockingMethodInNonBlockingContext")
 suspend fun getFeeds(cm: ConnectivityManager, server: Server): Result {
 	return rawRequest(
 		URL("${hostWithScheme(server.host)}/api/"),
@@ -55,7 +56,12 @@ suspend fun locateItems(cm: ConnectivityManager, server: Server, near: Position)
 	return request(server, "items", mapOf("near" to near.toString()), cm)
 }
 
-suspend fun getLocatablesIn(cm: ConnectivityManager, server: Server, bl: Position, tr: Position): Result {
+suspend fun getLocatablesIn(
+	cm: ConnectivityManager,
+	server: Server,
+	bl: Position,
+	tr: Position
+): Result {
 	return request(server, "locatables", mapOf("lb" to bl.toString(), "rt" to tr.toString()), cm)
 }
 
@@ -72,11 +78,9 @@ suspend fun getDepartures(
 	return request(server, "departures", params, cm)
 }
 
-@Suppress("BlockingMethodInNonBlockingContext")
 suspend fun rawRequest(url: URL, server: Server, cm: ConnectivityManager): Result {
-	@Suppress("DEPRECATION")  // fix_later(API_29, API_23) https://developer.android.com/reference/android/net/ConnectivityManager#getActiveNetwork()
+	@Suppress("DEPRECATION")  // fixme later(API_29, API_23) https://developer.android.com/reference/android/net/ConnectivityManager#getActiveNetwork()
 	if (cm.activeNetworkInfo == null) {
-		// todo check false-positives
 		return Result(null, Error(0, R.string.error_offline, R.drawable.error_net))
 	}
 	return withContext(Dispatchers.IO) {
@@ -91,10 +95,7 @@ suspend fun rawRequest(url: URL, server: Server, cm: ConnectivityManager): Resul
 					400 -> Pair(R.string.error_400, R.drawable.error_app)
 					401 -> Pair(R.string.error_401, R.drawable.error_sec)
 					403 -> Pair(R.string.error_403, R.drawable.error_sec)
-					404 -> Pair(
-						R.string.error_404,
-						R.drawable.error_search
-					) // todo check if server returns 404
+					404 -> Pair(R.string.error_404, R.drawable.error_search)
 					429 -> Pair(R.string.error_429, R.drawable.error_limit)
 					500 -> Pair(R.string.error_50x, R.drawable.error_server)
 					502 -> Pair(R.string.error_50x, R.drawable.error_server)
@@ -110,7 +111,6 @@ suspend fun rawRequest(url: URL, server: Server, cm: ConnectivityManager): Resul
 	}
 }
 
-@Suppress("BlockingMethodInNonBlockingContext")
 suspend fun request(
 	server: Server,
 	resource: String,
@@ -118,7 +118,7 @@ suspend fun request(
 	cm: ConnectivityManager
 ): Result {
 	return withContext(Dispatchers.IO) {
-		val url = URL(
+		val url = URL( // todo [3.1] scheme, host, path, constructed query
 			"${hostWithScheme(server.host)}/api/${server.feeds}/$resource${
 				params.map {
 					"${it.key}=${
