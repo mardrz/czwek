@@ -35,7 +35,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 					holder?.icon?.setImageResource(R.drawable.ic_stop_black_24dp) // todo stop icon // todo dark theme colour
 					holder?.title?.text = "${item.name} [${item.code}]"
 					holder?.description?.text =
-						item.changeOptions.joinToString { "${it.line} » ${it.headsign}" }
+						item.changeOptions.groupBy { it.line }.map{ Pair(it.key, it.value.joinToString { co-> co.headsign })}.joinToString { "${it.first} » ${it.second}" }
 				}
 				is Line -> {
 					val icon = item.icon(context!!)
@@ -121,7 +121,7 @@ class BimbaSuggestionsAdapter(
 		return BimbaViewHolder(rowView)
 	}
 
-	override fun getSingleViewHeight(): Int = 64  // todo calculate actual height
+	override fun getSingleViewHeight(): Int = 72  // todo calculate actual height
 
 	override fun onBindSuggestionHolder(item: Item, holder: BimbaViewHolder?, pos: Int) {
 		BimbaViewHolder.bind(item, holder, context, onClickListener)

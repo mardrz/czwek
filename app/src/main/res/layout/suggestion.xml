@@ -3,7 +3,7 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	android:id="@+id/suggestion"
 	android:layout_width="match_parent"
-	android:layout_height="64dp"> <!-- todo wrap_content -->
+	android:layout_height="72dp"> <!-- todo wrap_content -->
 
 	<ImageView
 		android:id="@+id/suggestion_image"
@@ -34,9 +34,9 @@
 		style="@style/Theme.Bimba.SearchResult.Description"
 		android:layout_width="0dp"
 		android:layout_height="0dp"
-		android:layout_marginTop="4dp"
 		android:layout_marginEnd="8dp"
-		android:layout_marginBottom="8dp"
+		android:maxLines="4"
+		android:ellipsize="end"
 		android:text=""
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintEnd_toEndOf="parent"
