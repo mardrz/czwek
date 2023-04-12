@@ -5,9 +5,16 @@ import java.io.InputStream
 import java.lang.Double.longBitsToDouble
 import java.lang.Float.intBitsToFloat
 
+data class IntVar(private val v: Long) {
+	fun toLong() = v
+}
+data class UIntVar(private val v: ULong) {
+	fun toULong() = v
+}
+
 @Suppress("MemberVisibilityCanBePrivate", "unused", "BooleanMethodIsAlwaysInverted")
 class Reader(private val stream: InputStream) {
-	fun readUInt(): ULong {
+	fun readUInt(): UIntVar {
 		var result: ULong = 0UL
 		var i = 0
 		var s = 0
@@ -26,16 +33,16 @@ class Reader(private val stream: InputStream) {
 			i++
 			s += 7
 		}
-		return result
+		return UIntVar(result)
 	}
 
-	fun readInt(): Long {
-		val unsigned = readUInt()
+	fun readInt(): IntVar {
+		val unsigned = readUInt().toULong()
 		var signed = unsigned.shr(1).toLong()
 		if (unsigned.and(1UL) != 0UL) {
 			signed = signed.inv()
 		}
-		return signed
+		return IntVar(signed)
 	}
 
 	fun readU8(): UByte {
@@ -96,8 +103,7 @@ class Reader(private val stream: InputStream) {
 		return longBitsToDouble(readI64())
 	}
 
-	fun readData(length: UByte): ByteArray {
-		val n = length.toInt()
+	fun readData(n: Int): ByteArray {
 		val data = ByteArray(n)
 		var left = n
 		while (left > 0) {
@@ -109,7 +115,7 @@ class Reader(private val stream: InputStream) {
 
 	fun readString(): String {
 		val length = readU8()
-		return readData(length).decodeToString()
+		return readData(length.toInt()).decodeToString()
 	}
 
 	fun readBoolean(): Boolean {

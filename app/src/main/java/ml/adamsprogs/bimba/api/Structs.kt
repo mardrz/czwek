@@ -32,7 +32,7 @@ data class Position(
 
 	companion object {
 		fun unmarshal(stream: InputStream): Position {
-			val reader = Reader(stream)
+			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
 			return Position(
 				reader.readFloat64(),
 				reader.readFloat64()
@@ -91,7 +91,7 @@ data class FeedInfo(
 ) {
 	companion object {
 		fun unmarshal(stream: InputStream): FeedInfo {
-			val reader = Reader(stream)
+			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
 			return FeedInfo(
 				reader.readString(),
 				reader.readString(),
@@ -112,7 +112,7 @@ data class Alert(
 ) {
 	companion object {
 		fun unmarshal(stream: InputStream): Alert {
-			val reader = Reader(stream)
+			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
 			val header = reader.readString()
 			val description = reader.readString()
 			val url = reader.readString()
@@ -132,7 +132,7 @@ data class Time(
 ) {
 	companion object {
 		fun unmarshal(stream: InputStream): Time {
-			val reader = Reader(stream)
+			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
 			return Time(
 				reader.readUInt().toUInt(),
 				reader.readUInt().toUInt(),
@@ -147,7 +147,7 @@ data class Time(
 data class Colour(val R: UByte, val G: UByte, val B: UByte) {
 	companion object {
 		fun unmarshal(stream: InputStream): Colour {
-			val reader = Reader(stream)
+			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
 			return Colour(
 				reader.readU8(),
 				reader.readU8(),
@@ -222,7 +222,7 @@ data class Vehicle(
 
 	companion object {
 		fun unmarshal(stream: InputStream): Vehicle {
-			val reader = Reader(stream)
+			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
 			return Vehicle(
 				reader.readString(),
 				Position.unmarshal(stream),
@@ -248,7 +248,7 @@ data class LineStub(
 ) : LineAbstract {
 	companion object {
 		fun unmarshal(stream: InputStream): LineStub {
-			val reader = Reader(stream)
+			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
 			val colour = Colour.unmarshal(stream)
 			val type = reader.readUInt()
 			val name = reader.readString()
@@ -326,7 +326,7 @@ data class Departure(
 
 	companion object {
 		fun unmarshal(stream: InputStream): Departure {
-			val reader = Reader(stream)
+			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
 			val id = reader.readString()
 			val line = LineStub.unmarshal(stream)
 			val headsign = reader.readString()
@@ -414,7 +414,7 @@ data class Stop(
 
 	companion object {
 		fun unmarshal(stream: InputStream): Stop {
-			val reader = Reader(stream)
+			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
 			val code = reader.readString()
 			val zone = reader.readString()
 			val position = Position.unmarshal(stream)
@@ -545,7 +545,7 @@ data class Line(
 
 	companion object {
 		fun unmarshal(stream: InputStream): Line {
-			val reader = Reader(stream)
+			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
 			val colour = Colour.unmarshal(stream)
 			val type = reader.readUInt()
 			val headsignsThereNum = reader.readUInt()
@@ -587,7 +587,7 @@ enum class LineType {
 data class ChangeOption(val line: String, val headsign: String) {
 	companion object {
 		fun unmarshal(stream: InputStream): ChangeOption {
-			val reader = Reader(stream)
+			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
 			return ChangeOption(line = reader.readString(), headsign = reader.readString())
 		}
 	}
@@ -600,7 +600,7 @@ data class LineGraph(
 ) {
 	companion object {
 		fun unmarshal(stream: InputStream): LineGraph {
-			val reader = Reader(stream)
+			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
 			val stopsNum = reader.readUInt()
 			val stops = mutableListOf<StopStub>()
 			for (i in 0UL until stopsNum) {
@@ -637,7 +637,7 @@ data class LineGraph(
 data class StopStub(val name: String, val code: String, val zone: String, val onDemand: Boolean) {
 	companion object {
 		fun unmarshal(stream: InputStream): StopStub {
-			val reader = Reader(stream)
+			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
 			return StopStub(
 				code = reader.readString(),
 				name = reader.readString(),
