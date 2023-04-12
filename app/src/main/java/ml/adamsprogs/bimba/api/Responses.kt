@@ -44,16 +44,16 @@ data class DeparturesSuccess(
 			val reader = Reader(stream)
 			val alertsNum = reader.readUInt()
 			for (i in 0UL until alertsNum) {
-				val alert = Alert.unmarshall(stream)
+				val alert = Alert.unmarshal(stream)
 				alerts.add(alert)
 			}
 			val departuresNum = reader.readUInt()
 			for (i in 0UL until departuresNum) {
-				val departure = Departure.unmarshall(stream)
+				val departure = Departure.unmarshal(stream)
 				departures.add(departure)
 			}
 
-			return DeparturesSuccess(alerts, departures, Stop.unmarshall(stream))
+			return DeparturesSuccess(alerts, departures, Stop.unmarshal(stream))
 		}
 	}
 }
@@ -86,10 +86,10 @@ data class ItemsSuccess(val items: List<Item>) : ItemsResponse {
 			for (i in 0UL until itemsNum) {
 				when (reader.readUInt()) {
 					0UL -> {
-						items.add(Stop.unmarshall(stream))
+						items.add(Stop.unmarshal(stream))
 					}
 					1UL -> {
-						items.add(Line.unmarshall(stream))
+						items.add(Line.unmarshal(stream))
 					}
 					else -> {
 						TODO("throw unknown tag")

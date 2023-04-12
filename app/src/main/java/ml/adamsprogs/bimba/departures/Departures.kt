@@ -31,8 +31,8 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 			holder?.root?.setOnClickListener {
 				onClickListener(departure)
 			}
-			// todo line icon
-			holder?.lineName?.text = departure.line
+			holder?.lineIcon?.setImageBitmap(departure.line.icon(context!!))
+			holder?.lineName?.text = departure.line.name
 			holder?.headsign?.text = "» ${departure.headsign}"
 			val now = Calendar.getInstance()
 			val departureTime = Calendar.getInstance().apply {

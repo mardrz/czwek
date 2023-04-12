@@ -42,7 +42,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 					holder?.icon?.apply {
 						setImageBitmap(icon)
 						colorFilter = null
-						Log.v("Colour", "${item.name}: ${item.colour}, ${item.colour.toString(16)}")
+						Log.v("Colour", "${item.name}: ${item.colour}, ${item.colour.toInt().toString(16)}")
 						Log.v("Colour", "${item.name}: ${item.textColour()}, ${item.textColour().toString(16)}")
 					}
 					holder?.title?.text = item.name

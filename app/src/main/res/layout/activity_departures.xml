@@ -42,6 +42,8 @@
 		</com.google.android.material.appbar.CollapsingToolbarLayout>
 
 	</com.google.android.material.appbar.AppBarLayout>
+
+	<!-- is cut at the bottom -->
 	<androidx.recyclerview.widget.RecyclerView
 		android:id="@+id/departures_recycler"
 		android:layout_width="match_parent"

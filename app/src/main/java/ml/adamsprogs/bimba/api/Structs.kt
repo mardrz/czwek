@@ -2,8 +2,8 @@ package ml.adamsprogs.bimba.api
 
 import android.content.Context
 import android.graphics.*
-import android.graphics.drawable.Drawable
 import android.util.Log
+import androidx.annotation.ColorInt
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toBitmap
 import ml.adamsprogs.bimba.R
@@ -20,7 +20,7 @@ data class Alert(
 	val Effect: UInt
 ) {
 	companion object {
-		fun unmarshall(stream: InputStream): Alert {
+		fun unmarshal(stream: InputStream): Alert {
 			val reader = Reader(stream)
 			val header = reader.readString()
 			val description = reader.readString()
@@ -40,7 +40,7 @@ data class Time(
 	val Zone: String
 ) {
 	companion object {
-		fun unmarshall(stream: InputStream): Time {
+		fun unmarshal(stream: InputStream): Time {
 			val reader = Reader(stream)
 			return Time(
 				reader.readUInt().toUInt(),
@@ -53,6 +53,27 @@ data class Time(
 	}
 }
 
+data class Colour(val R: UByte, val G: UByte, val B: UByte) {
+	companion object {
+		fun unmarshal(stream: InputStream): Colour {
+			val reader = Reader(stream)
+			return Colour(
+				reader.readU8(),
+				reader.readU8(),
+				reader.readU8()
+			)
+		}
+	}
+
+	fun toInt(): Int {
+		var rgb = 0xff
+		rgb = (rgb shl 8) + R.toInt()
+		rgb = (rgb shl 8) + G.toInt()
+		rgb = (rgb shl 8) + B.toInt()
+		return rgb
+	}
+}
+
 data class Vehicle(
 	val Position: String,
 	val Capabilities: UByte,
@@ -61,7 +82,7 @@ data class Vehicle(
 	val OccupancyStatus: UByte
 ) {
 	companion object {
-		fun unmarshall(stream: InputStream): Vehicle {
+		fun unmarshal(stream: InputStream): Vehicle {
 			val reader = Reader(stream)
 			return Vehicle(
 				reader.readString(),
@@ -74,8 +95,32 @@ data class Vehicle(
 	}
 }
 
+data class LineStub(
+	val colour: Colour,
+	val type: LineType,
+	val name: String
+) : LineAbstract {
+	companion object {
+		fun unmarshal(stream: InputStream): LineStub {
+			val reader = Reader(stream)
+			val colour = Colour.unmarshal(stream)
+			val type = reader.readUInt()
+			val name = reader.readString()
+			return LineStub(name = name, colour = colour, type = LineType(type.toUInt()))
+		}
+	}
+
+	fun icon(context: Context): Bitmap {
+		return super.icon(context, type, colour)
+	}
+
+	fun textColour(): Int {
+		return super.textColour(colour)
+	}
+}
+
 data class Departure(
-	val line: String,
+	val line: LineStub,
 	val headsign: String,
 	val time: Time,
 	val status: UByte,
@@ -85,15 +130,15 @@ data class Departure(
 	val boarding: UByte
 ) {
 	companion object {
-		fun unmarshall(stream: InputStream): Departure {
+		fun unmarshal(stream: InputStream): Departure {
 			val reader = Reader(stream)
-			val line = reader.readString()
+			val line = LineStub.unmarshal(stream)
 			val headsign = reader.readString()
-			val time = Time.unmarshall(stream)
+			val time = Time.unmarshal(stream)
 			val status = reader.readU8()
 			val isRealtime = reader.readBoolean()
 			val stopOrder = reader.readString()
-			val vehicle = Vehicle.unmarshall(stream)
+			val vehicle = Vehicle.unmarshal(stream)
 			val boarding = reader.readU8()
 			return Departure(line, headsign, time, status, isRealtime, stopOrder, vehicle, boarding)
 		}
@@ -117,7 +162,7 @@ data class Stop(
 	}
 
 	companion object {
-		fun unmarshall(stream: InputStream): Stop {
+		fun unmarshal(stream: InputStream): Stop {
 			val reader = Reader(stream)
 			val code = reader.readString()
 			val zone = reader.readString()
@@ -125,7 +170,7 @@ data class Stop(
 			val chOptionsNum = reader.readUInt()
 			val changeOptions = mutableListOf<ChangeOption>()
 			for (i in 0UL until chOptionsNum) {
-				changeOptions.add(ChangeOption.unmarshall(stream))
+				changeOptions.add(ChangeOption.unmarshal(stream))
 			}
 			val name = reader.readString()
 			return Stop(
@@ -139,34 +184,22 @@ data class Stop(
 	}
 }
 
-data class Line(
-	val colour: Int,
-	val type: LineType,
-	val headsignsThere: List<String>,
-	val headsignsBack: List<String>,
-	val graphThere: LineGraph,
-	val graphBack: LineGraph,
-	val name: String
-) : Item {
-	override fun toString(): String {
-		return "$name ($type) [${textColour()}/$colour]\n→ [${headsignsThere.joinToString()}]\n→ [${headsignsBack.joinToString()}]\n"
-	}
-
-	fun textColour(): Int {
-		val black = relativeLuminance(0x000000) + .05
-		val white = relativeLuminance(0xffffff) + .05
-		val colour = relativeLuminance(this.colour) + .05
-		return if (white / colour > colour / black) {
-			0xffffff
+interface LineAbstract {
+	fun textColour(c: Colour): Int {
+		val black = relativeLuminance(Colour(0u, 0u, 0u)) + .05
+		val white = relativeLuminance(Colour(255u, 255u, 255u)) + .05
+		val colour = relativeLuminance(c) + .05
+		return if ((white / colour) > (colour / black)) {
+			Color.WHITE
 		} else {
-			0x000000
+			Color.BLACK
 		}
 	}
 
-	private fun relativeLuminance(colour: Int): Double {
-		val r = fromSRGB((colour / 0xffff).toDouble() / 0xff)
-		val g = fromSRGB((colour / 0xff).and(0xff).toDouble() / 0xff)
-		val b = fromSRGB(colour.and(0xff).toDouble() / 0xff)
+	private fun relativeLuminance(colour: Colour): Double {
+		val r = fromSRGB(colour.R.toDouble() / 0xff)
+		val g = fromSRGB(colour.G.toDouble() / 0xff)
+		val b = fromSRGB(colour.B.toDouble() / 0xff)
 		return 0.2126 * r + 0.7152 * g + 0.0722 * b
 	}
 
@@ -178,30 +211,31 @@ data class Line(
 		}
 	}
 
-	fun icon(context: Context): Bitmap {
+	fun icon(context: Context, type: LineType, colour: Colour): Bitmap {
+		// fixme dimensions
 		val drawingBitmap = Bitmap.createBitmap(
 			2400,
 			2400,
 			Bitmap.Config.ARGB_8888
 		)
 		val canvas = Canvas(drawingBitmap)
-		val squirclePaint = Paint().apply {
 
-		}
-		canvas.drawPath(getSquirclePath(80, 80, 2240), Paint().apply { color = textColour() })
-		canvas.drawPath(getSquirclePath(160, 160, 2080), Paint().apply { color = colour })
+		canvas.drawPath(getSquirclePath(80, 80, 1120), Paint().apply { color = textColour(colour) })
+		canvas.drawPath(getSquirclePath(160, 160, 1040), Paint().apply { color = colour.toInt() })
 		val iconID = when (type) {
 			LineType.BUS -> R.drawable.ic_bus_black_24dp
 			LineType.TRAM -> R.drawable.ic_tram_black_24dp
-			LineType.UNKNOWN -> R.drawable.ic_square_white_24dp
+			LineType.UNKNOWN -> R.drawable.ic_square_white_24dp // todo generic vehicle
 		}
-		val icon = AppCompatResources.getDrawable(context, iconID)
-			?.toBitmap(1920, 1920, Bitmap.Config.ARGB_8888)
-		canvas.drawBitmap(icon!!, 240f, 240f, Paint().apply { color = textColour() })
+		val icon = AppCompatResources.getDrawable(context, iconID)?.mutate()
+			?.apply {
+				setTint(textColour(colour))
+			}?.toBitmap(1920, 1920, Bitmap.Config.ARGB_8888)
+		canvas.drawBitmap(icon!!, 240f, 240f, Paint())
 		return drawingBitmap
 	}
 
-	private fun getSquirclePath(left: Int, top: Int, radius: Int): Path {
+	private fun getSquirclePath(left: Int, top: Int, radius: Int): Path {  // fixme draws beyond canvas
 		val radiusToPow = (radius * radius * radius).toDouble()
 		val path = Path()
 		path.moveTo(-radius.toFloat(), 0f)
@@ -219,12 +253,33 @@ data class Line(
 		path.transform(matrix)
 		return path
 	}
+}
+
+data class Line(
+	val colour: Colour,
+	val type: LineType,
+	val headsignsThere: List<String>,
+	val headsignsBack: List<String>,
+	val graphThere: LineGraph,
+	val graphBack: LineGraph,
+	val name: String
+) : Item, LineAbstract {
+	override fun toString(): String {
+		return "$name ($type) [${textColour()}/$colour]\n→ [${headsignsThere.joinToString()}]\n→ [${headsignsBack.joinToString()}]\n"
+	}
+
+	fun icon(context: Context): Bitmap {
+		return super.icon(context, type, colour)
+	}
+
+	fun textColour(): Int {
+		return super.textColour(colour)
+	}
 
 	companion object {
-		fun unmarshall(stream: InputStream): Line {
+		fun unmarshal(stream: InputStream): Line {
 			val reader = Reader(stream)
-			val textColour = reader.readInt().toInt()
-			val colour = reader.readInt().toInt()
+			val colour = Colour.unmarshal(stream)
 			val type = reader.readUInt()
 			val headsignsThereNum = reader.readUInt()
 			val headsignsThere = mutableListOf<String>()
@@ -236,13 +291,13 @@ data class Line(
 			for (i in 0UL until headsignsBackNum) {
 				headsignsBack.add(reader.readString())
 			}
-			val graphThere = LineGraph.unmarshall(stream)
-			val graphBack = LineGraph.unmarshall(stream)
+			val graphThere = LineGraph.unmarshal(stream)
+			val graphBack = LineGraph.unmarshal(stream)
 			val name = reader.readString()
 			return Line(
-				name = name,
-				colour = colour, type = LineType(type.toUInt()), headsignsThere = headsignsThere,
-				headsignsBack = headsignsBack, graphThere = graphThere, graphBack = graphBack
+				name = name, colour = colour, type = LineType(type.toUInt()),
+				headsignsThere = headsignsThere, headsignsBack = headsignsBack, graphThere = graphThere,
+				graphBack = graphBack
 			)
 		}
 	}
@@ -253,7 +308,6 @@ enum class LineType {
 }
 
 fun LineType(type: UInt): LineType {
-	Log.d("LineType", "$type")
 	return when (type) {
 		0U -> LineType.valueOf("TRAM")
 		3U -> LineType.valueOf("BUS")
@@ -263,7 +317,7 @@ fun LineType(type: UInt): LineType {
 
 data class ChangeOption(val line: String, val headsign: String) {
 	companion object {
-		fun unmarshall(stream: InputStream): ChangeOption {
+		fun unmarshal(stream: InputStream): ChangeOption {
 			val reader = Reader(stream)
 			return ChangeOption(line = reader.readString(), headsign = reader.readString())
 		}
@@ -276,12 +330,12 @@ data class LineGraph(
 	val prevNodes: Map<Long, List<Long>>
 ) {
 	companion object {
-		fun unmarshall(stream: InputStream): LineGraph {
+		fun unmarshal(stream: InputStream): LineGraph {
 			val reader = Reader(stream)
 			val stopsNum = reader.readUInt()
 			val stops = mutableListOf<StopStub>()
 			for (i in 0UL until stopsNum) {
-				stops.add(StopStub.unmarshall(stream))
+				stops.add(StopStub.unmarshal(stream))
 			}
 			val nextNodesNum = reader.readUInt()
 			val nextNodes = mutableMapOf<Long, List<Long>>()
@@ -313,7 +367,7 @@ data class LineGraph(
 
 data class StopStub(val name: String, val code: String, val zone: String, val onDemand: Boolean) {
 	companion object {
-		fun unmarshall(stream: InputStream): StopStub {
+		fun unmarshal(stream: InputStream): StopStub {
 			val reader = Reader(stream)
 			return StopStub(
 				code = reader.readString(),
