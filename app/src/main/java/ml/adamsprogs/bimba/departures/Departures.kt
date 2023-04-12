@@ -16,7 +16,6 @@ import java.util.*
 class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 	val root: View = itemView.findViewById(R.id.departure)
 	val lineIcon: ImageView = itemView.findViewById(R.id.line_icon)
-	val lineName: TextView = itemView.findViewById(R.id.line_name)
 	val departureTime: TextView = itemView.findViewById(R.id.departure_time)
 	val headsign: TextView = itemView.findViewById(R.id.departure_headsign)
 
@@ -32,8 +31,7 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 				onClickListener(departure)
 			}
 			holder?.lineIcon?.setImageBitmap(departure.line.icon(context!!))
-			holder?.lineName?.text = departure.line.name
-			holder?.headsign?.text = "» ${departure.headsign}"
+			holder?.headsign?.text = "${departure.line.name} » ${departure.headsign}"
 			val now = Calendar.getInstance()
 			val departureTime = Calendar.getInstance().apply {
 				set(Calendar.HOUR_OF_DAY, departure.time.Hour.toInt())

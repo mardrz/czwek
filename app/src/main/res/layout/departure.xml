@@ -1,54 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:id="@+id/departure"
 	android:layout_height="wrap_content">
 
-	<androidx.constraintlayout.widget.ConstraintLayout
-		android:id="@+id/line"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:layout_marginStart="16dp"
-		app:layout_constraintBottom_toBottomOf="@+id/departure_headsign"
+	<ImageView
+		android:id="@+id/line_icon"
+		android:layout_width="24dp"
+		android:layout_height="24dp"
+
+		android:layout_marginStart="8dp"
+		app:layout_constraintBottom_toTopOf="@+id/departure_headsign"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toTopOf="@+id/departure_time">
-
-		<ImageView
-			android:id="@+id/line_icon"
-			android:layout_width="16dp"
-			android:layout_height="16dp"
-			app:layout_constraintEnd_toEndOf="@+id/line_name"
-			app:layout_constraintStart_toStartOf="@+id/line_name"
-			app:layout_constraintTop_toTopOf="parent"/>
-
-		<TextView
-			android:id="@+id/line_name"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"
-			android:layout_marginTop="8dp"
-			android:text=""
-			android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toBottomOf="@+id/line_icon" />
-	</androidx.constraintlayout.widget.ConstraintLayout>
+		app:layout_constraintTop_toTopOf="@+id/departure_time" />
 
 	<TextView
 		android:id="@+id/departure_time"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
+		android:layout_marginTop="8dp"
 		android:layout_marginStart="16dp"
-		android:layout_marginTop="16dp"
 		android:text=""
 		android:textAppearance="@style/TextAppearance.Material3.DisplaySmall"
-		app:layout_constraintStart_toEndOf="@+id/line"
+		app:layout_constraintStart_toEndOf="@+id/line_icon"
 		app:layout_constraintTop_toTopOf="parent" />
 
 	<TextView
 		android:id="@+id/departure_headsign"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginTop="8dp"
 		android:text=""
 		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
 		app:layout_constraintStart_toStartOf="@+id/departure_time"
