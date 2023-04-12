@@ -64,24 +64,23 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				holder.text.text = Html.fromHtml(suggestion.getBody(context))
 			}
 
-			holder.text.setTextColor(getColor(context, R.color.textDark))
+interface Adapter {
+	fun createViewHolder(
+		inflater: LayoutInflater,
+		layout: Int,
+		parent: ViewGroup
+	): BimbaViewHolder {
+		val rowView = inflater.inflate(layout, parent, false)
+		return BimbaViewHolder(rowView)
+	}
 
-			val icon = getDrawable(suggestion.getIcon(), context)
-			icon.mutate()
-			icon.colorFilter = null
-			if (suggestion is StopSuggestion)
-				when (suggestion.zone) {
-					"A" -> icon.setColorFilter(getColor(context, R.color.zoneA), PorterDuff.Mode.SRC_IN)
-					"B" -> icon.setColorFilter(getColor(context, R.color.zoneB), PorterDuff.Mode.SRC_IN)
-					"C" -> icon.setColorFilter(getColor(context, R.color.zoneC), PorterDuff.Mode.SRC_IN)
-					else -> icon.setColorFilter(getColor(context, R.color.textDark), PorterDuff.Mode.SRC_IN)
-				}
-			else if (suggestion is LineSuggestion) {
-				icon.setColorFilter(suggestion.getColour(), PorterDuff.Mode.SRC_IN)
-				holder.icon.setBackgroundColor(suggestion.getBgColour())
-			}
-			holder.icon.setImageDrawable(icon)*/
-		}
+	fun bindSuggestionHolder(
+		item: Item,
+		holder: BimbaViewHolder?,
+		context: Context?,
+		onClickListener: (Item) -> Unit
+	) {
+		BimbaViewHolder.bind(item, holder, context, onClickListener)
 	}
 }
 
@@ -91,14 +90,13 @@ class BimbaResultsAdapter(
 	private var items: List<Item>,
 	private val onClickListener: ((Item) -> Unit)
 ) :
-	RecyclerView.Adapter<BimbaViewHolder>() {
+	RecyclerView.Adapter<BimbaViewHolder>(), Adapter {
 	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BimbaViewHolder {
-		val rowView = inflater.inflate(R.layout.suggestion, parent, false)
-		return BimbaViewHolder(rowView)
+		return createViewHolder(inflater, R.layout.result, parent)
 	}
 
 	override fun onBindViewHolder(holder: BimbaViewHolder, position: Int) {
-		BimbaViewHolder.bind(items[position], holder, context, onClickListener)
+		bindSuggestionHolder(items[position], holder, context, onClickListener)
 	}
 
 	override fun getItemCount(): Int = items.size
@@ -114,16 +112,14 @@ class BimbaSuggestionsAdapter(
 	private val context: Context?,
 	private val onClickListener: ((Item) -> Unit)
 ) :
-	SuggestionsAdapter<Item, BimbaViewHolder>(inflater) {
-
+	SuggestionsAdapter<Item, BimbaViewHolder>(inflater), Adapter {
 	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BimbaViewHolder {
-		val rowView = layoutInflater.inflate(R.layout.suggestion, parent, false)
-		return BimbaViewHolder(rowView)
+		return createViewHolder(layoutInflater, R.layout.suggestion, parent)
 	}
 
-	override fun getSingleViewHeight(): Int = 72  // todo calculate actual height
+	override fun getSingleViewHeight(): Int = 72
 
 	override fun onBindSuggestionHolder(item: Item, holder: BimbaViewHolder?, pos: Int) {
-		BimbaViewHolder.bind(item, holder, context, onClickListener)
+		bindSuggestionHolder(item, holder, context, onClickListener)
 	}
 }
