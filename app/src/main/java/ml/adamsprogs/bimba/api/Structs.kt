@@ -262,7 +262,7 @@ interface LineAbstract {
 		val iconID = when (type) {
 			LineType.BUS -> R.drawable.ic_bus_black_24dp
 			LineType.TRAM -> R.drawable.ic_tram_black_24dp
-			LineType.UNKNOWN -> R.drawable.ic_square_white_24dp // todo generic vehicle
+			LineType.UNKNOWN -> R.drawable.ic_commute_black_24dp
 		}
 		val icon = AppCompatResources.getDrawable(context, iconID)?.mutate()
 			?.apply {
