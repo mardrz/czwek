@@ -43,7 +43,9 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.departuresRecycler.layoutManager = LinearLayoutManager(this)
 		adapter = BimbaDeparturesAdapter(layoutInflater, this, listOf()) {
 			Log.v("Departure", "clicked: $it")
-			// todo show bottom sheet
+			val modalBottomSheet = ModalBottomSheet(it).apply {
+				show(supportFragmentManager, ModalBottomSheet.TAG)
+			}
 		}
 		binding.departuresRecycler.adapter = adapter
 		WindowCompat.setDecorFitsSystemWindows(window, false)

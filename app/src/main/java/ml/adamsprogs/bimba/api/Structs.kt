@@ -140,6 +140,18 @@ data class Vehicle(
 	val CongestionLevel: UByte,
 	val OccupancyStatus: UByte
 ) {
+	enum class Capability(val bit: UShort) {
+		RAMP(0b0001u),
+		LOW_FLOOR(0b0010u),
+		LOW_ENTRY(0b0001_0000_0000u),
+		AC(0b0100u),
+		BIKE(0b1000u),
+		VOICE(0b0001_0000u),
+		TICKET_MACHINE(0b0010_0000u),
+		TICKET_DRIVER(0b0100_0000u),
+		USB_CHARGING(0b1000_0000u)
+	}
+
 	companion object {
 		fun unmarshal(stream: InputStream): Vehicle {
 			val reader = Reader(stream)
@@ -152,6 +164,10 @@ data class Vehicle(
 				reader.readU8()
 			)
 		}
+	}
+
+	fun getCapability(field: Capability): Boolean {
+		return Capabilities.and(field.bit) != (0).toUShort()
 	}
 }
 

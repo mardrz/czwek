@@ -2,15 +2,21 @@ package ml.adamsprogs.bimba.departures
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import ml.adamsprogs.bimba.R
 import ml.adamsprogs.bimba.api.Departure
+import ml.adamsprogs.bimba.api.Vehicle
+import ml.adamsprogs.bimba.dpToPixelI
 import java.util.*
 
 
@@ -89,5 +95,134 @@ class BimbaDeparturesAdapter(
 		Log.v("Departures", departures.toString())
 		notifyDataSetChanged()
 	}
+}
 
+class ModalBottomSheet(private val departure: Departure) : BottomSheetDialogFragment() {
+	companion object {
+		const val TAG = "ModalBottomSheet"
+	}
+
+	override fun onCreateView(
+		inflater: LayoutInflater,
+		container: ViewGroup?,
+		savedInstanceState: Bundle?
+	): View {
+		val content = inflater.inflate(R.layout.departure_bottom_sheet, container, false)
+
+		var timeText = "at ${departure.time.Hour.toString().padStart(2, '0')}:${
+			departure.time.Minute.toString().padStart(2, '0')
+		}"
+		if (departure.isRealtime) {
+			timeText += ":${departure.time.Second.toString().padStart(2, '0')}"
+		}
+		content.apply {
+			findViewById<TextView>(R.id.time).text = timeText
+
+			findViewById<ImageView>(R.id.rt_icon).apply {
+				visibility = if (departure.isRealtime) {
+					View.VISIBLE
+				} else {
+					View.GONE
+				}
+			}
+			findViewById<ImageView>(R.id.wheelchair_icon).apply {
+				visibility = if (departure.vehicle.let {
+						it.getCapability(Vehicle.Capability.LOW_FLOOR) || it.getCapability(Vehicle.Capability.LOW_ENTRY) || it.getCapability(
+							Vehicle.Capability.RAMP
+						)
+					}) {
+					View.VISIBLE
+				} else {
+					View.GONE
+				}
+			}
+
+			findViewById<TextView>(R.id.line).apply {
+				contentDescription = "${departure.line.name} towards ${departure.headsign}"
+				text = "${departure.line.name} » ${departure.headsign}"
+			}
+
+			findViewById<Button>(R.id.map_button).apply {
+				setOnClickListener {
+					// todo show on map
+					// todo(szczanieckiej) vehicleID
+				}
+			}
+			findViewById<TextView>(R.id.boarding_text).apply {
+				text = if (departure.boarding.and(0b1010u) != (0b0).toUByte()) {
+					"on demand"
+				} else if (departure.boarding.and(0b0101u) != (0b0).toUByte()) {
+					"no boarding"
+				} else {
+					"can board"
+				}
+			}
+			findViewById<TextView>(R.id.speed_text).apply {
+				// todo units
+				// fixme(shchanyetskiey?)
+				val speed = departure.vehicle.Speed * 1.703
+				text = "%.3f Vl".format(speed)
+			}
+			findViewById<TextView>(R.id.congestion_text).apply {
+				text = when (departure.vehicle.CongestionLevel.toUInt()) {
+					0u -> "unknown"
+					1u -> "smooth traffic"
+					2u -> "stop and go"
+					3u -> "congestion"
+					4u -> "severe jams"
+					else -> TODO("throw invalid congestion")
+				}
+			}
+			findViewById<TextView>(R.id.occupancy_text).apply {
+				text = when (departure.vehicle.OccupancyStatus.toUInt()) {
+					0u -> "unknown"
+					1u -> "empty"
+					2u -> "many seats"
+					3u -> "few seats"
+					4u -> "standing only"
+					5u -> "crowded"
+					6u -> "full"
+					7u -> "won’t accept passengers"  // todo shorten
+					else -> TODO("throw invalid congestion")
+				}
+			}
+
+			findViewById<ImageView>(R.id.ac).visibility =
+				if (departure.vehicle.getCapability(Vehicle.Capability.AC)) {
+					View.VISIBLE
+				} else {
+					View.GONE
+				}
+			findViewById<ImageView>(R.id.bike).visibility =
+				if (departure.vehicle.getCapability(Vehicle.Capability.BIKE)) {
+					View.VISIBLE
+				} else {
+					View.GONE
+				}
+			findViewById<ImageView>(R.id.voice).visibility =
+				if (departure.vehicle.getCapability(Vehicle.Capability.VOICE)) {
+					View.VISIBLE
+				} else {
+					View.GONE
+				}
+			findViewById<ImageView>(R.id.ticket).visibility =
+				if (departure.vehicle.let {
+						it.getCapability(Vehicle.Capability.TICKET_DRIVER) || it.getCapability(Vehicle.Capability.TICKET_MACHINE)
+					}) {
+					View.VISIBLE
+				} else {
+					View.GONE
+				}
+			findViewById<ImageView>(R.id.usb).visibility =
+				if (departure.vehicle.getCapability(Vehicle.Capability.USB_CHARGING)) {
+					View.VISIBLE
+				} else {
+					View.GONE
+				}
+		}
+
+		(dialog as BottomSheetDialog).behavior.peekHeight = dpToPixelI(150f)
+
+		return content
+	}
 }
