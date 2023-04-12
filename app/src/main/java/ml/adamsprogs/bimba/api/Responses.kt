@@ -101,6 +101,47 @@ data class ItemsSuccess(val items: List<Item>) : ItemsResponse {
 	}
 }
 
+interface FeedsResponse {
+	companion object {
+		fun unmarshal(stream: InputStream): FeedsResponse {
+			val reader = Reader(stream)
+			when (reader.readUInt()) {
+				0UL -> {
+					TODO("error response")
+				}
+				1UL -> {
+					return FeedsSuccess.unmarshal(stream)
+				}
+				else -> {
+					TODO("throw unknown tag")
+				}
+			}
+		}
+	}
+}
+
+data class FeedsSuccess(
+	val adminContact: String,
+	val rateLimited: Boolean,
+	val private: Boolean,
+	val feeds: List<FeedInfo>
+) : FeedsResponse {
+	companion object {
+		fun unmarshal(stream: InputStream): FeedsSuccess {
+			val feeds = mutableListOf<FeedInfo>()
+			val reader = Reader(stream)
+			val adminContact = reader.readString()
+			val rateLimited = reader.readBoolean()
+			val private = reader.readBoolean()
+			val itemsNum = reader.readUInt()
+			for (i in 0UL until itemsNum) {
+				feeds.add(FeedInfo.unmarshal(stream))
+			}
+			return FeedsSuccess(adminContact, rateLimited, private, feeds)
+		}
+	}
+}
+
 data class Error(val message: String) : ItemsResponse, DeparturesResponse {
 
 }

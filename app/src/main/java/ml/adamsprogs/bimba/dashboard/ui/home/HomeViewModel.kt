@@ -15,9 +15,9 @@ class HomeViewModel : ViewModel() {
 	private val mutableItems = MutableLiveData<List<Item>>()
 	val items: LiveData<List<Item>> = mutableItems
 
-	fun getItems(query: String) {
+	fun getItems(server: Server, query: String) {
 		viewModelScope.launch {
-			val itemsStream = queryItems(query)
+			val itemsStream = queryItems(server, query)
 			if (itemsStream == null) {
 				// todo Toast.makeText(context, "Couldn't get response", Toast.LENGTH_SHORT).show()
 			} else {

@@ -3,6 +3,7 @@ package ml.adamsprogs.bimba.search
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -31,10 +32,15 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 	private lateinit var adapter: BimbaResultsAdapter
 
+	private lateinit var shp: SharedPreferences
+
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		_binding = ActivityResultsBinding.inflate(layoutInflater)
 		setContentView(binding.root)
+
+		shp = getSharedPreferences("shp", MODE_PRIVATE)
+
 		binding.resultsRecycler.layoutManager = LinearLayoutManager(this)
 		adapter = BimbaResultsAdapter(layoutInflater, this, listOf()) {
 			when (it) {
@@ -64,7 +70,13 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 			Mode.MODE_SEARCH -> {
 				val query = intent.extras?.getString("query")!!
 				supportActionBar?.title = "Results for ‘$query’"
-				getItemsByQuery(query)
+				val host = shp.getString("host", "bimba.apiote.xyz")!!
+				getItemsByQuery(
+					Server(
+						host, shp.getString("token", "")!!,
+						shp.getString("${host}_feeds", "")!!
+					), query
+				)
 			}
 		}
 	}
@@ -83,7 +95,13 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		val code = OpenLocationCode.encode(location.latitude, location.longitude)
 		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 		locationManager.removeUpdates(this)
-		getItemsByLocation(code)
+		val host = shp.getString("host", "bimba.apiote.xyz")!!
+		getItemsByLocation(
+			Server(
+				host, shp.getString("token", "")!!,
+				shp.getString("${host}_feeds", "")!!
+			), code
+		)
 	}
 
 	override fun onDestroy() {  // todo also on hide this activity (onPause?)
@@ -92,9 +110,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		locationManager.removeUpdates(this)
 	}
 
-	private fun getItemsByQuery(query: String) {
+	private fun getItemsByQuery(server: Server, query: String) {
 		MainScope().launch {
-			val itemsStream = queryItems(query)
+			val itemsStream = queryItems(server, query)
 			if (itemsStream == null) {
 				// todo show empty state
 			} else {
@@ -104,10 +122,10 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		}
 	}
 
-	private fun getItemsByLocation(plusCode: String) {
+	private fun getItemsByLocation(server: Server, plusCode: String) {
 		Log.v("RESPONSE", "getting ItemsByLocation")
 		MainScope().launch {
-			val itemsStream = locateItems(plusCode)
+			val itemsStream = locateItems(server, plusCode)
 			if (itemsStream == null) {
 				// todo show empty state
 			} else {

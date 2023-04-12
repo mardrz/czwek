@@ -12,6 +12,27 @@ import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
+data class FeedInfo(
+	val name: String,
+	val id: String,
+	val attribution: String,
+	val description: String,
+	val lastUpdate: String // todo date from RFC
+) {
+	companion object {
+		fun unmarshal(stream: InputStream): FeedInfo {
+			val reader = Reader(stream)
+			return FeedInfo(
+				reader.readString(),
+				reader.readString(),
+				reader.readString(),
+				reader.readString(),
+				reader.readString()
+			)
+		}
+	}
+}
+
 data class Alert(
 	val header: String,
 	val Description: String,

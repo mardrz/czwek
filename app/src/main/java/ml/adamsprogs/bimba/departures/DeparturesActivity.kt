@@ -39,14 +39,26 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.departuresRecycler.adapter = adapter
 		WindowCompat.setDecorFitsSystemWindows(window, false)
 
+		val shp = getSharedPreferences("shp", MODE_PRIVATE)
+		val host = shp.getString("host", "bimba.apiote.xyz")!!
+
 		// todo check every 30s
 
 		MainScope().launch {
 			intent?.extras?.getString("code")?.let {
-				val departuresStream = getDepartures(it, null)
+				val departuresStream = getDepartures(
+					Server(
+						host, shp.getString("token", "")!!,
+						shp.getString("${host}_feeds", "")!!
+					), it, null
+				)
 				if (departuresStream == null) {
 					// todo show empty state
-					Toast.makeText(this@DeparturesActivity as Context, "Couldn't get response", Toast.LENGTH_SHORT).show()
+					Toast.makeText(
+						this@DeparturesActivity as Context,
+						"Couldn't get response",
+						Toast.LENGTH_SHORT
+					).show()
 				} else {
 					updateItems(unmarshallDepartureResponse(departuresStream))
 				}

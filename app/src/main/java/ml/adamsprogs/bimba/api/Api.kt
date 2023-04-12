@@ -8,28 +8,53 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
-suspend fun queryItems(query: String): InputStream? {
-	return request("https://bimba.apiote.xyz", "poznan_ztm", "items", mapOf("q" to query))
+data class Server(val host: String, val token: String, val feeds: String)
+
+@Suppress("BlockingMethodInNonBlockingContext")
+suspend fun getFeeds(server: Server): InputStream? {  // todo if 401 then needs token
+	return rawRequest(URL("${hostWithScheme(server.host)}/api/"), server)
 }
 
-suspend fun locateItems(plusCode: String): InputStream? {
-	return request("https://bimba.apiote.xyz", "poznan_ztm", "items", mapOf("near" to plusCode))
+suspend fun queryItems(server: Server, query: String): InputStream? {
+	return request(server, "items", mapOf("q" to query))
 }
 
-suspend fun getDepartures(stop: String, line: String?): InputStream? {
-	return request("https://bimba.apiote.xyz", "poznan_ztm", "departures", mapOf("code" to stop))
+suspend fun locateItems(server: Server, plusCode: String): InputStream? {
+	return request(server, "items", mapOf("near" to plusCode))
+}
+
+suspend fun getDepartures(server: Server, stop: String, line: String?): InputStream? {
+	val params = mutableMapOf("code" to stop)
+	if (line != null) {
+		params["line"] = line
+	}
+	return request(server, "departures", params)
+}
+
+@Suppress("BlockingMethodInNonBlockingContext")
+suspend fun rawRequest(url: URL, server: Server): InputStream? {
+	return withContext(Dispatchers.IO) {
+		val c = (url.openConnection() as HttpURLConnection).apply {
+			setRequestProperty("X-Bimba-Token", server.token)
+		}
+		try {
+			c.inputStream
+		} catch (e: Exception) {
+			Log.e("request", e.stackTraceToString())
+			null
+		}
+	}
 }
 
 @Suppress("BlockingMethodInNonBlockingContext")
 suspend fun request(
-	host: String,
-	feed: String,
+	server: Server,
 	resource: String,
 	params: Map<String, String>
 ): InputStream? {
 	return withContext(Dispatchers.IO) {
 		val url = URL(
-			"$host/api/$feed/$resource${
+			"${hostWithScheme(server.host)}/api/${server.feeds}/$resource${
 				params.map {
 					"${it.key}=${
 						URLEncoder.encode(
@@ -40,14 +65,13 @@ suspend fun request(
 				}.joinToString("&", "?")
 			}"
 		)
-		val c = (url.openConnection() as HttpURLConnection).apply {
-			setRequestProperty("X-Bimba-Token", "ef0179272e7270e1a2da1710a8ba24e1")
-		}
-		try {
-			c.inputStream
-		} catch (e: Exception) {
-			Log.e("request", e.stackTraceToString())
-			null
-		}
+		rawRequest(url, server)
 	}
 }
+
+fun hostWithScheme(host: String): String =
+	if (host.startsWith("http://") or host.startsWith("https://")) {
+		host
+	} else {
+		"https://$host"
+	}
