@@ -29,7 +29,7 @@
 		android:layout_height="wrap_content"
 		android:layout_margin="16dp"
 		android:contentDescription="@string/home_fab_description"
-		android:src="@drawable/ic_gps_black_24dp"
+		android:src="@drawable/gps_black"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintEnd_toEndOf="parent" />
 

@@ -14,7 +14,7 @@
 		app:layout_constraintBottom_toTopOf="@+id/departure_headsign"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="@+id/departure_time"
-		tools:srcCompat="@drawable/ic_bus_black_24dp" />
+		tools:srcCompat="@drawable/bus_black" />
 
 	<TextView
 		android:id="@+id/departure_time"

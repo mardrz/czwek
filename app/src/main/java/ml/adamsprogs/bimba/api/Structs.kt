@@ -305,9 +305,9 @@ interface LineAbstract {
 			), Paint().apply { color = colour.toInt() })
 
 		val iconID = when (type) {
-			LineType.BUS -> R.drawable.ic_bus_black_24dp
-			LineType.TRAM -> R.drawable.ic_tram_black_24dp
-			LineType.UNKNOWN -> R.drawable.ic_commute_black_24dp
+			LineType.BUS -> R.drawable.bus_black
+			LineType.TRAM -> R.drawable.tram_black
+			LineType.UNKNOWN -> R.drawable.vehicle_black
 		}
 		val icon =
 			AppCompatResources.getDrawable(context, iconID)?.mutate()  // todo(code) move context out

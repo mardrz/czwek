@@ -40,7 +40,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
 		@SuppressLint("SetTextI18n")
 		fun bindStop(stop: Stop, holder: BimbaViewHolder?) {
-			holder?.icon?.setImageResource(R.drawable.ic_stop_black_24dp) // todo(ui,dark) stop icon // todo dark theme colour
+			holder?.icon?.setImageResource(R.drawable.stop)
 			holder?.title?.text = "${stop.name} [${stop.code}]"
 			holder?.description?.text =
 				stop.changeOptions.groupBy { it.line }

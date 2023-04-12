@@ -33,7 +33,6 @@
 		app:layout_constraintStart_toEndOf="@+id/time"
 		tool:text="(+2 mins)" />
 
-	<!-- todo dark theme -->
 	<ImageView
 		android:id="@+id/rt_icon"
 		android:layout_width="24dp"
@@ -43,9 +42,8 @@
 		app:layout_constraintBottom_toBottomOf="@+id/time"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="@+id/time"
-		app:srcCompat="@drawable/ic_radar_black_24dp" />
+		app:srcCompat="@drawable/radar" />
 
-	<!-- todo dark theme -->
 	<ImageView
 		android:id="@+id/wheelchair_icon"
 		android:layout_width="24dp"
@@ -54,7 +52,7 @@
 		android:contentDescription="vehicle is wheelchair accessible"
 		app:layout_constraintStart_toEndOf="@id/rt_icon"
 		app:layout_constraintTop_toTopOf="@+id/rt_icon"
-		app:srcCompat="@drawable/ic_wheelchair_black_24dp" />
+		app:srcCompat="@drawable/wheelchair" />
 
 	<!-- todo center text -->
 	<com.google.android.material.textview.MaterialTextView
@@ -77,7 +75,7 @@
 		android:layout_height="wrap_content"
 		android:layout_margin="8dp"
 		android:text="Show on map"
-		app:icon="@drawable/ic_map_black_24dp"
+		app:icon="@drawable/map_black"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/line" />
@@ -92,7 +90,7 @@
 		app:layout_constraintBottom_toBottomOf="@+id/boarding_text"
 		app:layout_constraintEnd_toStartOf="@+id/boarding_text"
 		app:layout_constraintTop_toTopOf="@+id/boarding_text"
-		app:srcCompat="@drawable/ic_transfer_black_24dp" />
+		app:srcCompat="@drawable/transfer" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/boarding_text"
@@ -116,7 +114,7 @@
 		app:layout_constraintBottom_toBottomOf="@+id/speed_text"
 		app:layout_constraintEnd_toStartOf="@+id/speed_text"
 		app:layout_constraintTop_toTopOf="@+id/speed_text"
-		app:srcCompat="@drawable/ic_speed_black_24dp" />
+		app:srcCompat="@drawable/speed" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/speed_text"
@@ -140,7 +138,7 @@
 		app:layout_constraintBottom_toBottomOf="@+id/congestion_text"
 		app:layout_constraintStart_toStartOf="@+id/middle"
 		app:layout_constraintTop_toTopOf="@+id/congestion_text"
-		app:srcCompat="@drawable/ic_traffic_black_24dp" />
+		app:srcCompat="@drawable/traffic" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/congestion_text"
@@ -165,7 +163,7 @@
 		app:layout_constraintBottom_toBottomOf="@+id/occupancy_text"
 		app:layout_constraintStart_toStartOf="@+id/middle"
 		app:layout_constraintTop_toTopOf="@+id/occupancy_text"
-		app:srcCompat="@drawable/ic_crowd_black_24dp" />
+		app:srcCompat="@drawable/crowd" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/occupancy_text"
@@ -206,7 +204,7 @@
 		android:layout_width="24dp"
 		android:layout_height="24dp"
 		android:contentDescription="air condition"
-		app:srcCompat="@drawable/ic_ac_black_24dp"
+		app:srcCompat="@drawable/ac"
 		tool:ignore="MissingConstraints" />
 
 	<ImageView
@@ -214,7 +212,7 @@
 		android:layout_width="24dp"
 		android:layout_height="24dp"
 		android:contentDescription="bicycles allowed"
-		app:srcCompat="@drawable/ic_bike_black_24dp"
+		app:srcCompat="@drawable/bike"
 		tool:ignore="MissingConstraints" />
 
 	<ImageView
@@ -222,7 +220,7 @@
 		android:layout_width="24dp"
 		android:layout_height="24dp"
 		android:contentDescription="voice announcements"
-		app:srcCompat="@drawable/ic_voice_black_24dp"
+		app:srcCompat="@drawable/voice"
 		tool:ignore="MissingConstraints" />
 
 	<ImageView
@@ -230,7 +228,7 @@
 		android:layout_width="24dp"
 		android:layout_height="24dp"
 		android:contentDescription="tickets sold"
-		app:srcCompat="@drawable/ic_ticket_black_24dp"
+		app:srcCompat="@drawable/ticket"
 		tool:ignore="MissingConstraints" />
 
 	<ImageView
@@ -238,6 +236,6 @@
 		android:layout_width="24dp"
 		android:layout_height="24dp"
 		android:contentDescription="USB charging"
-		app:srcCompat="@drawable/ic_usb_black_24dp"
+		app:srcCompat="@drawable/usb"
 		tool:ignore="MissingConstraints" />
 </androidx.constraintlayout.widget.ConstraintLayout>

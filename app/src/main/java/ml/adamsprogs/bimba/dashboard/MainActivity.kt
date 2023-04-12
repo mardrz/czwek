@@ -142,21 +142,21 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	private fun setNavbarIcons(f: Fragment) {
-		binding.bottomNavigation.menu[2].setIcon(R.drawable.ic_voyage_outline_24dp)
-		binding.bottomNavigation.menu[1].setIcon(R.drawable.ic_home_outline_24dp)
-		binding.bottomNavigation.menu[0].setIcon(R.drawable.ic_map_outline_24dp)
+		binding.bottomNavigation.menu[2].setIcon(R.drawable.voyage_outline)
+		binding.bottomNavigation.menu[1].setIcon(R.drawable.home_outline)
+		binding.bottomNavigation.menu[0].setIcon(R.drawable.map_outline)
 		when (f) {
 			is HomeFragment -> {
-				binding.bottomNavigation.menu[1].setIcon(R.drawable.ic_home_black_24dp)
+				binding.bottomNavigation.menu[1].setIcon(R.drawable.home_black)
 			}
 			is VoyageFragment -> {
-				binding.bottomNavigation.menu[2].setIcon(R.drawable.ic_voyage_black_24dp)
+				binding.bottomNavigation.menu[2].setIcon(R.drawable.voyage_black)
 			}
 			is MapFragment -> {
-				binding.bottomNavigation.menu[0].setIcon(R.drawable.ic_map_black_24dp)
+				binding.bottomNavigation.menu[0].setIcon(R.drawable.map_black)
 			}
 			else -> {
-				binding.bottomNavigation.menu[1].setIcon(R.drawable.ic_home_black_24dp)
+				binding.bottomNavigation.menu[1].setIcon(R.drawable.home_black)
 			}
 		}
 	}
