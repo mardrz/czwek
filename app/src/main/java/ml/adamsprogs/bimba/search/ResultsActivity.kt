@@ -98,10 +98,26 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		getItemsByLocation(Server.get(this), code)
 	}
 
+	override fun onResume() {
+		super.onResume()
+		@Suppress("DEPRECATION")  // fix_later getSerializable in API>=33
+		if (intent.extras?.get("mode") == Mode.MODE_LOCATION) {
+			locate()
+		}
+	}
+
+	override fun onPause() {
+		super.onPause()
+		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+		locationManager.removeUpdates(this)
+		handler.removeCallbacks(runnable)
+	}
+
 	override fun onDestroy() {
 		super.onDestroy()
 		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 		locationManager.removeUpdates(this)
+		handler.removeCallbacks(runnable)
 	}
 
 	private fun getItemsByQuery(server: Server, query: String) {
