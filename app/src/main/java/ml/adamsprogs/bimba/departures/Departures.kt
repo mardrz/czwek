@@ -3,7 +3,6 @@ package ml.adamsprogs.bimba.departures
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -158,7 +157,6 @@ class ModalBottomSheet(private val departure: Departure) : BottomSheetDialogFrag
 			}
 			findViewById<TextView>(R.id.speed_text).apply {
 				// todo units
-				// fixme(shchanyetskiey?)
 				val speed = departure.vehicle.Speed * 1.703
 				text = "%.3f Vl".format(speed)
 			}
