@@ -57,7 +57,7 @@ class HomeFragment : Fragment() {
 			}
 		})
 		binding.searchBar.setCardViewElevation(0)
-		binding.searchBar.setCustomSuggestionAdapter(BimbaSuggestionsAdapter(layoutInflater, context){
+		binding.searchBar.setCustomSuggestionAdapter(BimbaSuggestionsAdapter(layoutInflater, context) {
 			binding.searchBar.clearSuggestions()
 			(context as MainActivity).onSuggestionClicked(it)
 		})
@@ -66,7 +66,6 @@ class HomeFragment : Fragment() {
 			binding.searchBar.clearSuggestions()
 			(context as MainActivity).onGpsClicked(it)
 		}
-		// todo on suggestion click go to line or stop
 		// todo on searchbar focus && if != '' -> populate suggestions
 
 		return root
@@ -78,7 +77,8 @@ class HomeFragment : Fragment() {
 	}
 }
 
-class SearchBarWatcher(private val homeViewModel: HomeViewModel) : TextWatcher {
+class SearchBarWatcher(private val homeViewModel: HomeViewModel) :
+	TextWatcher {
 	private val handler = Handler(Looper.getMainLooper())
 	private var workRunnable = Runnable {}
 

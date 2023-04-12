@@ -14,7 +14,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ml.adamsprogs.bimba.api.*
 import ml.adamsprogs.bimba.databinding.ActivityDeparturesBinding
-import ml.adamsprogs.bimba.search.BimbaResultsAdapter
 import java.io.InputStream
 
 class DeparturesActivity : AppCompatActivity() {
