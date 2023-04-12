@@ -38,10 +38,7 @@ class HomeFragment : Fragment() {
 		binding.searchBar.lastSuggestions = lastSuggestions
 		val cm = requireContext().getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		binding.searchBar.addTextChangeListener(
-			homeViewModel.SearchBarWatcher(
-				requireContext().getSharedPreferences("shp", AppCompatActivity.MODE_PRIVATE),
-				cm
-			)
+			homeViewModel.SearchBarWatcher(requireContext(), cm)
 		)
 		binding.searchBar.setOnSearchActionListener(object : MaterialSearchBar.OnSearchActionListener {
 			override fun onButtonClicked(buttonCode: Int) {

@@ -1,5 +1,7 @@
 package ml.adamsprogs.bimba.api
 
+import android.content.Context
+import android.content.Context.MODE_PRIVATE
 import android.net.ConnectivityManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -10,7 +12,18 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
-data class Server(val host: String, val token: String, val feeds: String)
+data class Server(val host: String, val token: String, val feeds: String) {
+	companion object {
+		fun get(context: Context): Server {
+			val preferences = context.getSharedPreferences("shp", MODE_PRIVATE)
+			val host = preferences.getString("host", "bimba.apiote.xyz")!!
+			return Server(
+				host, preferences.getString("token", "")!!,
+				preferences.getString("${host}_feeds", "")!!
+			)
+		}
+	}
+}
 
 data class Result(val stream: InputStream?, val error: Error?)
 

@@ -2,7 +2,6 @@ package ml.adamsprogs.bimba.departures
 
 import android.content.Context
 import android.content.Intent
-import android.content.SharedPreferences
 import android.net.ConnectivityManager
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
@@ -27,8 +26,6 @@ import java.io.InputStream
 class DeparturesActivity : AppCompatActivity() {
 	private var _binding: ActivityDeparturesBinding? = null
 	private val binding get() = _binding!!
-
-	private lateinit var preferences: SharedPreferences
 
 	private lateinit var adapter: BimbaDeparturesAdapter
 
@@ -57,8 +54,6 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.departuresRecycler.adapter = adapter
 		WindowCompat.setDecorFitsSystemWindows(window, false)
 
-		preferences = getSharedPreferences("shp", MODE_PRIVATE)
-
 		getDepartures()
 	}
 
@@ -81,14 +76,10 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private fun getDepartures() {
 		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-		val host = preferences.getString("host", "bimba.apiote.xyz")!!
 		MainScope().launch {
 			val departuresResult = getDepartures(
 				cm,
-				Server(
-					host, preferences.getString("token", "")!!,
-					preferences.getString("${host}_feeds", "")!!
-				), getCode()
+				Server.get(this@DeparturesActivity), getCode()
 			)
 			val response = if (departuresResult.stream != null) {
 				unmarshallDepartureResponse(departuresResult.stream)

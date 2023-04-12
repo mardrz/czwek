@@ -3,7 +3,6 @@ package ml.adamsprogs.bimba.search
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.content.SharedPreferences
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -35,7 +34,6 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 	private val binding get() = _binding!!
 
 	private lateinit var adapter: BimbaResultsAdapter
-	private lateinit var preferences: SharedPreferences
 
 	private val handler = Handler(Looper.getMainLooper())
 	private var runnable = Runnable {}
@@ -44,8 +42,6 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		super.onCreate(savedInstanceState)
 		_binding = ActivityResultsBinding.inflate(layoutInflater)
 		setContentView(binding.root)
-
-		preferences = getSharedPreferences("shp", MODE_PRIVATE)
 
 		binding.resultsRecycler.layoutManager = LinearLayoutManager(this)
 		adapter = BimbaResultsAdapter(layoutInflater, this, listOf()) {
@@ -76,13 +72,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 			Mode.MODE_SEARCH -> {
 				val query = intent.extras?.getString("query")!!
 				supportActionBar?.title = "Results for ‘$query’"
-				val host = preferences.getString("host", "bimba.apiote.xyz")!!
-				getItemsByQuery(
-					Server(
-						host, preferences.getString("token", "")!!,
-						preferences.getString("${host}_feeds", "")!!
-					), query
-				)
+				getItemsByQuery(Server.get(this), query)
 			}
 		}
 	}
@@ -105,13 +95,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 	override fun onLocationChanged(location: Location) {
 		handler.removeCallbacks(runnable)
 		val code = OpenLocationCode.encode(location.latitude, location.longitude)
-		val host = preferences.getString("host", "bimba.apiote.xyz")!!
-		getItemsByLocation(
-			Server(
-				host, preferences.getString("token", "")!!,
-				preferences.getString("${host}_feeds", "")!!
-			), code
-		)
+		getItemsByLocation(Server.get(this), code)
 	}
 
 	override fun onDestroy() {

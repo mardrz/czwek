@@ -1,6 +1,6 @@
 package ml.adamsprogs.bimba.dashboard.ui.home
 
-import android.content.SharedPreferences
+import android.content.Context
 import android.net.ConnectivityManager
 import android.os.Handler
 import android.os.Looper
@@ -45,7 +45,7 @@ class HomeViewModel : ViewModel() {
 	}
 
 	inner class SearchBarWatcher(
-		private val preferences: SharedPreferences,
+		private val context: Context,
 		private val cm: ConnectivityManager
 	) :
 		TextWatcher {
@@ -61,14 +61,10 @@ class HomeViewModel : ViewModel() {
 		override fun afterTextChanged(s: Editable?) {
 			handler.removeCallbacks(workRunnable)
 			workRunnable = Runnable {
-				val host = preferences.getString("host", "bimba.apiote.xyz")!!
 				val text = s.toString()
 				getItems(
 					cm,
-					Server(
-						host, preferences.getString("token", "")!!,
-						preferences.getString("${host}_feeds", "")!!
-					), text
+					Server.get(context), text
 				)
 			}
 			handler.postDelayed(
