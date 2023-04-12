@@ -22,10 +22,8 @@ class HomeViewModel : ViewModel() {
 
 	fun getItems(server: Server, query: String) {
 		viewModelScope.launch {
-			val itemsStream = queryItems(server, query)
-			if (itemsStream == null) {
-				// todo Toast.makeText(context, "Couldn't get response", Toast.LENGTH_SHORT).show()
-			} else {
+			val itemsStream = queryItems(server, query, limit = 6)
+			if (itemsStream != null) {
 				mutableItems.value = unmarshallItemResponse(itemsStream)
 			}
 		}

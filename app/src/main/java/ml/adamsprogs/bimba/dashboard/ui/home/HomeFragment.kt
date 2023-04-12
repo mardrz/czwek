@@ -37,7 +37,7 @@ class HomeFragment : Fragment() {
 
 		binding.searchBar.lastSuggestions = listOf<Item>()
 		homeViewModel.items.observe(viewLifecycleOwner) {
-			binding.searchBar.updateLastSuggestions(it.take(6))  // xxx workaround for suggestions behind navbar; should be paginated server-side
+			binding.searchBar.updateLastSuggestions(it)
 		}
 
 		binding.searchBar.lastSuggestions = lastSuggestions

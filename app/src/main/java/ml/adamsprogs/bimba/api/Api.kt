@@ -15,8 +15,12 @@ suspend fun getFeeds(server: Server): InputStream? {  // todo if 401 then needs 
 	return rawRequest(URL("${hostWithScheme(server.host)}/api/"), server)
 }
 
-suspend fun queryItems(server: Server, query: String): InputStream? {
-	return request(server, "items", mapOf("q" to query))
+suspend fun queryItems(server: Server, query: String, limit: Int? = null): InputStream? {
+	val params = mutableMapOf("q" to query)
+	if (limit != null) {
+		params["limit"] = limit.toString()
+	}
+	return request(server, "items", params)
 }
 
 suspend fun locateItems(server: Server, plusCode: String): InputStream? {
