@@ -5,14 +5,14 @@ import java.io.InputStream
 
 interface DeparturesResponse {
 	companion object {
-		fun unmarshall(stream: InputStream): DeparturesResponse {
+		fun unmarshal(stream: InputStream): DeparturesResponse {
 			val reader = Reader(stream)
-			when (reader.readUInt()) {
+			return when (reader.readUInt()) {
 				0UL -> {
-					TODO("error response")
+					ErrorResponse.unmarshal(stream)
 				}
 				1UL -> {
-					return DeparturesSuccess.unmarshall(stream)
+					DeparturesSuccess.unmarshal(stream)
 				}
 				else -> {
 					TODO("throw unknown tag")
@@ -28,7 +28,7 @@ data class DeparturesSuccess(
 	val stop: Stop
 ) : DeparturesResponse {
 	companion object {
-		fun unmarshall(stream: InputStream): DeparturesSuccess {
+		fun unmarshal(stream: InputStream): DeparturesSuccess {
 			val alerts = mutableListOf<Alert>()
 			val departures = mutableListOf<Departure>()
 
@@ -51,14 +51,14 @@ data class DeparturesSuccess(
 
 interface ItemsResponse {
 	companion object {
-		fun unmarshall(stream: InputStream): ItemsResponse {
+		fun unmarshal(stream: InputStream): ItemsResponse {
 			val reader = Reader(stream)
-			when (reader.readUInt()) {
+			return when (reader.readUInt()) {
 				0UL -> {
-					TODO("error response")
+					ErrorResponse.unmarshal(stream)
 				}
 				1UL -> {
-					return ItemsSuccess.unmarshall(stream)
+					ItemsSuccess.unmarshal(stream)
 				}
 				else -> {
 					TODO("throw unknown tag")
@@ -70,7 +70,7 @@ interface ItemsResponse {
 
 data class ItemsSuccess(val items: List<Item>) : ItemsResponse {
 	companion object {
-		fun unmarshall(stream: InputStream): ItemsSuccess {
+		fun unmarshal(stream: InputStream): ItemsSuccess {
 			val items = mutableListOf<Item>()
 			val reader = Reader(stream)
 			val itemsNum = reader.readUInt()
@@ -96,12 +96,12 @@ interface FeedsResponse {
 	companion object {
 		fun unmarshal(stream: InputStream): FeedsResponse {
 			val reader = Reader(stream)
-			when (reader.readUInt()) {
+			return when (reader.readUInt()) {
 				0UL -> {
-					TODO("error response")
+					ErrorResponse.unmarshal(stream)
 				}
 				1UL -> {
-					return FeedsSuccess.unmarshal(stream)
+					FeedsSuccess.unmarshal(stream)
 				}
 				else -> {
 					TODO("throw unknown tag")
@@ -133,6 +133,11 @@ data class FeedsSuccess(
 	}
 }
 
-data class Error(val message: String) : ItemsResponse, DeparturesResponse, FeedsResponse {
-
+data class ErrorResponse(val field: String, val message: String) : ItemsResponse, DeparturesResponse, FeedsResponse {
+	companion object {
+		fun unmarshal(stream: InputStream): ErrorResponse {
+			val reader = Reader(stream)
+			return ErrorResponse(reader.readString(), reader.readString())
+		}
+	}
 }

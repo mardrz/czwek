@@ -1,5 +1,7 @@
 package ml.adamsprogs.bimba.dashboard.ui.home
 
+import android.content.Context
+import android.net.ConnectivityManager
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -34,9 +36,11 @@ class HomeFragment : Fragment() {
 		}
 
 		binding.searchBar.lastSuggestions = lastSuggestions
+		val cm = requireContext().getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		binding.searchBar.addTextChangeListener(
 			homeViewModel.SearchBarWatcher(
-				requireContext().getSharedPreferences("shp", AppCompatActivity.MODE_PRIVATE)
+				requireContext().getSharedPreferences("shp", AppCompatActivity.MODE_PRIVATE),
+				cm
 			)
 		)
 		binding.searchBar.setOnSearchActionListener(object : MaterialSearchBar.OnSearchActionListener {

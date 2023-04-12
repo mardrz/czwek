@@ -7,6 +7,7 @@ import android.content.SharedPreferences
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.net.ConnectivityManager
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -109,24 +110,39 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 	}
 
 	private fun getItemsByQuery(server: Server, query: String) {
+		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
-			val itemsStream = queryItems(server, query)
-			if (itemsStream == null) {
+			val itemsResult = queryItems(cm, server, query)
+			val response = if (itemsResult.stream != null) {
+				unmarshallItemResponse(itemsResult.stream)
+			} else {
+				null
+			}
+			if (itemsResult.error != null) {
+				Log.e("Results.query", "$itemsResult")
+				Log.e("Results.query", "$response")
 				// todo(error-handling) show empty state
 			} else {
-				updateItems(unmarshallItemResponse(itemsStream))
+				updateItems((response as ItemsSuccess).items)
 			}
 		}
 	}
 
 	private fun getItemsByLocation(server: Server, plusCode: String) {
-		Log.v("RESPONSE", "getting ItemsByLocation")
+		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
-			val itemsStream = locateItems(server, plusCode)
-			if (itemsStream == null) {
+			val itemsResult = locateItems(cm, server, plusCode)
+			val response = if (itemsResult.stream != null) {
+				unmarshallItemResponse(itemsResult.stream)
+			} else {
+				null
+			}
+			if (itemsResult.error != null) {
+				Log.e("Results.location", "$itemsResult")
+				Log.e("Results.location", "$response")
 				// todo(error-handling) show empty state
 			} else {
-				updateItems(unmarshallItemResponse(itemsStream))
+				updateItems((response as ItemsSuccess).items)
 			}
 		}
 	}
@@ -137,17 +153,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		adapter.update(items)
 	}
 
-	private suspend fun unmarshallItemResponse(stream: InputStream): List<Item> {
+	private suspend fun unmarshallItemResponse(stream: InputStream): ItemsResponse {
 		return withContext(Dispatchers.IO) {
-			when (val response = ItemsResponse.unmarshall(stream)) {
-				is ItemsSuccess -> {
-					return@withContext response.items
-				}
-				else -> {
-					TODO("Error response")
-				}
-			}
+			ItemsResponse.unmarshal(stream)
 		}
 	}
-
 }

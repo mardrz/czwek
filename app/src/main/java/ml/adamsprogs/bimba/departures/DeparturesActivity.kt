@@ -3,11 +3,11 @@ package ml.adamsprogs.bimba.departures
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.net.ConnectivityManager
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
 import android.view.View
-import android.widget.Toast
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -72,37 +72,33 @@ class DeparturesActivity : AppCompatActivity() {
 	}
 
 	private fun getDepartures() {
+		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		val host = preferences.getString("host", "bimba.apiote.xyz")!!
 		MainScope().launch {
-			val departuresStream = getDepartures(
+			val departuresResult = getDepartures(
+				cm,
 				Server(
 					host, preferences.getString("token", "")!!,
 					preferences.getString("${host}_feeds", "")!!
 				), getCode()
 			)
-			if (departuresStream == null) {
-				// todo(error-handling) show empty state
-				Toast.makeText(
-					this@DeparturesActivity as Context,
-					"Couldn't get response",
-					Toast.LENGTH_SHORT
-				).show()
+			val response = if (departuresResult.stream != null) {
+				unmarshallDepartureResponse(departuresResult.stream)
 			} else {
-				updateItems(unmarshallDepartureResponse(departuresStream))
+				null
+			}
+			if (departuresResult.error != null) {
+				Log.e("Departures", "$departuresResult")
+				Log.e("Departures", "$response")
+			} else {
+				updateItems((response as DeparturesSuccess))
 			}
 		}
 	}
 
-	private suspend fun unmarshallDepartureResponse(stream: InputStream): DeparturesSuccess {
+	private suspend fun unmarshallDepartureResponse(stream: InputStream): DeparturesResponse {
 		return withContext(Dispatchers.IO) {
-			when (val response = DeparturesResponse.unmarshall(stream)) {
-				is DeparturesSuccess -> {
-					return@withContext response
-				}
-				else -> {
-					TODO("Error response")
-				}
-			}
+			DeparturesResponse.unmarshal(stream)
 		}
 	}
 

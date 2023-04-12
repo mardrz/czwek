@@ -3,11 +3,11 @@ package ml.adamsprogs.bimba.feeds
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.net.ConnectivityManager
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
 import android.view.View
-import android.widget.Toast
 import androidx.core.content.edit
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -87,16 +87,19 @@ class FeedChooserActivity : AppCompatActivity() {
 		binding.feedInfo.visibility = View.GONE
 
 		MainScope().launch {
-			val feedsStream = getFeeds(Server(host, token, ""))
-			if (feedsStream == null) {
-				// todo(error-handling) show empty state
-				Toast.makeText(
-					this@FeedChooserActivity as Context,
-					"Couldn't get response",
-					Toast.LENGTH_SHORT
-				).show()
+			val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+			val feedsResult = getFeeds(cm, Server(host, token, ""))
+			val response = if (feedsResult.stream != null) {
+				unmarshallFeedsResponse(feedsResult.stream)
 			} else {
-				updateItems(unmarshallFeedsResponse(feedsStream))
+				null
+			}
+			if (feedsResult.error != null) {
+				binding.feedInfo.text = getString(feedsResult.error.stringResource)
+				Log.w("FeedChooser", "$feedsResult")
+				Log.w("FeedChooser", "$response")
+			} else {
+				updateItems(response as FeedsSuccess)  // todo(error-handling) handle parsing error (not bimba server, wrong API version)
 				binding.button.apply {
 					text = context.getString(R.string.save)
 					setOnClickListener {
@@ -121,16 +124,9 @@ class FeedChooserActivity : AppCompatActivity() {
 		}
 	}
 
-	private suspend fun unmarshallFeedsResponse(stream: InputStream): FeedsSuccess {
+	private suspend fun unmarshallFeedsResponse(stream: InputStream): FeedsResponse {
 		return withContext(Dispatchers.IO) {
-			when (val response = FeedsResponse.unmarshal(stream)) {
-				is FeedsSuccess -> {
-					return@withContext response
-				}
-				else -> {
-					TODO("Error response")
-				}
-			}
+			FeedsResponse.unmarshal(stream)
 		}
 	}
 
