@@ -86,11 +86,11 @@
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="8dp"
-		android:layout_marginTop="8dp"
+		android:layout_marginTop="180dp"
 		android:layout_marginEnd="8dp"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintEnd_toEndOf="@id/middle"
-		app:layout_constraintTop_toBottomOf="@id/map_button"
+		app:layout_constraintTop_toTopOf="parent"
 		tool:text="on demand" />
 
 	<!--suppress AndroidUnknownAttribute -->
@@ -134,11 +134,11 @@
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="8dp"
-		android:layout_marginTop="8dp"
+		android:layout_marginTop="180dp"
 		android:layout_marginEnd="8dp"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintStart_toEndOf="@id/congestion_icon"
-		app:layout_constraintTop_toBottomOf="@id/map_button"
+		app:layout_constraintTop_toTopOf="parent"
 		tool:text="smooth traffic" />
 
 	<!--suppress AndroidUnknownAttribute -->
