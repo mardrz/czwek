@@ -69,18 +69,6 @@
 		app:layout_constraintTop_toBottomOf="@id/time"
 		tool:text="Metropolitan » Aleje Marcinkowskiego" />
 
-	<Button
-		android:id="@+id/map_button"
-		style="@style/Widget.Material3.Button.TextButton.Icon"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:layout_margin="8dp"
-		android:text="Show on map"
-		app:icon="@drawable/map_black"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/line" />
-
 	<!--suppress AndroidUnknownAttribute -->
 	<ImageView
 		android:id="@+id/boarding_icon"
@@ -186,6 +174,7 @@
 		app:layout_constraintGuide_percent=".5" />
 
 	<androidx.constraintlayout.helper.widget.Flow
+		android:id="@+id/capabilities"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="8dp"
@@ -239,4 +228,13 @@
 		android:contentDescription="USB charging"
 		app:srcCompat="@drawable/usb"
 		tool:ignore="MissingConstraints" />
+
+	<org.osmdroid.views.MapView
+		android:id="@+id/map"
+		android:layout_width="match_parent"
+		android:layout_height="250dp"
+		android:layout_margin="16dp"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/capabilities" />
 </androidx.constraintlayout.widget.ConstraintLayout>

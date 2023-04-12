@@ -23,8 +23,6 @@ import ml.adamsprogs.bimba.api.*
 import ml.adamsprogs.bimba.databinding.ActivityDeparturesBinding
 import java.io.InputStream
 
-// todo show stop on map
-
 class DeparturesActivity : AppCompatActivity() {
 	private var _binding: ActivityDeparturesBinding? = null
 	private val binding get() = _binding!!
@@ -33,6 +31,8 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private val handler = Handler(Looper.getMainLooper())
 	private var runnable = Runnable {}
+
+	private var openBottomSheet: ModalBottomSheet? = null
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -50,6 +50,8 @@ class DeparturesActivity : AppCompatActivity() {
 		adapter = BimbaDeparturesAdapter(layoutInflater, this, listOf()) {
 			ModalBottomSheet(it).apply {
 				show(supportFragmentManager, ModalBottomSheet.TAG)
+				openBottomSheet = this
+				setOnCancel { openBottomSheet = null }
 			}
 		}
 		binding.departuresRecycler.adapter = adapter
@@ -100,6 +102,7 @@ class DeparturesActivity : AppCompatActivity() {
 				Log.e("Departures", "$response")
 				showError(departuresResult.error)
 			} else {
+				openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
 				updateItems((response as DeparturesSuccess))
 			}
 		}

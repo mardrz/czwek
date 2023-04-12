@@ -65,7 +65,6 @@ class MapFragment : Fragment() {
 			ViewModelProvider(this)[MapViewModel::class.java]
 
 		observeLocatables()
-		configureMap()
 
 		maybeBinding = FragmentMapBinding.inflate(inflater, container, false)
 		val root: View = binding.root
@@ -116,18 +115,6 @@ class MapFragment : Fragment() {
 		}
 
 		return root
-	}
-
-	private fun configureMap() {
-		Configuration.getInstance().let { config ->
-			context?.let { ctx ->
-				ctx.getSharedPreferences("shp", MODE_PRIVATE).let {
-					config.load(context, it)
-				}
-				config.osmdroidBasePath = File(ctx.cacheDir.absolutePath, "osmdroid")
-			}
-			config.osmdroidTileCache = File(config.osmdroidBasePath.absolutePath, "tile")
-		}
 	}
 
 	private fun onMapMove(): Boolean {

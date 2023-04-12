@@ -2,11 +2,12 @@ package ml.adamsprogs.bimba.departures
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.DialogInterface
+import android.content.res.Configuration.*
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
@@ -16,7 +17,15 @@ import ml.adamsprogs.bimba.R
 import ml.adamsprogs.bimba.api.Departure
 import ml.adamsprogs.bimba.api.Vehicle
 import ml.adamsprogs.bimba.dpToPixelI
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.CustomZoomButtonsController
+import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.TilesOverlay
+import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import java.util.*
+import kotlin.collections.HashMap
 
 
 class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -78,6 +87,30 @@ class BimbaDeparturesAdapter(
 	private val onClickListener: ((Departure) -> Unit)
 ) :
 	RecyclerView.Adapter<BimbaDepartureViewHolder>() {
+
+	private var departuresPositions: MutableMap<String, Int> = HashMap()
+
+	init {
+		departures = departures.map { // fixme (!!) does szczanieckiej not populate departure.vehicle.(line,headsign)?
+			Departure(
+				it.ID, it.line, it.headsign, it.time, it.status, it.isRealtime,
+				it.stopOrder, Vehicle(
+					it.vehicle.ID,
+					it.vehicle.Position,
+					it.vehicle.Capabilities,
+					it.vehicle.Speed,
+					it.line,
+					it.headsign,
+					it.vehicle.CongestionLevel,
+					it.vehicle.OccupancyStatus
+				),
+				it.boarding)
+		}
+		departures.forEachIndexed { i, departure ->
+			departuresPositions[departure.ID] = i
+		}
+	}
+
 	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BimbaDepartureViewHolder {
 		val rowView = inflater.inflate(R.layout.departure, parent, false)
 		return BimbaDepartureViewHolder(rowView)
@@ -89,31 +122,83 @@ class BimbaDeparturesAdapter(
 
 	override fun getItemCount(): Int = departures.size
 
+	fun get(ID: String): Departure? {
+		val position = departuresPositions[ID]
+		return if (position == null) {
+			null
+		} else {
+			departures[position]
+		}
+	}
+
 	fun update(items: List<Departure>) {
-		departures = items
+		val newPositions: MutableMap<String, Int> = HashMap()
+		items.forEachIndexed { i, departure ->
+			newPositions[departure.ID] = i
+		}
+//		// fixme jumps
+//		departures.minus(items.toSet()).forEach {
+//			notifyItemRemoved(departuresPositions[it.ID]!!)
+//		}
+//		items.minus(departures.toSet()).forEach {
+//			notifyItemInserted(newPositions[it.ID]!!)
+//		}
+//		items.intersect(departures.toSet()).forEach {
+//			notifyItemChanged(newPositions[it.ID]!!)
+//		}
+		departures = items.map { // fixme (!!)
+			Departure(
+				it.ID, it.line, it.headsign, it.time, it.status, it.isRealtime,
+				it.stopOrder, Vehicle(
+					it.vehicle.ID,
+					it.vehicle.Position,
+					it.vehicle.Capabilities,
+					it.vehicle.Speed,
+					it.line,
+					it.headsign,
+					it.vehicle.CongestionLevel,
+					it.vehicle.OccupancyStatus
+				),
+				it.boarding)
+		}
+		departuresPositions = newPositions
 		notifyDataSetChanged()
 	}
 }
 
-class ModalBottomSheet(private val departure: Departure) : BottomSheetDialogFragment() {
+class ModalBottomSheet(private var departure: Departure) : BottomSheetDialogFragment() {
 	companion object {
 		const val TAG = "ModalBottomSheet"
 	}
 
-	override fun onCreateView(
-		inflater: LayoutInflater,
-		container: ViewGroup?,
-		savedInstanceState: Bundle?
-	): View {
-		val content = inflater.inflate(R.layout.departure_bottom_sheet, container, false)
+	private var cancelCallback: (() -> Unit)? = null
 
+	fun setOnCancel(callback: () -> Unit) {
+		cancelCallback = callback
+	}
+
+	override fun onCancel(dialog: DialogInterface) {
+		super.onCancel(dialog)
+		cancelCallback?.let { it() }
+	}
+
+	fun departureID(): String {
+		return departure.ID
+	}
+
+	fun update(departure: Departure) {
+		this.departure = departure
+		this.view?.let { setContent(it) }
+	}
+
+	private fun setContent(view: View) {
 		var timeText = "at ${departure.time.Hour.toString().padStart(2, '0')}:${
 			departure.time.Minute.toString().padStart(2, '0')
 		}"
 		if (departure.isRealtime) {
 			timeText += ":${departure.time.Second.toString().padStart(2, '0')}"
 		}
-		content.apply {
+		view.apply {
 			findViewById<TextView>(R.id.time).text = timeText
 
 			findViewById<ImageView>(R.id.rt_icon).apply {
@@ -140,12 +225,6 @@ class ModalBottomSheet(private val departure: Departure) : BottomSheetDialogFrag
 				text = "${departure.line.name} » ${departure.headsign}"
 			}
 
-			findViewById<Button>(R.id.map_button).apply {
-				setOnClickListener {
-					// todo show on map
-					// todo(szczanieckiej) vehicleID
-				}
-			}
 			findViewById<TextView>(R.id.boarding_text).apply {
 				text = if (departure.boarding.and(0b1010u) != (0b0).toUByte()) {
 					"on demand"
@@ -216,10 +295,64 @@ class ModalBottomSheet(private val departure: Departure) : BottomSheetDialogFrag
 				} else {
 					View.GONE
 				}
+			findViewById<MapView>(R.id.map).let { map ->
+				if (departure.vehicle.Position.isZero()) {
+					map.visibility = View.GONE
+					return@let
+				}
+				map.controller.apply {
+					setZoom(19.0f.toDouble())
+					setCenter(
+						GeoPoint(
+							departure.vehicle.location().latitude,
+							departure.vehicle.location().longitude
+						)
+					)
+				}
+
+				map.overlays.removeAll { marker ->
+					marker is Marker
+				}
+				val marker = Marker(map).apply {
+					position =
+						GeoPoint(departure.vehicle.location().latitude, departure.vehicle.location().longitude)
+					setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+					icon = context?.let { ctx -> departure.vehicle.icon(ctx, 2f) } // fixme colour?
+					setOnClickListener {}
+				}
+				map.overlays.add(marker)
+				map.invalidate()
+			}
 		}
+	}
 
-		(dialog as BottomSheetDialog).behavior.peekHeight = dpToPixelI(150f)
+	@SuppressLint("ClickableViewAccessibility")
+	override fun onCreateView(
+		inflater: LayoutInflater,
+		container: ViewGroup?,
+		savedInstanceState: Bundle?
+	): View {
+		val content = inflater.inflate(R.layout.departure_bottom_sheet, container, false)
 
-		return content
+		content.apply {
+			findViewById<MapView>(R.id.map).let { map ->
+				map.setTileSource(TileSourceFactory.MAPNIK)
+				if (((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
+									and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+				) {
+					map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
+				}
+				map.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
+				map.setOnTouchListener { _, _ ->  true}
+				map.setMultiTouchControls(true)
+				map.overlays.add(RotationGestureOverlay(map).apply { isEnabled = true })
+			}
+
+			setContent(this)
+
+			(dialog as BottomSheetDialog).behavior.peekHeight = dpToPixelI(180f)
+
+			return content
+		}
 	}
 }

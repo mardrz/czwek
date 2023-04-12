@@ -21,7 +21,12 @@ data class Position(
 	val latitude: Double,
 	val longitude: Double
 ) {
+	fun isZero(): Boolean {
+		return latitude == 0.0 && longitude == 0.0
+	}
+
 	override fun toString(): String = "$latitude,$longitude"
+
 	companion object {
 		fun unmarshal(stream: InputStream): Position {
 			val reader = Reader(stream)
