@@ -75,7 +75,7 @@
 	<string name="onboarding_advanced_action">choose server</string>
 	<string name="cancel">Cancel</string>
 	<string name="error">Error</string>
-	<string name="rate_limit">Server is rate-limited</string>
+	<string name="rate_limit">Rate limit</string>
 	<string name="server_rate_limited_question">This server is rate-limited and no token was given. Do you want to continue?</string>
 	<string name="server_private_question">This server is private and no token was given</string>
 	<string name="last_update">Last update: %s</string>
@@ -83,4 +83,5 @@
 	<string name="title_servers">Servers</string>
 	<string name="title_cities">Cities</string>
 	<string name="error_url">Malformed URL provided</string>
+	<string name="error_traffic_spec">Cannot verify traffic server</string>
 </resources>

@@ -1,13 +1,14 @@
 plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
+    id "org.jetbrains.kotlin.plugin.parcelize"
 }
 
 android {
     compileSdk 33
 
     defaultConfig {
-        applicationId "ml.adamsprogs.bimba"
+        applicationId "xyz.apiote.bimba.czwek"
         minSdk 21
         targetSdk 33
         versionCode 20
@@ -25,6 +26,7 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
+        coreLibraryDesugaringEnabled true
     }
     kotlinOptions {
         jvmTarget = '1.8'
@@ -32,7 +34,7 @@ android {
     buildFeatures {
         viewBinding true
     }
-    namespace 'ml.adamsprogs.bimba'
+    namespace 'xyz.apiote.bimba.czwek'
     buildToolsVersion '33.0.1'
 }
 
@@ -50,6 +52,8 @@ dependencies {
     implementation 'androidx.core:core-splashscreen:1.0.0'
     implementation 'com.google.openlocationcode:openlocationcode:1.0.4'
     implementation 'org.osmdroid:osmdroid-android:6.1.14'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
+    implementation 'org.yaml:snakeyaml:2.0'
     implementation project(path: ':fruchtfleisch')
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'

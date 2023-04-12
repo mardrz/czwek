@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
-	xmlns:tools="http://schemas.android.com/tools"
+	xmlns:tool="http://schemas.android.com/tools"
 	android:id="@+id/departure"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content">
@@ -14,8 +14,8 @@
 		app:layout_constraintBottom_toTopOf="@+id/departure_headsign"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="@+id/departure_time"
-		tools:srcCompat="@drawable/bus_black"
-		tools:ignore="ContentDescription" />
+		tool:srcCompat="@drawable/bus_black"
+		tool:ignore="ContentDescription" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/departure_time"
@@ -26,7 +26,7 @@
 		android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintTop_toTopOf="parent"
-		tools:text="1hr" />
+		tool:text="1hr" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/departure_line"
@@ -37,7 +37,7 @@
 		android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
 		app:layout_constraintStart_toEndOf="@+id/line_icon"
 		app:layout_constraintTop_toTopOf="parent"
-		tools:text="Metropolitan" />
+		tool:text="Metropolitan" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/departure_headsign"
@@ -46,7 +46,7 @@
 		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
 		app:layout_constraintStart_toStartOf="@+id/departure_line"
 		app:layout_constraintTop_toBottomOf="@+id/departure_line"
-		tools:text="» Tower Hill" />
+		tool:text="» Tower Hill" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
