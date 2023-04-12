@@ -38,7 +38,7 @@ import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 
-// todo empty state on no network
+// todo[3.1] empty state on no network
 
 class MapFragment : Fragment() {
 

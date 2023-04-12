@@ -239,7 +239,7 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 					map.visibility = View.GONE
 					return@let
 				}
-				map.controller.apply { // todo glide to centre, not jump
+				map.controller.apply { // todo[3.1] glide to centre, not jump
 					setZoom(19.0f.toDouble())
 					setCenter(
 						GeoPoint(

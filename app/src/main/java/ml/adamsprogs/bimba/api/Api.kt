@@ -84,6 +84,7 @@ suspend fun getDepartures(
 }
 
 suspend fun rawRequest(url: URL, server: Server, cm: ConnectivityManager): Result {
+	// todo[api-freeze] request and check api version
 	@Suppress("DEPRECATION")  // fixme later(API_29, API_23) https://developer.android.com/reference/android/net/ConnectivityManager#getActiveNetwork()
 	if (cm.activeNetworkInfo == null) {
 		return Result(null, Error(0, R.string.error_offline, R.drawable.error_net))

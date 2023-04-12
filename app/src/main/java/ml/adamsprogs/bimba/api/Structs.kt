@@ -53,7 +53,7 @@ data class DateTime(
 	val offsetM: Int
 ) {
 	fun toString(context: Context): String {
-		return DateFormat.getDateFormat(context).format(Date(year, month, day))
+		return DateFormat.getDateFormat(context).format(GregorianCalendar(year, month, day))
 	}
 
 	companion object {
