@@ -6,6 +6,8 @@ import android.content.SharedPreferences
 import android.net.ConnectivityManager
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.View
 import androidx.appcompat.content.res.AppCompatResources
@@ -14,6 +16,7 @@ import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ml.adamsprogs.bimba.R
@@ -28,6 +31,9 @@ class DeparturesActivity : AppCompatActivity() {
 	private lateinit var preferences: SharedPreferences
 
 	private lateinit var adapter: BimbaDeparturesAdapter
+
+	private val handler = Handler(Looper.getMainLooper())
+	private var runnable = Runnable {}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -53,7 +59,6 @@ class DeparturesActivity : AppCompatActivity() {
 
 		preferences = getSharedPreferences("shp", MODE_PRIVATE)
 
-		// todo check every 30s
 		getDepartures()
 	}
 
@@ -98,6 +103,9 @@ class DeparturesActivity : AppCompatActivity() {
 				updateItems((response as DeparturesSuccess))
 			}
 		}
+		handler.removeCallbacks(runnable)
+		runnable = Runnable { getDepartures() }
+		handler.postDelayed(runnable, 30 * 1000)
 	}
 
 	private suspend fun unmarshallDepartureResponse(stream: InputStream): DeparturesResponse {
