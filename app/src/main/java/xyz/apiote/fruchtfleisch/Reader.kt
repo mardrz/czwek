@@ -68,6 +68,10 @@ class Reader(private val stream: InputStream) {
 		return result.toUShort()
 	}
 
+	fun readI8(): Byte {
+		return readU8().toByte()
+	}
+
 	fun readFloat32(): Float {
 		return DataInputStream(stream).readFloat()
 	}

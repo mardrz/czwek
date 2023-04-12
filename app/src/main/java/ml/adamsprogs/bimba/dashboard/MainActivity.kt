@@ -18,11 +18,15 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import ml.adamsprogs.bimba.R
+import ml.adamsprogs.bimba.api.Item
+import ml.adamsprogs.bimba.api.Line
+import ml.adamsprogs.bimba.api.Stop
 import ml.adamsprogs.bimba.databinding.ActivityMainBinding
 import ml.adamsprogs.bimba.search.ResultsActivity
 import ml.adamsprogs.bimba.dashboard.ui.home.HomeFragment
 import ml.adamsprogs.bimba.dashboard.ui.map.MapFragment
 import ml.adamsprogs.bimba.dashboard.ui.voyage.VoyageFragment
+import ml.adamsprogs.bimba.departures.DeparturesActivity
 
 
 class MainActivity : AppCompatActivity() {
@@ -85,7 +89,6 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	fun onGpsClicked(fab: View) {
-
 		when (PackageManager.PERMISSION_GRANTED) {
 			ContextCompat.checkSelfPermission(
 				this,
@@ -104,6 +107,22 @@ class MainActivity : AppCompatActivity() {
 						Manifest.permission.ACCESS_COARSE_LOCATION
 					)
 				)
+			}
+		}
+	}
+
+	fun onSuggestionClicked(item: Item) {
+		when (item) {
+			is Stop -> {
+				val intent = Intent(this, DeparturesActivity::class.java).apply {
+					putExtra("code", item.code)
+					putExtra("name", item.name)
+					// todo line, date, etc
+				}
+				startActivity(intent)
+			}
+			is Line -> {
+				TODO("start line graph actvity")
 			}
 		}
 	}

@@ -34,13 +34,4 @@ class HomeViewModel : ViewModel() {
 			}
 		}
 	}
-
-	private fun String.printable() = map {
-		when (Character.getType(it).toByte()) {
-			Character.CONTROL, Character.FORMAT, Character.PRIVATE_USE,
-			Character.SURROGATE, Character.UNASSIGNED, Character.OTHER_SYMBOL
-			-> "\\u%04x".format(it.code)
-			else -> it.toString()
-		}
-	}.joinToString("")
 }

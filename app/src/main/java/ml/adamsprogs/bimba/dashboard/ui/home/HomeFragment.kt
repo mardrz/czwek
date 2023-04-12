@@ -58,7 +58,8 @@ class HomeFragment : Fragment() {
 		})
 		binding.searchBar.setCardViewElevation(0)
 		binding.searchBar.setCustomSuggestionAdapter(BimbaSuggestionsAdapter(layoutInflater, context){
-			TODO("On click suggestion")
+			binding.searchBar.clearSuggestions()
+			(context as MainActivity).onSuggestionClicked(it)
 		})
 
 		binding.floatingActionButton.setOnClickListener {

@@ -1,8 +1,104 @@
 package ml.adamsprogs.bimba.api
 
+import android.content.Context
+import android.graphics.*
+import android.graphics.drawable.Drawable
 import android.util.Log
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.drawable.toBitmap
+import ml.adamsprogs.bimba.R
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
+import kotlin.math.abs
+import kotlin.math.pow
+
+data class Alert(
+	val header: String,
+	val Description: String,
+	val Url: String,
+	val Cause: UInt,
+	val Effect: UInt
+) {
+	companion object {
+		fun unmarshall(stream: InputStream): Alert {
+			val reader = Reader(stream)
+			val header = reader.readString()
+			val description = reader.readString()
+			val url = reader.readString()
+			val cause = reader.readU32()
+			val effect = reader.readU32()
+			return Alert(header, description, url, cause, effect)
+		}
+	}
+}
+
+data class Time(
+	val Hour: UInt,
+	val Minute: UInt,
+	val Second: UInt,
+	val DayOffset: Byte,
+	val Zone: String
+) {
+	companion object {
+		fun unmarshall(stream: InputStream): Time {
+			val reader = Reader(stream)
+			return Time(
+				reader.readUInt().toUInt(),
+				reader.readUInt().toUInt(),
+				reader.readUInt().toUInt(),
+				reader.readI8(),
+				reader.readString()
+			)
+		}
+	}
+}
+
+data class Vehicle(
+	val Position: String,
+	val Capabilities: UByte,
+	val Speed: Float,
+	val CongestionLevel: UByte,
+	val OccupancyStatus: UByte
+) {
+	companion object {
+		fun unmarshall(stream: InputStream): Vehicle {
+			val reader = Reader(stream)
+			return Vehicle(
+				reader.readString(),
+				reader.readU8(),
+				reader.readFloat32(),
+				reader.readU8(),
+				reader.readU8()
+			)
+		}
+	}
+}
+
+data class Departure(
+	val line: String,
+	val headsign: String,
+	val time: Time,
+	val status: UByte,
+	val isRealtime: Boolean,
+	val stopOrder: String,
+	val vehicle: Vehicle,
+	val boarding: UByte
+) {
+	companion object {
+		fun unmarshall(stream: InputStream): Departure {
+			val reader = Reader(stream)
+			val line = reader.readString()
+			val headsign = reader.readString()
+			val time = Time.unmarshall(stream)
+			val status = reader.readU8()
+			val isRealtime = reader.readBoolean()
+			val stopOrder = reader.readString()
+			val vehicle = Vehicle.unmarshall(stream)
+			val boarding = reader.readU8()
+			return Departure(line, headsign, time, status, isRealtime, stopOrder, vehicle, boarding)
+		}
+	}
+}
 
 interface Item
 
@@ -44,7 +140,6 @@ data class Stop(
 }
 
 data class Line(
-	val textColour: Int,
 	val colour: Int,
 	val type: LineType,
 	val headsignsThere: List<String>,
@@ -54,7 +149,75 @@ data class Line(
 	val name: String
 ) : Item {
 	override fun toString(): String {
-		return "$name ($type) [$textColour/$colour]\n→ [${headsignsThere.joinToString()}]\n→ [${headsignsBack.joinToString()}]\n"
+		return "$name ($type) [${textColour()}/$colour]\n→ [${headsignsThere.joinToString()}]\n→ [${headsignsBack.joinToString()}]\n"
+	}
+
+	fun textColour(): Int {
+		val black = relativeLuminance(0x000000) + .05
+		val white = relativeLuminance(0xffffff) + .05
+		val colour = relativeLuminance(this.colour) + .05
+		return if (white / colour > colour / black) {
+			0xffffff
+		} else {
+			0x000000
+		}
+	}
+
+	private fun relativeLuminance(colour: Int): Double {
+		val r = fromSRGB((colour / 0xffff).toDouble() / 0xff)
+		val g = fromSRGB((colour / 0xff).and(0xff).toDouble() / 0xff)
+		val b = fromSRGB(colour.and(0xff).toDouble() / 0xff)
+		return 0.2126 * r + 0.7152 * g + 0.0722 * b
+	}
+
+	private fun fromSRGB(part: Double): Double {
+		return if (part <= 0.03928) {
+			part / 12.92
+		} else {
+			((part + 0.055) / 1.055).pow(2.4)
+		}
+	}
+
+	fun icon(context: Context): Bitmap {
+		val drawingBitmap = Bitmap.createBitmap(
+			2400,
+			2400,
+			Bitmap.Config.ARGB_8888
+		)
+		val canvas = Canvas(drawingBitmap)
+		val squirclePaint = Paint().apply {
+
+		}
+		canvas.drawPath(getSquirclePath(80, 80, 2240), Paint().apply { color = textColour() })
+		canvas.drawPath(getSquirclePath(160, 160, 2080), Paint().apply { color = colour })
+		val iconID = when (type) {
+			LineType.BUS -> R.drawable.ic_bus_black_24dp
+			LineType.TRAM -> R.drawable.ic_tram_black_24dp
+			LineType.UNKNOWN -> R.drawable.ic_square_white_24dp
+		}
+		val icon = AppCompatResources.getDrawable(context, iconID)
+			?.toBitmap(1920, 1920, Bitmap.Config.ARGB_8888)
+		canvas.drawBitmap(icon!!, 240f, 240f, Paint().apply { color = textColour() })
+		return drawingBitmap
+	}
+
+	private fun getSquirclePath(left: Int, top: Int, radius: Int): Path {
+		val radiusToPow = (radius * radius * radius).toDouble()
+		val path = Path()
+		path.moveTo(-radius.toFloat(), 0f)
+		for (x in -radius..radius) path.lineTo(
+			x.toFloat(),
+			Math.cbrt(radiusToPow - abs(x * x * x)).toFloat()
+		)
+		for (x in radius downTo -radius) path.lineTo(
+			x.toFloat(),
+			-Math.cbrt(radiusToPow - abs(x * x * x)).toFloat()
+		)
+		path.close()
+		val matrix = Matrix()
+		matrix.postTranslate((left + radius).toFloat(), (top + radius).toFloat())
+		path.transform(matrix)
+		return path
 	}
 
 	companion object {
@@ -77,7 +240,7 @@ data class Line(
 			val graphBack = LineGraph.unmarshall(stream)
 			val name = reader.readString()
 			return Line(
-				name = name, textColour = textColour,
+				name = name,
 				colour = colour, type = LineType(type.toUInt()), headsignsThere = headsignsThere,
 				headsignsBack = headsignsBack, graphThere = graphThere, graphBack = graphBack
 			)

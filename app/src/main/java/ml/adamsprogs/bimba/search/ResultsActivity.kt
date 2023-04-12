@@ -74,9 +74,12 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		locationManager.requestLocationUpdates(
 			LocationManager.GPS_PROVIDER, 5000, 10f, this
 		)
+		locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+			?.let { onLocationChanged(it) }
 	}
 
 	override fun onLocationChanged(location: Location) {
+		Log.v("Location", "found $location")
 		val code = OpenLocationCode.encode(location.latitude, location.longitude)
 		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 		locationManager.removeUpdates(this)
@@ -98,6 +101,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 	}
 
 	private fun getItemsByLocation(plusCode: String) {
+		Log.v("RESPONSE", "getting ItemsByLocation")
 		MainScope().launch {
 			val itemsStream = locateItems(plusCode)
 			updateItems(unmarshallItemResponse(itemsStream))

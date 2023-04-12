@@ -18,6 +18,9 @@
 		android:theme="@style/Theme.Bimba.Style"
 		tools:targetApi="31">
 		<activity
+			android:name=".departures.DeparturesActivity"
+			android:exported="false" />
+		<activity
 			android:name=".search.ResultsActivity"
 			android:exported="false"
 			android:label="@string/title_activity_results"

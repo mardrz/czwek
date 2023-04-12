@@ -38,25 +38,12 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 						item.changeOptions.joinToString { "${it.line} » ${it.headsign}" }
 				}
 				is Line -> {
-					val icon = when (item.type) {
-						LineType.TRAM -> {
-							AppCompatResources.getDrawable(context!!, R.drawable.ic_circle_white_24dp)?.mutate()
-						}
-						LineType.BUS -> {
-							AppCompatResources.getDrawable(
-								context!!,
-								R.drawable.ic_square_white_24dp
-							)?.mutate()  // todo bigger and squircle
-						}
-						else -> {
-							null
-						}
-					}
+					val icon = item.icon(context!!)
 					holder?.icon?.apply {
-						setImageDrawable(icon)
+						setImageBitmap(icon)
 						colorFilter = null
 						Log.v("Colour", "${item.name}: ${item.colour}, ${item.colour.toString(16)}")
-						setColorFilter(item.colour, PorterDuff.Mode.SRC_IN)  // fixme check colours in TRAFFIC
+						Log.v("Colour", "${item.name}: ${item.textColour()}, ${item.textColour().toString(16)}")
 					}
 					holder?.title?.text = item.name
 					holder?.description?.text =
@@ -134,7 +121,7 @@ class BimbaSuggestionsAdapter(
 		return BimbaViewHolder(rowView)
 	}
 
-	override fun getSingleViewHeight(): Int = 64
+	override fun getSingleViewHeight(): Int = 64  // todo calculate actual height
 
 	override fun onBindSuggestionHolder(item: Item, holder: BimbaViewHolder?, pos: Int) {
 		BimbaViewHolder.bind(item, holder, context, onClickListener)
