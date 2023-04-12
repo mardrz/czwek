@@ -32,7 +32,7 @@ data class Position(
 
 	companion object {
 		fun unmarshal(stream: InputStream): Position {
-			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
+			val reader = Reader(stream)
 			return Position(
 				reader.readFloat64(),
 				reader.readFloat64()
@@ -91,7 +91,7 @@ data class FeedInfo(
 ) {
 	companion object {
 		fun unmarshal(stream: InputStream): FeedInfo {
-			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
+			val reader = Reader(stream)
 			return FeedInfo(
 				reader.readString(),
 				reader.readString(),
@@ -112,7 +112,7 @@ data class Alert(
 ) {
 	companion object {
 		fun unmarshal(stream: InputStream): Alert {
-			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
+			val reader = Reader(stream)
 			val header = reader.readString()
 			val description = reader.readString()
 			val url = reader.readString()
@@ -132,11 +132,11 @@ data class Time(
 ) {
 	companion object {
 		fun unmarshal(stream: InputStream): Time {
-			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
+			val reader = Reader(stream)
 			return Time(
-				reader.readUInt().toUInt(),
-				reader.readUInt().toUInt(),
-				reader.readUInt().toUInt(),
+				reader.readUInt().toULong().toUInt(),
+				reader.readUInt().toULong().toUInt(),
+				reader.readUInt().toULong().toUInt(),
 				reader.readI8(),
 				reader.readString()
 			)
@@ -147,7 +147,7 @@ data class Time(
 data class Colour(val R: UByte, val G: UByte, val B: UByte) {
 	companion object {
 		fun unmarshal(stream: InputStream): Colour {
-			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
+			val reader = Reader(stream)
 			return Colour(
 				reader.readU8(),
 				reader.readU8(),
@@ -222,7 +222,7 @@ data class Vehicle(
 
 	companion object {
 		fun unmarshal(stream: InputStream): Vehicle {
-			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
+			val reader = Reader(stream)
 			return Vehicle(
 				reader.readString(),
 				Position.unmarshal(stream),
@@ -248,11 +248,11 @@ data class LineStub(
 ) : LineAbstract {
 	companion object {
 		fun unmarshal(stream: InputStream): LineStub {
-			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
+			val reader = Reader(stream)
 			val colour = Colour.unmarshal(stream)
 			val type = reader.readUInt()
 			val name = reader.readString()
-			return LineStub(name = name, colour = colour, type = LineType.of(type.toUInt()))
+			return LineStub(name = name, colour = colour, type = LineType.of(type.toULong().toUInt()))
 		}
 	}
 
@@ -326,7 +326,7 @@ data class Departure(
 
 	companion object {
 		fun unmarshal(stream: InputStream): Departure {
-			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
+			val reader = Reader(stream)
 			val id = reader.readString()
 			val line = LineStub.unmarshal(stream)
 			val headsign = reader.readString()
@@ -414,11 +414,11 @@ data class Stop(
 
 	companion object {
 		fun unmarshal(stream: InputStream): Stop {
-			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
+			val reader = Reader(stream)
 			val code = reader.readString()
 			val zone = reader.readString()
 			val position = Position.unmarshal(stream)
-			val chOptionsNum = reader.readUInt()
+			val chOptionsNum = reader.readUInt().toULong()
 			val changeOptions = mutableListOf<ChangeOption>()
 			for (i in 0UL until chOptionsNum) {
 				changeOptions.add(ChangeOption.unmarshal(stream))
@@ -545,15 +545,15 @@ data class Line(
 
 	companion object {
 		fun unmarshal(stream: InputStream): Line {
-			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
+			val reader = Reader(stream)
 			val colour = Colour.unmarshal(stream)
 			val type = reader.readUInt()
-			val headsignsThereNum = reader.readUInt()
+			val headsignsThereNum = reader.readUInt().toULong()
 			val headsignsThere = mutableListOf<String>()
 			for (i in 0UL until headsignsThereNum) {
 				headsignsThere.add(reader.readString())
 			}
-			val headsignsBackNum = reader.readUInt()
+			val headsignsBackNum = reader.readUInt().toULong()
 			val headsignsBack = mutableListOf<String>()
 			for (i in 0UL until headsignsBackNum) {
 				headsignsBack.add(reader.readString())
@@ -562,7 +562,7 @@ data class Line(
 			val graphBack = LineGraph.unmarshal(stream)
 			val name = reader.readString()
 			return Line(
-				name = name, colour = colour, type = LineType.of(type.toUInt()),
+				name = name, colour = colour, type = LineType.of(type.toULong().toUInt()),
 				headsignsThere = headsignsThere, headsignsBack = headsignsBack, graphThere = graphThere,
 				graphBack = graphBack
 			)
@@ -587,7 +587,7 @@ enum class LineType {
 data class ChangeOption(val line: String, val headsign: String) {
 	companion object {
 		fun unmarshal(stream: InputStream): ChangeOption {
-			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
+			val reader = Reader(stream)
 			return ChangeOption(line = reader.readString(), headsign = reader.readString())
 		}
 	}
@@ -600,31 +600,31 @@ data class LineGraph(
 ) {
 	companion object {
 		fun unmarshal(stream: InputStream): LineGraph {
-			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
-			val stopsNum = reader.readUInt()
+			val reader = Reader(stream)
+			val stopsNum = reader.readUInt().toULong()
 			val stops = mutableListOf<StopStub>()
 			for (i in 0UL until stopsNum) {
 				stops.add(StopStub.unmarshal(stream))
 			}
-			val nextNodesNum = reader.readUInt()
+			val nextNodesNum = reader.readUInt().toULong()
 			val nextNodes = mutableMapOf<Long, List<Long>>()
 			for (i in 0UL until nextNodesNum) {
-				val from = reader.readInt()
-				val toNum = reader.readUInt()
+				val from = reader.readInt().toLong()
+				val toNum = reader.readUInt().toULong()
 				val to = mutableListOf<Long>()
 				for (j in 0UL until toNum) {
-					to.add(reader.readInt())
+					to.add(reader.readInt().toLong())
 				}
 				nextNodes[from] = to
 			}
-			val prevNodesNum = reader.readUInt()
+			val prevNodesNum = reader.readUInt().toULong()
 			val prevNodes = mutableMapOf<Long, List<Long>>()
 			for (i in 0UL until prevNodesNum) {
-				val from = reader.readInt()
-				val toNum = reader.readUInt()
+				val from = reader.readInt().toLong()
+				val toNum = reader.readUInt().toULong()
 				val to = mutableListOf<Long>()
 				for (j in 0UL until toNum) {
-					to.add(reader.readInt())
+					to.add(reader.readInt().toLong())
 				}
 				prevNodes[from] = to
 			}
@@ -637,7 +637,7 @@ data class LineGraph(
 data class StopStub(val name: String, val code: String, val zone: String, val onDemand: Boolean) {
 	companion object {
 		fun unmarshal(stream: InputStream): StopStub {
-			val reader = xyz.apiote.fruchtfleisch.Reader(stream)
+			val reader = Reader(stream)
 			return StopStub(
 				code = reader.readString(),
 				name = reader.readString(),
