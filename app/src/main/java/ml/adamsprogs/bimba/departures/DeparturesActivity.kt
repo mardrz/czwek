@@ -1,9 +1,11 @@
 package ml.adamsprogs.bimba.departures
 
+import android.content.Context
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.Toast
 import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import kotlinx.coroutines.Dispatchers
@@ -43,7 +45,12 @@ class DeparturesActivity : AppCompatActivity() {
 		MainScope().launch {
 			intent?.extras?.getString("code")?.let {
 				val departuresStream = getDepartures(it, null)
-				updateItems(unmarshallDepartureResponse(departuresStream))
+				if (departuresStream == null) {
+					// todo show empty state
+					Toast.makeText(this@DeparturesActivity as Context, "Couldn't get response", Toast.LENGTH_SHORT).show()
+				} else {
+					updateItems(unmarshallDepartureResponse(departuresStream))
+				}
 			}
 		}
 	}

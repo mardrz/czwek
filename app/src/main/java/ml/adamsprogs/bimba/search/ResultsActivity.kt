@@ -95,7 +95,11 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 	private fun getItemsByQuery(query: String) {
 		MainScope().launch {
 			val itemsStream = queryItems(query)
-			updateItems(unmarshallItemResponse(itemsStream))
+			if (itemsStream == null) {
+				// todo show empty state
+			} else {
+				updateItems(unmarshallItemResponse(itemsStream))
+			}
 			Log.v("RESPONSE", "getItemsByQuery")
 		}
 	}
@@ -104,7 +108,11 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		Log.v("RESPONSE", "getting ItemsByLocation")
 		MainScope().launch {
 			val itemsStream = locateItems(plusCode)
-			updateItems(unmarshallItemResponse(itemsStream))
+			if (itemsStream == null) {
+				// todo show empty state
+			} else {
+				updateItems(unmarshallItemResponse(itemsStream))
+			}
 			Log.v("RESPONSE", "getItemsByLocation")
 		}
 	}
