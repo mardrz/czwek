@@ -1,5 +1,10 @@
 package ml.adamsprogs.bimba.dashboard.ui.home
 
+import android.content.SharedPreferences
+import android.os.Handler
+import android.os.Looper
+import android.text.Editable
+import android.text.TextWatcher
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -36,6 +41,32 @@ class HomeViewModel : ViewModel() {
 					 TODO("Error response")
 				}
 			}
+		}
+	}
+
+	inner class SearchBarWatcher(private val preferences: SharedPreferences) :
+		TextWatcher {
+		private val handler = Handler(Looper.getMainLooper())
+		private var workRunnable = Runnable {}
+
+		override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+		}
+
+		override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+		}
+
+		override fun afterTextChanged(s: Editable?) {
+			handler.removeCallbacks(workRunnable)
+			workRunnable = Runnable {
+				val host = preferences.getString("host", "bimba.apiote.xyz")!!
+				val text = s.toString()
+				getItems(
+					Server(
+						host, preferences.getString("token", "")!!,
+						preferences.getString("${host}_feeds", "")!!
+					), text)
+			}
+			handler.postDelayed(workRunnable, 1000) // todo(ux,low) make good time (probably between 500, 1000ms)
 		}
 	}
 }

@@ -1,11 +1,6 @@
 package ml.adamsprogs.bimba.dashboard.ui.home
 
-import android.content.SharedPreferences
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
-import android.text.Editable
-import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -17,7 +12,6 @@ import com.mancj.materialsearchbar.MaterialSearchBar.BUTTON_NAVIGATION
 import ml.adamsprogs.bimba.search.BimbaSuggestionsAdapter
 import ml.adamsprogs.bimba.dashboard.MainActivity
 import ml.adamsprogs.bimba.api.Item
-import ml.adamsprogs.bimba.api.Server
 import ml.adamsprogs.bimba.databinding.FragmentHomeBinding
 
 class HomeFragment : Fragment() {
@@ -25,6 +19,8 @@ class HomeFragment : Fragment() {
 	private var _binding: FragmentHomeBinding? = null
 
 	private val binding get() = _binding!!
+
+	private var lastSuggestions = listOf<Item>()
 
 	override fun onCreateView(
 		inflater: LayoutInflater,
@@ -43,7 +39,13 @@ class HomeFragment : Fragment() {
 		homeViewModel.items.observe(viewLifecycleOwner) {
 			binding.searchBar.updateLastSuggestions(it.take(6))  // xxx workaround for suggestions behind navbar; should be paginated server-side
 		}
-		binding.searchBar.addTextChangeListener(SearchBarWatcher(homeViewModel, shp))  // todo pass shp and host
+
+		binding.searchBar.lastSuggestions = lastSuggestions
+		binding.searchBar.addTextChangeListener(
+			homeViewModel.SearchBarWatcher(
+				requireContext().getSharedPreferences("shp", AppCompatActivity.MODE_PRIVATE)
+			)
+		)
 		binding.searchBar.setOnSearchActionListener(object : MaterialSearchBar.OnSearchActionListener {
 			override fun onButtonClicked(buttonCode: Int) {
 				when (buttonCode) {
@@ -79,31 +81,5 @@ class HomeFragment : Fragment() {
 	override fun onDestroyView() {
 		super.onDestroyView()
 		_binding = null
-	}
-}
-
-class SearchBarWatcher(private val homeViewModel: HomeViewModel, private val shp: SharedPreferences) :
-	TextWatcher {
-	private val handler = Handler(Looper.getMainLooper())
-	private var workRunnable = Runnable {}
-
-	override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-	}
-
-	override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-	}
-
-	override fun afterTextChanged(s: Editable?) {
-		handler.removeCallbacks(workRunnable)
-		workRunnable = Runnable {
-			val host = shp.getString("host", "bimba.apiote.xyz")!!
-			val text = s.toString()
-			homeViewModel.getItems(
-				Server(
-				host, shp.getString("token", "")!!,
-				shp.getString("${host}_feeds", "")!!
-			), text)
-		}
-		handler.postDelayed(workRunnable, 1000) // todo make good time (probably between 500, 1000ms)
 	}
 }
