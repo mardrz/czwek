@@ -1,6 +1,7 @@
 package ml.adamsprogs.bimba.departures
 
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
@@ -33,7 +34,7 @@ class DeparturesActivity : AppCompatActivity() {
 		setContentView(binding.root)
 
 		binding.collapsingLayout.apply {
-			title = intent?.extras?.getString("name")
+			title = getName()
 			val tf = ResourcesCompat.getFont(this@DeparturesActivity, R.font.railway)
 			setCollapsedTitleTypeface(tf)
 			setExpandedTitleTypeface(tf)
@@ -50,25 +51,43 @@ class DeparturesActivity : AppCompatActivity() {
 		preferences = getSharedPreferences("shp", MODE_PRIVATE)
 
 		// todo check every 30s
+		getDepartures()
+	}
 
+	private fun getName(): String {
+		return when (intent?.action) {
+			Intent.ACTION_VIEW -> getCode()
+			null -> intent?.extras?.getString("name") ?: ""
+			else -> ""
+		}
+	}
+
+	private fun getCode(): String {
+		return when (intent?.action) {
+			Intent.ACTION_VIEW -> intent?.data?.getQueryParameter("przystanek") ?: ""
+			null -> intent?.extras?.getString("code") ?: ""
+			else -> ""
+		}
+	}
+
+	private fun getDepartures() {
+		val host = preferences.getString("host", "bimba.apiote.xyz")!!
 		MainScope().launch {
-			intent?.extras?.getString("code")?.let {
-				val departuresStream = getDepartures(
-					Server(
-						host, preferences.getString("token", "")!!,
-						preferences.getString("${host}_feeds", "")!!
-					), it, null
-				)
-				if (departuresStream == null) {
-					// todo show empty state
-					Toast.makeText(
-						this@DeparturesActivity as Context,
-						"Couldn't get response",
-						Toast.LENGTH_SHORT
-					).show()
-				} else {
-					updateItems(unmarshallDepartureResponse(departuresStream))
-				}
+			val departuresStream = getDepartures(
+				Server(
+					host, preferences.getString("token", "")!!,
+					preferences.getString("${host}_feeds", "")!!
+				), getCode()
+			)
+			if (departuresStream == null) {
+				// todo(error-handling) show empty state
+				Toast.makeText(
+					this@DeparturesActivity as Context,
+					"Couldn't get response",
+					Toast.LENGTH_SHORT
+				).show()
+			} else {
+				updateItems(unmarshallDepartureResponse(departuresStream))
 			}
 		}
 	}
@@ -90,6 +109,9 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.departuresProgress.visibility = View.GONE
 		binding.departuresRecycler.visibility = View.VISIBLE
 		adapter.update(response.departures)
+		binding.collapsingLayout.apply {
+			title = response.stop.name
+		}
 		// todo alerts
 		// todo stop info
 	}
