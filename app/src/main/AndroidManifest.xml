@@ -21,6 +21,7 @@
 			android:name=".feeds.FeedChooserActivity"
 			android:exported="false" />
 		<activity
+			android:theme="@style/Theme.Bimba.Splash"
 			android:name=".FirstRunActivity"
 			android:exported="true">
 			<intent-filter>

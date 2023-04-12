@@ -61,4 +61,10 @@
 		</item> <!-- todo grey out -->
 		<item name="android:textSize">9sp</item>
 	</style>
+
+	<style name="Theme.Bimba.Splash" parent="Theme.SplashScreen">
+		<item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+		<item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
+		<item name="postSplashScreenTheme">@style/Theme.Bimba</item>
+	</style>
 </resources>
