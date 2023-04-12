@@ -136,6 +136,10 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	private fun showResults(mode: ResultsActivity.Mode, query: String = "") {
+		/* todo(ux,low) animation
+			https://developer.android.com/guide/fragments/animate
+			https://github.com/raheemadamboev/fab-explosion-animation-app
+		*/
 		val intent = Intent(this, ResultsActivity::class.java).apply {
 			putExtra("mode", mode)
 			putExtra("query", query)

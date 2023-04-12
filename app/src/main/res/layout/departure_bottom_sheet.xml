@@ -55,7 +55,6 @@
 		app:layout_constraintTop_toTopOf="@+id/rt_icon"
 		app:srcCompat="@drawable/wheelchair" />
 
-	<!-- todo center text -->
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/line"
 		android:layout_width="0dp"
