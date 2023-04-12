@@ -14,7 +14,7 @@ data class Server(val host: String, val token: String, val feeds: String)
 
 data class Result(val stream: InputStream?, val error: Error?)
 
-data class Error(val statusCode: Int, val stringResource: Int)
+data class Error(val statusCode: Int, val stringResource: Int, val imageResource: Int)
 
 @Suppress("BlockingMethodInNonBlockingContext")
 suspend fun getFeeds(cm: ConnectivityManager, server: Server): Result {
@@ -46,7 +46,7 @@ suspend fun rawRequest(url: URL, server: Server, cm: ConnectivityManager): Resul
 	@Suppress("DEPRECATION")  // fix_later(API_29, API_23) https://developer.android.com/reference/android/net/ConnectivityManager#getActiveNetwork()
 	if (cm.activeNetworkInfo == null) {
 		// todo check false-positives
-		return Result(null, Error(0, R.string.error_offline))
+		return Result(null, Error(0, R.string.error_offline, R.drawable.error_net))
 	}
 	return withContext(Dispatchers.IO) {
 		val c = (url.openConnection() as HttpURLConnection).apply {
@@ -56,23 +56,25 @@ suspend fun rawRequest(url: URL, server: Server, cm: ConnectivityManager): Resul
 			if (c.responseCode == 200) {
 				Result(c.inputStream, null)
 			} else {
-				val string = when (c.responseCode) {
-					400 -> R.string.error_400
-					401 -> R.string.error_401
-					403 -> R.string.error_403
-					404 -> R.string.error_404 // todo check if server returns 404
-					429 -> R.string.error_429
-					500 -> R.string.error_50x
-					502 -> R.string.error_50x
-					503 -> R.string.error_50x
-					504 -> R.string.error_50x
-					else -> R.string.error_unknown
+				val (string, image) = when (c.responseCode) {
+					400 -> Pair(R.string.error_400, R.drawable.error_app)
+					401 -> Pair(R.string.error_401, R.drawable.error_sec)
+					403 -> Pair(R.string.error_403, R.drawable.error_sec)
+					404 -> Pair(
+						R.string.error_404,
+						R.drawable.error_search
+					) // todo check if server returns 404
+					429 -> Pair(R.string.error_429, R.drawable.error_limit)
+					500 -> Pair(R.string.error_50x, R.drawable.error_server)
+					502 -> Pair(R.string.error_50x, R.drawable.error_server)
+					503 -> Pair(R.string.error_50x, R.drawable.error_server)
+					504 -> Pair(R.string.error_50x, R.drawable.error_server)
+					else -> Pair(R.string.error_unknown, R.drawable.error_other)
 				}
-				Result(c.errorStream, Error(c.responseCode, string))
+				Result(c.errorStream, Error(c.responseCode, string, image))
 			}
 		} catch (e: IOException) {
-			// todo timeout, no Internet connection
-			Result(null, Error(0, R.string.error_connecting))
+			Result(null, Error(0, R.string.error_connecting, R.drawable.error_server))
 		}
 	}
 }

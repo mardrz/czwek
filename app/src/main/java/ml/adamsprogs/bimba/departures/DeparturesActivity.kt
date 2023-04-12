@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -92,6 +93,7 @@ class DeparturesActivity : AppCompatActivity() {
 			if (departuresResult.error != null) {
 				Log.e("Departures", "$departuresResult")
 				Log.e("Departures", "$response")
+				showError(departuresResult.error)
 			} else {
 				updateItems((response as DeparturesSuccess))
 			}
@@ -104,12 +106,39 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 	}
 
+	private fun showError(error: Error) {
+		binding.departuresProgress.visibility = View.GONE
+		binding.departuresRecycler.visibility = View.GONE
+		binding.errorImage.visibility = View.VISIBLE
+		binding.errorText.visibility = View.VISIBLE
+
+		binding.errorText.text = getString(error.stringResource)
+		binding.errorImage.setImageDrawable(AppCompatResources.getDrawable(this, error.imageResource))
+	}
+
 	private fun updateItems(response: DeparturesSuccess) {
 		binding.departuresProgress.visibility = View.GONE
-		binding.departuresRecycler.visibility = View.VISIBLE
 		adapter.update(response.departures)
 		binding.collapsingLayout.apply {
 			title = response.stop.name
+		}
+		if (response.departures.isEmpty()) {
+			binding.errorImage.visibility = View.VISIBLE
+			binding.errorText.visibility = View.VISIBLE
+			binding.departuresRecycler.visibility = View.GONE
+
+			binding.errorText.text = getString(R.string.no_departures)
+			binding.errorImage.setImageDrawable(
+				AppCompatResources.getDrawable(
+					this,
+					R.drawable.error_search
+				)
+			)
+		} else {
+			binding.departuresOverlay.visibility = View.GONE
+			binding.errorImage.visibility = View.GONE
+			binding.errorText.visibility = View.GONE
+			binding.departuresRecycler.visibility = View.VISIBLE
 		}
 		// todo alerts
 		// todo stop info

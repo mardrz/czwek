@@ -9,14 +9,19 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.net.ConnectivityManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.openlocationcode.OpenLocationCode
 import kotlinx.coroutines.*
 import ml.adamsprogs.bimba.departures.DeparturesActivity
+import kotlinx.coroutines.Runnable
+import ml.adamsprogs.bimba.R
 import ml.adamsprogs.bimba.api.*
 import ml.adamsprogs.bimba.databinding.ActivityResultsBinding
 import java.io.InputStream
@@ -31,6 +36,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 	private lateinit var adapter: BimbaResultsAdapter
 	private lateinit var preferences: SharedPreferences
+
+	private val handler = Handler(Looper.getMainLooper())
+	private var runnable = Runnable {}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -85,12 +93,17 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		locationManager.requestLocationUpdates(
 			LocationManager.GPS_PROVIDER, 5000, 10f, this
 		)
-		// todo(error-handling) timeout
+		handler.removeCallbacks(runnable)
+		runnable = Runnable {
+			showError(Error(0, R.string.error_gps, R.drawable.error_gps))
+		}
+		handler.postDelayed(runnable, 60 * 1000)
 		locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
 			?.let { onLocationChanged(it) }
 	}
 
 	override fun onLocationChanged(location: Location) {
+		handler.removeCallbacks(runnable)
 		val code = OpenLocationCode.encode(location.latitude, location.longitude)
 		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 		locationManager.removeUpdates(this)
@@ -121,7 +134,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 			if (itemsResult.error != null) {
 				Log.e("Results.query", "$itemsResult")
 				Log.e("Results.query", "$response")
-				// todo(error-handling) show empty state
+				showError(itemsResult.error)
 			} else {
 				updateItems((response as ItemsSuccess).items)
 			}
@@ -140,17 +153,44 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 			if (itemsResult.error != null) {
 				Log.e("Results.location", "$itemsResult")
 				Log.e("Results.location", "$response")
-				// todo(error-handling) show empty state
+				showError(itemsResult.error)
 			} else {
 				updateItems((response as ItemsSuccess).items)
 			}
 		}
 	}
 
+	private fun showError(error: Error) {
+		binding.resultsProgress.visibility = View.GONE
+		binding.resultsRecycler.visibility = View.GONE
+		binding.errorImage.visibility = View.VISIBLE
+		binding.errorText.visibility = View.VISIBLE
+
+		binding.errorText.text = getString(error.stringResource)
+		binding.errorImage.setImageDrawable(AppCompatResources.getDrawable(this, error.imageResource))
+	}
+
 	private fun updateItems(items: List<Item>) {
 		binding.resultsProgress.visibility = View.GONE
-		binding.resultsRecycler.visibility = View.VISIBLE
 		adapter.update(items)
+		if (items.isEmpty()) {
+			binding.errorImage.visibility = View.VISIBLE
+			binding.errorText.visibility = View.VISIBLE
+			binding.resultsRecycler.visibility = View.GONE
+
+			binding.errorText.text = getString(R.string.error_404)
+			binding.errorImage.setImageDrawable(
+				AppCompatResources.getDrawable(
+					this,
+					R.drawable.error_search
+				)
+			)
+		} else {
+			binding.resultsOverlay.visibility = View.GONE
+			binding.errorImage.visibility = View.GONE
+			binding.errorText.visibility = View.GONE
+			binding.resultsRecycler.visibility = View.VISIBLE
+		}
 	}
 
 	private suspend fun unmarshallItemResponse(stream: InputStream): ItemsResponse {
