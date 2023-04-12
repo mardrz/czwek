@@ -391,7 +391,7 @@ data class Stop(
 		return result
 	}
 
-	fun changeOptions(context: Context): Pair<String,String> {
+	fun changeOptions(context: Context): Pair<String, String> {
 		return Pair(changeOptions.groupBy { it.line }
 			.map { Pair(it.key, it.value.joinToString { co -> co.headsign }) }
 			.joinToString {

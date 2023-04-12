@@ -124,7 +124,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
 			val itemsResult = queryItems(cm, server, query)
-			val response = if (itemsResult.stream != null) {
+			val response = if (itemsResult.stream != null) { // todo first check error
 				unmarshallItemResponse(itemsResult.stream)
 			} else {
 				null
@@ -143,7 +143,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
 			val itemsResult = locateItems(cm, server, position)
-			val response = if (itemsResult.stream != null) {
+			val response = if (itemsResult.stream != null) {  // todo first check error
 				unmarshallItemResponse(itemsResult.stream)
 			} else {
 				null

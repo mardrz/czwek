@@ -8,8 +8,6 @@
 	<string name="title_activity_results">Results</string>
 	<string name="cont">Continue</string>
 	<string name="save">Save</string>
-	<string name="server_info_rate_limited">this server is rate limited;\nthe server admin can be contacted at\n%s\n\nit offers the following feeds:</string>
-	<string name="server_info_not_rate_limited">this server is not rate limited;\nthe server admin can be contacted at\n%s\n\nit offers the following feeds:</string>
 	<string name="error_400">The application made a malformed request</string>
 	<string name="error_401">A token is needed to use this server</string>
 	<string name="error_403">The token you provided is incorrect</string>

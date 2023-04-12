@@ -24,7 +24,7 @@ class HomeViewModel : ViewModel() {
 	fun getItems(cm: ConnectivityManager, server: Server, query: String) {
 		viewModelScope.launch {
 			val itemsResult = queryItems(cm, server, query, limit = 6)
-			if (itemsResult.stream == null) {
+			if (itemsResult.stream == null) { // todo first check error
 				Log.e("HVM.getItems", "$itemsResult")
 			} else {
 				val response = unmarshallItemResponse(itemsResult.stream)

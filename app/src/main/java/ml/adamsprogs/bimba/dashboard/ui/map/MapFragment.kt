@@ -222,7 +222,7 @@ class MapFragment : Fragment() {
 		locationOverlay.disableMyLocation()
 		val centre = binding.map.mapCenter
 		context?.let { ctx ->
-			ctx.getSharedPreferences("shp", MODE_PRIVATE).edit {
+			ctx.getSharedPreferences("shp", MODE_PRIVATE).edit(true) {
 				this.putFloat("mapCentreLat", centre.latitude.toFloat())
 				this.putFloat("mapCentreLon", centre.longitude.toFloat())
 				this.putFloat("mapZoom", binding.map.zoomLevelDouble.toFloat())
