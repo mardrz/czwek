@@ -11,13 +11,14 @@
 		android:name="xyz.apiote.bimba.czwek.Bimba"
 		android:allowBackup="true"
 		android:dataExtractionRules="@xml/data_extraction_rules"
+		android:enableOnBackInvokedCallback="true"
 		android:fullBackupContent="@xml/backup_rules"
 		android:icon="@mipmap/ic_launcher"
 		android:label="@string/app_name"
 		android:roundIcon="@mipmap/ic_launcher_round"
 		android:supportsRtl="true"
 		android:theme="@style/Theme.Bimba.Style"
-		tool:targetApi="31">
+		tool:targetApi="33">
 		<activity
 			android:name="xyz.apiote.bimba.czwek.settings.ServerChooserActivity"
 			android:exported="false">
@@ -25,9 +26,7 @@
 				android:name="android.app.lib_name"
 				android:value="" />
 		</activity>
-		<activity
-			android:name="xyz.apiote.bimba.czwek.onboarding.OnboardingActivity">
-		</activity>
+		<activity android:name="xyz.apiote.bimba.czwek.onboarding.OnboardingActivity" />
 		<activity
 			android:name="xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity"
 			android:exported="false" />
