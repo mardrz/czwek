@@ -8,7 +8,7 @@
 	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
 	<application
-		android:name="xyz.apiote.bimba.czwek.Bimba"
+		android:name=".Bimba"
 		android:allowBackup="true"
 		android:dataExtractionRules="@xml/data_extraction_rules"
 		android:enableOnBackInvokedCallback="true"
@@ -20,18 +20,18 @@
 		android:theme="@style/Theme.Bimba.Style"
 		tool:targetApi="33">
 		<activity
-			android:name="xyz.apiote.bimba.czwek.settings.ServerChooserActivity"
+			android:name=".settings.ServerChooserActivity"
 			android:exported="false">
 			<meta-data
 				android:name="android.app.lib_name"
 				android:value="" />
 		</activity>
-		<activity android:name="xyz.apiote.bimba.czwek.onboarding.OnboardingActivity" />
+		<activity android:name=".onboarding.OnboardingActivity" />
 		<activity
-			android:name="xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity"
+			android:name=".settings.feeds.FeedChooserActivity"
 			android:exported="false" />
 		<activity
-			android:name="xyz.apiote.bimba.czwek.onboarding.FirstRunActivity"
+			android:name=".onboarding.FirstRunActivity"
 			android:exported="true"
 			android:theme="@style/Theme.Bimba.Splash">
 			<intent-filter>
@@ -41,7 +41,7 @@
 			</intent-filter>
 		</activity>
 		<activity
-			android:name="xyz.apiote.bimba.czwek.departures.DeparturesActivity"
+			android:name=".departures.DeparturesActivity"
 			android:exported="true">
 			<intent-filter>
 				<action android:name="android.intent.action.VIEW" />
@@ -56,11 +56,11 @@
 			</intent-filter>
 		</activity>
 		<activity
-			android:name="xyz.apiote.bimba.czwek.search.ResultsActivity"
+			android:name=".search.ResultsActivity"
 			android:exported="false"
 			android:label="@string/title_activity_results" />
 		<activity
-			android:name="xyz.apiote.bimba.czwek.dashboard.MainActivity"
+			android:name=".dashboard.MainActivity"
 			android:exported="false"
 			android:windowSoftInputMode="adjustPan" />
 	</application>
