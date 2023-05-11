@@ -1,30 +1,34 @@
 package xyz.apiote.bimba.czwek.dashboard.ui.home
 
 import android.content.Context
+import android.content.Intent
 import android.net.ConnectivityManager
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
-import com.mancj.materialsearchbar.MaterialSearchBar
-import com.mancj.materialsearchbar.MaterialSearchBar.BUTTON_NAVIGATION
-import xyz.apiote.bimba.czwek.api.QueryableV1
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.search.SearchView
+import xyz.apiote.bimba.czwek.api.Line
+import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.FragmentHomeBinding
-import xyz.apiote.bimba.czwek.search.BimbaSuggestionsAdapter
-
-// todo [3.1] search: https://github.com/material-components/material-components-android/blob/master/docs/components/Search.md
+import xyz.apiote.bimba.czwek.departures.DeparturesActivity
+import xyz.apiote.bimba.czwek.search.BimbaResultsAdapter
 
 class HomeFragment : Fragment() {
 	private var _binding: FragmentHomeBinding? = null
 	private val binding get() = _binding!!
 
-	private var lastSuggestions = listOf<QueryableV1>()
+	private lateinit var adapter: BimbaResultsAdapter
 
 	override fun onCreateView(
 		inflater: LayoutInflater,
@@ -36,7 +40,7 @@ class HomeFragment : Fragment() {
 		val homeViewModel =
 			ViewModelProvider(this)[HomeViewModel::class.java]
 		homeViewModel.queryables.observe(viewLifecycleOwner) {
-			binding.searchBar.updateLastSuggestions(it)
+			adapter.update(it)
 		}
 
 		val root = binding.root
@@ -48,39 +52,67 @@ class HomeFragment : Fragment() {
 			WindowInsetsCompat.CONSUMED
 		}
 
-		binding.searchBar.lastSuggestions = lastSuggestions
-		val cm = requireContext().getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-		binding.searchBar.addTextChangeListener(
-			homeViewModel.SearchBarWatcher(requireContext(), cm)
-		)
-		binding.searchBar.setOnSearchActionListener(object : MaterialSearchBar.OnSearchActionListener {
-			override fun onButtonClicked(buttonCode: Int) {
-				when (buttonCode) {
-					BUTTON_NAVIGATION -> {
-						(context as MainActivity).onNavigationClicked()
+		val onBackPressedCallback = object :
+			OnBackPressedCallback(binding.searchView.currentTransitionState == SearchView.TransitionState.SHOWN) {
+			override fun handleOnBackPressed() {
+				binding.searchView.hide()
+			}
+		}
+		activity?.onBackPressedDispatcher?.addCallback(onBackPressedCallback)
+		binding.searchView.addTransitionListener { _, _, newState ->
+			onBackPressedCallback.isEnabled = when (newState) {
+				SearchView.TransitionState.SHOWN -> true
+				SearchView.TransitionState.HIDDEN -> false
+				else -> false
+			}
+		}
+
+		binding.searchBar.setNavigationOnClickListener {
+			(context as MainActivity).onNavigationClicked()
+		}
+		binding.suggestionsRecycler.layoutManager = LinearLayoutManager(activity)
+		adapter = BimbaResultsAdapter(layoutInflater, activity, listOf()) {
+			when (it) {
+				is StopV1 -> {
+					val intent = Intent(activity, DeparturesActivity::class.java).apply {
+						putExtra("code", it.code)
+						putExtra("name", it.name)
 					}
+					startActivity(intent)
+				}
+
+				is Line -> {
+					TODO("[3.1] start line graph activity")
 				}
 			}
+		}
+		binding.suggestionsRecycler.adapter = adapter
 
-			override fun onSearchStateChanged(enabled: Boolean) {
-			}
+		val cm = requireContext().getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+		binding.searchView.editText.addTextChangedListener(
+			homeViewModel.SearchBarWatcher(
+				requireContext(),
+				cm
+			)
+		)
+		binding.searchView.editText.setOnKeyListener { v, keyCode, event ->
+			when (keyCode) {
+				KeyEvent.KEYCODE_ENTER -> {
+					if (event.action == KeyEvent.ACTION_UP) {
+						(context as MainActivity).onSearchClicked((v as TextView).text)
+						true
+					} else {
+						false
+					}
+				}
 
-			override fun onSearchConfirmed(text: CharSequence?) {
-				binding.searchBar.clearSuggestions()
-				(context as MainActivity).onSearchClicked(text)
+				else -> false
 			}
-		})
-		binding.searchBar.setCardViewElevation(0)
-		binding.searchBar.setCustomSuggestionAdapter(BimbaSuggestionsAdapter(layoutInflater, context) {
-			binding.searchBar.clearSuggestions()
-			(context as MainActivity).onSuggestionClicked(it)
-		})
+		}
 
 		binding.floatingActionButton.setOnClickListener {
-			binding.searchBar.clearSuggestions()
 			(context as MainActivity).onGpsClicked(this)
 		}
-		// todo [3.1] (ux,low) on searchbar focus && if != '' -> populate suggestions
 
 		return binding.root
 	}

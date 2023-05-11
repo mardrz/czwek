@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.mancj.materialsearchbar.adapter.SuggestionsAdapter
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Line
 import xyz.apiote.bimba.czwek.api.QueryableV1
@@ -112,22 +111,5 @@ class BimbaResultsAdapter(
 	fun update(queryables: List<QueryableV1>) {
 		this.queryables = queryables
 		notifyDataSetChanged()
-	}
-}
-
-class BimbaSuggestionsAdapter(
-	inflater: LayoutInflater,
-	private val context: Context?,
-	private val onClickListener: ((QueryableV1) -> Unit)
-) :
-	SuggestionsAdapter<QueryableV1, BimbaViewHolder>(inflater), Adapter {
-	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BimbaViewHolder {
-		return createViewHolder(layoutInflater, R.layout.suggestion, parent)
-	}
-
-	override fun getSingleViewHeight(): Int = 72
-
-	override fun onBindSuggestionHolder(queryable: QueryableV1, holder: BimbaViewHolder?, pos: Int) {
-		bindSuggestionHolder(queryable, holder, context, onClickListener)
 	}
 }

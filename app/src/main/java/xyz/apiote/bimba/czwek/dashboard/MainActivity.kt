@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -13,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.view.WindowCompat
 import androidx.core.view.get
+import androidx.drawerlayout.widget.DrawerLayout.DrawerListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks
@@ -20,14 +22,10 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.Line
-import xyz.apiote.bimba.czwek.api.QueryableV1
-import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.dashboard.ui.home.HomeFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.voyage.VoyageFragment
 import xyz.apiote.bimba.czwek.databinding.ActivityMainBinding
-import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.search.ResultsActivity
 import xyz.apiote.bimba.czwek.settings.ServerChooserActivity
 import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity
@@ -59,11 +57,33 @@ class MainActivity : AppCompatActivity() {
 			}, true
 		)
 
+		val onBackPressedCallback = object : OnBackPressedCallback(binding.container.isDrawerOpen(binding.navigationDrawer)) {
+			override fun handleOnBackPressed() {
+				binding.container.closeDrawer(binding.navigationDrawer)
+			}
+		}
+		onBackPressedDispatcher.addCallback(onBackPressedCallback)
+
+		binding.container.addDrawerListener(object : DrawerListener {
+			override fun onDrawerSlide(drawerView: View, slideOffset: Float) {}
+
+			override fun onDrawerOpened(drawerView: View) {
+				onBackPressedCallback.isEnabled = true
+			}
+
+			override fun onDrawerClosed(drawerView: View) {
+				onBackPressedCallback.isEnabled = false
+			}
+
+			override fun onDrawerStateChanged(newState: Int) {}
+		})
+
 		binding.navigationDrawer.setNavigationItemSelectedListener {
 			when (it.itemId) {
 				R.id.drawer_servers -> {
 					startActivity(Intent(this, ServerChooserActivity::class.java))
 				}
+
 				R.id.drawer_cities -> {
 					startActivity(Intent(this, FeedChooserActivity::class.java))
 				}
@@ -88,28 +108,18 @@ class MainActivity : AppCompatActivity() {
 						is HomeFragment -> {
 							showResults(ResultsActivity.Mode.MODE_LOCATION)
 						}
+
 						is MapFragment -> {
 							(permissionAsker as MapFragment).showLocation()
 						}
 					}
 				}
+
 				else -> {
 					// todo(ux,ui) dialog
 					Toast.makeText(this, "No location access given", Toast.LENGTH_SHORT).show()
 				}
 			}
-		}
-	}
-
-	@Suppress(
-		"OVERRIDE_DEPRECATION",
-		"DEPRECATION"
-	)  // fixme later https://developer.android.com/reference/androidx/activity/OnBackPressedDispatcher
-	override fun onBackPressed() {
-		if (binding.container.isDrawerOpen(binding.navigationDrawer)) {
-			binding.container.closeDrawer(binding.navigationDrawer)
-		} else {
-			super.onBackPressed()
 		}
 	}
 
@@ -131,11 +141,13 @@ class MainActivity : AppCompatActivity() {
 					is HomeFragment -> {
 						showResults(ResultsActivity.Mode.MODE_LOCATION)
 					}
+
 					is MapFragment -> {
 						fragment.showLocation()
 					}
 				}
 			}
+
 			else -> {
 				permissionAsker = fragment
 				locationPermissionRequest.launch(
@@ -144,21 +156,6 @@ class MainActivity : AppCompatActivity() {
 						Manifest.permission.ACCESS_COARSE_LOCATION
 					)
 				)
-			}
-		}
-	}
-
-	fun onSuggestionClicked(queryable: QueryableV1) {
-		when (queryable) {
-			is StopV1 -> {
-				val intent = Intent(this, DeparturesActivity::class.java).apply {
-					putExtra("code", queryable.code)
-					putExtra("name", queryable.name)
-				}
-				startActivity(intent)
-			}
-			is Line -> {
-				TODO("[3.1] start line graph activity")
 			}
 		}
 	}
@@ -188,12 +185,15 @@ class MainActivity : AppCompatActivity() {
 			is HomeFragment -> {
 				binding.bottomNavigation.menu[1].setIcon(R.drawable.home_black)
 			}
+
 			is VoyageFragment -> {
 				binding.bottomNavigation.menu[2].setIcon(R.drawable.voyage_black)
 			}
+
 			is MapFragment -> {
 				binding.bottomNavigation.menu[0].setIcon(R.drawable.map_black)
 			}
+
 			else -> {
 				binding.bottomNavigation.menu[1].setIcon(R.drawable.home_black)
 			}

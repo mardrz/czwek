@@ -39,18 +39,6 @@
 		<attr name="lightStatusBar" format="boolean" />
 	</declare-styleable>
 
-	<style name="Theme.Bimba.SearchBar" parent="MaterialSearchBarLight">
-		<item name="mt_searchBarColor">@color/md_theme_light_surfaceVariant</item>
-		<item name="mt_textColor">@color/md_theme_light_onSurfaceVariant</item>
-		<item name="mt_placeholderColor">@color/md_theme_light_onSurfaceVariant
-		</item> <!-- todo(ui) grey out -->
-		<item name="mt_backIconTint">@color/md_theme_light_onSurfaceVariant</item>
-		<item name="mt_navIconTint">@color/md_theme_light_onSurfaceVariant</item>
-		<item name="mt_searchIconTint">@color/md_theme_light_onSurfaceVariant</item>
-		<item name="mt_menuIconTint">@color/md_theme_light_onSurfaceVariant</item>
-		<item name="mt_clearIconTint">@color/md_theme_light_onSurfaceVariant</item>
-	</style>
-
 	<style name="Theme.Bimba.SearchResult.Title" parent="Theme.Bimba">
 		<item name="android:textColor">@color/md_theme_light_onSurfaceVariant</item>
 		<item name="android:textSize">16sp</item>

@@ -26,7 +26,7 @@ class HomeViewModel : ViewModel() {
 
 	fun getQueryables(cm: ConnectivityManager, server: Server, query: String) {
 		viewModelScope.launch {
-			val result = queryQueryables(cm, server, query, limit = 6)
+			val result = queryQueryables(cm, server, query, limit = 12)
 			if (result.error != null) {
 				// xxx intentionally no error showing in suggestions
 				if (result.stream != null) {
