@@ -20,7 +20,16 @@ import androidx.lifecycle.viewModelScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.*
+import xyz.apiote.bimba.czwek.api.ErrorLocatable
+import xyz.apiote.bimba.czwek.api.ErrorResponse
+import xyz.apiote.bimba.czwek.api.Locatable
+import xyz.apiote.bimba.czwek.api.LocatablesResponse
+import xyz.apiote.bimba.czwek.api.LocatablesResponseDev
+import xyz.apiote.bimba.czwek.api.LocatablesResponseV1
+import xyz.apiote.bimba.czwek.api.PositionV1
+import xyz.apiote.bimba.czwek.api.Server
+import xyz.apiote.bimba.czwek.api.StopV1
+import xyz.apiote.bimba.czwek.api.VehicleV1
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 
 class MapViewModel : ViewModel() {
@@ -43,6 +52,7 @@ class MapViewModel : ViewModel() {
 				}
 				return@launch
 			} else {
+				// fixme NetworkOnMainThreadException
 				_locatables.value = when (val response = LocatablesResponse.unmarshal(result.stream!!)) {
 					is LocatablesResponseDev -> response.locatables
 					is LocatablesResponseV1 -> response.locatables
