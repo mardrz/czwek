@@ -21,6 +21,7 @@ import androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.openlocationcode.OpenLocationCode
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.ui.home.HomeFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
@@ -161,7 +162,31 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	fun onSearchClicked(text: CharSequence?) {
-		showResults(ResultsActivity.Mode.MODE_SEARCH, text.toString())
+		if (OpenLocationCode.isValidCode(text.toString())) {
+			val olc = OpenLocationCode(text.toString())
+			if (!olc.isFull) {
+				Toast.makeText(this, getString(R.string.code_is_not_full), Toast.LENGTH_LONG).show()
+				return
+			}
+			val area = olc.decode()
+			showResults(olc.code, area.centerLatitude, area.centerLongitude)
+		} else {
+			showResults(ResultsActivity.Mode.MODE_SEARCH, text.toString())
+		}
+	}
+
+	private fun showResults(query: String, centerLatitude: Double, centerLongitude: Double) {
+		/* todo [3.1] (ux,low) animation
+			https://developer.android.com/guide/fragments/animate
+			https://github.com/raheemadamboev/fab-explosion-animation-app
+		*/
+		val intent = Intent(this, ResultsActivity::class.java).apply {
+			putExtra("mode", ResultsActivity.Mode.MODE_POSITION)
+			putExtra("query", query)
+			putExtra("lat", centerLatitude)
+			putExtra("lon", centerLongitude)
+		}
+		startActivity(intent)
 	}
 
 	private fun showResults(mode: ResultsActivity.Mode, query: String = "") {

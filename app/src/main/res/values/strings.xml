@@ -4,7 +4,7 @@
 	<string name="title_map">Map</string>
 	<string name="title_voyage">Voyage</string>
 	<string name="home_fab_description">GPS icon</string>
-	<string name="search_placeholder">Search stops and lines</string>
+	<string name="search_placeholder">Search stops or plus codes</string> <!-- and lines -->
 	<string name="title_activity_results">Results</string>
 	<string name="cont">Continue</string>
 	<string name="save">Save</string>
@@ -84,4 +84,6 @@
 	<string name="title_cities">Cities</string>
 	<string name="error_url">Malformed URL provided</string>
 	<string name="error_traffic_spec">Cannot verify traffic server</string>
+	<string name="stops_near_code">Stops near %1$s</string>
+	<string name="code_is_not_full">Code is not full</string>
 </resources>

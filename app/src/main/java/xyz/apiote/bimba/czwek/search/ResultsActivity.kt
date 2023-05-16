@@ -24,7 +24,7 @@ import java.io.InputStream
 
 class ResultsActivity : AppCompatActivity(), LocationListener {
 	enum class Mode {
-		MODE_LOCATION, MODE_SEARCH
+		MODE_LOCATION, MODE_SEARCH, MODE_POSITION
 	}
 
 	private var _binding: ActivityResultsBinding? = null
@@ -65,6 +65,13 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 			Mode.MODE_LOCATION -> {
 				supportActionBar?.title = getString(R.string.stops_nearby)
 				locate()
+			}
+			Mode.MODE_POSITION -> {
+				val query = intent.extras?.getString("query")
+				val lat = intent.extras?.getDouble("lat")
+				val lon = intent.extras?.getDouble("lon")
+				supportActionBar?.title = getString(R.string.stops_near_code, query)
+				getQueryablesByLocation(Server.get(this), PositionV1(lat!!, lon!!))
 			}
 			Mode.MODE_SEARCH -> {
 				val query = intent.extras?.getString("query")!!
