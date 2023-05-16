@@ -58,11 +58,12 @@ class MainActivity : AppCompatActivity() {
 			}, true
 		)
 
-		val onBackPressedCallback = object : OnBackPressedCallback(binding.container.isDrawerOpen(binding.navigationDrawer)) {
-			override fun handleOnBackPressed() {
-				binding.container.closeDrawer(binding.navigationDrawer)
+		val onBackPressedCallback =
+			object : OnBackPressedCallback(binding.container.isDrawerOpen(binding.navigationDrawer)) {
+				override fun handleOnBackPressed() {
+					binding.container.closeDrawer(binding.navigationDrawer)
+				}
 			}
-		}
 		onBackPressedDispatcher.addCallback(onBackPressedCallback)
 
 		binding.container.addDrawerListener(object : DrawerListener {
