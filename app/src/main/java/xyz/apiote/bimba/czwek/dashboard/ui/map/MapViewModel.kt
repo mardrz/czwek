@@ -18,7 +18,9 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.ErrorLocatable
 import xyz.apiote.bimba.czwek.api.ErrorResponse
@@ -45,15 +47,14 @@ class MapViewModel : ViewModel() {
 				if (result.stream != null) {
 					Log.w(
 						"Map",
-						"${result.error.statusCode}, ${ErrorResponse.unmarshal(result.stream).message}"
+						"${result.error.statusCode}, ${withContext(Dispatchers.IO) {ErrorResponse.unmarshal(result.stream).message}}"
 					)
 				} else {
 					Log.w("Map", "${result.error.statusCode}")
 				}
 				return@launch
 			} else {
-				// fixme NetworkOnMainThreadException
-				_locatables.value = when (val response = LocatablesResponse.unmarshal(result.stream!!)) {
+				_locatables.value = when (val response = withContext(Dispatchers.IO) {LocatablesResponse.unmarshal(result.stream!!)}) {
 					is LocatablesResponseDev -> response.locatables
 					is LocatablesResponseV1 -> response.locatables
 					else -> null
@@ -168,6 +169,7 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 				is VehicleV1 -> {
 					showVehicle(this, locatable)
 				}
+
 				is StopV1 -> {
 					showStop(this, locatable)
 				}

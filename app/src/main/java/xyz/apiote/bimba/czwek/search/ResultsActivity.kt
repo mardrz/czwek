@@ -132,7 +132,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 			val result = queryQueryables(cm, server, query)
 			if (result.error != null) {
 				if (result.stream != null) {
-					val response = ErrorResponse.unmarshal(result.stream)
+					val response = withContext(Dispatchers.IO) {ErrorResponse.unmarshal(result.stream)}
 					Log.w("Results", "${result.error.statusCode}, ${response.message}")
 				} else {
 					Log.w(
@@ -195,7 +195,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 	private suspend fun unmarshallQueryablesResponse(stream: InputStream): List<QueryableV1>? {
 		return withContext(Dispatchers.IO) {
-			when (val response = QueryablesResponse.unmarshal(stream)) {
+			when (val response = withContext(Dispatchers.IO) {QueryablesResponse.unmarshal(stream)}) {
 				is QueryablesResponseDev -> response.queryables
 				is QueryablesResponseV1 -> response.queryables
 				else -> null

@@ -91,7 +91,7 @@ class DeparturesActivity : AppCompatActivity() {
 			if (result.error != null) {
 				showError(result.error)
 				if (result.stream != null) {
-					val response = ErrorResponse.unmarshal(result.stream)
+					val response = withContext(Dispatchers.IO) {ErrorResponse.unmarshal(result.stream)}
 					Log.w("Departures", "${result.error.statusCode}, ${response.message}")
 				} else {
 					Log.w(
@@ -101,7 +101,7 @@ class DeparturesActivity : AppCompatActivity() {
 				}
 				return@launch
 			}
-			val (departures, stop) = when (val response = DeparturesResponse.unmarshal(result.stream!!)) {
+			val (departures, stop) = when (val response = withContext(Dispatchers.IO) {DeparturesResponse.unmarshal(result.stream!!)}) {
 				is DeparturesResponseDev -> Pair(response.departures, response.stop)
 				is DeparturesResponseV1 -> Pair(response.departures, response.stop)
 				else -> Pair(null, null)

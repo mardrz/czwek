@@ -11,7 +11,9 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.api.ErrorResponse
 import xyz.apiote.bimba.czwek.api.QueryableV1
 import xyz.apiote.bimba.czwek.api.QueryablesResponse
@@ -30,14 +32,14 @@ class HomeViewModel : ViewModel() {
 			if (result.error != null) {
 				// xxx intentionally no error showing in suggestions
 				if (result.stream != null) {
-					val response = ErrorResponse.unmarshal(result.stream)
+					val response = withContext(Dispatchers.IO) {ErrorResponse.unmarshal(result.stream)}
 					Log.e("Suggestion", "${result.error.statusCode}, ${response.message}")
 				} else {
 					Log.e("Suggestion", "${result.error.statusCode}")
 				}
 			} else {
 				mutableQueryables.value =
-					when (val response = QueryablesResponse.unmarshal(result.stream!!)) {
+					when (val response = withContext(Dispatchers.IO) {QueryablesResponse.unmarshal(result.stream!!)}) {
 						is QueryablesResponseDev -> response.queryables
 						is QueryablesResponseV1 -> response.queryables
 						else -> null
