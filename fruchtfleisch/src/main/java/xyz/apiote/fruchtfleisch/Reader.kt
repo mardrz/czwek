@@ -30,6 +30,7 @@ class Reader(private val stream: InputStream) {
 				result = result.or(b.toULong().shl(s))
 				break
 			}
+			result = result.or(b.toULong().and(127u).shl(s))
 			i++
 			s += 7
 		}
@@ -108,14 +109,17 @@ class Reader(private val stream: InputStream) {
 		var left = n
 		while (left > 0) {
 			val r = stream.read(data, n - left, left)
+			if (r == -1) {
+				break
+			}
 			left -= r
 		}
 		return data
 	}
 
 	fun readString(): String {
-		val length = readU8()
-		return readData(length.toInt()).decodeToString()
+		val length = readUInt()
+		return readData(length.toULong().toInt()).decodeToString()
 	}
 
 	fun readBoolean(): Boolean {
