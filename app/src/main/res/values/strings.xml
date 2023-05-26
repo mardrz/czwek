@@ -86,4 +86,5 @@
 	<string name="error_traffic_spec">Cannot verify traffic server</string>
 	<string name="stops_near_code">Stops near %1$s</string>
 	<string name="code_is_not_full">Code is not full</string>
+	<string name="choose_server">Choose server flavour</string>
 </resources>
