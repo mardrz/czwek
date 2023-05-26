@@ -96,7 +96,7 @@ class FeedBottomSheet(private var feed: FeedInfoV1) : BottomSheetDialogFragment(
 		content.findViewById<TextView>(R.id.title).text = feed.name
 		content.findViewById<TextView>(R.id.description).text = feed.description
 		content.findViewById<TextView>(R.id.attribution).text = feed.attribution
-		content.findViewById<TextView>(R.id.update_time).text = feed.formatDate()
+		content.findViewById<TextView>(R.id.update_time).text = getString(R.string.last_update, feed.formatDate())
 		return content
 	}
 }
