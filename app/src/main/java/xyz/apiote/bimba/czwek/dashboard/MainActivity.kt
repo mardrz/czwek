@@ -10,6 +10,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.view.WindowCompat
@@ -21,6 +22,7 @@ import androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.openlocationcode.OpenLocationCode
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.ui.home.HomeFragment
@@ -37,6 +39,7 @@ class MainActivity : AppCompatActivity() {
 	private lateinit var locationPermissionRequest: ActivityResultLauncher<Array<String>>
 
 	private lateinit var permissionAsker: Fragment
+	var locationPermissionDialogShown = false
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -118,8 +121,15 @@ class MainActivity : AppCompatActivity() {
 				}
 
 				else -> {
-					// todo(ux,ui) dialog
-					Toast.makeText(this, "No location access given", Toast.LENGTH_SHORT).show()
+					if (locationPermissionDialogShown) {
+						return@registerForActivityResult
+					}
+					MaterialAlertDialogBuilder(this).setIcon(AppCompatResources.getDrawable(this, R.drawable.error_gps))
+						.setTitle(getString(R.string.no_location_access))
+						.setMessage(getString(R.string.no_location_message))
+						.setPositiveButton(resources.getString(R.string.ok)) { _, _ ->}
+						.show()
+					locationPermissionDialogShown = true
 				}
 			}
 		}
