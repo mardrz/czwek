@@ -206,14 +206,20 @@ class DepartureBottomSheet(private var departure: DepartureV1) : BottomSheetDial
 					map.visibility = View.GONE
 					return@let
 				}
-				map.controller.apply { // todo[3.1] glide to centre, not jump
-					setZoom(19.0f.toDouble())
-					setCenter(
-						GeoPoint(
-							departure.vehicle.location().latitude,
-							departure.vehicle.location().longitude
-						)
-					)
+				map.controller.apply {
+					GeoPoint(
+						departure.vehicle.location().latitude,
+						departure.vehicle.location().longitude
+					).let {
+						if (updating) {
+							animateTo(
+								it, 19.0f.toDouble(), 3 * 1000
+							)
+						} else {
+							setCenter(it)
+							setZoom(19f.toDouble())
+						}
+					}
 				}
 
 				map.overlays.removeAll { marker ->
