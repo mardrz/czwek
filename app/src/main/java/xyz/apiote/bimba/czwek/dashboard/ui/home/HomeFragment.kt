@@ -77,6 +77,7 @@ class HomeFragment : Fragment() {
 					val intent = Intent(activity, DeparturesActivity::class.java).apply {
 						putExtra("code", it.code)
 						putExtra("name", it.name)
+						putExtra("feedID", it.feedID)
 					}
 					startActivity(intent)
 				}

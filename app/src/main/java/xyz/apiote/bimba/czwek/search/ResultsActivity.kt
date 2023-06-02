@@ -52,9 +52,11 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 					val intent = Intent(this, DeparturesActivity::class.java).apply {
 						putExtra("code", it.code)
 						putExtra("name", it.name)
+						putExtra("feedID", it.feedID)
 					}
 					startActivity(intent)
 				}
+
 				is Line -> {
 					TODO("[3.1] start line graph activity")
 				}
@@ -71,6 +73,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 				supportActionBar?.title = getString(R.string.stops_nearby)
 				locate()
 			}
+
 			Mode.MODE_POSITION -> {
 				val query = intent.extras?.getString("query")
 				val lat = intent.extras?.getDouble("lat")
@@ -78,6 +81,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 				supportActionBar?.title = getString(R.string.stops_near_code, query)
 				getQueryablesByLocation(Position(lat!!, lon!!), this)
 			}
+
 			Mode.MODE_SEARCH -> {
 				val query = intent.extras?.getString("query")!!
 				supportActionBar?.title = getString(R.string.results_for, query)

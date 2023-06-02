@@ -27,11 +27,12 @@ import xyz.apiote.bimba.czwek.api.VehicleV2
 class OnlineRepository : Repository {
 	override suspend fun getDepartures(
 		cm: ConnectivityManager,
+		feedID: String,
 		stop: String,
 		line: String?,
 		context: Context
 	): StopDepartures? {
-		val result = xyz.apiote.bimba.czwek.api.getDepartures(cm, Server.get(context), stop, line)
+		val result = xyz.apiote.bimba.czwek.api.getDepartures(cm, Server.get(context), feedID, stop, line)
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }

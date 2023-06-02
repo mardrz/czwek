@@ -115,6 +115,7 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 				val intent = Intent(ctx, DeparturesActivity::class.java).apply {
 					putExtra("code", stop.code)
 					putExtra("name", stop.name)
+					putExtra("feedID", stop.feedID)
 				}
 				startActivity(intent)
 			}

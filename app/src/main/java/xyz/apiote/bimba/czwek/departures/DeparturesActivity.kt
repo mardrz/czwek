@@ -76,10 +76,26 @@ class DeparturesActivity : AppCompatActivity() {
 	}
 
 	private fun getCode(): String {
-		@Suppress("SpellCheckingInspection")
-		return when (intent?.action) {
+		@Suppress("SpellCheckingInspection") return when (intent?.action) {
 			Intent.ACTION_VIEW -> intent?.data?.getQueryParameter("przystanek") ?: ""
 			null -> intent?.extras?.getString("code") ?: ""
+			else -> ""
+		}
+	}
+
+	private fun getFeedID(): String {
+		return when (intent?.action) {
+			Intent.ACTION_VIEW -> {
+				return when (intent?.data?.host) {
+					"www.peka.poznan.pl" -> "poznan_ztm"
+					else -> ""
+				}
+			}
+
+			null -> {
+				intent?.extras?.getString("feedID") ?: ""
+			}
+
 			else -> ""
 		}
 	}
@@ -89,7 +105,8 @@ class DeparturesActivity : AppCompatActivity() {
 		MainScope().launch {
 			try {
 				val repository = OnlineRepository()
-				val stopDepartures = repository.getDepartures(cm, getCode(), null, this@DeparturesActivity)
+				val stopDepartures =
+					repository.getDepartures(cm, getFeedID(), getCode(), null, this@DeparturesActivity)
 				updateItems(stopDepartures!!.departures, stopDepartures.stop)
 				openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
 			} catch (e: ErrorResponseError) {
@@ -126,8 +143,7 @@ class DeparturesActivity : AppCompatActivity() {
 			binding.errorText.text = getString(R.string.no_departures)
 			binding.errorImage.setImageDrawable(
 				AppCompatResources.getDrawable(
-					this,
-					R.drawable.error_search
+					this, R.drawable.error_search
 				)
 			)
 		} else {

@@ -14,6 +14,7 @@ interface Locatable {
 interface Repository {
 	suspend fun getDepartures(
 		cm: ConnectivityManager,
+		feedID: String,
 		stop: String,
 		line: String?,
 		context: Context
