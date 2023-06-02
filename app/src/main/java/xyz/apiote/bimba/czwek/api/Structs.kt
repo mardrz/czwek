@@ -1,33 +1,16 @@
 package xyz.apiote.bimba.czwek.api
 
-import android.content.Context
 import android.graphics.*
-import android.graphics.drawable.BitmapDrawable
-import android.graphics.drawable.Drawable
-import android.graphics.drawable.LayerDrawable
 import android.os.Parcelable
-import android.text.format.DateUtils
 import android.util.Log
-import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.graphics.ColorUtils.HSLToColor
-import androidx.core.graphics.drawable.toBitmap
 import kotlinx.parcelize.Parcelize
 import org.yaml.snakeyaml.Yaml
-import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.dpToPixel
-import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
-import java.time.Instant
-import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
-import java.time.temporal.ChronoUnit
 import java.util.*
-import java.util.zip.Adler32
-import kotlin.math.abs
-import kotlin.math.pow
 
 class TrafficFormatException(override val message: String) : IllegalArgumentException()
 class UnknownResourceVersion(val resource: String, val version: ULong) : Exception()
@@ -108,9 +91,6 @@ data class Bimba(
 data class PositionV1(
 	val latitude: Double, val longitude: Double
 ) : Parcelable {
-	fun isZero(): Boolean {
-		return latitude == 0.0 && longitude == 0.0
-	}
 
 	override fun toString(): String = "$latitude,$longitude"
 
@@ -198,14 +178,6 @@ data class ColourV1(val R: UByte, val G: UByte, val B: UByte) {
 			)
 		}
 	}
-
-	fun toInt(): Int {
-		var rgb = 0xff
-		rgb = (rgb shl 8) + R.toInt()
-		rgb = (rgb shl 8) + G.toInt()
-		rgb = (rgb shl 8) + B.toInt()
-		return rgb
-	}
 }
 
 data class VehicleV1(
@@ -217,47 +189,7 @@ data class VehicleV1(
 	val Headsign: String,
 	val CongestionLevel: ULong,
 	val OccupancyStatus: ULong
-) : Locatable {
-	enum class Capability(val bit: UShort) {
-		RAMP(0b0001u), LOW_FLOOR(0b0010u), LOW_ENTRY(0b0001_0000_0000u), AC(0b0100u), BIKE(0b1000u), VOICE(
-			0b0001_0000u
-		),
-		TICKET_MACHINE(0b0010_0000u), TICKET_DRIVER(0b0100_0000u), USB_CHARGING(0b1000_0000u)
-	}
-
-	override fun id(): String = ID
-
-	override fun icon(context: Context, scale: Float): Drawable {
-		return BitmapDrawable(context.resources, Line.icon(context, scale))
-	}
-
-	override fun location(): PositionV1 = Position
-
-	fun congestion(context: Context): String {
-		return when (val r = CongestionLevel.toUInt()) { // todo [3.1] enum
-			0u -> context.getString(R.string.congestion_unknown)
-			1u -> context.getString(R.string.congestion_smooth)
-			2u -> context.getString(R.string.congestion_stop_and_go)
-			3u -> context.getString(R.string.congestion_congestion)
-			4u -> context.getString(R.string.congestion_jams)
-			else -> throw UnknownResourceVersion("Congestion/$r", 1u)
-		}
-	}
-
-	fun occupancy(context: Context): String {
-		return when (val r = OccupancyStatus.toUInt()) { // todo [3.1] enum
-			0u -> context.getString(R.string.occupancy_unknown)
-			1u -> context.getString(R.string.occupancy_empty)
-			2u -> context.getString(R.string.occupancy_many_seats)
-			3u -> context.getString(R.string.occupancy_few_seats)
-			4u -> context.getString(R.string.occupancy_standing_only)
-			5u -> context.getString(R.string.occupancy_crowded)
-			6u -> context.getString(R.string.occupancy_full)
-			7u -> context.getString(R.string.occupancy_wont_let)
-			else -> throw UnknownResourceVersion("Occupancy/$r", 1u)
-		}
-	}
-
+):LocatableV1 {
 	companion object {
 		fun unmarshal(stream: InputStream): VehicleV1 {
 			val reader = Reader(stream)
@@ -273,15 +205,38 @@ data class VehicleV1(
 			)
 		}
 	}
+}
 
-	fun getCapability(field: Capability): Boolean {
-		return Capabilities.and(field.bit) != (0).toUShort()
+data class VehicleV2(
+	val ID: String,
+	val Position: PositionV1,
+	val Capabilities: UShort,
+	val Speed: Float,
+	val Line: LineStubV2,
+	val Headsign: String,
+	val CongestionLevel: ULong,
+	val OccupancyStatus: ULong
+): LocatableV2 {
+	companion object {
+		fun unmarshal(stream: InputStream): VehicleV2 {
+			val reader = Reader(stream)
+			return VehicleV2(
+				reader.readString(),
+				PositionV1.unmarshal(stream),
+				reader.readU16(),
+				reader.readFloat32(),
+				LineStubV2.unmarshal(stream),
+				reader.readString(),
+				reader.readUInt().toULong(),
+				reader.readUInt().toULong()
+			)
+		}
 	}
 }
 
 data class LineStubV1(
 	val name: String, val kind: LineTypeV1, val colour: ColourV1
-) : LineAbstract {
+) {
 	companion object {
 		fun unmarshal(stream: InputStream): LineStubV1 {
 			val reader = Reader(stream)
@@ -292,9 +247,20 @@ data class LineStubV1(
 			)
 		}
 	}
+}
 
-	fun icon(context: Context, scale: Float = 1f): Bitmap {
-		return super.icon(context, kind, colour, scale)
+data class LineStubV2(
+	val name: String, val kind: LineTypeV2, val colour: ColourV1
+) {
+	companion object {
+		fun unmarshal(stream: InputStream): LineStubV2 {
+			val reader = Reader(stream)
+			return LineStubV2(
+				reader.readString(),
+				LineTypeV2.of(reader.readUInt().toULong().toUInt()),
+				ColourV1.unmarshal(stream)
+			)
+		}
 	}
 }
 
@@ -306,47 +272,6 @@ data class DepartureV1(
 	val vehicle: VehicleV1,
 	val boarding: UByte
 ) {
-
-	fun statusText(context: Context?): String {
-		val now = Instant.now().atZone(ZoneId.systemDefault())
-		val departureTime = ZonedDateTime.of(
-			now.year, now.monthValue, now.dayOfMonth,
-			time.Hour.toInt(), time.Minute.toInt(), time.Second.toInt(), 0, ZoneId.of(time.Zone)
-		).plus(time.DayOffset.toLong(), ChronoUnit.DAYS)
-		return when (val r = status.toUInt()) {
-			0u -> DateUtils.getRelativeTimeSpanString(
-				departureTime.toEpochSecond() * 1000,
-				now.toEpochSecond() * 1000,
-				DateUtils.MINUTE_IN_MILLIS,
-				DateUtils.FORMAT_ABBREV_RELATIVE
-			).toString()
-			1u -> context?.getString(R.string.departure_momentarily) ?: "momentarily"
-			2u -> context?.getString(R.string.departure_now) ?: "now"
-			3u -> context?.getString(R.string.departure_departed) ?: "departed"
-			else -> throw UnknownResourceVersion("VehicleStatus/$r", 1u)
-		}
-	}
-
-	fun timeString(context: Context): String {
-		return if (isRealtime) {
-			context.getString(
-				R.string.at_time_realtime, time.Hour.toInt(), time.Minute.toInt(), time.Second.toInt()
-			)
-		} else {
-			context.getString(R.string.at_time, time.Hour.toInt(), time.Minute.toInt())
-		}
-	}
-
-	fun boardingText(context: Context): String {
-		// todo [3.x] probably should take into account (on|off)-boarding only, on demand
-		return when {
-			boarding == (0b0000_0000).toUByte() -> context.getString(R.string.no_boarding)
-			boarding.and(0b0011_0011u) == (0b0000_0001).toUByte() -> context.getString(R.string.on_boarding)
-			boarding.and(0b0011_0011u) == (0b0001_0000).toUByte() -> context.getString(R.string.off_boarding)
-			boarding.and(0b0011_0011u) == (0b0001_0001).toUByte() -> context.getString(R.string.boarding)
-			else -> context.getString(R.string.on_demand)
-		}
-	}
 
 	companion object {
 		fun unmarshal(stream: InputStream): DepartureV1 {
@@ -362,24 +287,63 @@ data class DepartureV1(
 	}
 }
 
-interface QueryableV1
-interface Locatable {
-	fun icon(context: Context, scale: Float = 1f): Drawable
-	fun location(): PositionV1
-	fun id(): String
+data class DepartureV2(
+	val ID: String,
+	val time: Time,
+	val status: ULong,
+	val isRealtime: Boolean,
+	val vehicle: VehicleV2,
+	val boarding: UByte
+) {
+
+	companion object {
+		fun unmarshal(stream: InputStream): DepartureV2 {
+			val reader = Reader(stream)
+			val id = reader.readString()
+			val time = Time.unmarshal(stream)
+			val status = reader.readUInt().toULong()
+			val isRealtime = reader.readBoolean()
+			val vehicle = VehicleV2.unmarshal(stream)
+			val boarding = reader.readU8()
+			return DepartureV2(id, time, status, isRealtime, vehicle, boarding)
+		}
+	}
 }
 
-class ErrorLocatable(val stringResource: Int) : Locatable {
-	override fun icon(context: Context, scale: Float): Drawable {
-		return AppCompatResources.getDrawable(context, R.drawable.error_other)!!
-	}
-
-	override fun location(): PositionV1 {
-		return PositionV1(0.0, 0.0)
-	}
-
-	override fun id(): String {
-		return "ERROR"
+@Parcelize
+data class StopV2(
+	val code: String,
+	val name: String,
+	val nodeName: String,
+	val zone: String,
+	val feedID: String,
+	val position: PositionV1,
+	val changeOptions: List<ChangeOptionV1>
+) : QueryableV2, Parcelable, LocatableV2 {
+	companion object {
+		fun unmarshal(stream: InputStream): StopV2 {
+			val reader = Reader(stream)
+			val code = reader.readString()
+			val name = reader.readString()
+			val nodeName = reader.readString()
+			val zone = reader.readString()
+			val feedID = reader.readString()
+			val position = PositionV1.unmarshal(stream)
+			val chOptionsNum = reader.readUInt().toULong()
+			val changeOptions = mutableListOf<ChangeOptionV1>()
+			for (i in 0UL until chOptionsNum) {
+				changeOptions.add(ChangeOptionV1.unmarshal(stream))
+			}
+			return StopV2(
+				name = name,
+				nodeName = nodeName,
+				code = code,
+				zone = zone,
+				position = position,
+				feedID = feedID,
+				changeOptions = changeOptions
+			)
+		}
 	}
 }
 
@@ -390,56 +354,7 @@ data class StopV1(
 	val zone: String,
 	val position: PositionV1,
 	val changeOptions: List<ChangeOptionV1>
-) : QueryableV1, Locatable, Parcelable {
-
-	override fun icon(context: Context, scale: Float): Drawable {
-		val saturationArray = arrayOf(0.5f, 0.65f, 0.8f)
-		val sal = saturationArray.size
-		val lightnessArray = arrayOf(.5f)
-		val lal = lightnessArray.size
-		val md = Adler32().let {
-			it.update(name.toByteArray())
-			it.value
-		}
-		val h = md % 359f
-		val s = saturationArray[(md / 360 % sal).toInt()]
-		val l = lightnessArray[(md / 360 / sal % lal).toInt()]
-		val fg = AppCompatResources.getDrawable(context, R.drawable.stop)
-		val bg = AppCompatResources.getDrawable(context, R.drawable.stop_bg)!!.mutate().apply {
-			setTint(HSLToColor(arrayOf(h, s, l).toFloatArray()))
-		}
-		return BitmapDrawable(
-			context.resources,
-			LayerDrawable(arrayOf(bg, fg)).mutate()
-				.toBitmap(dpToPixelI(24f / scale), dpToPixelI(24f / scale), Bitmap.Config.ARGB_8888)
-		)
-	}
-
-	override fun id(): String = code
-
-	override fun location(): PositionV1 = position
-
-	override fun toString(): String {
-		var result = "$name ($code) [$zone] $position\n"
-		for (chOpt in changeOptions) result += "${chOpt.line} → ${chOpt.headsign}\n"
-		return result
-	}
-
-	fun changeOptions(context: Context): Pair<String, String> {
-		return Pair(changeOptions.groupBy { it.line }
-			.map { Pair(it.key, it.value.joinToString { co -> co.headsign }) }.joinToString {
-				context.getString(
-					R.string.vehicle_headsign, it.first, it.second
-				)
-			},
-			changeOptions.groupBy { it.line }
-				.map { Pair(it.key, it.value.joinToString { co -> co.headsign }) }.joinToString {
-					context.getString(
-						R.string.vehicle_headsign_content_description, it.first, it.second
-					)
-				})
-	}
-
+) : QueryableV1, Parcelable, LocatableV1 {
 	companion object {
 		fun unmarshal(stream: InputStream): StopV1 {
 			val reader = Reader(stream)
@@ -453,87 +368,17 @@ data class StopV1(
 				changeOptions.add(ChangeOptionV1.unmarshal(stream))
 			}
 			return StopV1(
-				name = name, code = code, zone = zone, position = position, changeOptions = changeOptions
+				name = name,
+				code = code,
+				zone = zone,
+				position = position,
+				changeOptions = changeOptions
 			)
 		}
 	}
 }
 
-interface LineAbstract {
-	fun textColour(c: ColourV1): Int {
-		val black = relativeLuminance(ColourV1(0u, 0u, 0u)) + .05
-		val white = relativeLuminance(ColourV1(255u, 255u, 255u)) + .05
-		val colour = relativeLuminance(c) + .05
-		return if ((white / colour) > (colour / black)) {
-			Color.WHITE
-		} else {
-			Color.BLACK
-		}
-	}
-
-	private fun relativeLuminance(colour: ColourV1): Double {
-		val r = fromSRGB(colour.R.toDouble() / 0xff)
-		val g = fromSRGB(colour.G.toDouble() / 0xff)
-		val b = fromSRGB(colour.B.toDouble() / 0xff)
-		return 0.2126 * r + 0.7152 * g + 0.0722 * b
-	}
-
-	private fun fromSRGB(part: Double): Double {
-		return if (part <= 0.03928) {
-			part / 12.92
-		} else {
-			((part + 0.055) / 1.055).pow(2.4)
-		}
-	}
-
-	fun icon(context: Context, type: LineTypeV1, colour: ColourV1, scale: Float): Bitmap {
-		val drawingBitmap = Bitmap.createBitmap(
-			dpToPixelI(24f / scale), dpToPixelI(24f / scale), Bitmap.Config.ARGB_8888
-		)
-		val canvas = Canvas(drawingBitmap)
-
-		canvas.drawPath(getSquirclePath(
-			dpToPixel(.8f / scale), dpToPixel(.8f / scale), dpToPixelI(11.2f / scale)
-		), Paint().apply { color = textColour(colour) })
-		canvas.drawPath(getSquirclePath(
-			dpToPixel(1.6f / scale), dpToPixel(1.6f / scale), dpToPixelI(10.4f / scale)
-		), Paint().apply { color = colour.toInt() })
-
-		val iconID = when (type) {
-			LineTypeV1.BUS -> R.drawable.bus_black
-			LineTypeV1.TRAM -> R.drawable.tram_black
-			LineTypeV1.UNKNOWN -> R.drawable.vehicle_black
-		}
-		val icon = AppCompatResources.getDrawable(context, iconID)?.mutate()?.apply {
-			setTint(textColour(colour))
-		}?.toBitmap(dpToPixelI(19.2f / scale), dpToPixelI(19.2f / scale), Bitmap.Config.ARGB_8888)
-		canvas.drawBitmap(
-			icon!!, dpToPixel(2.4f / scale), dpToPixel(2.4f / scale), Paint()
-		)
-		return drawingBitmap
-	}
-
-	private fun getSquirclePath(
-		left: Float, top: Float, radius: Int
-	): Path {
-		val radiusToPow = (radius * radius * radius).toDouble()
-		val path = Path()
-		path.moveTo(-radius.toFloat(), 0f)
-		for (x in -radius..radius) path.lineTo(
-			x.toFloat(), Math.cbrt(radiusToPow - abs(x * x * x)).toFloat()
-		)
-		for (x in radius downTo -radius) path.lineTo(
-			x.toFloat(), -Math.cbrt(radiusToPow - abs(x * x * x)).toFloat()
-		)
-		path.close()
-		val matrix = Matrix()
-		matrix.postTranslate((left + radius), (top + radius))
-		path.transform(matrix)
-		return path
-	}
-}
-
-data class Line(
+data class LineV1(
 	val colour: ColourV1,
 	val type: LineTypeV1,
 	val headsignsThere: List<String>,
@@ -541,17 +386,13 @@ data class Line(
 	val graphThere: LineGraph,
 	val graphBack: LineGraph,
 	val name: String
-) : QueryableV1, LineAbstract {
+) : QueryableV2 {
 	override fun toString(): String {
 		return "$name ($type) [$colour]\n→ [${headsignsThere.joinToString()}]\n→ [${headsignsBack.joinToString()}]\n"
 	}
 
-	fun icon(context: Context, scale: Float = 1f): Bitmap {
-		return super.icon(context, type, colour, scale)
-	}
-
 	companion object {
-		fun unmarshal(stream: InputStream): Line {
+		fun unmarshal(stream: InputStream): LineV1 {
 			val reader = Reader(stream)
 			val colour = ColourV1.unmarshal(stream)
 			val type = reader.readUInt()
@@ -568,7 +409,7 @@ data class Line(
 			val graphThere = LineGraph.unmarshal(stream)
 			val graphBack = LineGraph.unmarshal(stream)
 			val name = reader.readString()
-			return Line(
+			return LineV1(
 				name = name,
 				colour = colour,
 				type = LineTypeV1.of(type.toULong().toUInt()),
@@ -595,9 +436,24 @@ enum class LineTypeV1 {
 		}
 	}
 }
+enum class LineTypeV2 {
+	UNKNOWN, TRAM, BUS, TROLLEYBUS;
+
+	companion object {
+		fun of(type: UInt): LineTypeV2 {
+			return when (type) {
+				0u -> valueOf("UNKNOWN")
+				1u -> valueOf("TRAM")
+				2u -> valueOf("BUS")
+				3u -> valueOf("TROLLEYBUS")
+				else -> throw UnknownResourceVersion("LineType/$type", 1u)
+			}
+		}
+	}
+}
 
 @Parcelize
-data class ChangeOptionV1(val line: String, val headsign: String):Parcelable {
+data class ChangeOptionV1(val line: String, val headsign: String) : Parcelable {
 	companion object {
 		fun unmarshal(stream: InputStream): ChangeOptionV1 {
 			val reader = Reader(stream)

@@ -20,7 +20,12 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.*
 import xyz.apiote.bimba.czwek.databinding.ActivityResultsBinding
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
-import java.io.InputStream
+import xyz.apiote.bimba.czwek.repo.ErrorResponseError
+import xyz.apiote.bimba.czwek.repo.Line
+import xyz.apiote.bimba.czwek.repo.OnlineRepository
+import xyz.apiote.bimba.czwek.repo.Position
+import xyz.apiote.bimba.czwek.repo.Queryable
+import xyz.apiote.bimba.czwek.repo.Stop
 
 class ResultsActivity : AppCompatActivity(), LocationListener {
 	enum class Mode {
@@ -43,7 +48,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		binding.resultsRecycler.layoutManager = LinearLayoutManager(this)
 		adapter = BimbaResultsAdapter(layoutInflater, this, listOf()) {
 			when (it) {
-				is StopV1 -> {
+				is Stop -> {
 					val intent = Intent(this, DeparturesActivity::class.java).apply {
 						putExtra("code", it.code)
 						putExtra("name", it.name)
@@ -71,12 +76,12 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 				val lat = intent.extras?.getDouble("lat")
 				val lon = intent.extras?.getDouble("lon")
 				supportActionBar?.title = getString(R.string.stops_near_code, query)
-				getQueryablesByLocation(Server.get(this), PositionV1(lat!!, lon!!))
+				getQueryablesByLocation(Position(lat!!, lon!!), this)
 			}
 			Mode.MODE_SEARCH -> {
 				val query = intent.extras?.getString("query")!!
 				supportActionBar?.title = getString(R.string.results_for, query)
-				getQueryablesByQuery(Server.get(this), query)
+				getQueryablesByQuery(query, this)
 			}
 		}
 	}
@@ -101,7 +106,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 	override fun onLocationChanged(location: Location) {
 		handler.removeCallbacks(runnable)
-		getQueryablesByLocation(Server.get(this), PositionV1(location.latitude, location.longitude))
+		getQueryablesByLocation(Position(location.latitude, location.longitude), this)
 	}
 
 	override fun onResume() {
@@ -126,36 +131,30 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		handler.removeCallbacks(runnable)
 	}
 
-	private fun getQueryablesByQuery(server: Server, query: String) {
+	private fun getQueryablesByQuery(query: String, context: Context) {
 		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
-			val result = queryQueryables(cm, server, query)
-			if (result.error != null) {
-				if (result.stream != null) {
-					val response = withContext(Dispatchers.IO) {ErrorResponse.unmarshal(result.stream)}
-					Log.w("Results", "${result.error.statusCode}, ${response.message}")
-				} else {
-					Log.w(
-						"Results",
-						"${result.error.statusCode}, ${getString(result.error.stringResource)}"
-					)
-				}
-				showError(result.error)
-			} else {
-				updateItems(unmarshallQueryablesResponse(result.stream!!)!!)
+			try {
+				val repository = OnlineRepository()
+				val result = repository.queryQueryables(cm, query, context)
+				updateItems(result)
+			} catch (e: ErrorResponseError) {
+				Log.w("Suggestion", "$e")
+				showError(e.error)
 			}
 		}
 	}
 
-	private fun getQueryablesByLocation(server: Server, position: PositionV1) {
+	private fun getQueryablesByLocation(position: Position, context: Context) {
 		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
-			val result = locateQueryables(cm, server, position)
-			if (result.error != null) {
-				Log.e("Results.location", "$result")
-				showError(result.error)
-			} else {
-				updateItems(unmarshallQueryablesResponse(result.stream!!)!!)
+			try {
+				val repository = OnlineRepository()
+				val result = repository.locateQueryables(cm, position, context)
+				updateItems(result)
+			} catch (e: ErrorResponseError) {
+				Log.w("Suggestion", "$e")
+				showError(e.error)
 			}
 		}
 	}
@@ -170,10 +169,10 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		binding.errorImage.setImageDrawable(AppCompatResources.getDrawable(this, error.imageResource))
 	}
 
-	private fun updateItems(queryables: List<QueryableV1>) {
+	private fun updateItems(queryables: List<Queryable>?) {
 		binding.resultsProgress.visibility = View.GONE
 		adapter.update(queryables)
-		if (queryables.isEmpty()) {
+		if (queryables.isNullOrEmpty()) {
 			binding.errorImage.visibility = View.VISIBLE
 			binding.errorText.visibility = View.VISIBLE
 			binding.resultsRecycler.visibility = View.GONE
@@ -193,16 +192,6 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 			binding.errorImage.visibility = View.GONE
 			binding.errorText.visibility = View.GONE
 			binding.resultsRecycler.visibility = View.VISIBLE
-		}
-	}
-
-	private suspend fun unmarshallQueryablesResponse(stream: InputStream): List<QueryableV1>? {
-		return withContext(Dispatchers.IO) {
-			when (val response = withContext(Dispatchers.IO) {QueryablesResponse.unmarshal(stream)}) {
-				is QueryablesResponseDev -> response.queryables
-				is QueryablesResponseV1 -> response.queryables
-				else -> null
-			}
 		}
 	}
 }

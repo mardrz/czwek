@@ -17,11 +17,11 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.search.SearchView
-import xyz.apiote.bimba.czwek.api.Line
-import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.FragmentHomeBinding
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
+import xyz.apiote.bimba.czwek.repo.Line
+import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.search.BimbaResultsAdapter
 
 class HomeFragment : Fragment() {
@@ -73,7 +73,7 @@ class HomeFragment : Fragment() {
 		binding.suggestionsRecycler.layoutManager = LinearLayoutManager(activity)
 		adapter = BimbaResultsAdapter(layoutInflater, activity, listOf()) {
 			when (it) {
-				is StopV1 -> {
+				is Stop -> {
 					val intent = Intent(activity, DeparturesActivity::class.java).apply {
 						putExtra("code", it.code)
 						putExtra("name", it.name)

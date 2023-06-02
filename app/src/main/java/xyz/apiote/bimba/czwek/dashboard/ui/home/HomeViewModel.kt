@@ -11,48 +11,30 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import xyz.apiote.bimba.czwek.api.ErrorResponse
-import xyz.apiote.bimba.czwek.api.QueryableV1
-import xyz.apiote.bimba.czwek.api.QueryablesResponse
-import xyz.apiote.bimba.czwek.api.QueryablesResponseDev
-import xyz.apiote.bimba.czwek.api.QueryablesResponseV1
-import xyz.apiote.bimba.czwek.api.Server
-import xyz.apiote.bimba.czwek.api.queryQueryables
+import xyz.apiote.bimba.czwek.repo.ErrorResponseError
+import xyz.apiote.bimba.czwek.repo.OnlineRepository
+import xyz.apiote.bimba.czwek.repo.Queryable
 
 class HomeViewModel : ViewModel() {
-	private val mutableQueryables = MutableLiveData<List<QueryableV1>>()
-	val queryables: LiveData<List<QueryableV1>> = mutableQueryables
+	private val mutableQueryables = MutableLiveData<List<Queryable>>()
+	val queryables: LiveData<List<Queryable>> = mutableQueryables
 
-	fun getQueryables(cm: ConnectivityManager, server: Server, query: String) {
+	fun getQueryables(cm: ConnectivityManager, query: String, context: Context) {
 		viewModelScope.launch {
-			val result = queryQueryables(cm, server, query, limit = 12)
-			if (result.error != null) {
+			try {
+				val repository = OnlineRepository()
+				mutableQueryables.value = repository.queryQueryables(cm, query, context) ?: emptyList()
+			} catch (e: ErrorResponseError) {
 				// xxx intentionally no error showing in suggestions
-				if (result.stream != null) {
-					val response = withContext(Dispatchers.IO) {ErrorResponse.unmarshal(result.stream)}
-					Log.e("Suggestion", "${result.error.statusCode}, ${response.message}")
-				} else {
-					Log.e("Suggestion", "${result.error.statusCode}")
-				}
-			} else {
-				mutableQueryables.value =
-					when (val response = withContext(Dispatchers.IO) {QueryablesResponse.unmarshal(result.stream!!)}) {
-						is QueryablesResponseDev -> response.queryables
-						is QueryablesResponseV1 -> response.queryables
-						else -> null
-					}
+				Log.e("Suggestion", "$e")
 			}
 		}
 	}
 
 	inner class SearchBarWatcher(
-		private val context: Context,
-		private val cm: ConnectivityManager
-	) :
-		TextWatcher {
+		private val context: Context, private val cm: ConnectivityManager
+	) : TextWatcher {
 		private val handler = Handler(Looper.getMainLooper())
 		private var workRunnable = Runnable {}
 
@@ -66,14 +48,10 @@ class HomeViewModel : ViewModel() {
 			handler.removeCallbacks(workRunnable)
 			workRunnable = Runnable {
 				val text = s.toString()
-				getQueryables(
-					cm,
-					Server.get(context), text
-				)
+				getQueryables(cm, text, context)
 			}
 			handler.postDelayed(
-				workRunnable,
-				750
+				workRunnable, 750
 			) // todo(ux,low) make good time (probably between 500, 1000ms)
 		}
 	}

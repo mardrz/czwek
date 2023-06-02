@@ -13,10 +13,6 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.DepartureV1
-import xyz.apiote.bimba.czwek.api.VehicleV1
-import xyz.apiote.bimba.czwek.dpToPixelI
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
@@ -24,6 +20,10 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
+import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.dpToPixelI
+import xyz.apiote.bimba.czwek.repo.Departure
+import xyz.apiote.bimba.czwek.repo.Vehicle
 import java.util.*
 
 
@@ -36,20 +36,24 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 
 	companion object {
 		fun bind(
-			departure: DepartureV1,
+			departure: Departure,
 			holder: BimbaDepartureViewHolder?,
 			context: Context?,
-			onClickListener: (DepartureV1) -> Unit
+			onClickListener: (Departure) -> Unit
 		) {
 			holder?.root?.setOnClickListener {
 				onClickListener(departure)
 			}
-			holder?.lineIcon?.setImageBitmap(departure.vehicle.Line.icon(context!!))
+			holder?.lineIcon?.setImageDrawable(departure.vehicle.Line.icon(context!!))
 			holder?.lineIcon?.contentDescription = departure.vehicle.Line.kind.name
 			holder?.lineName?.text = departure.vehicle.Line.name
-			holder?.headsign?.text = context?.getString(R.string.departure_headsign, departure.vehicle.Headsign)
+			holder?.headsign?.text =
+				context?.getString(R.string.departure_headsign, departure.vehicle.Headsign)
 			holder?.headsign?.contentDescription =
-				context?.getString(R.string.departure_headsign_content_description, departure.vehicle.Headsign)
+				context?.getString(
+					R.string.departure_headsign_content_description,
+					departure.vehicle.Headsign
+				)
 
 			holder?.departureTime?.text = departure.statusText(context)
 		}
@@ -59,8 +63,8 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 class BimbaDeparturesAdapter(
 	private val inflater: LayoutInflater,
 	private val context: Context?,
-	private var departures: List<DepartureV1>,
-	private val onClickListener: ((DepartureV1) -> Unit)
+	private var departures: List<Departure>,
+	private val onClickListener: ((Departure) -> Unit)
 ) :
 	RecyclerView.Adapter<BimbaDepartureViewHolder>() {
 
@@ -83,7 +87,7 @@ class BimbaDeparturesAdapter(
 
 	override fun getItemCount(): Int = departures.size
 
-	fun get(ID: String): DepartureV1? {
+	fun get(ID: String): Departure? {
 		val position = departuresPositions[ID]
 		return if (position == null) {
 			null
@@ -93,7 +97,7 @@ class BimbaDeparturesAdapter(
 	}
 
 	@SuppressLint("NotifyDataSetChanged") // todo [3.1] DiffUtil
-	fun update(departures: List<DepartureV1>) {
+	fun update(departures: List<Departure>) {
 		val newPositions: MutableMap<String, Int> = HashMap()
 		departures.forEachIndexed { i, departure ->
 			newPositions[departure.ID] = i
@@ -105,7 +109,7 @@ class BimbaDeparturesAdapter(
 	}
 }
 
-class DepartureBottomSheet(private var departure: DepartureV1) : BottomSheetDialogFragment() {
+class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialogFragment() {
 	companion object {
 		const val TAG = "DepartureBottomSheet"
 	}
@@ -125,12 +129,12 @@ class DepartureBottomSheet(private var departure: DepartureV1) : BottomSheetDial
 		return departure.ID
 	}
 
-	fun update(departure: DepartureV1) {
+	fun update(departure: Departure) {
 		this.departure = departure
-		this.view?.let { context?.let { ctx -> setContent(it, ctx) } }
+		this.view?.let { context?.let { ctx -> setContent(it, ctx, true) } }
 	}
 
-	private fun setContent(view: View, ctx: Context) {
+	private fun setContent(view: View, ctx: Context, updating: Boolean = false) {
 		view.apply {
 			findViewById<TextView>(R.id.time).text = departure.timeString(ctx)
 
@@ -143,8 +147,8 @@ class DepartureBottomSheet(private var departure: DepartureV1) : BottomSheetDial
 			}
 			findViewById<ImageView>(R.id.wheelchair_icon).apply {
 				visibility = if (departure.vehicle.let {
-						it.getCapability(VehicleV1.Capability.LOW_FLOOR) || it.getCapability(VehicleV1.Capability.LOW_ENTRY) || it.getCapability(
-							VehicleV1.Capability.RAMP
+						it.getCapability(Vehicle.Capability.LOW_FLOOR) || it.getCapability(Vehicle.Capability.LOW_ENTRY) || it.getCapability(
+							Vehicle.Capability.RAMP
 						)
 					}) {
 					View.VISIBLE
@@ -159,7 +163,11 @@ class DepartureBottomSheet(private var departure: DepartureV1) : BottomSheetDial
 					departure.vehicle.Line.name,
 					departure.vehicle.Headsign
 				)
-				text = getString(R.string.vehicle_headsign, departure.vehicle.Line.name, departure.vehicle.Headsign)
+				text = getString(
+					R.string.vehicle_headsign,
+					departure.vehicle.Line.name,
+					departure.vehicle.Headsign
+				)
 			}
 
 			findViewById<TextView>(R.id.boarding_text).text = departure.boardingText(ctx)
@@ -170,33 +178,33 @@ class DepartureBottomSheet(private var departure: DepartureV1) : BottomSheetDial
 			findViewById<TextView>(R.id.occupancy_text).text = departure.vehicle.occupancy(ctx)
 
 			findViewById<ImageView>(R.id.ac).visibility =
-				if (departure.vehicle.getCapability(VehicleV1.Capability.AC)) {
+				if (departure.vehicle.getCapability(Vehicle.Capability.AC)) {
 					View.VISIBLE
 				} else {
 					View.GONE
 				}
 			findViewById<ImageView>(R.id.bike).visibility =
-				if (departure.vehicle.getCapability(VehicleV1.Capability.BIKE)) {
+				if (departure.vehicle.getCapability(Vehicle.Capability.BIKE)) {
 					View.VISIBLE
 				} else {
 					View.GONE
 				}
 			findViewById<ImageView>(R.id.voice).visibility =
-				if (departure.vehicle.getCapability(VehicleV1.Capability.VOICE)) {
+				if (departure.vehicle.getCapability(Vehicle.Capability.VOICE)) {
 					View.VISIBLE
 				} else {
 					View.GONE
 				}
 			findViewById<ImageView>(R.id.ticket).visibility =
 				if (departure.vehicle.let {
-						it.getCapability(VehicleV1.Capability.TICKET_DRIVER) || it.getCapability(VehicleV1.Capability.TICKET_MACHINE)
+						it.getCapability(Vehicle.Capability.TICKET_DRIVER) || it.getCapability(Vehicle.Capability.TICKET_MACHINE)
 					}) {
 					View.VISIBLE
 				} else {
 					View.GONE
 				}
 			findViewById<ImageView>(R.id.usb).visibility =
-				if (departure.vehicle.getCapability(VehicleV1.Capability.USB_CHARGING)) {
+				if (departure.vehicle.getCapability(Vehicle.Capability.USB_CHARGING)) {
 					View.VISIBLE
 				} else {
 					View.GONE
@@ -227,7 +235,10 @@ class DepartureBottomSheet(private var departure: DepartureV1) : BottomSheetDial
 				}
 				val marker = Marker(map).apply {
 					position =
-						GeoPoint(departure.vehicle.location().latitude, departure.vehicle.location().longitude)
+						GeoPoint(
+							departure.vehicle.location().latitude,
+							departure.vehicle.location().longitude
+						)
 					setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
 					icon = context?.let { ctx -> departure.vehicle.icon(ctx, 2f) }
 					setOnClickListener {}

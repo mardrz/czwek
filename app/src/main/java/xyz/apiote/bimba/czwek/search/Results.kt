@@ -9,9 +9,9 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.Line
-import xyz.apiote.bimba.czwek.api.QueryableV1
-import xyz.apiote.bimba.czwek.api.StopV1
+import xyz.apiote.bimba.czwek.repo.Line
+import xyz.apiote.bimba.czwek.repo.Queryable
+import xyz.apiote.bimba.czwek.repo.Stop
 
 class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 	val root: View = itemView.findViewById(R.id.suggestion)
@@ -21,13 +21,13 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
 	companion object {
 		fun bind(
-			queryable: QueryableV1,
+			queryable: Queryable,
 			holder: BimbaViewHolder?,
 			context: Context?,
-			onClickListener: (QueryableV1) -> Unit
+			onClickListener: (Queryable) -> Unit
 		) {
 			when (queryable) {
-				is StopV1 -> bindStop(queryable, holder, context)
+				is Stop -> bindStop(queryable, holder, context)
 				//is Line -> bindLine(queryable, holder, context)
 			}
 			holder?.root?.setOnClickListener {
@@ -35,12 +35,12 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			}
 		}
 
-		private fun bindStop(stop: StopV1, holder: BimbaViewHolder?, context: Context?) {
+		private fun bindStop(stop: Stop, holder: BimbaViewHolder?, context: Context?) {
 			holder?.icon?.apply {
 				setImageDrawable(stop.icon(context!!))
 				contentDescription = context.getString(R.string.stop_content_description)
 			}
-			holder?.title?.text = context?.getString(R.string.stop_title, stop.name, stop.code)
+			holder?.title?.text = stop.name
 			context?.let {
 				stop.changeOptions(it).let { changeOptions ->
 					holder?.description?.apply {
@@ -53,7 +53,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
 		private fun bindLine(line: Line, holder: BimbaViewHolder?, context: Context?) {
 			holder?.icon?.apply {
-				setImageBitmap(line.icon(context!!))
+				setImageDrawable(line.icon(context!!))
 				contentDescription = line.type.name
 				colorFilter = null
 			}
@@ -70,46 +70,28 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 	}
 }
 
-interface Adapter {
-	fun createViewHolder(
-		inflater: LayoutInflater,
-		layout: Int,
-		parent: ViewGroup
-	): BimbaViewHolder {
-		val rowView = inflater.inflate(layout, parent, false)
-		return BimbaViewHolder(rowView)
-	}
-
-	fun bindSuggestionHolder(
-		queryable: QueryableV1,
-		holder: BimbaViewHolder?,
-		context: Context?,
-		onClickListener: (QueryableV1) -> Unit
-	) {
-		BimbaViewHolder.bind(queryable, holder, context, onClickListener)
-	}
-}
 
 class BimbaResultsAdapter(
 	private val inflater: LayoutInflater,
 	private val context: Context?,
-	private var queryables: List<QueryableV1>,
-	private val onClickListener: ((QueryableV1) -> Unit)
+	private var queryables: List<Queryable>,
+	private val onClickListener: ((Queryable) -> Unit)
 ) :
-	RecyclerView.Adapter<BimbaViewHolder>(), Adapter {
+	RecyclerView.Adapter<BimbaViewHolder>() {
 	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BimbaViewHolder {
-		return createViewHolder(inflater, R.layout.result, parent)
+		val rowView = inflater.inflate(R.layout.result, parent, false)
+		return BimbaViewHolder(rowView)
 	}
 
 	override fun onBindViewHolder(holder: BimbaViewHolder, position: Int) {
-		bindSuggestionHolder(queryables[position], holder, context, onClickListener)
+		BimbaViewHolder.bind(queryables[position], holder, context, onClickListener)
 	}
 
 	override fun getItemCount(): Int = queryables.size
 
 	@SuppressLint("NotifyDataSetChanged") // todo [3.1] DiffUtil
-	fun update(queryables: List<QueryableV1>) {
-		this.queryables = queryables
+	fun update(queryables: List<Queryable>?) {
+		this.queryables = queryables ?: emptyList()
 		notifyDataSetChanged()
 	}
 

@@ -14,9 +14,7 @@ import java.net.URL
 import java.net.URLEncoder
 
 // todo [3.1] constants
-
-// todo [3.1] create Repository between models and api/fs
-// todo [3.1] in Repository check if responses are BARE or HTML
+// todo [3.1] split api files to classes files
 
 data class Server(val host: String, val token: String, val feeds: String, val apiPath: String) {
 	companion object {

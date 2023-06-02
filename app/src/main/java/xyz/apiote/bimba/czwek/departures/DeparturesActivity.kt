@@ -17,6 +17,10 @@ import kotlinx.coroutines.*
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.*
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
+import xyz.apiote.bimba.czwek.repo.Departure
+import xyz.apiote.bimba.czwek.repo.ErrorResponseError
+import xyz.apiote.bimba.czwek.repo.OnlineRepository
+import xyz.apiote.bimba.czwek.repo.Stop
 
 class DeparturesActivity : AppCompatActivity() {
 	private var _binding: ActivityDeparturesBinding? = null
@@ -83,31 +87,15 @@ class DeparturesActivity : AppCompatActivity() {
 	private fun getDepartures() {
 		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
-			val result = getDepartures(
-				cm,
-				Server.get(this@DeparturesActivity), getCode()
-			)
-
-			if (result.error != null) {
-				showError(result.error)
-				if (result.stream != null) {
-					val response = withContext(Dispatchers.IO) {ErrorResponse.unmarshal(result.stream)}
-					Log.w("Departures", "${result.error.statusCode}, ${response.message}")
-				} else {
-					Log.w(
-						"Departures",
-						"${result.error.statusCode}, ${getString(result.error.stringResource)}"
-					)
-				}
-				return@launch
+			try {
+				val repository = OnlineRepository()
+				val stopDepartures = repository.getDepartures(cm, getCode(), null, this@DeparturesActivity)
+				updateItems(stopDepartures!!.departures, stopDepartures.stop)
+				openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
+			} catch (e: ErrorResponseError) {
+				showError(e.error)
+				Log.w("Departures", "$e")
 			}
-			val (departures, stop) = when (val response = withContext(Dispatchers.IO) {DeparturesResponse.unmarshal(result.stream!!)}) {
-				is DeparturesResponseDev -> Pair(response.departures, response.stop)
-				is DeparturesResponseV1 -> Pair(response.departures, response.stop)
-				else -> Pair(null, null)
-			}
-			updateItems(departures!!, stop!!)
-			openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
 		}
 		handler.removeCallbacks(runnable)
 		runnable = Runnable { getDepartures() }
@@ -124,7 +112,7 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.errorImage.setImageDrawable(AppCompatResources.getDrawable(this, error.imageResource))
 	}
 
-	private fun updateItems(departures: List<DepartureV1>, stop: StopV1) {
+	private fun updateItems(departures: List<Departure>, stop: Stop) {
 		binding.departuresProgress.visibility = View.GONE
 		adapter.update(departures)
 		binding.collapsingLayout.apply {

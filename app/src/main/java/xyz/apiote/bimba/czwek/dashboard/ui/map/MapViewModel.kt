@@ -1,6 +1,7 @@
 package xyz.apiote.bimba.czwek.dashboard.ui.map
 
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Uri
@@ -18,46 +19,29 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.ErrorLocatable
-import xyz.apiote.bimba.czwek.api.ErrorResponse
-import xyz.apiote.bimba.czwek.api.Locatable
-import xyz.apiote.bimba.czwek.api.LocatablesResponse
-import xyz.apiote.bimba.czwek.api.LocatablesResponseDev
-import xyz.apiote.bimba.czwek.api.LocatablesResponseV1
-import xyz.apiote.bimba.czwek.api.PositionV1
-import xyz.apiote.bimba.czwek.api.Server
-import xyz.apiote.bimba.czwek.api.StopV1
-import xyz.apiote.bimba.czwek.api.VehicleV1
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
+import xyz.apiote.bimba.czwek.repo.ErrorResponseError
+import xyz.apiote.bimba.czwek.repo.Locatable
+import xyz.apiote.bimba.czwek.repo.OnlineRepository
+import xyz.apiote.bimba.czwek.repo.Position
+import xyz.apiote.bimba.czwek.repo.Stop
+import xyz.apiote.bimba.czwek.repo.Vehicle
 
 class MapViewModel : ViewModel() {
 
 	private val _locatables = MutableLiveData<List<Locatable>>()
 	val locatables: MutableLiveData<List<Locatable>> = _locatables
 
-	fun getLocatablesIn(cm: ConnectivityManager, server: Server, bl: PositionV1, tr: PositionV1) {
+	fun getLocatablesIn(cm: ConnectivityManager, bl: Position, tr: Position, context: Context) {
 		viewModelScope.launch {
-			val result = xyz.apiote.bimba.czwek.api.getLocatablesIn(cm, server, bl, tr)
-			if (result.error != null) {
-				_locatables.value = listOf(ErrorLocatable(result.error.stringResource))
-				if (result.stream != null) {
-					Log.w(
-						"Map",
-						"${result.error.statusCode}, ${withContext(Dispatchers.IO) {ErrorResponse.unmarshal(result.stream).message}}"
-					)
-				} else {
-					Log.w("Map", "${result.error.statusCode}")
-				}
-				return@launch
-			} else {
-				_locatables.value = when (val response = withContext(Dispatchers.IO) {LocatablesResponse.unmarshal(result.stream!!)}) {
-					is LocatablesResponseDev -> response.locatables
-					is LocatablesResponseV1 -> response.locatables
-					else -> null
+			viewModelScope.launch {
+				try {
+					val repository = OnlineRepository()
+					_locatables.value = repository.getLocatablesIn(cm, bl, tr, context) ?: emptyList()
+				} catch (e: ErrorResponseError) {
+					Log.w("Map", "$e")
 				}
 			}
 		}
@@ -69,7 +53,7 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 		const val TAG = "MapBottomSheet"
 	}
 
-	private fun showVehicle(content: View, vehicle: VehicleV1) {
+	private fun showVehicle(content: View, vehicle: Vehicle) {
 		content.findViewById<Group>(R.id.stop_group).visibility = View.GONE
 		content.findViewById<Group>(R.id.vehicle_group).visibility = View.VISIBLE
 
@@ -88,33 +72,33 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 			content.findViewById<TextView>(R.id.congestion_text).text = vehicle.congestion(ctx)
 			content.findViewById<TextView>(R.id.occupancy_text).text = vehicle.occupancy(ctx)
 			content.findViewById<ImageView>(R.id.ac).visibility =
-				if (vehicle.getCapability(VehicleV1.Capability.AC)) {
+				if (vehicle.getCapability(Vehicle.Capability.AC)) {
 					View.VISIBLE
 				} else {
 					View.GONE
 				}
 			content.findViewById<ImageView>(R.id.bike).visibility =
-				if (vehicle.getCapability(VehicleV1.Capability.BIKE)) {
+				if (vehicle.getCapability(Vehicle.Capability.BIKE)) {
 					View.VISIBLE
 				} else {
 					View.GONE
 				}
 			content.findViewById<ImageView>(R.id.voice).visibility =
-				if (vehicle.getCapability(VehicleV1.Capability.VOICE)) {
+				if (vehicle.getCapability(Vehicle.Capability.VOICE)) {
 					View.VISIBLE
 				} else {
 					View.GONE
 				}
 			content.findViewById<ImageView>(R.id.ticket).visibility =
 				if (vehicle.let {
-						it.getCapability(VehicleV1.Capability.TICKET_DRIVER) || it.getCapability(VehicleV1.Capability.TICKET_MACHINE)
+						it.getCapability(Vehicle.Capability.TICKET_DRIVER) || it.getCapability(Vehicle.Capability.TICKET_MACHINE)
 					}) {
 					View.VISIBLE
 				} else {
 					View.GONE
 				}
 			content.findViewById<ImageView>(R.id.usb).visibility =
-				if (vehicle.getCapability(VehicleV1.Capability.USB_CHARGING)) {
+				if (vehicle.getCapability(Vehicle.Capability.USB_CHARGING)) {
 					View.VISIBLE
 				} else {
 					View.GONE
@@ -122,12 +106,11 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 		}
 	}
 
-	private fun showStop(content: View, stop: StopV1) {
+	private fun showStop(content: View, stop: Stop) {
 		context?.let { ctx ->
 			content.findViewById<Group>(R.id.stop_group).visibility = View.VISIBLE
 			content.findViewById<Group>(R.id.vehicle_group).visibility = View.GONE
-			content.findViewById<TextView>(R.id.title).text =
-				context?.getString(R.string.stop_title, stop.name, stop.code)
+			content.findViewById<TextView>(R.id.title).text = stop.name
 			content.findViewById<Button>(R.id.departures_button).setOnClickListener {
 				val intent = Intent(ctx, DeparturesActivity::class.java).apply {
 					putExtra("code", stop.code)
@@ -166,11 +149,11 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 		val content = inflater.inflate(R.layout.map_bottom_sheet, container, false)
 		content.apply {
 			when (locatable) {
-				is VehicleV1 -> {
+				is Vehicle -> {
 					showVehicle(this, locatable)
 				}
 
-				is StopV1 -> {
+				is Stop -> {
 					showStop(this, locatable)
 				}
 			}
