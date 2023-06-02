@@ -20,11 +20,15 @@ data class Server(val host: String, val token: String, val feeds: String, val ap
 	companion object {
 		fun get(context: Context): Server {
 			val preferences = context.getSharedPreferences("shp", MODE_PRIVATE)
+			val apiPath = preferences.getString("apiPath", "")!!
+			val feeds = context.getSharedPreferences(
+				URLEncoder.encode(apiPath, "utf-8"),
+				MODE_PRIVATE
+			).all.filter { it.value as Boolean }.keys.joinToString(",")
 			val host = preferences.getString("host", "bimba.apiote.xyz")!!
 			return Server(
 				host, preferences.getString("token", "")!!,
-				preferences.getString("${host}_feeds", "")!!,
-				preferences.getString("apiPath", "")!!,
+				feeds, apiPath
 			)
 		}
 	}
