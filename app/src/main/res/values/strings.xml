@@ -17,7 +17,7 @@
 	<string name="error_unknown">Unknown error happened</string>
 	<string name="error_connecting">Error connecting to the server. Try again later</string> <!-- send a bug report to bimba@git.apiote.xyz, details are: url=$URL, response=$response -->
 	<string name="error_offline">You are offline. Connect to the Internet</string>
-	<string name="error_gps">Cannot obtain location</string>
+	<string name="error_gps">Cannot obtain current location</string>
 	<string name="no_departures">No departures</string>
 	<string name="waiting_position">waiting for position</string>
 	<string name="vehicle_headsign">%1$s » %2$s</string>
@@ -36,7 +36,6 @@
 	<string name="occupancy_crowded">crowded</string>
 	<string name="occupancy_full">full</string>
 	<string name="occupancy_wont_let">won’t let in</string>
-	<string name="stop_title">%1$s [%2$s]</string>
 	<string name="no_map_app">No maps app installed</string>
 	<string name="departure_headsign">» %1$s</string>
 	<string name="departure_headsign_content_description">towards %1$s</string>
@@ -54,7 +53,7 @@
 	<string name="line_headsigns_content_description">between %1$s and %2$s</string>
 	<string name="stops_nearby">Stops nearby</string>
 	<string name="results_for">Results for ‘%1$s’</string>
-	<string name="bimba_server_address_hint">Bimba server</string>
+	<string name="bimba_server_address_hint">Server</string>
 	<string name="bimba_server_token_hint">Token</string>
 	<string name="bimba_server_continue_button">Continue</string>
 	<string name="realtime_content_description">departure is realtime</string>
@@ -70,7 +69,7 @@
 	<string name="seatbelts_everyone">Seatbelts, everyone!</string> <!-- taken from ‘Magic School Bus’. Should be translated like in the series -->
 	<string name="onboarding_question">How would you like to start?</string>
 	<string name="onboarding_simple">Simple</string>
-	<string name="onboarding_simple_action">choose cities</string>
+	<string name="onboarding_simple_action">choose localities</string>
 	<string name="onboarding_advanced">Advanced</string>
 	<string name="onboarding_advanced_action">choose server</string>
 	<string name="cancel">Cancel</string>
@@ -79,11 +78,11 @@
 	<string name="server_rate_limited_question">This server is rate-limited and no token was given. Do you want to continue?</string>
 	<string name="server_private_question">This server is private and no token was given</string>
 	<string name="last_update">Last update: %1$s</string>
-	<string name="title_feeds">Feeds</string>
+	<string name="title_feeds">Timetables</string>
 	<string name="title_servers">Servers</string>
-	<string name="title_cities">Cities</string>
+	<string name="title_cities">Localities</string>
 	<string name="error_url">Malformed URL provided</string>
-	<string name="error_traffic_spec">Cannot verify traffic server</string>
+	<string name="error_traffic_spec">Cannot verify server</string>
 	<string name="stops_near_code">Stops near %1$s</string>
 	<string name="code_is_not_full">Code is not full</string>
 	<string name="choose_server">Choose server flavour</string>
