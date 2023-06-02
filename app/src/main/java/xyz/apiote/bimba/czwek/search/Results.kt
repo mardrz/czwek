@@ -112,4 +112,8 @@ class BimbaResultsAdapter(
 		this.queryables = queryables
 		notifyDataSetChanged()
 	}
+
+	fun click(position: Int) {
+		onClickListener(queryables[position])
+	}
 }

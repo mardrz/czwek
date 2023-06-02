@@ -186,6 +186,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 				)
 			)
 		} else {
+			if (queryables.size == 1) {
+				adapter.click(0)
+			}
 			binding.resultsOverlay.visibility = View.GONE
 			binding.errorImage.visibility = View.GONE
 			binding.errorText.visibility = View.GONE
