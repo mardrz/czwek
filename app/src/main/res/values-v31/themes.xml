@@ -45,8 +45,7 @@
 	</style>
 
 	<style name="Theme.Bimba.SearchResult.Description" parent="Theme.Bimba">
-		<item name="android:textColor">@android:color/system_neutral2_700
-		</item> <!-- todo(ui) grey out -->
+		<item name="android:textColor">@android:color/system_neutral2_700</item>
 		<item name="android:textSize">9sp</item>
 	</style>
 
