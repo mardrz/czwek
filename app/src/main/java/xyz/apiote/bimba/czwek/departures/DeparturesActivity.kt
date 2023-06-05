@@ -77,7 +77,15 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private fun getCode(): String {
 		@Suppress("SpellCheckingInspection") return when (intent?.action) {
-			Intent.ACTION_VIEW -> intent?.data?.getQueryParameter("przystanek") ?: ""
+			Intent.ACTION_VIEW -> {
+				when (intent?.data?.host) {
+					"www.peka.poznan.pl" -> intent?.data?.getQueryParameter("przystanek") ?: ""
+					"rj.metropoliaztm.pl" -> intent?.data?.lastPathSegment ?: ""
+					else -> ""
+				}
+
+			}
+
 			null -> intent?.extras?.getString("code") ?: ""
 			else -> ""
 		}
@@ -88,6 +96,7 @@ class DeparturesActivity : AppCompatActivity() {
 			Intent.ACTION_VIEW -> {
 				return when (intent?.data?.host) {
 					"www.peka.poznan.pl" -> "poznan_ztm"
+					"rj.metropoliaztm.pl" -> "gzm_ztm"
 					else -> ""
 				}
 			}
