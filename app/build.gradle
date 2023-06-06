@@ -55,7 +55,7 @@ dependencies {
     implementation 'com.google.openlocationcode:openlocationcode:1.0.4'
     implementation 'org.osmdroid:osmdroid-android:6.1.16'
     implementation 'org.yaml:snakeyaml:2.0'
-    implementation "androidx.activity:activity:1.7.1"
+    implementation 'androidx.activity:activity:1.7.2'
     implementation 'com.google.openlocationcode:openlocationcode:1.0.4'
 
     implementation project(path: ':fruchtfleisch')
