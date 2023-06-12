@@ -189,7 +189,8 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 				)
 			)
 		} else {
-			if (queryables.size == 1) {
+			@Suppress("DEPRECATION")  // fixme later getSerializable in API>=33
+			if (queryables.size == 1 && intent.extras?.get("mode") == Mode.MODE_SEARCH) {
 				adapter.click(0)
 			}
 			binding.resultsOverlay.visibility = View.GONE
