@@ -50,9 +50,7 @@ class HomeViewModel : ViewModel() {
 				val text = s.toString()
 				getQueryables(cm, text, context)
 			}
-			handler.postDelayed(
-				workRunnable, 750
-			) // todo(ux,low) make good time (probably between 500, 1000ms)
+			handler.postDelayed(workRunnable, 750)
 		}
 	}
 }

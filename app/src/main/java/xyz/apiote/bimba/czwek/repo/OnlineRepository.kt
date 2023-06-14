@@ -8,6 +8,7 @@ import xyz.apiote.bimba.czwek.api.DeparturesResponse
 import xyz.apiote.bimba.czwek.api.DeparturesResponseDev
 import xyz.apiote.bimba.czwek.api.DeparturesResponseV1
 import xyz.apiote.bimba.czwek.api.ErrorResponse
+import xyz.apiote.bimba.czwek.api.LineV1
 import xyz.apiote.bimba.czwek.api.LocatablesResponse
 import xyz.apiote.bimba.czwek.api.LocatablesResponseDev
 import xyz.apiote.bimba.czwek.api.LocatablesResponseV1
@@ -23,7 +24,6 @@ import xyz.apiote.bimba.czwek.api.VehicleV2
 
 // todo [3.1] in Repository check if responses are BARE or HTML
 
-// todo add feedID
 class OnlineRepository : Repository {
 	override suspend fun getDepartures(
 		cm: ConnectivityManager,
@@ -132,7 +132,7 @@ class OnlineRepository : Repository {
 				is QueryablesResponseDev -> response.queryables.map {
 					when (it) {
 						is StopV2 -> Stop(it)
-						// todo[lines] is LineV1 -> Line(it)
+						is LineV1 -> Line(it)
 						else -> TODO("nothing else")
 					}
 				}

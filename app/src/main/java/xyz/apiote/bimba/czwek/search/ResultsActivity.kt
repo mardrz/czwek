@@ -1,7 +1,6 @@
 package xyz.apiote.bimba.czwek.search
 
 import android.content.Context
-import android.content.Intent
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -19,13 +18,10 @@ import kotlinx.coroutines.*
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.*
 import xyz.apiote.bimba.czwek.databinding.ActivityResultsBinding
-import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.repo.ErrorResponseError
-import xyz.apiote.bimba.czwek.repo.Line
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
-import xyz.apiote.bimba.czwek.repo.Stop
 
 class ResultsActivity : AppCompatActivity(), LocationListener {
 	enum class Mode {
@@ -46,22 +42,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		setContentView(binding.root)
 
 		binding.resultsRecycler.layoutManager = LinearLayoutManager(this)
-		adapter = BimbaResultsAdapter(layoutInflater, this, listOf()) {
-			when (it) {
-				is Stop -> {
-					val intent = Intent(this, DeparturesActivity::class.java).apply {
-						putExtra("code", it.code)
-						putExtra("name", it.name)
-						putExtra("feedID", it.feedID)
-					}
-					startActivity(intent)
-				}
-
-				is Line -> {
-					TODO("[3.1] start line graph activity")
-				}
-			}
-		}
+		adapter = BimbaResultsAdapter(layoutInflater, this, listOf())
 		binding.resultsRecycler.adapter = adapter
 		setSupportActionBar(binding.topAppBar)
 

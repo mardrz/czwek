@@ -2,6 +2,7 @@ package xyz.apiote.bimba.czwek.search
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,6 +10,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.repo.Line
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.Stop
@@ -28,7 +30,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 		) {
 			when (queryable) {
 				is Stop -> bindStop(queryable, holder, context)
-				//is Line -> bindLine(queryable, holder, context)
+				is Line -> bindLine(queryable, holder, context)
 			}
 			holder?.root?.setOnClickListener {
 				onClickListener(queryable)
@@ -75,9 +77,25 @@ class BimbaResultsAdapter(
 	private val inflater: LayoutInflater,
 	private val context: Context?,
 	private var queryables: List<Queryable>,
-	private val onClickListener: ((Queryable) -> Unit)
 ) :
 	RecyclerView.Adapter<BimbaViewHolder>() {
+	private val onClickListener: ((Queryable) -> Unit) = {
+		when (it) {
+			is Stop -> {
+				val intent = Intent(context, DeparturesActivity::class.java).apply {
+					putExtra("code", it.code)
+					putExtra("name", it.name)
+					putExtra("feedID", it.feedID)
+				}
+				context!!.startActivity(intent)
+			}
+
+			is Line -> {
+				TODO("[3.1] start line graph activity")
+			}
+		}
+	}
+
 	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BimbaViewHolder {
 		val rowView = inflater.inflate(R.layout.result, parent, false)
 		return BimbaViewHolder(rowView)

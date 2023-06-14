@@ -189,7 +189,7 @@ data class VehicleV1(
 	val Headsign: String,
 	val CongestionLevel: ULong,
 	val OccupancyStatus: ULong
-):LocatableV1 {
+) : LocatableV1 {
 	companion object {
 		fun unmarshal(stream: InputStream): VehicleV1 {
 			val reader = Reader(stream)
@@ -216,7 +216,7 @@ data class VehicleV2(
 	val Headsign: String,
 	val CongestionLevel: ULong,
 	val OccupancyStatus: ULong
-): LocatableV2 {
+) : LocatableV2 {
 	companion object {
 		fun unmarshal(stream: InputStream): VehicleV2 {
 			val reader = Reader(stream)
@@ -379,13 +379,13 @@ data class StopV1(
 }
 
 data class LineV1(
+	val name: String,
 	val colour: ColourV1,
-	val type: LineTypeV1,
+	val type: LineTypeV2,
 	val headsignsThere: List<String>,
 	val headsignsBack: List<String>,
 	val graphThere: LineGraph,
-	val graphBack: LineGraph,
-	val name: String
+	val graphBack: LineGraph
 ) : QueryableV2 {
 	override fun toString(): String {
 		return "$name ($type) [$colour]\n→ [${headsignsThere.joinToString()}]\n→ [${headsignsBack.joinToString()}]\n"
@@ -394,6 +394,7 @@ data class LineV1(
 	companion object {
 		fun unmarshal(stream: InputStream): LineV1 {
 			val reader = Reader(stream)
+			val name = reader.readString()
 			val colour = ColourV1.unmarshal(stream)
 			val type = reader.readUInt()
 			val headsignsThereNum = reader.readUInt().toULong()
@@ -408,11 +409,10 @@ data class LineV1(
 			}
 			val graphThere = LineGraph.unmarshal(stream)
 			val graphBack = LineGraph.unmarshal(stream)
-			val name = reader.readString()
 			return LineV1(
 				name = name,
 				colour = colour,
-				type = LineTypeV1.of(type.toULong().toUInt()),
+				type = LineTypeV2.of(type.toULong().toUInt()),
 				headsignsThere = headsignsThere,
 				headsignsBack = headsignsBack,
 				graphThere = graphThere,
@@ -436,6 +436,7 @@ enum class LineTypeV1 {
 		}
 	}
 }
+
 enum class LineTypeV2 {
 	UNKNOWN, TRAM, BUS, TROLLEYBUS;
 
