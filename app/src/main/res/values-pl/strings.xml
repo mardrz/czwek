@@ -5,7 +5,7 @@
 	<string name="title_map">Mapa</string>
 	<string name="title_voyage">Podróż</string>
 	<string name="home_fab_description">ikona lokalizacji</string>
-	<string name="search_placeholder">Przeszukuj przystanki lub kody OLC</string>
+	<string name="search_placeholder">przystanki, linie lub kody OLC</string>
 	<string name="title_activity_results">Wyniki</string>
 	<string name="cont">Kontynuuj</string>
 	<string name="save">Zapisz</string>

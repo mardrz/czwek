@@ -382,13 +382,38 @@ data class LineV1(
 	val name: String,
 	val colour: ColourV1,
 	val type: LineTypeV2,
-	val headsignsThere: List<String>,
-	val headsignsBack: List<String>,
-	val graphThere: LineGraph,
-	val graphBack: LineGraph
+	val feedID: String,
+	val headsigns: Array<List<String>>,
+	val graphs: Array<LineGraph>,
 ) : QueryableV2 {
 	override fun toString(): String {
-		return "$name ($type) [$colour]\n→ [${headsignsThere.joinToString()}]\n→ [${headsignsBack.joinToString()}]\n"
+		return "$name ($type) [$colour]\n→ [${headsigns[0].joinToString()}]\n→ [${headsigns[0].joinToString()}]\n"
+	}
+
+	override fun equals(other: Any?): Boolean {
+		if (this === other) return true
+		if (javaClass != other?.javaClass) return false
+
+		other as LineV1
+
+		if (name != other.name) return false
+		if (colour != other.colour) return false
+		if (type != other.type) return false
+		if (feedID != other.feedID) return false
+		if (!headsigns.contentEquals(other.headsigns)) return false
+		if (!graphs.contentEquals(other.graphs)) return false
+
+		return true
+	}
+
+	override fun hashCode(): Int {
+		var result = name.hashCode()
+		result = 31 * result + colour.hashCode()
+		result = 31 * result + type.hashCode()
+		result = 31 * result + feedID.hashCode()
+		result = 31 * result + headsigns.contentHashCode()
+		result = 31 * result + graphs.contentHashCode()
+		return result
 	}
 
 	companion object {
@@ -397,15 +422,13 @@ data class LineV1(
 			val name = reader.readString()
 			val colour = ColourV1.unmarshal(stream)
 			val type = reader.readUInt()
-			val headsignsThereNum = reader.readUInt().toULong()
-			val headsignsThere = mutableListOf<String>()
-			for (i in 0UL until headsignsThereNum) {
-				headsignsThere.add(reader.readString())
-			}
-			val headsignsBackNum = reader.readUInt().toULong()
-			val headsignsBack = mutableListOf<String>()
-			for (i in 0UL until headsignsBackNum) {
-				headsignsBack.add(reader.readString())
+			val feedID = reader.readString()
+			val headsigns = arrayOf<List<String>>(mutableListOf(), mutableListOf())
+			for (i in 0..1) {
+				val headsignsNum = reader.readUInt().toULong()
+				for (j in 0UL until headsignsNum) {
+					(headsigns[i] as MutableList).add(reader.readString())
+				}
 			}
 			val graphThere = LineGraph.unmarshal(stream)
 			val graphBack = LineGraph.unmarshal(stream)
@@ -413,10 +436,9 @@ data class LineV1(
 				name = name,
 				colour = colour,
 				type = LineTypeV2.of(type.toULong().toUInt()),
-				headsignsThere = headsignsThere,
-				headsignsBack = headsignsBack,
-				graphThere = graphThere,
-				graphBack = graphBack
+				feedID = feedID,
+				headsigns = headsigns,
+				graphs = arrayOf(graphThere, graphBack)
 			)
 		}
 	}
@@ -465,8 +487,7 @@ data class ChangeOptionV1(val line: String, val headsign: String) : Parcelable {
 
 data class LineGraph(
 	val stops: List<StopStub>,
-	val nextNodes: Map<Long, List<Long>>,
-	val prevNodes: Map<Long, List<Long>>
+	val nextNodes: Map<Long, List<Long>>
 ) {
 	companion object {
 		fun unmarshal(stream: InputStream): LineGraph {
@@ -487,30 +508,26 @@ data class LineGraph(
 				}
 				nextNodes[from] = to
 			}
-			val prevNodesNum = reader.readUInt().toULong()
-			val prevNodes = mutableMapOf<Long, List<Long>>()
-			for (i in 0UL until prevNodesNum) {
-				val from = reader.readInt().toLong()
-				val toNum = reader.readUInt().toULong()
-				val to = mutableListOf<Long>()
-				for (j in 0UL until toNum) {
-					to.add(reader.readInt().toLong())
-				}
-				prevNodes[from] = to
-			}
 
-			return LineGraph(stops = stops, nextNodes = nextNodes, prevNodes = prevNodes)
+			return LineGraph(stops = stops, nextNodes = nextNodes)
 		}
 	}
 }
 
-data class StopStub(val name: String, val code: String, val zone: String, val onDemand: Boolean) {
+data class StopStub(
+	val code: String,
+	val name: String,
+	val nodeName: String,
+	val zone: String,
+	val onDemand: Boolean
+) {
 	companion object {
 		fun unmarshal(stream: InputStream): StopStub {
 			val reader = Reader(stream)
 			return StopStub(
 				code = reader.readString(),
 				name = reader.readString(),
+				nodeName = reader.readString(),
 				zone = reader.readString(),
 				onDemand = reader.readBoolean()
 			)

@@ -62,12 +62,12 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			holder?.title?.text = line.name
 			holder?.description?.text = context?.getString(
 				R.string.line_headsigns,
-				line.headsignsThere.joinToString { it },
-				line.headsignsBack.joinToString { it })
+				line.headsigns[0].joinToString { it },
+				line.headsigns[1].joinToString { it })
 			holder?.description?.contentDescription = context?.getString(
 				R.string.line_headsigns_content_description,
-				line.headsignsThere.joinToString { it },
-				line.headsignsBack.joinToString { it })
+				line.headsigns[0].joinToString { it },
+				line.headsigns[1].joinToString { it })
 		}
 	}
 }
