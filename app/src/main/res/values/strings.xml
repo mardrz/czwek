@@ -49,6 +49,8 @@
 	<string name="on_boarding">on-boarding</string>
 	<string name="off_boarding">off-boarding</string>
 	<string name="boarding">can board</string>
+	<string name="line_headsign">» %1$s</string>
+	<string name="line_headsign_content_description">towards %1$s</string>
 	<string name="line_headsigns">%1$s «» %2$s</string>
 	<string name="line_headsigns_content_description">between %1$s and %2$s</string>
 	<string name="stops_nearby">Stops nearby</string>
@@ -89,4 +91,7 @@
 	<string name="ok">OK</string>
 	<string name="no_location_access">Location access not given</string>
 	<string name="no_location_message">Permission to use location is needed to find nearby stops and show current position on map. Other features will work without it.\nIt can be enabled and disabled in system settings any time.</string>
+	<string name="stop_stub_on_demand_in_zone">Stop on demand in zone %1$s</string>
+	<string name="stop_stub_on_demand">Stop on demand</string>
+	<string name="stop_stub_in_zone">Stop in zone %1$s</string>
 </resources>

@@ -5,6 +5,39 @@ import java.io.InputStream
 
 class UnknownResponseVersion(val resource: String, val version: ULong) : Exception()
 
+interface LineResponse {
+	companion object {
+		fun unmarshal(stream: InputStream): LineResponse {
+			val reader = Reader(stream)
+			return when (val v = reader.readUInt().toULong()) {
+				0UL -> LineResponseDev.unmarshal(stream)
+				1UL -> LineResponseV1.unmarshal(stream)
+				else -> throw UnknownResponseVersion("Line", v)
+			}
+		}
+	}
+}
+
+data class LineResponseDev(
+	val line: LineV1
+) : LineResponse {
+	companion object {
+		fun unmarshal(stream: InputStream): LineResponseDev {
+			return LineResponseDev(LineV1.unmarshal(stream))
+		}
+	}
+}
+
+data class LineResponseV1(
+	val line: LineV1
+) : LineResponse {
+	companion object {
+		fun unmarshal(stream: InputStream): LineResponseV1 {
+			return LineResponseV1(LineV1.unmarshal(stream))
+		}
+	}
+}
+
 interface DeparturesResponse {
 	companion object {
 		fun unmarshal(stream: InputStream): DeparturesResponse {

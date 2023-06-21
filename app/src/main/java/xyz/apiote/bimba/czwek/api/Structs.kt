@@ -383,37 +383,11 @@ data class LineV1(
 	val colour: ColourV1,
 	val type: LineTypeV2,
 	val feedID: String,
-	val headsigns: Array<List<String>>,
-	val graphs: Array<LineGraph>,
+	val headsigns: List<List<String>>,
+	val graphs: List<LineGraph>,
 ) : QueryableV2 {
 	override fun toString(): String {
-		return "$name ($type) [$colour]\n→ [${headsigns[0].joinToString()}]\n→ [${headsigns[0].joinToString()}]\n"
-	}
-
-	override fun equals(other: Any?): Boolean {
-		if (this === other) return true
-		if (javaClass != other?.javaClass) return false
-
-		other as LineV1
-
-		if (name != other.name) return false
-		if (colour != other.colour) return false
-		if (type != other.type) return false
-		if (feedID != other.feedID) return false
-		if (!headsigns.contentEquals(other.headsigns)) return false
-		if (!graphs.contentEquals(other.graphs)) return false
-
-		return true
-	}
-
-	override fun hashCode(): Int {
-		var result = name.hashCode()
-		result = 31 * result + colour.hashCode()
-		result = 31 * result + type.hashCode()
-		result = 31 * result + feedID.hashCode()
-		result = 31 * result + headsigns.contentHashCode()
-		result = 31 * result + graphs.contentHashCode()
-		return result
+		return "$name ($type) [$colour]\n${headsigns.map { "-> ${it.joinToString()}" }}"
 	}
 
 	companion object {
@@ -423,22 +397,27 @@ data class LineV1(
 			val colour = ColourV1.unmarshal(stream)
 			val type = reader.readUInt()
 			val feedID = reader.readString()
-			val headsigns = arrayOf<List<String>>(mutableListOf(), mutableListOf())
-			for (i in 0..1) {
+			var directionsNum = reader.readUInt().toULong()
+			val headsigns = (0UL until directionsNum).map {
 				val headsignsNum = reader.readUInt().toULong()
+				val headsignsDir = mutableListOf<String>()
 				for (j in 0UL until headsignsNum) {
-					(headsigns[i] as MutableList).add(reader.readString())
+					headsignsDir.add(reader.readString())
 				}
+				headsignsDir
 			}
-			val graphThere = LineGraph.unmarshal(stream)
-			val graphBack = LineGraph.unmarshal(stream)
+			directionsNum = reader.readUInt().toULong()
+			val graphs = mutableListOf<LineGraph>()
+			for (i in 0UL until directionsNum) {
+				graphs.add(LineGraph.unmarshal(stream))
+			}
 			return LineV1(
 				name = name,
 				colour = colour,
 				type = LineTypeV2.of(type.toULong().toUInt()),
 				feedID = feedID,
 				headsigns = headsigns,
-				graphs = arrayOf(graphThere, graphBack)
+				graphs = graphs
 			)
 		}
 	}

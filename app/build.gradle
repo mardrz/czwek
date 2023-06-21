@@ -57,6 +57,8 @@ dependencies {
     implementation 'org.yaml:snakeyaml:2.0'
     implementation 'androidx.activity:activity:1.7.2'
     implementation 'com.google.openlocationcode:openlocationcode:1.0.4'
+    implementation 'com.otaliastudios:zoomlayout:1.9.0'
+    implementation 'dev.bandb.graphview:graphview:0.8.1'
 
     implementation project(path: ':fruchtfleisch')
 

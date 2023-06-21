@@ -8,6 +8,9 @@ import xyz.apiote.bimba.czwek.api.DeparturesResponse
 import xyz.apiote.bimba.czwek.api.DeparturesResponseDev
 import xyz.apiote.bimba.czwek.api.DeparturesResponseV1
 import xyz.apiote.bimba.czwek.api.ErrorResponse
+import xyz.apiote.bimba.czwek.api.LineResponse
+import xyz.apiote.bimba.czwek.api.LineResponseDev
+import xyz.apiote.bimba.czwek.api.LineResponseV1
 import xyz.apiote.bimba.czwek.api.LineV1
 import xyz.apiote.bimba.czwek.api.LocatablesResponse
 import xyz.apiote.bimba.czwek.api.LocatablesResponseDev
@@ -88,6 +91,27 @@ class OnlineRepository : Repository {
 					}
 				}
 
+				else -> null
+			}
+		}
+	}
+
+	override suspend fun getLine(
+		cm: ConnectivityManager, feedID: String, line: String, context: Context
+	): Line? {
+		val result = xyz.apiote.bimba.czwek.api.getLine(cm, Server.get(context), feedID, line)
+		if (result.error != null) {
+			if (result.stream != null) {
+				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
+				throw ErrorResponseError(result.error.statusCode, response.message, result.error)
+			} else {
+				throw ErrorResponseError(result.error.statusCode, "", result.error)
+			}
+		} else {
+			return when (val response =
+				withContext(Dispatchers.IO) { LineResponse.unmarshal(result.stream!!) }) {
+				is LineResponseDev -> Line(response.line)
+				is LineResponseV1 -> Line(response.line)
 				else -> null
 			}
 		}

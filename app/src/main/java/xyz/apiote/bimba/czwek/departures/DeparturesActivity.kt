@@ -109,13 +109,20 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 	}
 
+	private fun getLine(): String? {
+		return when (intent?.action) {
+			null -> intent?.extras?.getString("line")
+			else -> null
+		}
+	}
+
 	private fun getDepartures() {
 		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
 			try {
 				val repository = OnlineRepository()
 				val stopDepartures =
-					repository.getDepartures(cm, getFeedID(), getCode(), null, this@DeparturesActivity)
+					repository.getDepartures(cm, getFeedID(), getCode(), getLine(), this@DeparturesActivity)
 				updateItems(stopDepartures!!.departures, stopDepartures.stop)
 				openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
 			} catch (e: ErrorResponseError) {

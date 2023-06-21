@@ -14,6 +14,7 @@ import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.repo.Line
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.Stop
+import xyz.apiote.bimba.czwek.repo.StopStub
 
 class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 	val root: View = itemView.findViewById(R.id.suggestion)
@@ -34,6 +35,36 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			}
 			holder?.root?.setOnClickListener {
 				onClickListener(queryable)
+			}
+		}
+
+		fun bind(
+			stopStub: StopStub,
+			holder: BimbaViewHolder?,
+			context: Context?,
+			onClickListener: (StopStub) -> Unit
+		) {
+			holder?.title?.text = stopStub.name
+			holder?.icon?.apply {
+				setImageDrawable(stopStub.icon(context!!))
+				contentDescription = context.getString(R.string.stop_content_description)
+			}
+			holder?.description?.text = when {
+				stopStub.zone != "" && stopStub.onDemand -> context?.getString(
+					R.string.stop_stub_on_demand_in_zone,
+					stopStub.zone
+				)
+
+				stopStub.zone == "" && stopStub.onDemand -> context?.getString(R.string.stop_stub_on_demand)
+				stopStub.zone != "" && !stopStub.onDemand -> context?.getString(
+					R.string.stop_stub_in_zone,
+					stopStub.zone
+				)
+
+				else -> ""
+			}
+			holder?.root?.setOnClickListener {
+				onClickListener(stopStub)
 			}
 		}
 
@@ -60,14 +91,26 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				colorFilter = null
 			}
 			holder?.title?.text = line.name
-			holder?.description?.text = context?.getString(
-				R.string.line_headsigns,
-				line.headsigns[0].joinToString { it },
-				line.headsigns[1].joinToString { it })
-			holder?.description?.contentDescription = context?.getString(
-				R.string.line_headsigns_content_description,
-				line.headsigns[0].joinToString { it },
-				line.headsigns[1].joinToString { it })
+			holder?.description?.text = if (line.headsigns.size == 1) {
+				context?.getString(
+					R.string.line_headsign,
+					line.headsigns[0].joinToString { it })
+			} else {
+				context?.getString(
+					R.string.line_headsigns,
+					line.headsigns[0].joinToString { it },
+					line.headsigns[1].joinToString { it })
+			}
+			holder?.description?.contentDescription =if (line.headsigns.size == 1) {
+				context?.getString(
+					R.string.line_headsign_content_description,
+					line.headsigns[0].joinToString { it })
+			} else {
+				context?.getString(
+					R.string.line_headsigns_content_description,
+					line.headsigns[0].joinToString { it },
+					line.headsigns[1].joinToString { it })
+			}
 		}
 	}
 }
@@ -91,7 +134,11 @@ class BimbaResultsAdapter(
 			}
 
 			is Line -> {
-				TODO("[3.1] start line graph activity")
+				val intent = Intent(context, LineGraphActivity::class.java).apply {
+					putExtra("line", it.name)
+					putExtra("feedID", it.feedID)
+				}
+				context!!.startActivity(intent)
 			}
 		}
 	}

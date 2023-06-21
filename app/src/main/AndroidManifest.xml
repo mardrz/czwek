@@ -21,6 +21,10 @@
 		android:theme="@style/Theme.Bimba.Style"
 		tool:targetApi="33">
 		<activity
+			android:name=".search.LineGraphActivity"
+			android:exported="false"
+			android:theme="@style/Theme.Bimba.Style.NoActionBar" />
+		<activity
 			android:name=".settings.ServerChooserActivity"
 			android:exported="false">
 			<meta-data

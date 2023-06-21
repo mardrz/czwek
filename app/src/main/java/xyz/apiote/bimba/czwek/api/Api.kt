@@ -65,11 +65,11 @@ suspend fun queryQueryables(
 	if (limit != null) {
 		params["limit"] = limit.toString()
 	}
-	return request(server, "queryables", params, cm, arrayOf(1u), null)
+	return request(server, "queryables", null, params, cm, arrayOf(1u, 0u), null)
 }
 
 suspend fun locateQueryables(cm: ConnectivityManager, server: Server, near: PositionV1): Result {
-	return request(server, "queryables", mapOf("near" to near.toString()), cm, arrayOf(1u), null)
+	return request(server, "queryables", null, mapOf("near" to near.toString()), cm, arrayOf(1u, 0u), null)
 }
 
 suspend fun getLocatablesIn(
@@ -78,11 +78,16 @@ suspend fun getLocatablesIn(
 	return request(
 		server,
 		"locatables",
+		null,
 		mapOf("lb" to bl.toString(), "rt" to tr.toString()),
 		cm,
-		arrayOf(1u),
+		arrayOf(1u, 0u),
 		null
 	)
+}
+
+suspend fun getLine(cm: ConnectivityManager, server: Server, feedID: String, line: String): Result {
+	return request(server, "lines", line, mapOf(), cm, arrayOf(1u, 0u), feedID)
 }
 
 suspend fun getDepartures(
@@ -92,7 +97,7 @@ suspend fun getDepartures(
 	if (line != null) {
 		params["line"] = line
 	}
-	return request(server, "departures", params, cm, arrayOf(1u), feedID)
+	return request(server, "departures", null, params, cm, arrayOf(1u, 0u), feedID)
 }
 
 suspend fun rawRequest(
@@ -134,6 +139,7 @@ suspend fun rawRequest(
 suspend fun request(
 	server: Server,
 	resource: String,
+	item: String?,
 	params: Map<String, String>,
 	cm: ConnectivityManager,
 	responseVersion: Array<UInt>,
@@ -142,6 +148,12 @@ suspend fun request(
 	return withContext(Dispatchers.IO) {
 		val url = URL( // todo [3.1] scheme, host, path, constructed query
 			"${server.apiPath}/${feeds?.ifEmpty { server.feeds } ?: server.feeds}/$resource${
+				if (item == null) {
+					""
+				} else {
+					"/$item"
+				}
+			}${
 				params.map {
 					"${it.key}=${
 						URLEncoder.encode(

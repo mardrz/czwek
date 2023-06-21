@@ -27,6 +27,13 @@ interface Repository {
 		context: Context
 	): List<Locatable>?
 
+	suspend fun getLine(
+		cm: ConnectivityManager,
+		feedID: String,
+		line: String,
+		context: Context
+	): Line?
+
 	suspend fun queryQueryables(
 		cm: ConnectivityManager,
 		query: String,
