@@ -154,7 +154,7 @@ class BimbaResultsAdapter(
 
 	override fun getItemCount(): Int = queryables.size
 
-	@SuppressLint("NotifyDataSetChanged") // todo [3.1] DiffUtil
+	@SuppressLint("NotifyDataSetChanged") // todo [3.2] DiffUtil
 	fun update(queryables: List<Queryable>?) {
 		this.queryables = queryables ?: emptyList()
 		notifyDataSetChanged()

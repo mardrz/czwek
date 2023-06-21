@@ -368,11 +368,7 @@ data class StopV1(
 				changeOptions.add(ChangeOptionV1.unmarshal(stream))
 			}
 			return StopV1(
-				name = name,
-				code = code,
-				zone = zone,
-				position = position,
-				changeOptions = changeOptions
+				name = name, code = code, zone = zone, position = position, changeOptions = changeOptions
 			)
 		}
 	}
@@ -465,8 +461,7 @@ data class ChangeOptionV1(val line: String, val headsign: String) : Parcelable {
 }
 
 data class LineGraph(
-	val stops: List<StopStub>,
-	val nextNodes: Map<Long, List<Long>>
+	val stops: List<StopStub>, val nextNodes: Map<Long, List<Long>>
 ) {
 	companion object {
 		fun unmarshal(stream: InputStream): LineGraph {
@@ -494,11 +489,7 @@ data class LineGraph(
 }
 
 data class StopStub(
-	val code: String,
-	val name: String,
-	val nodeName: String,
-	val zone: String,
-	val onDemand: Boolean
+	val code: String, val name: String, val nodeName: String, val zone: String, val onDemand: Boolean
 ) {
 	companion object {
 		fun unmarshal(stream: InputStream): StopStub {

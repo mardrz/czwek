@@ -25,7 +25,7 @@ import xyz.apiote.bimba.czwek.api.StopV2
 import xyz.apiote.bimba.czwek.api.VehicleV1
 import xyz.apiote.bimba.czwek.api.VehicleV2
 
-// todo [3.1] in Repository check if responses are BARE or HTML
+// todo [3.2] in Repository check if responses are BARE or HTML
 
 class OnlineRepository : Repository {
 	override suspend fun getDepartures(
@@ -35,7 +35,8 @@ class OnlineRepository : Repository {
 		line: String?,
 		context: Context
 	): StopDepartures? {
-		val result = xyz.apiote.bimba.czwek.api.getDepartures(cm, Server.get(context), feedID, stop, line)
+		val result =
+			xyz.apiote.bimba.czwek.api.getDepartures(cm, Server.get(context), feedID, stop, line)
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
@@ -46,8 +47,16 @@ class OnlineRepository : Repository {
 		} else {
 			return when (val response =
 				withContext(Dispatchers.IO) { DeparturesResponse.unmarshal(result.stream!!) }) {
-				is DeparturesResponseDev -> StopDepartures(response.departures.map { Departure(it) }, Stop(response.stop), response.alerts.map{Alert(it)})
-				is DeparturesResponseV1 -> StopDepartures(response.departures.map { Departure(it) }, Stop(response.stop), response.alerts.map{Alert(it)})
+				is DeparturesResponseDev -> StopDepartures(
+					response.departures.map { Departure(it) },
+					Stop(response.stop),
+					response.alerts.map { Alert(it) })
+
+				is DeparturesResponseV1 -> StopDepartures(
+					response.departures.map { Departure(it) },
+					Stop(response.stop),
+					response.alerts.map { Alert(it) })
+
 				else -> null
 			}
 		}

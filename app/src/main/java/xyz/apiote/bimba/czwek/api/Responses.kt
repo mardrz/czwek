@@ -46,9 +46,11 @@ interface DeparturesResponse {
 				0UL -> {
 					DeparturesResponseDev.unmarshal(stream)
 				}
+
 				1UL -> {
 					DeparturesResponseV1.unmarshal(stream)
 				}
+
 				else -> {
 					throw UnknownResponseVersion("Departures", v)
 				}
@@ -119,9 +121,11 @@ interface QueryablesResponse {
 				0UL -> {
 					QueryablesResponseDev.unmarshal(stream)
 				}
+
 				1UL -> {
 					QueryablesResponseV1.unmarshal(stream)
 				}
+
 				else -> {
 					throw UnknownResponseVersion("Queryables", v)
 				}
@@ -141,6 +145,7 @@ data class QueryablesResponseV1(val queryables: List<QueryableV1>) : QueryablesR
 					0UL -> {
 						queryables.add(StopV1.unmarshal(stream))
 					}
+
 					else -> {
 						throw UnknownResourceVersion("Queryable/$r", 1u)
 					}
@@ -162,9 +167,11 @@ data class QueryablesResponseDev(val queryables: List<QueryableV2>) : Queryables
 					0UL -> {
 						queryables.add(StopV2.unmarshal(stream))
 					}
+
 					1UL -> {
 						queryables.add(LineV1.unmarshal(stream))
 					}
+
 					else -> {
 						throw UnknownResourceVersion("Queryable/$r", 1u)
 					}
@@ -183,9 +190,11 @@ interface FeedsResponse {
 				0UL -> {
 					FeedsResponseDev.unmarshal(stream)
 				}
+
 				1UL -> {
 					FeedsResponseV1.unmarshal(stream)
 				}
+
 				else -> {
 					throw UnknownResponseVersion("Feeds", v)
 				}
@@ -234,9 +243,11 @@ interface LocatablesResponse {
 				0UL -> {
 					LocatablesResponseDev.unmarshal(stream)
 				}
+
 				1UL -> {
 					LocatablesResponseV1.unmarshal(stream)
 				}
+
 				else -> {
 					throw UnknownResponseVersion("Locatables", v)
 				}
@@ -256,9 +267,11 @@ data class LocatablesResponseV1(val locatables: List<LocatableV1>) : LocatablesR
 					0UL -> {
 						locatables.add(StopV1.unmarshal(stream))
 					}
+
 					1UL -> {
 						locatables.add(VehicleV1.unmarshal(stream))
 					}
+
 					else -> {
 						throw UnknownResourceVersion("Locatable/$r", 1u)
 					}
@@ -268,6 +281,7 @@ data class LocatablesResponseV1(val locatables: List<LocatableV1>) : LocatablesR
 		}
 	}
 }
+
 data class LocatablesResponseDev(val locatables: List<LocatableV2>) : LocatablesResponse {
 	companion object {
 		fun unmarshal(stream: InputStream): LocatablesResponseDev {
@@ -279,9 +293,11 @@ data class LocatablesResponseDev(val locatables: List<LocatableV2>) : Locatables
 					0UL -> {
 						locatables.add(StopV2.unmarshal(stream))
 					}
+
 					1UL -> {
 						locatables.add(VehicleV2.unmarshal(stream))
 					}
+
 					else -> {
 						throw UnknownResourceVersion("Locatable/$r", 1u)
 					}

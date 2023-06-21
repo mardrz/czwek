@@ -168,7 +168,7 @@ class DeparturesActivity : AppCompatActivity() {
 			binding.errorText.visibility = View.GONE
 			binding.departuresRecycler.visibility = View.VISIBLE
 		}
-		// todo [3.1] alerts
-		// todo [3.1] stop info
+		// todo [3.2; traffic] alerts
+		// todo [3.2; traffic] stop info
 	}
 }

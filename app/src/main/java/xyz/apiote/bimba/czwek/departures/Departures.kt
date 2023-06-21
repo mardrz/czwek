@@ -96,7 +96,7 @@ class BimbaDeparturesAdapter(
 		}
 	}
 
-	@SuppressLint("NotifyDataSetChanged") // todo [3.1] DiffUtil
+	@SuppressLint("NotifyDataSetChanged") // todo [3.2] DiffUtil
 	fun update(departures: List<Departure>) {
 		val newPositions: MutableMap<String, Int> = HashMap()
 		departures.forEachIndexed { i, departure ->
@@ -171,7 +171,7 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 			}
 
 			findViewById<TextView>(R.id.boarding_text).text = departure.boardingText(ctx)
-			// todo units -- [3.1] settings or system-based
+			// todo units -- [3.2] settings or system-based
 			findViewById<TextView>(R.id.speed_text).text =
 				getString(R.string.speed_in_km_per_h, departure.vehicle.Speed * 3.6)
 			findViewById<TextView>(R.id.congestion_text).text = departure.vehicle.congestion(ctx)

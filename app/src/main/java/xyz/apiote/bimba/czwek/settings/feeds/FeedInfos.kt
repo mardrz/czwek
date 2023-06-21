@@ -65,7 +65,7 @@ class BimbaFeedInfoAdapter(
 
 	override fun getItemCount(): Int = feeds.size
 
-	@SuppressLint("NotifyDataSetChanged") // todo [3.1] DiffUtil
+	@SuppressLint("NotifyDataSetChanged") // todo [3.2] DiffUtil
 	fun update(items: List<FeedInfoV1>) {
 		feeds = items.sortedBy { it.name }
 		notifyDataSetChanged()

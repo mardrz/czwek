@@ -187,7 +187,7 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	private fun showResults(query: String, centerLatitude: Double, centerLongitude: Double) {
-		/* todo [3.1] (ux,low) animation
+		/* todo [3.2] (ux,low) animation
 			https://developer.android.com/guide/fragments/animate
 			https://github.com/raheemadamboev/fab-explosion-animation-app
 		*/
@@ -201,7 +201,7 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	private fun showResults(mode: ResultsActivity.Mode, query: String = "") {
-		/* todo [3.1] (ux,low) animation
+		/* todo [3.2] (ux,low) animation
 			https://developer.android.com/guide/fragments/animate
 			https://github.com/raheemadamboev/fab-explosion-animation-app
 		*/

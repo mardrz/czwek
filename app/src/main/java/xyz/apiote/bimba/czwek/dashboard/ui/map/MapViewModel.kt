@@ -66,7 +66,7 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 					vehicle.Headsign
 				)
 			}
-			// todo units -- [3.1] settings or system-based
+			// todo units -- [3.2] settings or system-based
 			content.findViewById<TextView>(R.id.speed_text).text =
 				ctx.getString(R.string.speed_in_km_per_h, vehicle.Speed * 3.6)
 			content.findViewById<TextView>(R.id.congestion_text).text = vehicle.congestion(ctx)

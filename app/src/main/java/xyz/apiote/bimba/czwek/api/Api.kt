@@ -13,8 +13,8 @@ import java.net.MalformedURLException
 import java.net.URL
 import java.net.URLEncoder
 
-// todo [3.1] constants
-// todo [3.1] split api files to classes files
+// todo [3.2] constants
+// todo [3.2] split api files to classes files
 
 data class Server(val host: String, val token: String, val feeds: String, val apiPath: String) {
 	companion object {
@@ -146,7 +146,7 @@ suspend fun request(
 	feeds: String?
 ): Result {
 	return withContext(Dispatchers.IO) {
-		val url = URL( // todo [3.1] scheme, host, path, constructed query
+		val url = URL( // todo [3.2] scheme, host, path, constructed query
 			"${server.apiPath}/${feeds?.ifEmpty { server.feeds } ?: server.feeds}/$resource${
 				if (item == null) {
 					""
