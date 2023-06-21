@@ -11,9 +11,12 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.*
+import kotlin.reflect.KClass
 
 class TrafficFormatException(override val message: String) : IllegalArgumentException()
 class UnknownResourceVersion(val resource: String, val version: ULong) : Exception()
+
+class UnknownResource(val resource: String, val cls: KClass<*>) : Exception()
 
 data class BimbaInfo(
 	val contact: Map<String, String>,

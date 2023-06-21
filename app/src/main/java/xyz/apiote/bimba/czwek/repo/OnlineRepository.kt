@@ -22,6 +22,7 @@ import xyz.apiote.bimba.czwek.api.QueryablesResponseV1
 import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.api.StopV2
+import xyz.apiote.bimba.czwek.api.UnknownResource
 import xyz.apiote.bimba.czwek.api.VehicleV1
 import xyz.apiote.bimba.czwek.api.VehicleV2
 
@@ -88,7 +89,7 @@ class OnlineRepository : Repository {
 					when (it) {
 						is StopV2 -> Stop(it)
 						is VehicleV2 -> Vehicle(it)
-						else -> TODO("nothing else")
+						else -> throw UnknownResource("locatables", it::class)
 					}
 				}
 
@@ -96,7 +97,7 @@ class OnlineRepository : Repository {
 					when (it) {
 						is StopV1 -> Stop(it)
 						is VehicleV1 -> Vehicle(it)
-						else -> TODO("nothing else")
+						else -> throw UnknownResource("locatables", it::class)
 					}
 				}
 
@@ -150,7 +151,7 @@ class OnlineRepository : Repository {
 				cm, Server.get(context), PositionV1(position!!.latitude, position.longitude)
 			)
 
-			else -> TODO("Throw")
+			else -> throw RuntimeException("Unknown query type $type")
 		}
 		if (result.error != null) {
 			if (result.stream != null) {
@@ -166,14 +167,14 @@ class OnlineRepository : Repository {
 					when (it) {
 						is StopV2 -> Stop(it)
 						is LineV1 -> Line(it)
-						else -> TODO("nothing else")
+						else -> throw UnknownResource("queryablesV2", it::class)
 					}
 				}
 
 				is QueryablesResponseV1 -> response.queryables.map {
 					when (it) {
 						is StopV1 -> Stop(it)
-						else -> TODO("nothing else")
+						else -> throw UnknownResource("queryablesV1", it::class)
 					}
 				}
 
