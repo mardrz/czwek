@@ -22,7 +22,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
-import xyz.apiote.bimba.czwek.repo.ErrorResponseError
+import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.Locatable
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Position
@@ -40,7 +40,7 @@ class MapViewModel : ViewModel() {
 				try {
 					val repository = OnlineRepository()
 					_locatables.value = repository.getLocatablesIn(cm, bl, tr, context) ?: emptyList()
-				} catch (e: ErrorResponseError) {
+				} catch (e: TrafficResponseException) {
 					Log.w("Map", "$e")
 				}
 			}

@@ -12,7 +12,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
-import xyz.apiote.bimba.czwek.repo.ErrorResponseError
+import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Queryable
 
@@ -25,7 +25,7 @@ class HomeViewModel : ViewModel() {
 			try {
 				val repository = OnlineRepository()
 				mutableQueryables.value = repository.queryQueryables(cm, query, context) ?: emptyList()
-			} catch (e: ErrorResponseError) {
+			} catch (e: TrafficResponseException) {
 				// xxx intentionally no error showing in suggestions
 				Log.e("Suggestion", "$e")
 			}

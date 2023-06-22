@@ -12,8 +12,8 @@ import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.databinding.ActivityLineGraphBinding
-import xyz.apiote.bimba.czwek.repo.ErrorResponseError
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
+import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.search.ui.SectionsPagerAdapter
 
 class LineGraphActivity : AppCompatActivity() {
@@ -53,7 +53,7 @@ class LineGraphActivity : AppCompatActivity() {
 					binding.lineOverlay.visibility = View.GONE
 					binding.viewPager.visibility = View.VISIBLE
 				}
-			} catch (e: ErrorResponseError) {
+			} catch (e: TrafficResponseException) {
 				showError(e.error)
 				Log.w("Line", "$e")
 			}

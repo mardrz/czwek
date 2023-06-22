@@ -147,7 +147,7 @@ data class QueryablesResponseV1(val queryables: List<QueryableV1>) : QueryablesR
 					}
 
 					else -> {
-						throw UnknownResourceVersion("Queryable/$r", 1u)
+						throw UnknownResourceVersionException("Queryable/$r", 1u)
 					}
 				}
 			}
@@ -173,7 +173,7 @@ data class QueryablesResponseDev(val queryables: List<QueryableV2>) : Queryables
 					}
 
 					else -> {
-						throw UnknownResourceVersion("Queryable/$r", 1u)
+						throw UnknownResourceVersionException("Queryable/$r", 1u)
 					}
 				}
 			}
@@ -273,7 +273,7 @@ data class LocatablesResponseV1(val locatables: List<LocatableV1>) : LocatablesR
 					}
 
 					else -> {
-						throw UnknownResourceVersion("Locatable/$r", 1u)
+						throw UnknownResourceVersionException("Locatable/$r", 1u)
 					}
 				}
 			}
@@ -299,7 +299,7 @@ data class LocatablesResponseDev(val locatables: List<LocatableV2>) : Locatables
 					}
 
 					else -> {
-						throw UnknownResourceVersion("Locatable/$r", 1u)
+						throw UnknownResourceVersionException("Locatable/$r", 1u)
 					}
 				}
 			}

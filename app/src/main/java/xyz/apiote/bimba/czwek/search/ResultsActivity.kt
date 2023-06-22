@@ -18,7 +18,7 @@ import kotlinx.coroutines.*
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.*
 import xyz.apiote.bimba.czwek.databinding.ActivityResultsBinding
-import xyz.apiote.bimba.czwek.repo.ErrorResponseError
+import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
@@ -123,7 +123,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 				val repository = OnlineRepository()
 				val result = repository.queryQueryables(cm, query, context)
 				updateItems(result)
-			} catch (e: ErrorResponseError) {
+			} catch (e: TrafficResponseException) {
 				Log.w("Suggestion", "$e")
 				showError(e.error)
 			}
@@ -137,7 +137,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 				val repository = OnlineRepository()
 				val result = repository.locateQueryables(cm, position, context)
 				updateItems(result)
-			} catch (e: ErrorResponseError) {
+			} catch (e: TrafficResponseException) {
 				Log.w("Suggestion", "$e")
 				showError(e.error)
 			}

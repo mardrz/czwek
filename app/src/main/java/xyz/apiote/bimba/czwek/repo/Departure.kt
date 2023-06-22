@@ -9,7 +9,7 @@ import xyz.apiote.bimba.czwek.api.AlertV1
 import xyz.apiote.bimba.czwek.api.DepartureV1
 import xyz.apiote.bimba.czwek.api.DepartureV2
 import xyz.apiote.bimba.czwek.api.Time
-import xyz.apiote.bimba.czwek.api.UnknownResourceVersion
+import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -122,7 +122,7 @@ data class Departure(
 			1u -> context?.getString(R.string.departure_momentarily) ?: "momentarily"
 			2u -> context?.getString(R.string.departure_now) ?: "now"
 			3u -> context?.getString(R.string.departure_departed) ?: "departed"
-			else -> throw UnknownResourceVersion("VehicleStatus/$r", 1u)
+			else -> throw UnknownResourceVersionException("VehicleStatus/$r", 1u)
 		}
 	}
 

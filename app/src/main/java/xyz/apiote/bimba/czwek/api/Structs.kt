@@ -14,9 +14,11 @@ import java.util.*
 import kotlin.reflect.KClass
 
 class TrafficFormatException(override val message: String) : IllegalArgumentException()
-class UnknownResourceVersion(val resource: String, val version: ULong) : Exception()
+class UnknownResourceVersionException(resource: String, val version: ULong) :
+	Exception("unknown version $version of $resource")
 
-class UnknownResource(val resource: String, val cls: KClass<*>) : Exception()
+class UnknownResourceException(resource: String, cls: KClass<*>) :
+	Exception("unknown class $cls for $resource")
 
 data class BimbaInfo(
 	val contact: Map<String, String>,
@@ -518,7 +520,7 @@ enum class LineTypeV1 {
 				0u -> valueOf("UNKNOWN")
 				1u -> valueOf("TRAM")
 				2u -> valueOf("BUS")
-				else -> throw UnknownResourceVersion("LineType/$type", 1u)
+				else -> throw UnknownResourceVersionException("LineType/$type", 1u)
 			}
 		}
 	}
@@ -534,7 +536,7 @@ enum class LineTypeV2 {
 				1u -> valueOf("TRAM")
 				2u -> valueOf("BUS")
 				3u -> valueOf("TROLLEYBUS")
-				else -> throw UnknownResourceVersion("LineType/$type", 1u)
+				else -> throw UnknownResourceVersionException("LineType/$type", 1u)
 			}
 		}
 	}

@@ -22,7 +22,7 @@ import xyz.apiote.bimba.czwek.api.QueryablesResponseV1
 import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.api.StopV2
-import xyz.apiote.bimba.czwek.api.UnknownResource
+import xyz.apiote.bimba.czwek.api.UnknownResourceException
 import xyz.apiote.bimba.czwek.api.VehicleV1
 import xyz.apiote.bimba.czwek.api.VehicleV2
 
@@ -41,9 +41,9 @@ class OnlineRepository : Repository {
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
-				throw ErrorResponseError(result.error.statusCode, response.message, result.error)
+				throw TrafficResponseException(result.error.statusCode, response.message, result.error)
 			} else {
-				throw ErrorResponseError(result.error.statusCode, "", result.error)
+				throw TrafficResponseException(result.error.statusCode, "", result.error)
 			}
 		} else {
 			return when (val response =
@@ -78,9 +78,9 @@ class OnlineRepository : Repository {
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
-				throw ErrorResponseError(result.error.statusCode, response.message, result.error)
+				throw TrafficResponseException(result.error.statusCode, response.message, result.error)
 			} else {
-				throw ErrorResponseError(result.error.statusCode, "", result.error)
+				throw TrafficResponseException(result.error.statusCode, "", result.error)
 			}
 		} else {
 			return when (val response =
@@ -89,7 +89,7 @@ class OnlineRepository : Repository {
 					when (it) {
 						is StopV2 -> Stop(it)
 						is VehicleV2 -> Vehicle(it)
-						else -> throw UnknownResource("locatables", it::class)
+						else -> throw UnknownResourceException("locatables", it::class)
 					}
 				}
 
@@ -97,7 +97,7 @@ class OnlineRepository : Repository {
 					when (it) {
 						is StopV1 -> Stop(it)
 						is VehicleV1 -> Vehicle(it)
-						else -> throw UnknownResource("locatables", it::class)
+						else -> throw UnknownResourceException("locatables", it::class)
 					}
 				}
 
@@ -113,9 +113,9 @@ class OnlineRepository : Repository {
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
-				throw ErrorResponseError(result.error.statusCode, response.message, result.error)
+				throw TrafficResponseException(result.error.statusCode, response.message, result.error)
 			} else {
-				throw ErrorResponseError(result.error.statusCode, "", result.error)
+				throw TrafficResponseException(result.error.statusCode, "", result.error)
 			}
 		} else {
 			return when (val response =
@@ -156,9 +156,9 @@ class OnlineRepository : Repository {
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
-				throw ErrorResponseError(result.error.statusCode, response.message, result.error)
+				throw TrafficResponseException(result.error.statusCode, response.message, result.error)
 			} else {
-				throw ErrorResponseError(result.error.statusCode, "", result.error)
+				throw TrafficResponseException(result.error.statusCode, "", result.error)
 			}
 		} else {
 			return when (val response =
@@ -167,14 +167,14 @@ class OnlineRepository : Repository {
 					when (it) {
 						is StopV2 -> Stop(it)
 						is LineV1 -> Line(it)
-						else -> throw UnknownResource("queryablesV2", it::class)
+						else -> throw UnknownResourceException("queryablesV2", it::class)
 					}
 				}
 
 				is QueryablesResponseV1 -> response.queryables.map {
 					when (it) {
 						is StopV1 -> Stop(it)
-						else -> throw UnknownResource("queryablesV1", it::class)
+						else -> throw UnknownResourceException("queryablesV1", it::class)
 					}
 				}
 

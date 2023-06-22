@@ -18,7 +18,7 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.*
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
 import xyz.apiote.bimba.czwek.repo.Departure
-import xyz.apiote.bimba.czwek.repo.ErrorResponseError
+import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Stop
 
@@ -125,7 +125,7 @@ class DeparturesActivity : AppCompatActivity() {
 					repository.getDepartures(cm, getFeedID(), getCode(), getLine(), this@DeparturesActivity)
 				updateItems(stopDepartures!!.departures, stopDepartures.stop)
 				openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
-			} catch (e: ErrorResponseError) {
+			} catch (e: TrafficResponseException) {
 				showError(e.error)
 				Log.w("Departures", "$e")
 			}
