@@ -135,22 +135,72 @@ data class FeedInfoV1(
 	}
 }
 
+enum class AlertCauseV1 {
+	UNKNOWN, OTHER, TECHNICAL_PROBLEM, STRIKE, DEMONSTRATION, ACCIDENT, HOLIDAY, WEATHER, MAINTENANCE,
+	CONSTRUCTION, POLICE_ACTIVITY, MEDICAL_EMERGENCY;
+
+	companion object {
+		fun of(type: UInt): AlertCauseV1 {
+			return when (type) {
+				0u -> valueOf("UNKNOWN")
+				1u -> valueOf("OTHER")
+				2u -> valueOf("TECHNICAL_PROBLEM")
+				3u -> valueOf("STRIKE")
+				4u -> valueOf("DEMONSTRATION")
+				5u -> valueOf("ACCIDENT")
+				6u -> valueOf("HOLIDAY")
+				7u -> valueOf("WEATHER")
+				8u -> valueOf("MAINTENANCE")
+				9u -> valueOf("CONSTRUCTION")
+				10u -> valueOf("POLICE_ACTIVITY")
+				11u -> valueOf("MEDICAL_EMERGENCY")
+				else -> throw UnknownResourceVersionException("AlertCause/$type", 1u)
+			}
+		}
+	}
+}
+
+enum class AlertEffectV1 {
+	UNKNOWN, OTHER, NO_SERVICE, REDUCED_SERVICE, SIGNIFICANT_DELAYS, DETOUR, ADDITIONAL_SERVICE,
+	MODIFIED_SERVICE, STOP_MOVED, NONE, ACCESSIBILITY_ISSUE;
+
+	companion object {
+		fun of(type: UInt): AlertEffectV1 {
+			return when (type) {
+				0u -> valueOf("UNKNOWN")
+				1u -> valueOf("OTHER")
+				2u -> valueOf("NO_SERVICE")
+				3u -> valueOf("REDUCED_SERVICE")
+				4u -> valueOf("SIGNIFICANT_DELAYS")
+				5u -> valueOf("DETOUR")
+				6u -> valueOf("ADDITIONAL_SERVICE")
+				7u -> valueOf("MODIFIED_SERVICE")
+				8u -> valueOf("STOP_MOVED")
+				9u -> valueOf("NONE")
+				10u -> valueOf("ACCESSIBILITY_ISSUE")
+				else -> throw UnknownResourceVersionException("AlertEffect/$type", 1u)
+			}
+		}
+	}
+}
+
 data class AlertV1(
 	val header: String,
 	val Description: String,
 	val Url: String,
-	val Cause: ULong,  // todo [3.1] enum
-	val Effect: ULong  // todo [3.1] enum
+	val Cause: AlertCauseV1,
+	val Effect: AlertEffectV1
 ) {
 	companion object {
 		fun unmarshal(stream: InputStream): AlertV1 {
 			val reader = Reader(stream)
-			val header = reader.readString()
-			val description = reader.readString()
-			val url = reader.readString()
-			val cause = reader.readUInt().toULong()
-			val effect = reader.readUInt().toULong()
-			return AlertV1(header, description, url, cause, effect)
+			return AlertV1(
+				reader.readString(),
+				reader.readString(),
+				reader.readString(),
+				AlertCauseV1.of(reader.readUInt().toULong().toUInt()),
+				AlertEffectV1.of(reader.readUInt().toULong().toUInt())
+			)
 		}
 	}
 }
@@ -183,6 +233,43 @@ data class ColourV1(val R: UByte, val G: UByte, val B: UByte) {
 	}
 }
 
+enum class CongestionLevelV1 {
+	UNKNOWN, SMOOTH, STOP_AND_GO, SIGNIFICANT, SEVERE;
+
+	companion object {
+		fun of(type: UInt): CongestionLevelV1 {
+			return when (type) {
+				0u -> valueOf("UNKNOWN")
+				1u -> valueOf("SMOOTH")
+				2u -> valueOf("STOP_AND_GO")
+				3u -> valueOf("SIGNIFICANT")
+				4u -> valueOf("SEVERE")
+				else -> throw UnknownResourceVersionException("CongestionLevel/$type", 1u)
+			}
+		}
+	}
+}
+
+enum class OccupancyStatusV1 {
+	UNKNOWN, EMPTY, MANY_AVAILABLE, FEW_AVAILABLE, STANDING_ONLY, CRUSHED, FULL, NOT_ACCEPTING;
+
+	companion object {
+		fun of(type: UInt): OccupancyStatusV1 {
+			return when (type) {
+				0u -> valueOf("UNKNOWN")
+				1u -> valueOf("EMPTY")
+				2u -> valueOf("MANY_AVAILABLE")
+				3u -> valueOf("FEW_AVAILABLE")
+				4u -> valueOf("STANDING_ONLY")
+				5u -> valueOf("CRUSHED")
+				6u -> valueOf("FULL")
+				7u -> valueOf("NOT_ACCEPTING")
+				else -> throw UnknownResourceVersionException("OccupancyStatus/$type", 1u)
+			}
+		}
+	}
+}
+
 data class VehicleV1(
 	val ID: String,
 	val Position: PositionV1,
@@ -190,8 +277,8 @@ data class VehicleV1(
 	val Speed: Float,
 	val Line: LineStubV1,
 	val Headsign: String,
-	val CongestionLevel: ULong,
-	val OccupancyStatus: ULong
+	val CongestionLevel: CongestionLevelV1,
+	val OccupancyStatus: OccupancyStatusV1
 ) : LocatableV1 {
 	companion object {
 		fun unmarshal(stream: InputStream): VehicleV1 {
@@ -203,8 +290,8 @@ data class VehicleV1(
 				reader.readFloat32(),
 				LineStubV1.unmarshal(stream),
 				reader.readString(),
-				reader.readUInt().toULong(),
-				reader.readUInt().toULong()
+				CongestionLevelV1.of(reader.readUInt().toULong().toUInt()),
+				OccupancyStatusV1.of(reader.readUInt().toULong().toUInt())
 			)
 		}
 	}
@@ -217,8 +304,8 @@ data class VehicleV2(
 	val Speed: Float,
 	val Line: LineStubV2,
 	val Headsign: String,
-	val CongestionLevel: ULong,
-	val OccupancyStatus: ULong
+	val CongestionLevel: CongestionLevelV1,
+	val OccupancyStatus: OccupancyStatusV1
 ) : LocatableV2 {
 	companion object {
 		fun unmarshal(stream: InputStream): VehicleV2 {
@@ -230,8 +317,8 @@ data class VehicleV2(
 				reader.readFloat32(),
 				LineStubV2.unmarshal(stream),
 				reader.readString(),
-				reader.readUInt().toULong(),
-				reader.readUInt().toULong()
+				CongestionLevelV1.of(reader.readUInt().toULong().toUInt()),
+				OccupancyStatusV1.of(reader.readUInt().toULong().toUInt())
 			)
 		}
 	}
