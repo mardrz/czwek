@@ -20,7 +20,7 @@ android {
         versionName "3.0.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        resourceConfigurations += ["en", "pl"]
+        resourceConfigurations += ["en", "pl", "it"]
     }
 
     buildTypes {

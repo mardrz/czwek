@@ -14,7 +14,7 @@
 	<string name="error_403">Żeton jest niepoprawny</string>
 	<string name="error_404">Nie znaleziono</string>
 	<string name="error_429">Przekroczono limit prób. Spróbuj ponownie później</string>
-	<string name="error_50x">Błąd serwera spróbój ponownie później</string>
+	<string name="error_50x">Błąd serwera. Spróbuj ponownie później</string>
 	<string name="error_unknown">Wystąpił nieznany błąd</string>
 	<string name="error_connecting">Błąd połączenia z serwerem. Spróbuj ponownie później</string>
 	<string name="error_offline">Brak połączenia z Internetem</string>
@@ -50,6 +50,8 @@
 	<string name="on_boarding">wsiadanie</string>
 	<string name="off_boarding">wysiadanie</string>
 	<string name="boarding">standard</string>
+	<string name="line_headsign">» %1$s</string>
+	<string name="line_headsign_content_description">w kierunku przystanku %1$s</string>
 	<string name="line_headsigns">%1$s «» %2$s</string>
 	<string name="line_headsigns_content_description">pomiędzy przystankami %1$s i %2$s</string>
 	<string name="stops_nearby">Przystanki w pobliżu</string>
@@ -90,4 +92,7 @@
 	<string name="ok">OK</string>
 	<string name="no_location_access">Brak uprawnień do lokalizacji</string>
 	<string name="no_location_message">Uprawnienia do używania lokalizacji są wymagane, aby znaleźć przystanki w pobliżu i pokazać aktualną pozycję na mapie. Pozostałe funkcje będą działały bez tych uprawnień. Mogą być one w każdym momencie nadane i odebrane w ustawieniach systemowych.</string>
+	<string name="stop_stub_on_demand_in_zone">Przystanek na żądanie w strefie %1$s</string>
+	<string name="stop_stub_on_demand">Przystanek na żądanie</string>
+	<string name="stop_stub_in_zone">Przystanek w strefie %1$s</string>
 </resources>
