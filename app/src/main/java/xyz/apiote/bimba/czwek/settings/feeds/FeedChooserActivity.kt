@@ -10,9 +10,17 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.edit
 import androidx.recyclerview.widget.LinearLayoutManager
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
-import xyz.apiote.bimba.czwek.api.*
+import kotlinx.coroutines.withContext
+import xyz.apiote.bimba.czwek.api.ErrorResponse
+import xyz.apiote.bimba.czwek.api.FeedInfoV1
+import xyz.apiote.bimba.czwek.api.FeedsResponse
+import xyz.apiote.bimba.czwek.api.FeedsResponseDev
+import xyz.apiote.bimba.czwek.api.FeedsResponseV1
+import xyz.apiote.bimba.czwek.api.Server
+import xyz.apiote.bimba.czwek.api.getFeeds
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.ActivityFeedChooserBinding
 
@@ -54,7 +62,7 @@ class FeedChooserActivity : AppCompatActivity() {
 			if (result.error != null) {
 				showError(result.error.imageResource, result.error.stringResource)
 				if (result.stream != null) {
-					val response = ErrorResponse.unmarshal(result.stream)
+					val response = withContext(Dispatchers.IO) {ErrorResponse.unmarshal(result.stream)}
 					Log.w("FeedChooser", "${result.error.statusCode}, ${response.message}")
 				} else {
 					Log.w(
@@ -64,7 +72,7 @@ class FeedChooserActivity : AppCompatActivity() {
 				}
 				return@launch
 			}
-			val feeds = when (val response = FeedsResponse.unmarshal(result.stream!!)) {
+			val feeds = when (val response = withContext(Dispatchers.IO) {FeedsResponse.unmarshal(result.stream!!)}) {
 				is FeedsResponseDev -> response.feeds
 				is FeedsResponseV1 -> response.feeds
 				else -> null

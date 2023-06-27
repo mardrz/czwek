@@ -17,6 +17,10 @@ import kotlinx.coroutines.*
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.*
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
+import xyz.apiote.bimba.czwek.repo.Departure
+import xyz.apiote.bimba.czwek.repo.TrafficResponseException
+import xyz.apiote.bimba.czwek.repo.OnlineRepository
+import xyz.apiote.bimba.czwek.repo.Stop
 
 class DeparturesActivity : AppCompatActivity() {
 	private var _binding: ActivityDeparturesBinding? = null
@@ -72,42 +76,59 @@ class DeparturesActivity : AppCompatActivity() {
 	}
 
 	private fun getCode(): String {
-		@Suppress("SpellCheckingInspection")
-		return when (intent?.action) {
-			Intent.ACTION_VIEW -> intent?.data?.getQueryParameter("przystanek") ?: ""
+		@Suppress("SpellCheckingInspection") return when (intent?.action) {
+			Intent.ACTION_VIEW -> {
+				when (intent?.data?.host) {
+					"www.peka.poznan.pl" -> intent?.data?.getQueryParameter("przystanek") ?: ""
+					"rj.metropoliaztm.pl" -> intent?.data?.lastPathSegment ?: ""
+					else -> ""
+				}
+
+			}
+
 			null -> intent?.extras?.getString("code") ?: ""
 			else -> ""
+		}
+	}
+
+	private fun getFeedID(): String {
+		return when (intent?.action) {
+			Intent.ACTION_VIEW -> {
+				return when (intent?.data?.host) {
+					"www.peka.poznan.pl" -> "poznan_ztm"
+					"rj.metropoliaztm.pl" -> "gzm_ztm"
+					else -> ""
+				}
+			}
+
+			null -> {
+				intent?.extras?.getString("feedID") ?: ""
+			}
+
+			else -> ""
+		}
+	}
+
+	private fun getLine(): String? {
+		return when (intent?.action) {
+			null -> intent?.extras?.getString("line")
+			else -> null
 		}
 	}
 
 	private fun getDepartures() {
 		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
-			val result = getDepartures(
-				cm,
-				Server.get(this@DeparturesActivity), getCode()
-			)
-
-			if (result.error != null) {
-				showError(result.error)
-				if (result.stream != null) {
-					val response = ErrorResponse.unmarshal(result.stream)
-					Log.w("Departures", "${result.error.statusCode}, ${response.message}")
-				} else {
-					Log.w(
-						"Departures",
-						"${result.error.statusCode}, ${getString(result.error.stringResource)}"
-					)
-				}
-				return@launch
+			try {
+				val repository = OnlineRepository()
+				val stopDepartures =
+					repository.getDepartures(cm, getFeedID(), getCode(), getLine(), this@DeparturesActivity)
+				updateItems(stopDepartures!!.departures, stopDepartures.stop)
+				openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
+			} catch (e: TrafficResponseException) {
+				showError(e.error)
+				Log.w("Departures", "$e")
 			}
-			val (departures, stop) = when (val response = DeparturesResponse.unmarshal(result.stream!!)) {
-				is DeparturesResponseDev -> Pair(response.departures, response.stop)
-				is DeparturesResponseV1 -> Pair(response.departures, response.stop)
-				else -> Pair(null, null)
-			}
-			updateItems(departures!!, stop!!)
-			openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
 		}
 		handler.removeCallbacks(runnable)
 		runnable = Runnable { getDepartures() }
@@ -124,7 +145,7 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.errorImage.setImageDrawable(AppCompatResources.getDrawable(this, error.imageResource))
 	}
 
-	private fun updateItems(departures: List<DepartureV1>, stop: StopV1) {
+	private fun updateItems(departures: List<Departure>, stop: Stop) {
 		binding.departuresProgress.visibility = View.GONE
 		adapter.update(departures)
 		binding.collapsingLayout.apply {
@@ -138,8 +159,7 @@ class DeparturesActivity : AppCompatActivity() {
 			binding.errorText.text = getString(R.string.no_departures)
 			binding.errorImage.setImageDrawable(
 				AppCompatResources.getDrawable(
-					this,
-					R.drawable.error_search
+					this, R.drawable.error_search
 				)
 			)
 		} else {
@@ -148,7 +168,7 @@ class DeparturesActivity : AppCompatActivity() {
 			binding.errorText.visibility = View.GONE
 			binding.departuresRecycler.visibility = View.VISIBLE
 		}
-		// todo [3.1] alerts
-		// todo [3.1] stop info
+		// todo [3.2; traffic] alerts
+		// todo [3.2; traffic] stop info
 	}
 }

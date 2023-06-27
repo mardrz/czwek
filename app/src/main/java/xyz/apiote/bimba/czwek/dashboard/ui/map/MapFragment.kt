@@ -19,13 +19,6 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.snackbar.Snackbar
-import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.ErrorLocatable
-import xyz.apiote.bimba.czwek.api.PositionV1
-import xyz.apiote.bimba.czwek.api.Server
-import xyz.apiote.bimba.czwek.dashboard.MainActivity
-import xyz.apiote.bimba.czwek.databinding.FragmentMapBinding
-import xyz.apiote.bimba.czwek.dpToPixelI
 import org.osmdroid.config.Configuration
 import org.osmdroid.events.MapListener
 import org.osmdroid.events.ScrollEvent
@@ -38,8 +31,12 @@ import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
-
-// todo[3.1] empty state on no network
+import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.databinding.FragmentMapBinding
+import xyz.apiote.bimba.czwek.dpToPixelI
+import xyz.apiote.bimba.czwek.repo.ErrorLocatable
+import xyz.apiote.bimba.czwek.repo.Position
 
 class MapFragment : Fragment() {
 
@@ -137,7 +134,8 @@ class MapFragment : Fragment() {
 			}
 
 			if (it.size == 1 && it[0] is ErrorLocatable) {
-				Snackbar.make(binding.root, (it[0] as ErrorLocatable).stringResource, Snackbar.LENGTH_LONG).show()
+				Snackbar.make(binding.root, (it[0] as ErrorLocatable).stringResource, Snackbar.LENGTH_LONG)
+					.show()
 				return@observe
 			}
 
@@ -183,16 +181,13 @@ class MapFragment : Fragment() {
 		maybeBinding?.let { binding ->
 			val (bl, tr) = binding.map.boundingBox.let {
 				Pair(
-					PositionV1(it.latSouth, it.lonWest),
-					PositionV1(it.latNorth, it.lonEast)
+					Position(it.latSouth, it.lonWest),
+					Position(it.latNorth, it.lonEast)
 				)
 			}
 			context?.let {
 				val cm = it.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-				mapViewModel.getLocatablesIn(
-					cm,
-					Server.get(it), bl, tr
-				)
+				mapViewModel.getLocatablesIn(cm, bl, tr, it)
 			}
 			delayGetLocatables(30000)
 		}

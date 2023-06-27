@@ -8,31 +8,35 @@
 	<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
 	<application
-		android:name="xyz.apiote.bimba.czwek.Bimba"
+		android:name=".Bimba"
 		android:allowBackup="true"
 		android:dataExtractionRules="@xml/data_extraction_rules"
+		android:enableOnBackInvokedCallback="true"
 		android:fullBackupContent="@xml/backup_rules"
 		android:icon="@mipmap/ic_launcher"
 		android:label="@string/app_name"
+		android:localeConfig="@xml/locales_config"
 		android:roundIcon="@mipmap/ic_launcher_round"
 		android:supportsRtl="true"
 		android:theme="@style/Theme.Bimba.Style"
-		tool:targetApi="31">
+		tool:targetApi="33">
 		<activity
-			android:name="xyz.apiote.bimba.czwek.settings.ServerChooserActivity"
+			android:name=".search.LineGraphActivity"
+			android:exported="false"
+			android:theme="@style/Theme.Bimba.Style.NoActionBar" />
+		<activity
+			android:name=".settings.ServerChooserActivity"
 			android:exported="false">
 			<meta-data
 				android:name="android.app.lib_name"
 				android:value="" />
 		</activity>
+		<activity android:name=".onboarding.OnboardingActivity" />
 		<activity
-			android:name="xyz.apiote.bimba.czwek.onboarding.OnboardingActivity">
-		</activity>
-		<activity
-			android:name="xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity"
+			android:name=".settings.feeds.FeedChooserActivity"
 			android:exported="false" />
 		<activity
-			android:name="xyz.apiote.bimba.czwek.onboarding.FirstRunActivity"
+			android:name=".onboarding.FirstRunActivity"
 			android:exported="true"
 			android:theme="@style/Theme.Bimba.Splash">
 			<intent-filter>
@@ -42,7 +46,7 @@
 			</intent-filter>
 		</activity>
 		<activity
-			android:name="xyz.apiote.bimba.czwek.departures.DeparturesActivity"
+			android:name=".departures.DeparturesActivity"
 			android:exported="true">
 			<intent-filter>
 				<action android:name="android.intent.action.VIEW" />
@@ -55,13 +59,24 @@
 				<data android:host="www.peka.poznan.pl" />
 				<data android:pathPrefix="/vm" />
 			</intent-filter>
+			<intent-filter>
+				<action android:name="android.intent.action.VIEW" />
+
+				<category android:name="android.intent.category.DEFAULT" />
+				<category android:name="android.intent.category.BROWSABLE" />
+
+				<data android:scheme="http" />
+				<data android:scheme="https" />
+				<data android:host="rj.metropoliaztm.pl" />
+				<data android:pathPrefix="/redir/stop" />
+			</intent-filter>
 		</activity>
 		<activity
-			android:name="xyz.apiote.bimba.czwek.search.ResultsActivity"
+			android:name=".search.ResultsActivity"
 			android:exported="false"
 			android:label="@string/title_activity_results" />
 		<activity
-			android:name="xyz.apiote.bimba.czwek.dashboard.MainActivity"
+			android:name=".dashboard.MainActivity"
 			android:exported="false"
 			android:windowSoftInputMode="adjustPan" />
 	</application>

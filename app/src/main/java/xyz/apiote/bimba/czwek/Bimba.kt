@@ -3,8 +3,6 @@ package xyz.apiote.bimba.czwek
 import org.osmdroid.config.Configuration
 import java.io.File
 
-// todo [3.1] style
-
 class Bimba : android.app.Application() {
 	override fun onCreate() {
 		super.onCreate()

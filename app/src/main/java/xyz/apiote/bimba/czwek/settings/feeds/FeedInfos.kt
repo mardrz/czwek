@@ -14,6 +14,8 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.materialswitch.MaterialSwitch
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.FeedInfoV1
+import xyz.apiote.bimba.czwek.api.Server
+import java.net.URLEncoder
 
 
 class BimbaFeedInfoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -28,28 +30,16 @@ class BimbaFeedInfoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView
 			holder: BimbaFeedInfoViewHolder?,
 			onClickListener: (FeedInfoV1) -> Unit
 		) {
-			val shp = context.getSharedPreferences("shp", MODE_PRIVATE)
-			val host = shp.getString("host", "bimba.apiote.xyz")!!
-			val enabledFeeds =
-				shp.getString("${host}_feeds", "")!!.split(",").associateWith { }.toMutableMap()
-
+			val shp = context.getSharedPreferences(URLEncoder.encode(Server.get(context).apiPath, "utf-8"), MODE_PRIVATE)
 			holder?.root?.setOnClickListener {
 				onClickListener(feed)
 			}
 			holder?.name?.text = feed.name
 			holder?.switch?.apply {
-				isChecked = feed.id in enabledFeeds
+				isChecked = shp.getBoolean(feed.id, false)
 				setOnCheckedChangeListener { _, isChecked ->
-					if (isChecked) {
-						enabledFeeds[feed.id] = Unit
-					} else {
-						enabledFeeds.remove(feed.id)
-					}
 					shp.edit(true) {
-						putString(
-							"${host}_feeds",
-							enabledFeeds.map { it.key }.filter { it != "" }.joinToString(separator = ",")
-						)
+						putBoolean(feed.id, isChecked)
 					}
 				}
 			}
@@ -75,9 +65,9 @@ class BimbaFeedInfoAdapter(
 
 	override fun getItemCount(): Int = feeds.size
 
-	@SuppressLint("NotifyDataSetChanged") // todo [3.1] DiffUtil
+	@SuppressLint("NotifyDataSetChanged") // todo [3.2] DiffUtil
 	fun update(items: List<FeedInfoV1>) {
-		feeds = items
+		feeds = items.sortedBy { it.name }
 		notifyDataSetChanged()
 	}
 }
@@ -96,7 +86,8 @@ class FeedBottomSheet(private var feed: FeedInfoV1) : BottomSheetDialogFragment(
 		content.findViewById<TextView>(R.id.title).text = feed.name
 		content.findViewById<TextView>(R.id.description).text = feed.description
 		content.findViewById<TextView>(R.id.attribution).text = feed.attribution
-		content.findViewById<TextView>(R.id.update_time).text = feed.formatDate()
+		content.findViewById<TextView>(R.id.update_time).text =
+			getString(R.string.last_update, feed.formatDate())
 		return content
 	}
 }

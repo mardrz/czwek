@@ -13,20 +13,22 @@ import java.net.MalformedURLException
 import java.net.URL
 import java.net.URLEncoder
 
-// todo [3.1] constants
-
-// todo [3.1] create Repository between models and api/fs
-// todo [3.1] in Repository check if responses are BARE or HTML
+// todo [3.2] constants
+// todo [3.2] split api files to classes files
 
 data class Server(val host: String, val token: String, val feeds: String, val apiPath: String) {
 	companion object {
 		fun get(context: Context): Server {
 			val preferences = context.getSharedPreferences("shp", MODE_PRIVATE)
+			val apiPath = preferences.getString("apiPath", "")!!
+			val feeds = context.getSharedPreferences(
+				URLEncoder.encode(apiPath, "utf-8"),
+				MODE_PRIVATE
+			).all.filter { it.value as Boolean }.keys.joinToString(",")
 			val host = preferences.getString("host", "bimba.apiote.xyz")!!
 			return Server(
 				host, preferences.getString("token", "")!!,
-				preferences.getString("${host}_feeds", "")!!,
-				preferences.getString("apiPath", "")!!,
+				feeds, apiPath
 			)
 		}
 	}
@@ -63,29 +65,39 @@ suspend fun queryQueryables(
 	if (limit != null) {
 		params["limit"] = limit.toString()
 	}
-	return request(server, "queryables", params, cm, arrayOf(1u))
+	return request(server, "queryables", null, params, cm, arrayOf(1u, 2u), null)
 }
 
 suspend fun locateQueryables(cm: ConnectivityManager, server: Server, near: PositionV1): Result {
-	return request(server, "queryables", mapOf("near" to near.toString()), cm, arrayOf(1u))
+	return request(server, "queryables", null, mapOf("near" to near.toString()), cm, arrayOf(1u, 2u), null)
 }
 
 suspend fun getLocatablesIn(
 	cm: ConnectivityManager, server: Server, bl: PositionV1, tr: PositionV1
 ): Result {
 	return request(
-		server, "locatables", mapOf("lb" to bl.toString(), "rt" to tr.toString()), cm, arrayOf(1u)
+		server,
+		"locatables",
+		null,
+		mapOf("lb" to bl.toString(), "rt" to tr.toString()),
+		cm,
+		arrayOf(1u, 2u),
+		null
 	)
 }
 
+suspend fun getLine(cm: ConnectivityManager, server: Server, feedID: String, line: String): Result {
+	return request(server, "lines", line, mapOf(), cm, arrayOf(1u), feedID)
+}
+
 suspend fun getDepartures(
-	cm: ConnectivityManager, server: Server, stop: String, line: String? = null
+	cm: ConnectivityManager, server: Server, feedID: String, stop: String, line: String? = null
 ): Result {
 	val params = mutableMapOf("code" to stop)
 	if (line != null) {
 		params["line"] = line
 	}
-	return request(server, "departures", params, cm, arrayOf(1u))
+	return request(server, "departures", null, params, cm, arrayOf(1u, 2u), feedID)
 }
 
 suspend fun rawRequest(
@@ -127,13 +139,21 @@ suspend fun rawRequest(
 suspend fun request(
 	server: Server,
 	resource: String,
+	item: String?,
 	params: Map<String, String>,
 	cm: ConnectivityManager,
-	responseVersion: Array<UInt>
+	responseVersion: Array<UInt>,
+	feeds: String?
 ): Result {
 	return withContext(Dispatchers.IO) {
-		val url = URL( // todo [3.1] scheme, host, path, constructed query
-			"${server.apiPath}/${server.feeds}/$resource${
+		val url = URL( // todo [3.2] scheme, host, path, constructed query
+			"${server.apiPath}/${feeds?.ifEmpty { server.feeds } ?: server.feeds}/$resource${
+				if (item == null) {
+					""
+				} else {
+					"/$item"
+				}
+			}${
 				params.map {
 					"${it.key}=${
 						URLEncoder.encode(

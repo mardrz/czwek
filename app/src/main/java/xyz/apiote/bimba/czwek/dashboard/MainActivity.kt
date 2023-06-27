@@ -6,28 +6,29 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.view.WindowCompat
 import androidx.core.view.get
+import androidx.drawerlayout.widget.DrawerLayout.DrawerListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.openlocationcode.OpenLocationCode
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.Line
-import xyz.apiote.bimba.czwek.api.QueryableV1
-import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.dashboard.ui.home.HomeFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.voyage.VoyageFragment
 import xyz.apiote.bimba.czwek.databinding.ActivityMainBinding
-import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.search.ResultsActivity
 import xyz.apiote.bimba.czwek.settings.ServerChooserActivity
 import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity
@@ -38,6 +39,7 @@ class MainActivity : AppCompatActivity() {
 	private lateinit var locationPermissionRequest: ActivityResultLauncher<Array<String>>
 
 	private lateinit var permissionAsker: Fragment
+	var locationPermissionDialogShown = false
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -59,11 +61,34 @@ class MainActivity : AppCompatActivity() {
 			}, true
 		)
 
+		val onBackPressedCallback =
+			object : OnBackPressedCallback(binding.container.isDrawerOpen(binding.navigationDrawer)) {
+				override fun handleOnBackPressed() {
+					binding.container.closeDrawer(binding.navigationDrawer)
+				}
+			}
+		onBackPressedDispatcher.addCallback(onBackPressedCallback)
+
+		binding.container.addDrawerListener(object : DrawerListener {
+			override fun onDrawerSlide(drawerView: View, slideOffset: Float) {}
+
+			override fun onDrawerOpened(drawerView: View) {
+				onBackPressedCallback.isEnabled = true
+			}
+
+			override fun onDrawerClosed(drawerView: View) {
+				onBackPressedCallback.isEnabled = false
+			}
+
+			override fun onDrawerStateChanged(newState: Int) {}
+		})
+
 		binding.navigationDrawer.setNavigationItemSelectedListener {
 			when (it.itemId) {
 				R.id.drawer_servers -> {
 					startActivity(Intent(this, ServerChooserActivity::class.java))
 				}
+
 				R.id.drawer_cities -> {
 					startActivity(Intent(this, FeedChooserActivity::class.java))
 				}
@@ -88,28 +113,25 @@ class MainActivity : AppCompatActivity() {
 						is HomeFragment -> {
 							showResults(ResultsActivity.Mode.MODE_LOCATION)
 						}
+
 						is MapFragment -> {
 							(permissionAsker as MapFragment).showLocation()
 						}
 					}
 				}
+
 				else -> {
-					// todo(ux,ui) dialog
-					Toast.makeText(this, "No location access given", Toast.LENGTH_SHORT).show()
+					if (locationPermissionDialogShown) {
+						return@registerForActivityResult
+					}
+					MaterialAlertDialogBuilder(this).setIcon(AppCompatResources.getDrawable(this, R.drawable.error_gps))
+						.setTitle(getString(R.string.no_location_access))
+						.setMessage(getString(R.string.no_location_message))
+						.setPositiveButton(resources.getString(R.string.ok)) { _, _ ->}
+						.show()
+					locationPermissionDialogShown = true
 				}
 			}
-		}
-	}
-
-	@Suppress(
-		"OVERRIDE_DEPRECATION",
-		"DEPRECATION"
-	)  // fixme later https://developer.android.com/reference/androidx/activity/OnBackPressedDispatcher
-	override fun onBackPressed() {
-		if (binding.container.isDrawerOpen(binding.navigationDrawer)) {
-			binding.container.closeDrawer(binding.navigationDrawer)
-		} else {
-			super.onBackPressed()
 		}
 	}
 
@@ -131,11 +153,13 @@ class MainActivity : AppCompatActivity() {
 					is HomeFragment -> {
 						showResults(ResultsActivity.Mode.MODE_LOCATION)
 					}
+
 					is MapFragment -> {
 						fragment.showLocation()
 					}
 				}
 			}
+
 			else -> {
 				permissionAsker = fragment
 				locationPermissionRequest.launch(
@@ -148,27 +172,36 @@ class MainActivity : AppCompatActivity() {
 		}
 	}
 
-	fun onSuggestionClicked(queryable: QueryableV1) {
-		when (queryable) {
-			is StopV1 -> {
-				val intent = Intent(this, DeparturesActivity::class.java).apply {
-					putExtra("code", queryable.code)
-					putExtra("name", queryable.name)
-				}
-				startActivity(intent)
+	fun onSearchClicked(text: CharSequence?) {
+		if (OpenLocationCode.isValidCode(text.toString())) {
+			val olc = OpenLocationCode(text.toString())
+			if (!olc.isFull) {
+				Toast.makeText(this, getString(R.string.code_is_not_full), Toast.LENGTH_LONG).show()
+				return
 			}
-			is Line -> {
-				TODO("[3.1] start line graph activity")
-			}
+			val area = olc.decode()
+			showResults(olc.code, area.centerLatitude, area.centerLongitude)
+		} else {
+			showResults(ResultsActivity.Mode.MODE_SEARCH, text.toString())
 		}
 	}
 
-	fun onSearchClicked(text: CharSequence?) {
-		showResults(ResultsActivity.Mode.MODE_SEARCH, text.toString())
+	private fun showResults(query: String, centerLatitude: Double, centerLongitude: Double) {
+		/* todo [3.2] (ux,low) animation
+			https://developer.android.com/guide/fragments/animate
+			https://github.com/raheemadamboev/fab-explosion-animation-app
+		*/
+		val intent = Intent(this, ResultsActivity::class.java).apply {
+			putExtra("mode", ResultsActivity.Mode.MODE_POSITION)
+			putExtra("query", query)
+			putExtra("lat", centerLatitude)
+			putExtra("lon", centerLongitude)
+		}
+		startActivity(intent)
 	}
 
 	private fun showResults(mode: ResultsActivity.Mode, query: String = "") {
-		/* todo [3.1] (ux,low) animation
+		/* todo [3.2] (ux,low) animation
 			https://developer.android.com/guide/fragments/animate
 			https://github.com/raheemadamboev/fab-explosion-animation-app
 		*/
@@ -188,12 +221,15 @@ class MainActivity : AppCompatActivity() {
 			is HomeFragment -> {
 				binding.bottomNavigation.menu[1].setIcon(R.drawable.home_black)
 			}
+
 			is VoyageFragment -> {
 				binding.bottomNavigation.menu[2].setIcon(R.drawable.voyage_black)
 			}
+
 			is MapFragment -> {
 				binding.bottomNavigation.menu[0].setIcon(R.drawable.map_black)
 			}
+
 			else -> {
 				binding.bottomNavigation.menu[1].setIcon(R.drawable.home_black)
 			}

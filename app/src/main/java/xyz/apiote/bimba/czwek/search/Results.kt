@@ -2,17 +2,19 @@ package xyz.apiote.bimba.czwek.search
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
-import com.mancj.materialsearchbar.adapter.SuggestionsAdapter
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.Line
-import xyz.apiote.bimba.czwek.api.QueryableV1
-import xyz.apiote.bimba.czwek.api.StopV1
+import xyz.apiote.bimba.czwek.departures.DeparturesActivity
+import xyz.apiote.bimba.czwek.repo.Line
+import xyz.apiote.bimba.czwek.repo.Queryable
+import xyz.apiote.bimba.czwek.repo.Stop
+import xyz.apiote.bimba.czwek.repo.StopStub
 
 class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 	val root: View = itemView.findViewById(R.id.suggestion)
@@ -22,26 +24,56 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
 	companion object {
 		fun bind(
-			queryable: QueryableV1,
+			queryable: Queryable,
 			holder: BimbaViewHolder?,
 			context: Context?,
-			onClickListener: (QueryableV1) -> Unit
+			onClickListener: (Queryable) -> Unit
 		) {
 			when (queryable) {
-				is StopV1 -> bindStop(queryable, holder, context)
-				//is Line -> bindLine(queryable, holder, context)
+				is Stop -> bindStop(queryable, holder, context)
+				is Line -> bindLine(queryable, holder, context)
 			}
 			holder?.root?.setOnClickListener {
 				onClickListener(queryable)
 			}
 		}
 
-		private fun bindStop(stop: StopV1, holder: BimbaViewHolder?, context: Context?) {
+		fun bind(
+			stopStub: StopStub,
+			holder: BimbaViewHolder?,
+			context: Context?,
+			onClickListener: (StopStub) -> Unit
+		) {
+			holder?.title?.text = stopStub.name
+			holder?.icon?.apply {
+				setImageDrawable(stopStub.icon(context!!))
+				contentDescription = context.getString(R.string.stop_content_description)
+			}
+			holder?.description?.text = when {
+				stopStub.zone != "" && stopStub.onDemand -> context?.getString(
+					R.string.stop_stub_on_demand_in_zone,
+					stopStub.zone
+				)
+
+				stopStub.zone == "" && stopStub.onDemand -> context?.getString(R.string.stop_stub_on_demand)
+				stopStub.zone != "" && !stopStub.onDemand -> context?.getString(
+					R.string.stop_stub_in_zone,
+					stopStub.zone
+				)
+
+				else -> ""
+			}
+			holder?.root?.setOnClickListener {
+				onClickListener(stopStub)
+			}
+		}
+
+		private fun bindStop(stop: Stop, holder: BimbaViewHolder?, context: Context?) {
 			holder?.icon?.apply {
 				setImageDrawable(stop.icon(context!!))
 				contentDescription = context.getString(R.string.stop_content_description)
 			}
-			holder?.title?.text = context?.getString(R.string.stop_title, stop.name, stop.code)
+			holder?.title?.text = stop.name
 			context?.let {
 				stop.changeOptions(it).let { changeOptions ->
 					holder?.description?.apply {
@@ -54,80 +86,81 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
 		private fun bindLine(line: Line, holder: BimbaViewHolder?, context: Context?) {
 			holder?.icon?.apply {
-				setImageBitmap(line.icon(context!!))
+				setImageDrawable(line.icon(context!!))
 				contentDescription = line.type.name
 				colorFilter = null
 			}
 			holder?.title?.text = line.name
-			holder?.description?.text = context?.getString(
-				R.string.line_headsigns,
-				line.headsignsThere.joinToString { it },
-				line.headsignsBack.joinToString { it })
-			holder?.description?.contentDescription = context?.getString(
-				R.string.line_headsigns_content_description,
-				line.headsignsThere.joinToString { it },
-				line.headsignsBack.joinToString { it })
+			holder?.description?.text = if (line.headsigns.size == 1) {
+				context?.getString(
+					R.string.line_headsign,
+					line.headsigns[0].joinToString { it })
+			} else {
+				context?.getString(
+					R.string.line_headsigns,
+					line.headsigns[0].joinToString { it },
+					line.headsigns[1].joinToString { it })
+			}
+			holder?.description?.contentDescription =if (line.headsigns.size == 1) {
+				context?.getString(
+					R.string.line_headsign_content_description,
+					line.headsigns[0].joinToString { it })
+			} else {
+				context?.getString(
+					R.string.line_headsigns_content_description,
+					line.headsigns[0].joinToString { it },
+					line.headsigns[1].joinToString { it })
+			}
 		}
 	}
 }
 
-interface Adapter {
-	fun createViewHolder(
-		inflater: LayoutInflater,
-		layout: Int,
-		parent: ViewGroup
-	): BimbaViewHolder {
-		val rowView = inflater.inflate(layout, parent, false)
-		return BimbaViewHolder(rowView)
-	}
-
-	fun bindSuggestionHolder(
-		queryable: QueryableV1,
-		holder: BimbaViewHolder?,
-		context: Context?,
-		onClickListener: (QueryableV1) -> Unit
-	) {
-		BimbaViewHolder.bind(queryable, holder, context, onClickListener)
-	}
-}
 
 class BimbaResultsAdapter(
 	private val inflater: LayoutInflater,
 	private val context: Context?,
-	private var queryables: List<QueryableV1>,
-	private val onClickListener: ((QueryableV1) -> Unit)
+	private var queryables: List<Queryable>,
 ) :
-	RecyclerView.Adapter<BimbaViewHolder>(), Adapter {
+	RecyclerView.Adapter<BimbaViewHolder>() {
+	private val onClickListener: ((Queryable) -> Unit) = {
+		when (it) {
+			is Stop -> {
+				val intent = Intent(context, DeparturesActivity::class.java).apply {
+					putExtra("code", it.code)
+					putExtra("name", it.name)
+					putExtra("feedID", it.feedID)
+				}
+				context!!.startActivity(intent)
+			}
+
+			is Line -> {
+				val intent = Intent(context, LineGraphActivity::class.java).apply {
+					putExtra("line", it.name)
+					putExtra("feedID", it.feedID)
+				}
+				context!!.startActivity(intent)
+			}
+		}
+	}
+
 	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BimbaViewHolder {
-		return createViewHolder(inflater, R.layout.result, parent)
+		val rowView = inflater.inflate(R.layout.result, parent, false)
+		return BimbaViewHolder(rowView)
 	}
 
 	override fun onBindViewHolder(holder: BimbaViewHolder, position: Int) {
-		bindSuggestionHolder(queryables[position], holder, context, onClickListener)
+		BimbaViewHolder.bind(queryables[position], holder, context, onClickListener)
 	}
 
 	override fun getItemCount(): Int = queryables.size
 
-	@SuppressLint("NotifyDataSetChanged") // todo [3.1] DiffUtil
-	fun update(queryables: List<QueryableV1>) {
-		this.queryables = queryables
+	@SuppressLint("NotifyDataSetChanged") // todo [3.2] DiffUtil
+	fun update(queryables: List<Queryable>?) {
+		this.queryables = queryables ?: emptyList()
 		notifyDataSetChanged()
 	}
-}
 
-class BimbaSuggestionsAdapter(
-	inflater: LayoutInflater,
-	private val context: Context?,
-	private val onClickListener: ((QueryableV1) -> Unit)
-) :
-	SuggestionsAdapter<QueryableV1, BimbaViewHolder>(inflater), Adapter {
-	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BimbaViewHolder {
-		return createViewHolder(layoutInflater, R.layout.suggestion, parent)
-	}
-
-	override fun getSingleViewHeight(): Int = 72
-
-	override fun onBindSuggestionHolder(queryable: QueryableV1, holder: BimbaViewHolder?, pos: Int) {
-		bindSuggestionHolder(queryable, holder, context, onClickListener)
+	fun click(position: Int) {
+		onClickListener(queryables[position])
 	}
 }
