@@ -1,7 +1,5 @@
 #!/bin/sh
 
-. ci.token
-
 releaseType=""
 phase=0
 case "$1" in
@@ -78,7 +76,7 @@ then
 	sed -i "s/versionName \"$currentVersionName\"/versionName \"$newVersionName\"/" app/build.gradle
 	sed -i "s/versionCode $currentVersionCode/versionCode $newVersionCode/" app/build.gradle
 
-	git shortlog "${currentVersionName}..HEAD" >> "metadata/en-US/changelogs/$newVersionCode.txt"
+	git shortlog "v${currentVersionName}..HEAD" >> "metadata/en-US/changelogs/$newVersionCode.txt"
 
 	echo "time to update changelogs"
 elif [ $phase -eq 1 ]
