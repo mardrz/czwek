@@ -94,7 +94,7 @@ then
 	git push
 	git switch master
 	git merge -S --no-ff -m "merge develop into master for version $newVersionName" develop
-	git tag -s -m "v${newVersionName}"
+	git tag -s -m "v${newVersionName}" "v${newVersionName}"
 	git push origin --tags
 	git switch develop
 	git merge master
