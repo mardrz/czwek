@@ -65,11 +65,11 @@ suspend fun queryQueryables(
 	if (limit != null) {
 		params["limit"] = limit.toString()
 	}
-	return request(server, "queryables", null, params, cm, arrayOf(1u, 0u), null)
+	return request(server, "queryables", null, params, cm, arrayOf(1u, 2u), null)
 }
 
 suspend fun locateQueryables(cm: ConnectivityManager, server: Server, near: PositionV1): Result {
-	return request(server, "queryables", null, mapOf("near" to near.toString()), cm, arrayOf(1u, 0u), null)
+	return request(server, "queryables", null, mapOf("near" to near.toString()), cm, arrayOf(1u, 2u), null)
 }
 
 suspend fun getLocatablesIn(
@@ -81,13 +81,13 @@ suspend fun getLocatablesIn(
 		null,
 		mapOf("lb" to bl.toString(), "rt" to tr.toString()),
 		cm,
-		arrayOf(1u, 0u),
+		arrayOf(1u, 2u),
 		null
 	)
 }
 
 suspend fun getLine(cm: ConnectivityManager, server: Server, feedID: String, line: String): Result {
-	return request(server, "lines", line, mapOf(), cm, arrayOf(1u, 0u), feedID)
+	return request(server, "lines", line, mapOf(), cm, arrayOf(1u), feedID)
 }
 
 suspend fun getDepartures(
@@ -97,7 +97,7 @@ suspend fun getDepartures(
 	if (line != null) {
 		params["line"] = line
 	}
-	return request(server, "departures", null, params, cm, arrayOf(1u, 0u), feedID)
+	return request(server, "departures", null, params, cm, arrayOf(1u, 2u), feedID)
 }
 
 suspend fun rawRequest(
