@@ -326,6 +326,33 @@ data class VehicleV2(
 	}
 }
 
+data class VehicleV3(
+	val ID: String,
+	val Position: PositionV1,
+	val Capabilities: UShort,
+	val Speed: Float,
+	val Line: LineStubV3,
+	val Headsign: String,
+	val CongestionLevel: CongestionLevelV1,
+	val OccupancyStatus: OccupancyStatusV1
+) : LocatableV3 {
+	companion object {
+		fun unmarshal(stream: InputStream): VehicleV3 {
+			val reader = Reader(stream)
+			return VehicleV3(
+				reader.readString(),
+				PositionV1.unmarshal(stream),
+				reader.readU16(),
+				reader.readFloat32(),
+				LineStubV3.unmarshal(stream),
+				reader.readString(),
+				CongestionLevelV1.of(reader.readUInt().toULong().toUInt()),
+				OccupancyStatusV1.of(reader.readUInt().toULong().toUInt())
+			)
+		}
+	}
+}
+
 data class LineStubV1(
 	val name: String, val kind: LineTypeV1, val colour: ColourV1
 ) {
@@ -350,6 +377,21 @@ data class LineStubV2(
 			return LineStubV2(
 				reader.readString(),
 				LineTypeV2.of(reader.readUInt().toULong().toUInt()),
+				ColourV1.unmarshal(stream)
+			)
+		}
+	}
+}
+
+data class LineStubV3(
+	val name: String, val kind: LineTypeV3, val colour: ColourV1
+) {
+	companion object {
+		fun unmarshal(stream: InputStream): LineStubV3 {
+			val reader = Reader(stream)
+			return LineStubV3(
+				reader.readString(),
+				LineTypeV3.of(reader.readUInt().toULong().toUInt()),
 				ColourV1.unmarshal(stream)
 			)
 		}
@@ -402,6 +444,29 @@ data class DepartureV2(
 	}
 }
 
+data class DepartureV3(
+	val ID: String,
+	val time: Time,
+	val status: ULong,
+	val isRealtime: Boolean,
+	val vehicle: VehicleV3,
+	val boarding: UByte
+) {
+
+	companion object {
+		fun unmarshal(stream: InputStream): DepartureV3 {
+			val reader = Reader(stream)
+			val id = reader.readString()
+			val time = Time.unmarshal(stream)
+			val status = reader.readUInt().toULong()
+			val isRealtime = reader.readBoolean()
+			val vehicle = VehicleV3.unmarshal(stream)
+			val boarding = reader.readU8()
+			return DepartureV3(id, time, status, isRealtime, vehicle, boarding)
+		}
+	}
+}
+
 @Parcelize
 data class StopV2(
 	val code: String,
@@ -411,7 +476,7 @@ data class StopV2(
 	val feedID: String,
 	val position: PositionV1,
 	val changeOptions: List<ChangeOptionV1>
-) : QueryableV2, Parcelable, LocatableV2 {
+) : QueryableV2, Parcelable, LocatableV2, QueryableV3, LocatableV3 {
 	companion object {
 		fun unmarshal(stream: InputStream): StopV2 {
 			val reader = Reader(stream)
@@ -510,6 +575,50 @@ data class LineV1(
 		}
 	}
 }
+data class LineV2(
+	val name: String,
+	val colour: ColourV1,
+	val type: LineTypeV3,
+	val feedID: String,
+	val headsigns: List<List<String>>,
+	val graphs: List<LineGraph>,
+) : QueryableV3 {
+	override fun toString(): String {
+		return "$name ($type) [$colour]\n${headsigns.map { "-> ${it.joinToString()}" }}"
+	}
+
+	companion object {
+		fun unmarshal(stream: InputStream): LineV2 {
+			val reader = Reader(stream)
+			val name = reader.readString()
+			val colour = ColourV1.unmarshal(stream)
+			val type = reader.readUInt()
+			val feedID = reader.readString()
+			var directionsNum = reader.readUInt().toULong()
+			val headsigns = (0UL until directionsNum).map {
+				val headsignsNum = reader.readUInt().toULong()
+				val headsignsDir = mutableListOf<String>()
+				for (j in 0UL until headsignsNum) {
+					headsignsDir.add(reader.readString())
+				}
+				headsignsDir
+			}
+			directionsNum = reader.readUInt().toULong()
+			val graphs = mutableListOf<LineGraph>()
+			for (i in 0UL until directionsNum) {
+				graphs.add(LineGraph.unmarshal(stream))
+			}
+			return LineV2(
+				name = name,
+				colour = colour,
+				type = LineTypeV3.of(type.toULong().toUInt()),
+				feedID = feedID,
+				headsigns = headsigns,
+				graphs = graphs
+			)
+		}
+	}
+}
 
 enum class LineTypeV1 {
 	UNKNOWN, TRAM, BUS;
@@ -536,7 +645,30 @@ enum class LineTypeV2 {
 				1u -> valueOf("TRAM")
 				2u -> valueOf("BUS")
 				3u -> valueOf("TROLLEYBUS")
-				else -> throw UnknownResourceVersionException("LineType/$type", 1u)
+				else -> throw UnknownResourceVersionException("LineType/$type", 2u)
+			}
+		}
+	}
+}
+
+enum class LineTypeV3 {
+	UNKNOWN, TRAM, BUS, TROLLEYBUS, METRO, RAIL, FERRY, CABLE_TRAM, CABLE_CAR, FUNICULAR, MONORAIL;
+
+	companion object {
+		fun of(type: UInt): LineTypeV3 {
+			return when (type) {
+				0u -> valueOf("UNKNOWN")
+				1u -> valueOf("TRAM")
+				2u -> valueOf("BUS")
+				3u -> valueOf("TROLLEYBUS")
+				4u -> valueOf("METRO")
+				5u -> valueOf("RAIL")
+				6u -> valueOf("FERRY")
+				7u -> valueOf("CABLE_TRAM")
+				8u -> valueOf("CABLE_CAR")
+				9u -> valueOf("FUNICULAR")
+				10u -> valueOf("MONORAIL")
+				else -> throw UnknownResourceVersionException("LineType/$type", 3u)
 			}
 		}
 	}

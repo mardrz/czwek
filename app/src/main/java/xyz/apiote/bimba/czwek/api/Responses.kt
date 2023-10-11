@@ -20,11 +20,11 @@ interface LineResponse {
 }
 
 data class LineResponseDev(
-	val line: LineV1
+	val line: LineV2
 ) : LineResponse {
 	companion object {
 		fun unmarshal(stream: InputStream): LineResponseDev {
-			return LineResponseDev(LineV1.unmarshal(stream))
+			return LineResponseDev(LineV2.unmarshal(stream))
 		}
 	}
 }
@@ -55,13 +55,13 @@ interface DeparturesResponse {
 
 data class DeparturesResponseDev(
 	val alerts: List<AlertV1>,
-	val departures: List<DepartureV2>,
+	val departures: List<DepartureV3>,
 	val stop: StopV2
 ) : DeparturesResponse {
 	companion object {
 		fun unmarshal(stream: InputStream): DeparturesResponseDev {
 			val alerts = mutableListOf<AlertV1>()
-			val departures = mutableListOf<DepartureV2>()
+			val departures = mutableListOf<DepartureV3>()
 
 			val reader = Reader(stream)
 			val alertsNum = reader.readUInt().toULong()
@@ -71,7 +71,7 @@ data class DeparturesResponseDev(
 			}
 			val departuresNum = reader.readUInt().toULong()
 			for (i in 0UL until departuresNum) {
-				val departure = DepartureV2.unmarshal(stream)
+				val departure = DepartureV3.unmarshal(stream)
 				departures.add(departure)
 			}
 
@@ -148,10 +148,10 @@ interface QueryablesResponse {
 	}
 }
 
-data class QueryablesResponseDev(val queryables: List<QueryableV2>) : QueryablesResponse {
+data class QueryablesResponseDev(val queryables: List<QueryableV3>) : QueryablesResponse {
 	companion object {
 		fun unmarshal(stream: InputStream): QueryablesResponseDev {
-			val queryables = mutableListOf<QueryableV2>()
+			val queryables = mutableListOf<QueryableV3>()
 			val reader = Reader(stream)
 			val n = reader.readUInt().toULong()
 			for (i in 0UL until n) {
@@ -161,11 +161,11 @@ data class QueryablesResponseDev(val queryables: List<QueryableV2>) : Queryables
 					}
 
 					1UL -> {
-						queryables.add(LineV1.unmarshal(stream))
+						queryables.add(LineV2.unmarshal(stream))
 					}
 
 					else -> {
-						throw UnknownResourceVersionException("Queryable/$r", 1u)
+						throw UnknownResourceVersionException("Queryable/$r", 0u)
 					}
 				}
 			}
@@ -213,7 +213,7 @@ data class QueryablesResponseV2(val queryables: List<QueryableV2>) : QueryablesR
 					}
 
 					else -> {
-						throw UnknownResourceVersionException("Queryable/$r", 1u)
+						throw UnknownResourceVersionException("Queryable/$r", 2u)
 					}
 				}
 			}
@@ -281,10 +281,10 @@ interface LocatablesResponse {
 	}
 }
 
-data class LocatablesResponseDev(val locatables: List<LocatableV2>) : LocatablesResponse {
+data class LocatablesResponseDev(val locatables: List<LocatableV3>) : LocatablesResponse {
 	companion object {
 		fun unmarshal(stream: InputStream): LocatablesResponseDev {
-			val locatables = mutableListOf<LocatableV2>()
+			val locatables = mutableListOf<LocatableV3>()
 			val reader = Reader(stream)
 			val n = reader.readUInt().toULong()
 			for (i in 0UL until n) {
@@ -294,11 +294,11 @@ data class LocatablesResponseDev(val locatables: List<LocatableV2>) : Locatables
 					}
 
 					1UL -> {
-						locatables.add(VehicleV2.unmarshal(stream))
+						locatables.add(VehicleV3.unmarshal(stream))
 					}
 
 					else -> {
-						throw UnknownResourceVersionException("Locatable/$r", 1u)
+						throw UnknownResourceVersionException("Locatable/$r", 0u)
 					}
 				}
 			}
@@ -343,7 +343,7 @@ data class LocatablesResponseV2(val locatables: List<LocatableV2>) : LocatablesR
 				when (val r = reader.readUInt().toULong()) {
 					0UL -> locatables.add(StopV2.unmarshal(stream))
 					1UL -> locatables.add(VehicleV2.unmarshal(stream))
-					else -> throw UnknownResourceVersionException("Locatable/$r", 1u)
+					else -> throw UnknownResourceVersionException("Locatable/$r", 2u)
 				}
 			}
 			return LocatablesResponseV2(locatables)

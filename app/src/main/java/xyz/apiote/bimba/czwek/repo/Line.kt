@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import xyz.apiote.bimba.czwek.api.LineV1
+import xyz.apiote.bimba.czwek.api.LineV2
 
 data class Line(
 	val name: String,
@@ -15,6 +16,14 @@ data class Line(
 ) : Queryable, LineAbstract {
 
 	constructor(line: LineV1) : this(
+		line.name,
+		Colour(line.colour),
+		LineType.of(line.type),
+		line.feedID,
+		line.headsigns,
+		line.graphs.map{LineGraph(it)}
+	)
+	constructor(line: LineV2) : this(
 		line.name,
 		Colour(line.colour),
 		LineType.of(line.type),
