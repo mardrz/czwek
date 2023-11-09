@@ -1,6 +1,6 @@
 Version 3.1 features:
 * monochrome launcher icon and predictive back gesture for Android 12,
-* Material You theme with system colours,
+* Material You theme with system colors,
 * new search bar,
 * searching by Open Location Code,
 * gliding instead of jumping in minimap,
