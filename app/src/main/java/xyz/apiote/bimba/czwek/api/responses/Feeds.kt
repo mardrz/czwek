@@ -4,7 +4,7 @@
 
 package xyz.apiote.bimba.czwek.api.responses
 
-import xyz.apiote.bimba.czwek.api.UnknownResponseVersion
+import xyz.apiote.bimba.czwek.api.responses.UnknownResponseVersion
 import xyz.apiote.bimba.czwek.api.structs.FeedInfoV1
 import xyz.apiote.bimba.czwek.api.structs.FeedInfoV2
 import xyz.apiote.fruchtfleisch.Reader

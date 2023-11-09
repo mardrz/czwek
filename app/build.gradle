@@ -72,7 +72,7 @@ dependencies {
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
 }
 
-// note fixes reproducible builds
+// NOTE fixes reproducible builds
 project.afterEvaluate {
     tasks.each { task ->
         if (task.name.startsWith("compile") && task.name.endsWith("ReleaseArtProfile")) {

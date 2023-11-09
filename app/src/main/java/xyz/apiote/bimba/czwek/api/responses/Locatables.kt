@@ -10,7 +10,7 @@ import xyz.apiote.bimba.czwek.api.LocatableV3
 import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.api.StopV2
 import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
-import xyz.apiote.bimba.czwek.api.UnknownResponseVersion
+import xyz.apiote.bimba.czwek.api.responses.UnknownResponseVersion
 import xyz.apiote.bimba.czwek.api.VehicleV1
 import xyz.apiote.bimba.czwek.api.VehicleV2
 import xyz.apiote.bimba.czwek.api.VehicleV3

@@ -12,7 +12,7 @@ import xyz.apiote.bimba.czwek.api.QueryableV3
 import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.api.StopV2
 import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
-import xyz.apiote.bimba.czwek.api.UnknownResponseVersion
+import xyz.apiote.bimba.czwek.api.responses.UnknownResponseVersion
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
 

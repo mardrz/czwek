@@ -113,7 +113,7 @@ data class Departure(
 	constructor(d: DepartureV3) : this(
 		d.ID,
 		d.time,
-		d.status,
+		d.status.ordinal.toULong(), // TODO VehicleStatus
 		d.isRealtime,
 		Vehicle(d.vehicle),
 		d.boarding
