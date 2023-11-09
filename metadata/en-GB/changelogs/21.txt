@@ -1,0 +1,5 @@
+Version 3.0 is completely rewritten from scratch and features totally new architecture.
+
+* Favourites are removed
+* Stops and vehicles are on map
+* UI is now Material3
