@@ -152,25 +152,22 @@ class ServerChooserActivity : AppCompatActivity() {
 				return@launch
 			}
 
-			if (isSimple) {
-				updateServer(bimba.servers[0]["url"]!!)
-				moveOn(bimba, true)
+			if (preferences.getBoolean("shibboleet", false)) {
+				val validServers = bimba.servers.filter { !it.getOrDefault("url", null).isNullOrBlank() }
+				val servers = validServers.toTypedArray()
+				MaterialAlertDialogBuilder(this@ServerChooserActivity)
+					.setTitle(R.string.choose_server)
+					.setItems(servers.map { it["description"] }.toTypedArray()) { _, i ->
+						updateServer(servers[i]["url"].toString())
+						moveOn(bimba, false)
+					}
+					.show()
 				return@launch
 			}
 
-			if (preferences.getBoolean("shibboleet", false)) {
-				val validServers = bimba.servers.filter { !it.getOrDefault("url", null).isNullOrBlank() }
-				if (validServers.size > 1) {
-					val servers = validServers.toTypedArray()
-					MaterialAlertDialogBuilder(this@ServerChooserActivity)
-						.setTitle(R.string.choose_server)
-						.setItems(servers.map { it["description"] }.toTypedArray()) { _, i ->
-							updateServer(servers[i]["url"].toString())
-							moveOn(bimba, false)
-						}
-						.show()
-				}
-			}
+			updateServer(bimba.servers[0]["url"]!!)
+			moveOn(bimba, isSimple)
+			return@launch
 		}
 	}
 
