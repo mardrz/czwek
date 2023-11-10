@@ -6,6 +6,7 @@ import xyz.apiote.bimba.czwek.api.CongestionLevelV1
 import xyz.apiote.bimba.czwek.api.OccupancyStatusV1
 import xyz.apiote.bimba.czwek.api.VehicleV1
 import xyz.apiote.bimba.czwek.api.VehicleV2
+import xyz.apiote.bimba.czwek.api.VehicleV3
 
 enum class CongestionLevel {
 	UNKNOWN, SMOOTH, STOP_AND_GO, SIGNIFICANT, SEVERE;
@@ -86,6 +87,17 @@ data class Vehicle(
 	)
 
 	constructor(v: VehicleV2) : this(
+		v.ID,
+		Position(v.Position),
+		v.Capabilities,
+		v.Speed,
+		LineStub(v.Line),
+		v.Headsign,
+		CongestionLevel.of(v.CongestionLevel),
+		OccupancyStatus.of(v.OccupancyStatus)
+	)
+
+	constructor(v: VehicleV3) : this(
 		v.ID,
 		Position(v.Position),
 		v.Capabilities,

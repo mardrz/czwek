@@ -8,6 +8,7 @@ import xyz.apiote.bimba.czwek.api.AlertEffectV1
 import xyz.apiote.bimba.czwek.api.AlertV1
 import xyz.apiote.bimba.czwek.api.DepartureV1
 import xyz.apiote.bimba.czwek.api.DepartureV2
+import xyz.apiote.bimba.czwek.api.DepartureV3
 import xyz.apiote.bimba.czwek.api.Time
 import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
 import java.time.Instant
@@ -97,6 +98,15 @@ data class Departure(
 	)
 
 	constructor(d: DepartureV2) : this(
+		d.ID,
+		d.time,
+		d.status,
+		d.isRealtime,
+		Vehicle(d.vehicle),
+		d.boarding
+	)
+
+	constructor(d: DepartureV3) : this(
 		d.ID,
 		d.time,
 		d.status,

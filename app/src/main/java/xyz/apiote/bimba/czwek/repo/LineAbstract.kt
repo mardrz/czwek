@@ -59,6 +59,13 @@ interface LineAbstract {
 			LineType.BUS -> R.drawable.bus_black
 			LineType.TRAM -> R.drawable.tram_black
 			LineType.TROLLEYBUS -> R.drawable.trolleybus_black
+			LineType.METRO -> R.drawable.metro_black
+			LineType.RAIL -> R.drawable.train_black
+			LineType.FERRY -> R.drawable.ferry_black
+			LineType.CABLE_TRAM -> TODO()
+			LineType.CABLE_CAR -> TODO()
+			LineType.FUNICULAR -> TODO()
+			LineType.MONORAIL -> R.drawable.monorail_black
 			LineType.UNKNOWN -> R.drawable.vehicle_black
 		}
 		val icon = AppCompatResources.getDrawable(context, iconID)?.mutate()?.apply {
