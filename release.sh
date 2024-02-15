@@ -1,5 +1,9 @@
 #!/bin/sh
 
+# SPDX-FileCopyrightText: Adam Evyčędo
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 releaseType=""
 phase=0
 case "$1" in
