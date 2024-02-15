@@ -4,25 +4,9 @@ import android.content.Context
 import android.net.ConnectivityManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import xyz.apiote.bimba.czwek.api.DeparturesResponse
-import xyz.apiote.bimba.czwek.api.DeparturesResponseDev
-import xyz.apiote.bimba.czwek.api.DeparturesResponseV1
-import xyz.apiote.bimba.czwek.api.DeparturesResponseV2
-import xyz.apiote.bimba.czwek.api.ErrorResponse
-import xyz.apiote.bimba.czwek.api.LineResponse
-import xyz.apiote.bimba.czwek.api.LineResponseDev
-import xyz.apiote.bimba.czwek.api.LineResponseV1
 import xyz.apiote.bimba.czwek.api.LineV1
 import xyz.apiote.bimba.czwek.api.LineV2
-import xyz.apiote.bimba.czwek.api.LocatablesResponse
-import xyz.apiote.bimba.czwek.api.LocatablesResponseDev
-import xyz.apiote.bimba.czwek.api.LocatablesResponseV1
-import xyz.apiote.bimba.czwek.api.LocatablesResponseV2
 import xyz.apiote.bimba.czwek.api.PositionV1
-import xyz.apiote.bimba.czwek.api.QueryablesResponse
-import xyz.apiote.bimba.czwek.api.QueryablesResponseDev
-import xyz.apiote.bimba.czwek.api.QueryablesResponseV1
-import xyz.apiote.bimba.czwek.api.QueryablesResponseV2
 import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.api.StopV2
@@ -30,6 +14,26 @@ import xyz.apiote.bimba.czwek.api.UnknownResourceException
 import xyz.apiote.bimba.czwek.api.VehicleV1
 import xyz.apiote.bimba.czwek.api.VehicleV2
 import xyz.apiote.bimba.czwek.api.VehicleV3
+import xyz.apiote.bimba.czwek.api.responses.DeparturesResponse
+import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseDev
+import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV1
+import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV2
+import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV3
+import xyz.apiote.bimba.czwek.api.responses.ErrorResponse
+import xyz.apiote.bimba.czwek.api.responses.LineResponse
+import xyz.apiote.bimba.czwek.api.responses.LineResponseDev
+import xyz.apiote.bimba.czwek.api.responses.LineResponseV1
+import xyz.apiote.bimba.czwek.api.responses.LineResponseV2
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponse
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseDev
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseV1
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseV2
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseV3
+import xyz.apiote.bimba.czwek.api.responses.QueryablesResponse
+import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseDev
+import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV1
+import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV2
+import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV3
 
 // todo [3.2] in Repository check if responses are BARE or HTML
 
@@ -58,12 +62,17 @@ class OnlineRepository : Repository {
 					Stop(response.stop),
 					response.alerts.map { Alert(it) })
 
-				is DeparturesResponseV1 -> StopDepartures(
+				is DeparturesResponseV3 -> StopDepartures(
 					response.departures.map { Departure(it) },
 					Stop(response.stop),
 					response.alerts.map { Alert(it) })
 
 				is DeparturesResponseV2 -> StopDepartures(
+					response.departures.map { Departure(it) },
+					Stop(response.stop),
+					response.alerts.map { Alert(it) })
+
+				is DeparturesResponseV1 -> StopDepartures(
 					response.departures.map { Departure(it) },
 					Stop(response.stop),
 					response.alerts.map { Alert(it) })
@@ -103,10 +112,10 @@ class OnlineRepository : Repository {
 					}
 				}
 
-				is LocatablesResponseV1 -> response.locatables.map {
+				is LocatablesResponseV3 -> response.locatables.map {
 					when (it) {
-						is StopV1 -> Stop(it)
-						is VehicleV1 -> Vehicle(it)
+						is StopV2 -> Stop(it)
+						is VehicleV3 -> Vehicle(it)
 						else -> throw UnknownResourceException("locatables", it::class)
 					}
 				}
@@ -115,6 +124,14 @@ class OnlineRepository : Repository {
 					when (it) {
 						is StopV2 -> Stop(it)
 						is VehicleV2 -> Vehicle(it)
+						else -> throw UnknownResourceException("locatables", it::class)
+					}
+				}
+
+				is LocatablesResponseV1 -> response.locatables.map {
+					when (it) {
+						is StopV1 -> Stop(it)
+						is VehicleV1 -> Vehicle(it)
 						else -> throw UnknownResourceException("locatables", it::class)
 					}
 				}
@@ -140,6 +157,7 @@ class OnlineRepository : Repository {
 				withContext(Dispatchers.IO) { LineResponse.unmarshal(result.stream!!) }) {
 				is LineResponseDev -> Line(response.line)
 				is LineResponseV1 -> Line(response.line)
+				is LineResponseV2 -> Line(response.line)
 				else -> null
 			}
 		}
@@ -200,6 +218,14 @@ class OnlineRepository : Repository {
 					when (it) {
 						is StopV2 -> Stop(it)
 						is LineV1 -> Line(it)
+						else -> throw UnknownResourceException("queryablesV2", it::class)
+					}
+				}
+
+				is QueryablesResponseV3 -> response.queryables.map {
+					when (it) {
+						is StopV2 -> Stop(it)
+						is LineV2 -> Line(it)
 						else -> throw UnknownResourceException("queryablesV2", it::class)
 					}
 				}

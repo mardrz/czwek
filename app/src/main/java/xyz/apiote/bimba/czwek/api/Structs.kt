@@ -1,16 +1,12 @@
 package xyz.apiote.bimba.czwek.api
 
-import android.graphics.*
 import android.os.Parcelable
 import android.util.Log
 import kotlinx.parcelize.Parcelize
 import org.yaml.snakeyaml.Yaml
+import xyz.apiote.bimba.czwek.api.structs.VehicleStatusV1
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.util.*
 import kotlin.reflect.KClass
 
 class TrafficFormatException(override val message: String) : IllegalArgumentException()
@@ -110,32 +106,6 @@ data class PositionV1(
 	}
 }
 
-data class FeedInfoV1(
-	val name: String,
-	val id: String,
-	val attribution: String,
-	val description: String,
-	val lastUpdate: ZonedDateTime
-) {
-	companion object {
-		fun unmarshal(stream: InputStream): FeedInfoV1 {
-			val reader = Reader(stream)
-			return FeedInfoV1(
-				reader.readString(),
-				reader.readString(),
-				reader.readString(),
-				reader.readString(),
-				ZonedDateTime.parse(reader.readString(), DateTimeFormatter.ISO_DATE_TIME)
-			)
-		}
-	}
-
-	fun formatDate(): String {
-		return lastUpdate.format(
-			DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())
-		)
-	}
-}
 
 enum class AlertCauseV1 {
 	UNKNOWN, OTHER, TECHNICAL_PROBLEM, STRIKE, DEMONSTRATION, ACCIDENT, HOLIDAY, WEATHER, MAINTENANCE,
@@ -447,7 +417,7 @@ data class DepartureV2(
 data class DepartureV3(
 	val ID: String,
 	val time: Time,
-	val status: ULong,
+	val status: VehicleStatusV1,
 	val isRealtime: Boolean,
 	val vehicle: VehicleV3,
 	val boarding: UByte
@@ -458,7 +428,7 @@ data class DepartureV3(
 			val reader = Reader(stream)
 			val id = reader.readString()
 			val time = Time.unmarshal(stream)
-			val status = reader.readUInt().toULong()
+			val status = VehicleStatusV1.of(reader.readUInt().toULong().toUInt())
 			val isRealtime = reader.readBoolean()
 			val vehicle = VehicleV3.unmarshal(stream)
 			val boarding = reader.readU8()
@@ -575,6 +545,7 @@ data class LineV1(
 		}
 	}
 }
+
 data class LineV2(
 	val name: String,
 	val colour: ColourV1,
