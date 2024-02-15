@@ -27,6 +27,8 @@ The roadmap is available in `CHANGELOG.adoc` file and—although it’s not set 
 
 All communication—questions, bugs, etc.—should go through the mailing list available at `bimba@git.apiote.xyz`. Note that all communication will be made public at https://asgard.apiote.xyz/.
 
+This project can be translated using Weblate at https://hosted.weblate.org/projects/bimba/
+
 == Mirrors
 
 The canonical repository for this project is https://git.apiote.xyz/Bimba.git it’s mirrored at https://notabug.org/apiote/Bimba
