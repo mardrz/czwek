@@ -26,6 +26,10 @@ android {
         resourceConfigurations += ["en", "pl", "it"]
     }
 
+    applicationVariants.configureEach { variant ->
+        variant.resValue "string", "versionName", variant.versionName
+    }
+
     buildTypes {
         release {
             minifyEnabled false

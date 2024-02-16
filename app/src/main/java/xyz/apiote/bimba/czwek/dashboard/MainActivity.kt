@@ -28,6 +28,7 @@ import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.openlocationcode.OpenLocationCode
+import xyz.apiote.bimba.czwek.AboutActivity
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.ui.home.HomeFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
@@ -95,6 +96,10 @@ class MainActivity : AppCompatActivity() {
 
 				R.id.drawer_cities -> {
 					startActivity(Intent(this, FeedChooserActivity::class.java))
+				}
+
+				R.id.drawer_about -> {
+					startActivity(Intent(this, AboutActivity::class.java))
 				}
 			}
 			false

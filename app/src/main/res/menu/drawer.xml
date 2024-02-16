@@ -24,4 +24,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		</menu>
 	</item>
 	<!-- other settings -->
+	<item
+		android:id="@+id/drawer_about"
+		android:title="@string/title_about"/>
 </menu>

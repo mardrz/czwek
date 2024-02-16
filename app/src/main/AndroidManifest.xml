@@ -28,6 +28,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:theme="@style/Theme.Bimba.Style"
 		tool:targetApi="33">
 		<activity
+			android:name=".AboutActivity"
+			android:exported="false" />
+		<activity
 			android:name=".search.LineGraphActivity"
 			android:exported="false"
 			android:theme="@style/Theme.Bimba.Style.NoActionBar" />
