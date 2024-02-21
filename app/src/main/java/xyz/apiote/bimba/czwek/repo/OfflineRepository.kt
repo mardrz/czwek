@@ -16,6 +16,7 @@ import xyz.apiote.bimba.czwek.api.responses.FeedsResponseV2
 import java.io.File
 import java.io.FileInputStream
 import java.net.URLEncoder
+import java.time.LocalDate
 
 class OfflineRepository : Repository {
 	override suspend fun getFeeds(
@@ -59,6 +60,7 @@ class OfflineRepository : Repository {
 		feedID: String,
 		stop: String,
 		line: String?,
+		date: LocalDate?,
 		context: Context,
 		limit: Int?
 	): StopDepartures? {

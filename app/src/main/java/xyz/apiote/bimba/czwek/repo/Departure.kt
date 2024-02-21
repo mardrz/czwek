@@ -18,6 +18,7 @@ import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 enum class AlertCause {
@@ -119,12 +120,15 @@ data class Departure(
 		d.boarding
 	)
 
-	fun statusText(context: Context?, at: ZonedDateTime? = null): String {
+	fun statusText(context: Context?, showAsTime: Boolean, at: ZonedDateTime? = null): String {
 		val now = at ?: Instant.now().atZone(ZoneId.systemDefault())
 		val departureTime = ZonedDateTime.of(
 			now.year, now.monthValue, now.dayOfMonth,
 			time.Hour.toInt(), time.Minute.toInt(), time.Second.toInt(), 0, ZoneId.of(time.Zone)
 		).plus(time.DayOffset.toLong(), ChronoUnit.DAYS)
+		if (showAsTime) {
+			return departureTime.format(DateTimeFormatter.ofPattern("HH:mm"))
+		}
 		var r = status.toUInt()
 		if (departureTime.isBefore(now) && r < 3u) {
 			r = 0u

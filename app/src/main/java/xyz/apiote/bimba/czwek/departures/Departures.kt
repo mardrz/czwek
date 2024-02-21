@@ -11,6 +11,7 @@ import android.content.res.Configuration.UI_MODE_NIGHT_MASK
 import android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -47,6 +48,7 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 			departure: Departure,
 			holder: BimbaDepartureViewHolder?,
 			context: Context?,
+			showAsTime: Boolean,
 			onClickListener: (Departure) -> Unit
 		) {
 			holder?.root?.setOnClickListener {
@@ -63,7 +65,7 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 					departure.vehicle.Headsign
 				)
 
-			holder?.departureTime?.text = departure.statusText(context)
+			holder?.departureTime?.text = departure.statusText(context, showAsTime)
 		}
 	}
 }
@@ -78,6 +80,7 @@ class BimbaDeparturesAdapter(
 	var lastUpdate: ZonedDateTime =
 		ZonedDateTime.of(0, 1, 1, 0, 0, 0, 0, ZoneId.systemDefault())
 		private set
+	private var showAsTime: Boolean = false
 
 	inner class DiffUtilCallback(
 		private val oldDepartures: List<Departure>,
@@ -94,7 +97,7 @@ class BimbaDeparturesAdapter(
 			val oldDeparture = oldDepartures[oldItemPosition]
 			val newDeparture = newDepartures[newItemPosition]
 			return oldDeparture.vehicle.Line == newDeparture.vehicle.Line && oldDeparture.vehicle.Headsign == newDeparture.vehicle.Headsign &&
-				oldDeparture.statusText(context, lastUpdate) == newDeparture.statusText(context)
+				oldDeparture.statusText(context, false, lastUpdate) == newDeparture.statusText(context, false)
 		}
 	}
 
@@ -112,7 +115,8 @@ class BimbaDeparturesAdapter(
 	}
 
 	override fun onBindViewHolder(holder: BimbaDepartureViewHolder, position: Int) {
-		BimbaDepartureViewHolder.bind(departures[position], holder, context, onClickListener)
+		Log.i("show as time?", "$showAsTime")
+		BimbaDepartureViewHolder.bind(departures[position], holder, context, showAsTime, onClickListener)
 	}
 
 	override fun getItemCount(): Int = departures.size
@@ -126,7 +130,8 @@ class BimbaDeparturesAdapter(
 		}
 	}
 
-	fun update(departures: List<Departure>, areNewObserved: Boolean = false) {
+	fun update(departures: List<Departure>, showAsTime: Boolean, areNewObserved: Boolean = false) {
+		this.showAsTime = showAsTime
 		val newPositions: MutableMap<String, Int> = HashMap()
 		departures.forEachIndexed { i, departure ->
 			newPositions[departure.ID] = i
@@ -142,7 +147,7 @@ class BimbaDeparturesAdapter(
 	}
 
 	fun refreshItems() {
-		update(this.departures)
+		update(this.departures, showAsTime)
 	}
 }
 

@@ -10,7 +10,6 @@ import android.os.Handler
 import android.os.Looper
 import android.text.format.DateUtils
 import android.text.format.DateUtils.MINUTE_IN_MILLIS
-import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
@@ -19,6 +18,7 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Runnable
 import xyz.apiote.bimba.czwek.R
@@ -26,6 +26,9 @@ import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
 import xyz.apiote.bimba.czwek.repo.Departure
 import xyz.apiote.bimba.czwek.repo.Stop
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZonedDateTime
 
 class DeparturesActivity : AppCompatActivity() {
@@ -42,6 +45,12 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private lateinit var viewModel: DeparturesViewModel
 
+	private val datePicker =
+		MaterialDatePicker.Builder.datePicker().setTitleText("Select day of departures")
+			.setNegativeButtonText(R.string.clear_date_selection)
+			.build()
+	private var date: LocalDate? = null
+
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		_binding = ActivityDeparturesBinding.inflate(layoutInflater)
@@ -57,11 +66,31 @@ class DeparturesActivity : AppCompatActivity() {
 			showError(it)
 		}
 
+		datePicker.addOnNegativeButtonClickListener {
+			date = null
+			getDepartures()  // TODO force clear and error
+		}
+		datePicker.addOnPositiveButtonClickListener {
+			date = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())
+				.toLocalDate()
+			getDepartures()  // TODO force clear and error
+		}
+
 		binding.collapsingLayout.apply {
 			title = getName()
 			val tf = ResourcesCompat.getFont(this@DeparturesActivity, R.font.yellowcircle8)
 			setCollapsedTitleTypeface(tf)
 			setExpandedTitleTypeface(tf)
+		}
+		binding.departuresAppBar.setOnMenuItemClickListener {
+			when (it.itemId) {
+				R.id.departures_calendar -> {
+					datePicker.show(supportFragmentManager, "datePicker")
+					true
+				}
+
+				else -> super.onOptionsItemSelected(it)
+			}
 		}
 
 		binding.departuresRecycler.layoutManager = LinearLayoutManager(this)
@@ -121,7 +150,7 @@ class DeparturesActivity : AppCompatActivity() {
 	fun getDepartures() {
 		adapter.refreshItems()
 		setupSnackbar()
-		viewModel.getDepartures(this, getLine())
+		viewModel.getDepartures(this, getLine(), date)
 		handler.removeCallbacks(runnable)
 		runnable = Runnable { getDepartures() }
 		handler.postDelayed(runnable, 30 * 1000)
@@ -130,12 +159,16 @@ class DeparturesActivity : AppCompatActivity() {
 	private fun setupSnackbar() {
 		val lastUpdateAgo = ZonedDateTime.now().toEpochSecond() - adapter.lastUpdate.toEpochSecond()
 		if (lastUpdateAgo > 59 && adapter.lastUpdate.year != 0) {
-			snackbar.setText(getString(R.string.departures_snackbar,
-				DateUtils.getRelativeTimeSpanString(
-				adapter.lastUpdate.toEpochSecond() * 1000,
-				ZonedDateTime.now().toEpochSecond() * 1000,
-				MINUTE_IN_MILLIS,
-				DateUtils.FORMAT_ABBREV_RELATIVE))
+			snackbar.setText(
+				getString(
+					R.string.departures_snackbar,
+					DateUtils.getRelativeTimeSpanString(
+						adapter.lastUpdate.toEpochSecond() * 1000,
+						ZonedDateTime.now().toEpochSecond() * 1000,
+						MINUTE_IN_MILLIS,
+						DateUtils.FORMAT_ABBREV_RELATIVE
+					)
+				)
 			).show()
 		} else {
 			snackbar.dismiss()
@@ -149,13 +182,18 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.errorText.visibility = View.VISIBLE
 
 		binding.errorText.text = getString(error.stringResource)
-		binding.errorImage.setImageDrawable(AppCompatResources.getDrawable(this, error.imageResource))
+		binding.errorImage.setImageDrawable(
+			AppCompatResources.getDrawable(
+				this,
+				error.imageResource
+			)
+		)
 	}
 
 	private fun updateItems(departures: List<Departure>, stop: Stop) {
 		setupSnackbar()
 		binding.departuresProgress.visibility = View.GONE
-		adapter.update(departures, true)
+		adapter.update(departures, date != null, true)
 		binding.collapsingLayout.apply {
 			title = stop.name
 		}

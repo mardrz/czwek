@@ -17,6 +17,8 @@ import java.net.HttpURLConnection
 import java.net.MalformedURLException
 import java.net.URL
 import java.net.URLEncoder
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 
 // todo [3.2] constants
 // todo [3.2] split api files to classes files
@@ -126,10 +128,14 @@ suspend fun getDepartures(
 	server: Server,
 	feedID: String,
 	stop: String,
+	date: LocalDate?,
 	line: String? = null,
 	limit: Int? = null
 ): Result {
 	val params = mutableMapOf("code" to stop)
+	if (date != null) {
+		params["date"] = date.format(DateTimeFormatter.ISO_LOCAL_DATE)
+	}
 	if (line != null) {
 		params["line"] = line
 	}

@@ -8,6 +8,7 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import android.net.ConnectivityManager
 import xyz.apiote.bimba.czwek.api.Server
+import java.time.LocalDate
 
 interface Queryable
 interface Locatable {
@@ -26,6 +27,7 @@ interface Repository {
 		feedID: String,
 		stop: String,
 		line: String?,
+		date: LocalDate?,
 		context: Context,
 		limit: Int?
 	): StopDepartures?
