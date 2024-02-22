@@ -24,6 +24,10 @@ import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV1
 import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV2
 import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV3
 import xyz.apiote.bimba.czwek.api.responses.ErrorResponse
+import xyz.apiote.bimba.czwek.api.responses.FeedsResponse
+import xyz.apiote.bimba.czwek.api.responses.FeedsResponseDev
+import xyz.apiote.bimba.czwek.api.responses.FeedsResponseV1
+import xyz.apiote.bimba.czwek.api.responses.FeedsResponseV2
 import xyz.apiote.bimba.czwek.api.responses.LineResponse
 import xyz.apiote.bimba.czwek.api.responses.LineResponseDev
 import xyz.apiote.bimba.czwek.api.responses.LineResponseV1
@@ -38,10 +42,47 @@ import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseDev
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV1
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV2
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV3
+import java.io.File
+import java.net.URLEncoder
 
 // todo [3.2] in Repository check if responses are BARE or HTML
 
 class OnlineRepository : Repository {
+	private fun saveFeedCache(server: Server, context: Context, rawResponse: ByteArray) {
+		val file = File(
+			context.cacheDir, URLEncoder.encode(server.apiPath, "utf-8")
+		)
+		file.writeBytes(rawResponse)
+	}
+
+	override suspend fun getFeeds(
+		server: Server,
+		context: Context
+	): Map<String, FeedInfo>? {
+		val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+		val result =
+			xyz.apiote.bimba.czwek.api.getFeeds(cm, server)
+		if (result.error != null) {
+			if (result.stream != null) {
+				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
+				throw TrafficResponseException(result.error.statusCode, response.message, result.error)
+			} else {
+				throw TrafficResponseException(result.error.statusCode, "", result.error)
+			}
+		} else {
+			val rawResponse = result.stream!!.readBytes()
+			saveFeedCache(server, context, rawResponse)
+			return when (val response =
+				withContext(Dispatchers.IO) { FeedsResponse.unmarshal(rawResponse.inputStream()) }) {
+				is FeedsResponseDev -> response.feeds.associate { Pair(it.id, FeedInfo(it)) }
+				is FeedsResponseV2 -> response.feeds.associate { Pair(it.id, FeedInfo(it)) }
+				is FeedsResponseV1 -> response.feeds.associate { Pair(it.id, FeedInfo(it)) }
+
+				else -> null
+			}
+		}
+	}
+
 	override suspend fun getDepartures(
 		cm: ConnectivityManager,
 		feedID: String,

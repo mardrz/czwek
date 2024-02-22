@@ -4,9 +4,7 @@
 
 package xyz.apiote.bimba.czwek.settings.feeds
 
-import android.content.Context
 import android.content.Intent
-import android.net.ConnectivityManager
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -14,19 +12,17 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.edit
 import androidx.recyclerview.widget.LinearLayoutManager
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import xyz.apiote.bimba.czwek.api.ErrorResponse
-import xyz.apiote.bimba.czwek.api.FeedInfoV1
-import xyz.apiote.bimba.czwek.api.FeedsResponse
-import xyz.apiote.bimba.czwek.api.FeedsResponseDev
-import xyz.apiote.bimba.czwek.api.FeedsResponseV1
+import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Server
-import xyz.apiote.bimba.czwek.api.getFeeds
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.ActivityFeedChooserBinding
+import xyz.apiote.bimba.czwek.repo.FeedInfo
+import xyz.apiote.bimba.czwek.repo.OfflineRepository
+import xyz.apiote.bimba.czwek.repo.OnlineRepository
+import xyz.apiote.bimba.czwek.repo.TrafficResponseException
+import xyz.apiote.bimba.czwek.repo.join
 
 class FeedChooserActivity : AppCompatActivity() {
 	private var _binding: ActivityFeedChooserBinding? = null
@@ -34,10 +30,15 @@ class FeedChooserActivity : AppCompatActivity() {
 
 	private lateinit var adapter: BimbaFeedInfoAdapter
 
+	private val feeds: MutableMap<String, FeedInfo> = mutableMapOf()
+	private val feedsSettings = FeedsSettings.load(this, Server.get(this).apiPath)
+
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		_binding = ActivityFeedChooserBinding.inflate(layoutInflater)
 		setContentView(binding.root)
+
+		migrateFeedsSettings(this)
 
 		setUpRecycler()
 		getServer()
@@ -49,9 +50,29 @@ class FeedChooserActivity : AppCompatActivity() {
 
 	private fun setUpRecycler() {
 		binding.resultsRecycler.layoutManager = LinearLayoutManager(this)
-		adapter = BimbaFeedInfoAdapter(layoutInflater, listOf(), this) {
-			FeedBottomSheet(it).show(supportFragmentManager, FeedBottomSheet.TAG)
-		}
+		adapter =
+			BimbaFeedInfoAdapter(
+				layoutInflater,
+				feeds.map { it.value }.sortedBy { it.name },
+				feedsSettings,
+				{ feedID ->
+					FeedBottomSheet(feeds[feedID]!!, feedsSettings.settings[feedID]) {
+						if (it != null) {
+							feedsSettings.settings[feedID] = it
+							updateItems(null, feedsSettings, false)
+							adapter.notifyItemChanged(adapter.getItemPosition(feedID))
+						}
+					}.show(supportFragmentManager, FeedBottomSheet.TAG)
+				},
+				{ feedID, isEnabled ->
+					feedsSettings.settings[feedID] =
+						feedsSettings.settings[feedID]?.copy(enabled = isEnabled) ?: FeedSettings(
+							enabled = false,
+							useOnline = true
+						)
+					updateItems(null, feedsSettings, false)
+					adapter.notifyItemChanged(adapter.getItemPosition(feedID))
+				})
 		binding.resultsRecycler.adapter = adapter
 	}
 
@@ -59,33 +80,31 @@ class FeedChooserActivity : AppCompatActivity() {
 		binding.progress.visibility = View.VISIBLE
 		binding.resultsRecycler.visibility = View.GONE
 
+		migrateFeedsSettings(this)
+
 		MainScope().launch {
-			val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-			Log.i("FeedChooser", "${Server.get(this@FeedChooserActivity)}")
-			val result = getFeeds(cm, Server.get(this@FeedChooserActivity))
-			if (result.error != null) {
-				showError(result.error.imageResource, result.error.stringResource)
-				if (result.stream != null) {
-					val response = withContext(Dispatchers.IO) {ErrorResponse.unmarshal(result.stream)}
-					Log.w("FeedChooser", "${result.error.statusCode}, ${response.message}")
-				} else {
-					Log.w(
-						"FeedChooser",
-						"${result.error.statusCode}, ${getString(result.error.stringResource)}"
-					)
+			val offlineRepository = OfflineRepository()
+			val offlineFeeds =
+				offlineRepository.getFeeds(Server.get(this@FeedChooserActivity), this@FeedChooserActivity)
+			if (!offlineFeeds.isNullOrEmpty()) {
+				updateItems(offlineFeeds.map { it.value }, null)
+			}
+			try {
+				val repository = OnlineRepository()
+				val onlineFeeds =
+					repository.getFeeds(Server.get(this@FeedChooserActivity), this@FeedChooserActivity)
+				updateItems(joinFeeds(offlineFeeds, onlineFeeds).map { it.value }, null)
+			} catch (e: TrafficResponseException) {
+				if (offlineFeeds.isNullOrEmpty()) {
+					showError(e.error.imageResource, e.error.stringResource)
 				}
-				return@launch
+				Log.e("Feeds", "$e")
 			}
-			val feeds = when (val response = withContext(Dispatchers.IO) {FeedsResponse.unmarshal(result.stream!!)}) {
-				is FeedsResponseDev -> response.feeds
-				is FeedsResponseV1 -> response.feeds
-				else -> null
-			}
-			updateItems(feeds!!)
 		}
 	}
 
 	private fun moveOn() {
+		feedsSettings.save(this, Server.get(this))
 		val preferences = getSharedPreferences("shp", MODE_PRIVATE)
 		preferences.edit(true) {
 			putBoolean("inFeedsTransaction", false)
@@ -111,10 +130,35 @@ class FeedChooserActivity : AppCompatActivity() {
 
 	}
 
-	private fun updateItems(feeds: List<FeedInfoV1>) {
+	private fun joinFeeds(
+		feeds1: Map<String, FeedInfo>?,
+		feeds2: Map<String, FeedInfo>?
+	): Map<String, FeedInfo> {
+		if (feeds1.isNullOrEmpty() && feeds2.isNullOrEmpty()) {
+			return emptyMap()
+		}
+
+		if (feeds1.isNullOrEmpty()) {
+			return feeds2!!
+		}
+		if (feeds2.isNullOrEmpty()) {
+			return feeds1
+		}
+
+		return feeds1.keys.union(feeds2.keys).associateWith { feeds1[it].join(feeds2[it]) }
+	}
+
+	private fun updateItems(
+		feeds: List<FeedInfo>?,
+		feedsSettings: FeedsSettings?,
+		notify: Boolean = true
+	) {
 		binding.feedsOverlay.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.VISIBLE
 		binding.button.visibility = View.VISIBLE
-		adapter.update(feeds)
+		adapter.update(feeds, feedsSettings, notify)
+		if (feeds.isNullOrEmpty()) {
+			showError(R.drawable.error_search, R.string.error_404)
+		}
 	}
 }
