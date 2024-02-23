@@ -27,7 +27,8 @@ interface Repository {
 		feedID: String,
 		stop: String,
 		line: String?,
-		context: Context
+		context: Context,
+		limit: Int?
 	): StopDepartures?
 
 	suspend fun getLocatablesIn(

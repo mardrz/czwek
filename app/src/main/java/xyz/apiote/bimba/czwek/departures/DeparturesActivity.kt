@@ -17,6 +17,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.launch
@@ -39,6 +40,9 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private var openBottomSheet: DepartureBottomSheet? = null
 
+	private var requestedItemsNumber = 12
+	private var allItemsRequested = false
+
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		_binding = ActivityDeparturesBinding.inflate(layoutInflater)
@@ -52,6 +56,21 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 
 		binding.departuresRecycler.layoutManager = LinearLayoutManager(this)
+		binding.departuresRecycler.addOnScrollListener(
+			object : RecyclerView.OnScrollListener() {
+				override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+					super.onScrolled(recyclerView, dx, dy)
+					val llm = binding.departuresRecycler.layoutManager as LinearLayoutManager
+					val dataLength = adapter.itemCount
+					if (llm.findLastCompletelyVisibleItemPosition() == dataLength - 1) {
+						if (!allItemsRequested) {
+							requestedItemsNumber += 12
+							getDepartures()
+						}
+					}
+				}
+			}
+		)
 		adapter = BimbaDeparturesAdapter(layoutInflater, this, listOf()) {
 			DepartureBottomSheet(it).apply {
 				show(supportFragmentManager, DepartureBottomSheet.TAG)
@@ -128,7 +147,14 @@ class DeparturesActivity : AppCompatActivity() {
 			try {
 				val repository = OnlineRepository()
 				val stopDepartures =
-					repository.getDepartures(cm, getFeedID(), getCode(), getLine(), this@DeparturesActivity)
+					repository.getDepartures(
+						cm,
+						getFeedID(),
+						getCode(),
+						getLine(),
+						this@DeparturesActivity,
+						requestedItemsNumber
+					)
 				updateItems(stopDepartures!!.departures, stopDepartures.stop)
 				openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
 			} catch (e: TrafficResponseException) {
@@ -169,6 +195,9 @@ class DeparturesActivity : AppCompatActivity() {
 				)
 			)
 		} else {
+			if (departures.size < requestedItemsNumber) {
+				allItemsRequested = true
+			}
 			binding.departuresOverlay.visibility = View.GONE
 			binding.errorImage.visibility = View.GONE
 			binding.errorText.visibility = View.GONE

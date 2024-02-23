@@ -88,10 +88,11 @@ class OnlineRepository : Repository {
 		feedID: String,
 		stop: String,
 		line: String?,
-		context: Context
+		context: Context,
+		limit: Int?
 	): StopDepartures? {
 		val result =
-			xyz.apiote.bimba.czwek.api.getDepartures(cm, Server.get(context), feedID, stop, line)
+			xyz.apiote.bimba.czwek.api.getDepartures(cm, Server.get(context), feedID, stop, line, limit)
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }

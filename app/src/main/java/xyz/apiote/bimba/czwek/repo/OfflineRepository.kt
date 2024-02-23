@@ -60,7 +60,8 @@ class OfflineRepository : Repository {
 		feedID: String,
 		stop: String,
 		line: String?,
-		context: Context
+		context: Context,
+		limit: Int?
 	): StopDepartures? {
 		TODO("Not yet implemented")
 	}

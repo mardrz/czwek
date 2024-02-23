@@ -122,11 +122,19 @@ suspend fun getLine(cm: ConnectivityManager, server: Server, feedID: String, lin
 }
 
 suspend fun getDepartures(
-	cm: ConnectivityManager, server: Server, feedID: String, stop: String, line: String? = null
+	cm: ConnectivityManager,
+	server: Server,
+	feedID: String,
+	stop: String,
+	line: String? = null,
+	limit: Int? = null
 ): Result {
 	val params = mutableMapOf("code" to stop)
 	if (line != null) {
 		params["line"] = line
+	}
+	if (limit != null) {
+		params["limit"] = limit.toString(10)
 	}
 	return request(
 		server,
