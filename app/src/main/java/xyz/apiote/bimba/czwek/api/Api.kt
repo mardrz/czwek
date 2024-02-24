@@ -10,6 +10,7 @@ import android.net.ConnectivityManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
@@ -20,15 +21,17 @@ import java.net.URLEncoder
 // todo [3.2] constants
 // todo [3.2] split api files to classes files
 
-data class Server(val host: String, val token: String, val feeds: String, val apiPath: String) {
+data class Server(
+	val host: String,
+	val token: String,
+	val feeds: FeedsSettings,
+	val apiPath: String
+) {
 	companion object {
 		fun get(context: Context): Server {
 			val preferences = context.getSharedPreferences("shp", MODE_PRIVATE)
 			val apiPath = preferences.getString("apiPath", "")!!
-			val feeds = context.getSharedPreferences(
-				URLEncoder.encode(apiPath, "utf-8"),
-				MODE_PRIVATE
-			).all.filter { it.value as Boolean }.keys.joinToString(",")
+			val feeds = FeedsSettings.load(context, apiPath)
 			val host = preferences.getString("host", "bimba.apiote.xyz")!!
 			return Server(
 				host, preferences.getString("token", "")!!,
@@ -69,11 +72,19 @@ suspend fun queryQueryables(
 	if (limit != null) {
 		params["limit"] = limit.toString()
 	}
-	return request(server, "queryables", null, params, cm, arrayOf(1u, 2u, 0u), null)
+	return request(server, "queryables", null, params, cm, arrayOf(1u, 2u), null)
 }
 
 suspend fun locateQueryables(cm: ConnectivityManager, server: Server, near: PositionV1): Result {
-	return request(server, "queryables", null, mapOf("near" to near.toString()), cm, arrayOf(1u, 2u, 0u), null)
+	return request(
+		server,
+		"queryables",
+		null,
+		mapOf("near" to near.toString()),
+		cm,
+		arrayOf(1u, 2u),
+		null
+	)
 }
 
 suspend fun getLocatablesIn(
@@ -85,13 +96,13 @@ suspend fun getLocatablesIn(
 		null,
 		mapOf("lb" to bl.toString(), "rt" to tr.toString()),
 		cm,
-		arrayOf(1u, 2u, 0u),
+		arrayOf(1u, 2u),
 		null
 	)
 }
 
 suspend fun getLine(cm: ConnectivityManager, server: Server, feedID: String, line: String): Result {
-	return request(server, "lines", line, mapOf(), cm, arrayOf(1u, 0u), feedID)
+	return request(server, "lines", line, mapOf(), cm, arrayOf(1u), feedID)
 }
 
 suspend fun getDepartures(
@@ -101,7 +112,7 @@ suspend fun getDepartures(
 	if (line != null) {
 		params["line"] = line
 	}
-	return request(server, "departures", null, params, cm, arrayOf(1u, 2u, 0u), feedID)
+	return request(server, "departures", null, params, cm, arrayOf(1u, 2u), feedID)
 }
 
 suspend fun rawRequest(
@@ -151,7 +162,7 @@ suspend fun request(
 ): Result {
 	return withContext(Dispatchers.IO) {
 		val url = URL( // todo [3.2] scheme, host, path, constructed query
-			"${server.apiPath}/${feeds?.ifEmpty { server.feeds } ?: server.feeds}/$resource${
+			"${server.apiPath}/${feeds?.ifEmpty { server.feeds.getIDs() } ?: server.feeds.getIDs()}/$resource${
 				if (item == null) {
 					""
 				} else {

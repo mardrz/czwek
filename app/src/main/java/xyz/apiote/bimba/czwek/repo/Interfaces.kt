@@ -7,6 +7,7 @@ package xyz.apiote.bimba.czwek.repo
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.net.ConnectivityManager
+import xyz.apiote.bimba.czwek.api.Server
 
 interface Queryable
 interface Locatable {
@@ -16,6 +17,11 @@ interface Locatable {
 }
 
 interface Repository {
+	suspend fun getFeeds(
+		server: Server,
+		context: Context
+	): Map<String, FeedInfo>?
+
 	suspend fun getDepartures(
 		cm: ConnectivityManager,
 		feedID: String,

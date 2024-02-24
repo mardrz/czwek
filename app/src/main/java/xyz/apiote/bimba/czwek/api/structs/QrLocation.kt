@@ -10,13 +10,13 @@ enum class QrLocationV1 {
 	UNKNOWN, NONE, PATH, QUERY;
 
 	companion object {
-		fun of(type: UInt): QrLocationV1 {
-			return when (type) {
+		fun of(q: UInt): QrLocationV1 {
+			return when (q) {
 				0u -> UNKNOWN
 				1u -> NONE
 				2u -> PATH
 				3u -> QUERY
-				else -> throw UnknownResourceVersionException("QrLocation/$type", 1u)
+				else -> throw UnknownResourceVersionException("QrLocation/$q", 1u)
 			}
 		}
 	}

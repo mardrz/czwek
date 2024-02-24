@@ -9,8 +9,6 @@ import java.io.InputStream
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
-import java.util.Locale
 
 data class FeedInfoV2(
 	val name: String,
@@ -41,12 +39,6 @@ data class FeedInfoV2(
 			)
 		}
 	}
-
-	fun formatDate(): String {
-		return lastUpdate.format(
-			DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())
-		)
-	}
 }
 
 data class FeedInfoV1(
@@ -67,11 +59,5 @@ data class FeedInfoV1(
 				ZonedDateTime.parse(reader.readString(), DateTimeFormatter.ISO_DATE_TIME)
 			)
 		}
-	}
-
-	fun formatDate(): String {
-		return lastUpdate.format(
-			DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())
-		)
 	}
 }
