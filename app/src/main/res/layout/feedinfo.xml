@@ -32,7 +32,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="16dp"
-		android:visibility="gone"
+		android:visibility="invisible"
 		android:layout_marginEnd="16dp"
 		android:layout_marginBottom="16dp"
 		android:text=""
@@ -43,7 +43,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<com.google.android.material.divider.MaterialDivider
 		android:id="@+id/divider"
 		android:layout_width="1dp"
-		android:visibility="gone"
+		android:visibility="invisible"
 		android:layout_height="0dp"
 		android:layout_marginTop="16dp"
 		android:layout_marginEnd="8dp"

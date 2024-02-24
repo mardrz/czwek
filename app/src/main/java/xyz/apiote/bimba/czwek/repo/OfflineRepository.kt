@@ -30,9 +30,26 @@ class OfflineRepository : Repository {
 		}
 		return when (val response =
 			withContext(Dispatchers.IO) { FeedsResponse.unmarshal(FileInputStream(file)) }) {
-			is FeedsResponseDev -> response.feeds.associate { Pair(it.id, FeedInfo(it)) }
-			is FeedsResponseV2 -> response.feeds.associate { Pair(it.id, FeedInfo(it)) }
-			is FeedsResponseV1 -> response.feeds.associate { Pair(it.id, FeedInfo(it)) }
+			is FeedsResponseDev -> response.feeds.associate {
+				Pair(
+					it.id,
+					FeedInfo(it).copy(cached = true)
+				)
+			}
+
+			is FeedsResponseV2 -> response.feeds.associate {
+				Pair(
+					it.id,
+					FeedInfo(it).copy(cached = true)
+				)
+			}
+
+			is FeedsResponseV1 -> response.feeds.associate {
+				Pair(
+					it.id,
+					FeedInfo(it).copy(cached = true)
+				)
+			}
 
 			else -> null
 		}

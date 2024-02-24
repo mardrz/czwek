@@ -20,8 +20,8 @@ data class FeedInfo(
 	val qrHost: String,
 	val qrIn: QrLocation,
 	val qrSelector: String,
-	val validSince: LocalDate,
-	val validTill: LocalDate,
+	val validSince: LocalDate?,
+	val validTill: LocalDate?,
 	val cached: Boolean
 ) {
 	constructor(f: FeedInfoV2, cached: Boolean = false) : this(
@@ -47,8 +47,8 @@ data class FeedInfo(
 		"",
 		QrLocation.UNKNOWN,
 		"",
-		LocalDate.MIN,
-		LocalDate.MIN,
+		null,
+		null,
 		cached
 	)
 
@@ -74,8 +74,8 @@ fun FeedInfo?.join(other: FeedInfo?): FeedInfo {
 		other.qrHost,
 		other.qrIn,
 		other.qrSelector,
-		if (validSince.isAfter(other.validSince)) validSince else other.validSince,
-		if (validTill.isAfter(other.validTill)) validTill else other.validTill,
+		if (validSince == null || validSince.isAfter(other.validSince)) validSince else other.validSince,
+		if (validTill == null || validTill.isAfter(other.validTill)) validTill else other.validTill,
 		this.cached && other.cached
 	)
 }

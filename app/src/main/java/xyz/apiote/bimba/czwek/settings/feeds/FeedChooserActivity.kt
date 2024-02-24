@@ -24,6 +24,9 @@ import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.join
 
+// TODO on internet connection -> getServer
+// TODO swipe to refresh?
+
 class FeedChooserActivity : AppCompatActivity() {
 	private var _binding: ActivityFeedChooserBinding? = null
 	private val binding get() = _binding!!
@@ -31,7 +34,7 @@ class FeedChooserActivity : AppCompatActivity() {
 	private lateinit var adapter: BimbaFeedInfoAdapter
 
 	private val feeds: MutableMap<String, FeedInfo> = mutableMapOf()
-	private val feedsSettings = FeedsSettings.load(this, Server.get(this).apiPath)
+	private lateinit var feedsSettings: FeedsSettings
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -39,6 +42,7 @@ class FeedChooserActivity : AppCompatActivity() {
 		setContentView(binding.root)
 
 		migrateFeedsSettings(this)
+		feedsSettings = FeedsSettings.load(this, Server.get(this).apiPath)
 
 		setUpRecycler()
 		getServer()
@@ -55,6 +59,7 @@ class FeedChooserActivity : AppCompatActivity() {
 				layoutInflater,
 				feeds.map { it.value }.sortedBy { it.name },
 				feedsSettings,
+				this,
 				{ feedID ->
 					FeedBottomSheet(feeds[feedID]!!, feedsSettings.settings[feedID]) {
 						if (it != null) {
@@ -71,7 +76,6 @@ class FeedChooserActivity : AppCompatActivity() {
 							useOnline = true
 						)
 					updateItems(null, feedsSettings, false)
-					adapter.notifyItemChanged(adapter.getItemPosition(feedID))
 				})
 		binding.resultsRecycler.adapter = adapter
 	}
@@ -80,20 +84,23 @@ class FeedChooserActivity : AppCompatActivity() {
 		binding.progress.visibility = View.VISIBLE
 		binding.resultsRecycler.visibility = View.GONE
 
-		migrateFeedsSettings(this)
-
 		MainScope().launch {
 			val offlineRepository = OfflineRepository()
 			val offlineFeeds =
 				offlineRepository.getFeeds(Server.get(this@FeedChooserActivity), this@FeedChooserActivity)
 			if (!offlineFeeds.isNullOrEmpty()) {
+				feeds.putAll(offlineFeeds)
 				updateItems(offlineFeeds.map { it.value }, null)
 			}
 			try {
 				val repository = OnlineRepository()
 				val onlineFeeds =
 					repository.getFeeds(Server.get(this@FeedChooserActivity), this@FeedChooserActivity)
-				updateItems(joinFeeds(offlineFeeds, onlineFeeds).map { it.value }, null)
+				feeds.clear()
+				joinFeeds(offlineFeeds, onlineFeeds).let { joinedFeeds ->
+					feeds.putAll(joinedFeeds)
+					updateItems(joinedFeeds.map { it.value }, null)
+				}
 			} catch (e: TrafficResponseException) {
 				if (offlineFeeds.isNullOrEmpty()) {
 					showError(e.error.imageResource, e.error.stringResource)
@@ -157,7 +164,7 @@ class FeedChooserActivity : AppCompatActivity() {
 		binding.resultsRecycler.visibility = View.VISIBLE
 		binding.button.visibility = View.VISIBLE
 		adapter.update(feeds, feedsSettings, notify)
-		if (feeds.isNullOrEmpty()) {
+		if (feeds?.isEmpty() == true) {
 			showError(R.drawable.error_search, R.string.error_404)
 		}
 	}

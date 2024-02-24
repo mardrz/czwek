@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.settings.feeds
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -15,8 +16,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.divider.MaterialDivider
 import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.textview.MaterialTextView
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.repo.FeedInfo
+import java.time.format.DateTimeFormatter
 
 
 class BimbaFeedInfoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -30,10 +33,20 @@ class BimbaFeedInfoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView
 			feed: FeedInfo,
 			feedSettings: FeedSettings?,
 			holder: BimbaFeedInfoViewHolder?,
+			context: Context,
 			onClickListener: (String) -> Unit,
 			onCheckedChangeListener: (String, Boolean) -> Unit
 		) {
-			// TODO update bottom sheet
+			val colorAttr = if (feed.cached) {
+				com.google.android.material.R.attr.colorOnSurfaceVariant
+			} else {
+				com.google.android.material.R.attr.colorOnSurface
+			}
+			holder?.name?.setTextColor(
+				context.theme.obtainStyledAttributes(
+					R.style.Theme_Bimba, intArrayOf(colorAttr)
+				).getColor(0, 0)
+			)
 			holder?.root?.setOnClickListener {
 				onClickListener(feed.id)
 			}
@@ -56,6 +69,7 @@ class BimbaFeedInfoAdapter(
 	private val inflater: LayoutInflater,
 	private var feeds: List<FeedInfo>,
 	private var feedsSettings: FeedsSettings,
+	private val context: Context,
 	private val onClickListener: ((String) -> Unit),
 	private val onEnabledChangedListener: ((String, Boolean) -> Unit)
 ) :
@@ -71,6 +85,7 @@ class BimbaFeedInfoAdapter(
 			feed,
 			feedsSettings.settings[feed.id],
 			holder,
+			context,
 			onClickListener,
 			onEnabledChangedListener
 		)
@@ -98,7 +113,7 @@ class BimbaFeedInfoAdapter(
 
 class FeedBottomSheet(
 	private var feed: FeedInfo,
-	private val settings: FeedSettings?,
+	private var settings: FeedSettings?,
 	private val onDismiss: (FeedSettings?) -> Unit
 ) :
 	BottomSheetDialogFragment() {
@@ -112,11 +127,36 @@ class FeedBottomSheet(
 		savedInstanceState: Bundle?
 	): View {
 		val content = inflater.inflate(R.layout.feed_bottom_sheet, container, false)
-		content.findViewById<TextView>(R.id.title).text = feed.name
-		content.findViewById<TextView>(R.id.description).text = feed.description
-		content.findViewById<TextView>(R.id.attribution).text = feed.attribution
-		content.findViewById<TextView>(R.id.update_time).text =
+		content.findViewById<MaterialTextView>(R.id.title).text = feed.name
+		content.findViewById<MaterialTextView>(R.id.description).text = feed.description
+		content.findViewById<MaterialTextView>(R.id.outdated_info_warning).visibility =
+			if (feed.cached) {
+				View.VISIBLE
+			} else {
+				View.GONE
+			}
+		if (feed.validSince != null && feed.validTill != null) {
+			content.findViewById<MaterialTextView>(R.id.timetable_validity).apply {
+				visibility = View.VISIBLE
+				text = getString(
+					R.string.current_timetable_validity,
+					feed.validSince!!.format(DateTimeFormatter.ISO_LOCAL_DATE),
+					feed.validTill!!.format(DateTimeFormatter.ISO_LOCAL_DATE)
+				)
+			}
+		}
+		content.findViewById<MaterialTextView>(R.id.attribution).text = feed.attribution
+		content.findViewById<MaterialTextView>(R.id.update_time).text =
 			getString(R.string.last_update, feed.formatDate())
+		content.findViewById<MaterialSwitch>(R.id.onlineSwitch).apply {
+			isChecked = settings?.useOnline ?: false
+			setOnCheckedChangeListener { _, isChecked ->
+				settings = settings?.copy(useOnline = isChecked) ?: FeedSettings(
+					enabled = true,
+					useOnline = isChecked
+				)
+			}
+		}
 		return content
 	}
 
