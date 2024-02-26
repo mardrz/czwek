@@ -4,7 +4,6 @@
 
 package xyz.apiote.bimba.czwek.settings.feeds
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.DialogInterface
 import android.os.Bundle
@@ -12,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.divider.MaterialDivider
@@ -74,6 +74,29 @@ class BimbaFeedInfoAdapter(
 	private val onEnabledChangedListener: ((String, Boolean) -> Unit)
 ) :
 	RecyclerView.Adapter<BimbaFeedInfoViewHolder>() {
+
+	class DiffUtilCallback(
+		private val oldFeeds: List<FeedInfo>,
+		private val oldSettings: FeedsSettings,
+		private val newFeeds: List<FeedInfo>,
+		private val newSettings: FeedsSettings
+	) : DiffUtil.Callback() {
+		override fun getOldListSize() = oldFeeds.size
+
+		override fun getNewListSize() = newFeeds.size
+
+		override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+			oldFeeds[oldItemPosition].id == newFeeds[newItemPosition].id
+
+		override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+			val oldItem = oldFeeds[oldItemPosition]
+			val oldSetting = oldSettings.settings[oldItem.id]
+			val newItem = newFeeds[newItemPosition]
+			val newSetting = newSettings.settings[newItem.id]
+			return oldItem.cached == newItem.cached && oldItem.name == newItem.name && oldSetting?.enabled == newSetting?.enabled
+		}
+	}
+
 	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BimbaFeedInfoViewHolder {
 		val rowView = inflater.inflate(R.layout.feedinfo, parent, false)
 		return BimbaFeedInfoViewHolder(rowView)
@@ -97,8 +120,14 @@ class BimbaFeedInfoAdapter(
 		return feeds.indexOfFirst { it.id == feedID }
 	}
 
-	@SuppressLint("NotifyDataSetChanged") // todo [3.2] DiffUtil
 	fun update(items: List<FeedInfo>?, settings: FeedsSettings?, notify: Boolean) {
+		val diffCallback = DiffUtilCallback(
+			feeds,
+			feedsSettings,
+			items?.sortedBy { it.name } ?: feeds,
+			settings ?: feedsSettings
+		)
+		val diff = DiffUtil.calculateDiff(diffCallback)
 		if (items != null) {
 			feeds = items.sortedBy { it.name }
 		}
@@ -106,7 +135,7 @@ class BimbaFeedInfoAdapter(
 			feedsSettings = settings
 		}
 		if (notify) {
-			notifyDataSetChanged()
+			diff.dispatchUpdatesTo(this)
 		}
 	}
 }

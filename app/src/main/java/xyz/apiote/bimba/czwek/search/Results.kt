@@ -4,7 +4,6 @@
 
 package xyz.apiote.bimba.czwek.search
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.view.LayoutInflater
@@ -12,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
@@ -105,7 +105,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 					line.headsigns[0].joinToString { it },
 					line.headsigns[1].joinToString { it })
 			}
-			holder?.description?.contentDescription =if (line.headsigns.size == 1) {
+			holder?.description?.contentDescription = if (line.headsigns.size == 1) {
 				context?.getString(
 					R.string.line_headsign_content_description,
 					line.headsigns[0].joinToString { it })
@@ -126,6 +126,66 @@ class BimbaResultsAdapter(
 	private var queryables: List<Queryable>,
 ) :
 	RecyclerView.Adapter<BimbaViewHolder>() {
+	class DiffUtilCallback(
+		private val oldQueryables: List<Queryable>,
+		private val newQueryables: List<Queryable>
+	) : DiffUtil.Callback() {
+		override fun getOldListSize() = oldQueryables.size
+
+		override fun getNewListSize() = newQueryables.size
+
+		override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+			val oldQueryable = oldQueryables[oldItemPosition]
+			val newQueryable = newQueryables[newItemPosition]
+			return if (oldQueryable::class.java != newQueryable::class.java) {
+				false
+			} else {
+				when (oldQueryable) {
+					is Line -> {
+						assert(newQueryable is Line)
+						oldQueryable.name == (newQueryable as Line).name // TODO compare line.ID when struct is updated
+					}
+
+					is Stop -> {
+						assert(newQueryable is Stop)
+						oldQueryable.code == (newQueryable as Stop).code
+					}
+
+					else -> false // XXX unreachable
+				}
+			}
+		}
+
+		override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+			val oldQueryable = oldQueryables[oldItemPosition]
+			val newQueryable = newQueryables[newItemPosition]
+			return when (oldQueryable) {
+				is Line -> {
+					assert(newQueryable is Line)
+					val oldHeadsigns =
+						oldQueryable.headsigns.joinToString { hsList -> hsList.joinToString { it } }
+					val newHeadsigns =
+						(newQueryable as Line).headsigns.joinToString { hsList -> hsList.joinToString { it } }
+
+					oldQueryable.name == newQueryable.name && oldQueryable.type == newQueryable.type &&
+						oldQueryable.colour == newQueryable.colour && oldHeadsigns == newHeadsigns
+				}
+
+				is Stop -> {
+					assert(newQueryable is Stop)
+					val oldChangeOptions =
+						oldQueryable.changeOptions.joinToString { "${it.line}->${it.headsign}" }
+					val newChangeOptions =
+						(newQueryable as Stop).changeOptions.joinToString { "${it.line}->${it.headsign}" }
+					oldQueryable.name == newQueryable.name && oldChangeOptions == newChangeOptions
+				}
+
+				else -> false // XXX unreachable
+			}
+		}
+
+	}
+
 	private val onClickListener: ((Queryable) -> Unit) = {
 		when (it) {
 			is Stop -> {
@@ -158,10 +218,11 @@ class BimbaResultsAdapter(
 
 	override fun getItemCount(): Int = queryables.size
 
-	@SuppressLint("NotifyDataSetChanged") // todo [3.2] DiffUtil
 	fun update(queryables: List<Queryable>?) {
-		this.queryables = queryables ?: emptyList()
-		notifyDataSetChanged()
+		val newQueryables = queryables ?: emptyList()
+		val diff = DiffUtil.calculateDiff(DiffUtilCallback(this.queryables, newQueryables))
+		this.queryables = newQueryables
+		diff.dispatchUpdatesTo(this)
 	}
 
 	fun click(position: Int) {
