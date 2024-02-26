@@ -58,7 +58,7 @@ suspend fun getBimba(cm: ConnectivityManager, server: Server): Result {
 suspend fun getFeeds(cm: ConnectivityManager, server: Server): Result {
 	return try {
 		rawRequest(
-			URL("${server.apiPath}/"), server, cm, arrayOf(1u)
+			URL("${server.apiPath}/"), server, cm, arrayOf(1u, 2u)
 		)
 	} catch (_: MalformedURLException) {
 		Result(null, Error(0, R.string.error_url, R.drawable.error_url))
@@ -72,7 +72,15 @@ suspend fun queryQueryables(
 	if (limit != null) {
 		params["limit"] = limit.toString()
 	}
-	return request(server, "queryables", null, params, cm, arrayOf(1u, 2u), null)
+	return request(
+		server,
+		"queryables",
+		null,
+		params,
+		cm,
+		arrayOf(1u, 2u, 3u),
+		null
+	)
 }
 
 suspend fun locateQueryables(cm: ConnectivityManager, server: Server, near: PositionV1): Result {
@@ -82,7 +90,7 @@ suspend fun locateQueryables(cm: ConnectivityManager, server: Server, near: Posi
 		null,
 		mapOf("near" to near.toString()),
 		cm,
-		arrayOf(1u, 2u),
+		arrayOf(1u, 2u, 3u),
 		null
 	)
 }
@@ -96,13 +104,21 @@ suspend fun getLocatablesIn(
 		null,
 		mapOf("lb" to bl.toString(), "rt" to tr.toString()),
 		cm,
-		arrayOf(1u, 2u),
+		arrayOf(1u, 2u, 3u),
 		null
 	)
 }
 
 suspend fun getLine(cm: ConnectivityManager, server: Server, feedID: String, line: String): Result {
-	return request(server, "lines", line, mapOf(), cm, arrayOf(1u), feedID)
+	return request(
+		server,
+		"lines",
+		line,
+		mapOf(),
+		cm,
+		arrayOf(1u, 2u),
+		feedID
+	)
 }
 
 suspend fun getDepartures(
@@ -112,7 +128,15 @@ suspend fun getDepartures(
 	if (line != null) {
 		params["line"] = line
 	}
-	return request(server, "departures", null, params, cm, arrayOf(1u, 2u), feedID)
+	return request(
+		server,
+		"departures",
+		null,
+		params,
+		cm,
+		arrayOf(1u, 2u, 3u),
+		feedID
+	)
 }
 
 suspend fun rawRequest(
@@ -136,6 +160,7 @@ suspend fun rawRequest(
 					401 -> Pair(R.string.error_401, R.drawable.error_sec)
 					403 -> Pair(R.string.error_403, R.drawable.error_sec)
 					404 -> Pair(R.string.error_404, R.drawable.error_search)
+					406 -> Pair(R.string.error_406, R.drawable.error_accept)
 					429 -> Pair(R.string.error_429, R.drawable.error_limit)
 					500 -> Pair(R.string.error_50x, R.drawable.error_server)
 					502 -> Pair(R.string.error_50x, R.drawable.error_server)
