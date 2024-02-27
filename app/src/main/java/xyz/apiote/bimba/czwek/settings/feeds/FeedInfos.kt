@@ -141,8 +141,9 @@ class BimbaFeedInfoAdapter(
 }
 
 class FeedBottomSheet(
-	private var feed: FeedInfo,
-	private var settings: FeedSettings?,
+	private val feedID: String,
+	private val feeds: MutableMap<String, FeedInfo>,
+	private val feedsSettings: FeedsSettings,
 	private val onDismiss: (FeedSettings?) -> Unit
 ) :
 	BottomSheetDialogFragment() {
@@ -150,12 +151,16 @@ class FeedBottomSheet(
 		const val TAG = "DepartureBottomSheet"
 	}
 
+	private var settings: FeedSettings? = null
+
 	override fun onCreateView(
 		inflater: LayoutInflater,
 		container: ViewGroup?,
 		savedInstanceState: Bundle?
 	): View {
 		val content = inflater.inflate(R.layout.feed_bottom_sheet, container, false)
+		val feed = feeds[feedID]!!
+		var settings = feedsSettings.settings[feedID]
 		content.findViewById<MaterialTextView>(R.id.title).text = feed.name
 		content.findViewById<MaterialTextView>(R.id.description).text = feed.description
 		content.findViewById<MaterialTextView>(R.id.outdated_info_warning).visibility =
@@ -169,8 +174,8 @@ class FeedBottomSheet(
 				visibility = View.VISIBLE
 				text = getString(
 					R.string.current_timetable_validity,
-					feed.validSince!!.format(DateTimeFormatter.ISO_LOCAL_DATE),
-					feed.validTill!!.format(DateTimeFormatter.ISO_LOCAL_DATE)
+					feed.validSince.format(DateTimeFormatter.ISO_LOCAL_DATE),
+					feed.validTill.format(DateTimeFormatter.ISO_LOCAL_DATE)
 				)
 			}
 		}
@@ -184,6 +189,7 @@ class FeedBottomSheet(
 					enabled = true,
 					useOnline = isChecked
 				)
+				this@FeedBottomSheet.settings = settings
 			}
 		}
 		return content
@@ -191,6 +197,7 @@ class FeedBottomSheet(
 
 	override fun onDismiss(dialog: DialogInterface) {
 		onDismiss(settings)
+		settings = null
 		super.onDismiss(dialog)
 	}
 }

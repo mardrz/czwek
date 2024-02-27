@@ -11,6 +11,7 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.edit
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
@@ -28,28 +29,45 @@ import xyz.apiote.bimba.czwek.repo.join
 // TODO swipe to refresh?
 
 class FeedChooserActivity : AppCompatActivity() {
+	private lateinit var viewModel: FeedsViewModel
 	private var _binding: ActivityFeedChooserBinding? = null
 	private val binding get() = _binding!!
 
 	private lateinit var adapter: BimbaFeedInfoAdapter
 
 	private val feeds: MutableMap<String, FeedInfo> = mutableMapOf()
-	private lateinit var feedsSettings: FeedsSettings
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		_binding = ActivityFeedChooserBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
+		viewModel = ViewModelProvider(this)[FeedsViewModel::class.java]
+
 		migrateFeedsSettings(this)
-		feedsSettings = FeedsSettings.load(this, Server.get(this).apiPath)
+		viewModel.loadSettings(this)
 
 		setUpRecycler()
+
 		getServer()
 
 		binding.button.setOnClickListener {
 			moveOn()
 		}
+	}
+
+	private fun showBottomSheet(feedID: String) {
+		FeedBottomSheet(
+			feedID,
+			feeds,
+			viewModel.settings.value ?: FeedsSettings(mutableMapOf())
+		) { settings ->
+			if (settings != null) {
+				viewModel.setSettings(feedID, settings)
+				updateItems(null, viewModel.settings.value, false)
+				adapter.notifyItemChanged(adapter.getItemPosition(feedID))
+			}
+		}.show(supportFragmentManager, FeedBottomSheet.TAG)
 	}
 
 	private fun setUpRecycler() {
@@ -58,25 +76,13 @@ class FeedChooserActivity : AppCompatActivity() {
 			BimbaFeedInfoAdapter(
 				layoutInflater,
 				feeds.map { it.value }.sortedBy { it.name },
-				feedsSettings,
+				viewModel.settings.value!!,
 				this,
-				{ feedID ->
-					FeedBottomSheet(feeds[feedID]!!, feedsSettings.settings[feedID]) {
-						if (it != null) {
-							feedsSettings.settings[feedID] = it
-							updateItems(null, feedsSettings, false)
-							adapter.notifyItemChanged(adapter.getItemPosition(feedID))
-						}
-					}.show(supportFragmentManager, FeedBottomSheet.TAG)
+				{
+					showBottomSheet(it)
 				},
-				{ feedID, isEnabled ->
-					feedsSettings.settings[feedID] =
-						feedsSettings.settings[feedID]?.copy(enabled = isEnabled) ?: FeedSettings(
-							enabled = false,
-							useOnline = true
-						)
-					updateItems(null, feedsSettings, false)
-				})
+				{ feedID, isEnabled -> viewModel.setEnabled(feedID, isEnabled) }
+			)
 		binding.resultsRecycler.adapter = adapter
 	}
 
@@ -111,7 +117,7 @@ class FeedChooserActivity : AppCompatActivity() {
 	}
 
 	private fun moveOn() {
-		feedsSettings.save(this, Server.get(this))
+		viewModel.settings.value?.save(this, Server.get(this))
 		val preferences = getSharedPreferences("shp", MODE_PRIVATE)
 		preferences.edit(true) {
 			putBoolean("inFeedsTransaction", false)
