@@ -15,27 +15,32 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
+import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.Line
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.StopStub
+import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
 
 class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 	val root: View = itemView.findViewById(R.id.suggestion)
 	val icon: ImageView = itemView.findViewById(R.id.suggestion_image)
 	val title: TextView = itemView.findViewById(R.id.suggestion_title)
 	val description: TextView = itemView.findViewById(R.id.suggestion_description)
+	val feedName: TextView = itemView.findViewById(R.id.feed_name)
 
 	companion object {
 		fun bind(
 			queryable: Queryable,
 			holder: BimbaViewHolder?,
 			context: Context?,
+			feeds: Map<String, FeedInfo>?,
+			feedsSettings: FeedsSettings?,
 			onClickListener: (Queryable) -> Unit
 		) {
 			when (queryable) {
-				is Stop -> bindStop(queryable, holder, context)
-				is Line -> bindLine(queryable, holder, context)
+				is Stop -> bindStop(queryable, holder, context, feeds, feedsSettings)
+				is Line -> bindLine(queryable, holder, context, feeds, feedsSettings)
 			}
 			holder?.root?.setOnClickListener {
 				onClickListener(queryable)
@@ -72,12 +77,22 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			}
 		}
 
-		private fun bindStop(stop: Stop, holder: BimbaViewHolder?, context: Context?) {
+		private fun bindStop(
+			stop: Stop,
+			holder: BimbaViewHolder?,
+			context: Context?,
+			feeds: Map<String, FeedInfo>?,
+			feedsSettings: FeedsSettings?
+		) {
 			holder?.icon?.apply {
 				setImageDrawable(stop.icon(context!!))
 				contentDescription = context.getString(R.string.stop_content_description)
 			}
 			holder?.title?.text = stop.name
+			if ((feedsSettings?.activeFeeds() ?: 0) > 1) {
+				holder?.feedName?.visibility = View.VISIBLE
+				holder?.feedName?.text = feeds?.get(stop.feedID)?.name ?: ""
+			}
 			context?.let {
 				stop.changeOptions(it).let { changeOptions ->
 					holder?.description?.apply {
@@ -88,11 +103,21 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			}
 		}
 
-		private fun bindLine(line: Line, holder: BimbaViewHolder?, context: Context?) {
+		private fun bindLine(
+			line: Line,
+			holder: BimbaViewHolder?,
+			context: Context?,
+			feeds: Map<String, FeedInfo>?,
+			feedsSettings: FeedsSettings?
+		) {
 			holder?.icon?.apply {
 				setImageDrawable(line.icon(context!!))
 				contentDescription = line.type.name
 				colorFilter = null
+			}
+			if ((feedsSettings?.activeFeeds() ?: 0) > 1) {
+				holder?.feedName?.visibility = View.VISIBLE
+				holder?.feedName?.text = feeds?.get(line.feedID)?.name ?: ""
 			}
 			holder?.title?.text = line.name
 			holder?.description?.text = if (line.headsigns.size == 1) {
@@ -186,6 +211,8 @@ class BimbaResultsAdapter(
 
 	}
 
+	var feeds: Map<String, FeedInfo>? = null
+	var feedsSettings: FeedsSettings? = null
 	private val onClickListener: ((Queryable) -> Unit) = {
 		when (it) {
 			is Stop -> {
@@ -213,7 +240,14 @@ class BimbaResultsAdapter(
 	}
 
 	override fun onBindViewHolder(holder: BimbaViewHolder, position: Int) {
-		BimbaViewHolder.bind(queryables[position], holder, context, onClickListener)
+		BimbaViewHolder.bind(
+			queryables[position],
+			holder,
+			context,
+			feeds,
+			feedsSettings,
+			onClickListener
+		)
 	}
 
 	override fun getItemCount(): Int = queryables.size

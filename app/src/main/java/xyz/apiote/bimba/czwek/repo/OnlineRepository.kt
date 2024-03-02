@@ -50,14 +50,14 @@ import java.net.URLEncoder
 class OnlineRepository : Repository {
 	private fun saveFeedCache(server: Server, context: Context, rawResponse: ByteArray) {
 		val file = File(
-			context.cacheDir, URLEncoder.encode(server.apiPath, "utf-8")
+			context.filesDir, URLEncoder.encode(server.apiPath, "utf-8")
 		)
 		file.writeBytes(rawResponse)
 	}
 
 	override suspend fun getFeeds(
-		server: Server,
-		context: Context
+		context: Context,
+		server: Server
 	): Map<String, FeedInfo>? {
 		val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		val result =
@@ -210,20 +210,21 @@ class OnlineRepository : Repository {
 	}
 
 	override suspend fun queryQueryables(
-		cm: ConnectivityManager, query: String, context: Context
+		query: String, context: Context
 	): List<Queryable>? {
-		return getQueryables(cm, query, null, context, "query")
+		return getQueryables(query, null, context, "query")
 	}
 
 	override suspend fun locateQueryables(
-		cm: ConnectivityManager, position: Position, context: Context
+		position: Position, context: Context
 	): List<Queryable>? {
-		return getQueryables(cm, null, position, context, "locate")
+		return getQueryables(null, position, context, "locate")
 	}
 
 	private suspend fun getQueryables(
-		cm: ConnectivityManager, query: String?, position: Position?, context: Context, type: String
+		query: String?, position: Position?, context: Context, type: String
 	): List<Queryable>? {
+		val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		val result = when (type) {
 			"query" -> {
 				xyz.apiote.bimba.czwek.api.queryQueryables(cm, Server.get(context), query!!, limit = 12)

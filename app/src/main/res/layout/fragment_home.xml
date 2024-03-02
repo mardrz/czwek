@@ -25,14 +25,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:layout_marginStart="8dp"
 			android:layout_marginTop="8dp"
 			android:layout_marginEnd="8dp"
-			android:contentDescription="@string/search_placeholder"
 			android:hint="@string/search_placeholder"
 			app:layout_constraintEnd_toEndOf="parent"
 			app:layout_constraintStart_toStartOf="parent"
 			app:layout_constraintTop_toTopOf="parent"
 			app:navigationIcon="@drawable/menu"
-			app:useDrawerArrowDrawable="true"
-			tool:ignore="ContentDescription" />
+			app:useDrawerArrowDrawable="true" />
 	</com.google.android.material.appbar.AppBarLayout>
 
 	<com.google.android.material.search.SearchView
@@ -67,7 +65,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:layout_constraintEnd_toEndOf="parent"
 			app:layout_constraintStart_toStartOf="parent"
 			app:layout_constraintTop_toTopOf="parent"
-			tool:ignore="ContentDescription" />
+			tool:ignore="ContentDescription,ImageContrastCheck" />
 
 	</androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -80,5 +78,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:contentDescription="@string/home_fab_description"
 		android:src="@drawable/gps_black"
 		app:layout_constraintBottom_toBottomOf="parent"
-		app:layout_constraintEnd_toEndOf="parent" />
+		app:layout_constraintEnd_toEndOf="parent"
+		tool:ignore="ImageContrastCheck" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

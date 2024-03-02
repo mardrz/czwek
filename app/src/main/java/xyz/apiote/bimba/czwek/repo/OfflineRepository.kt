@@ -19,11 +19,11 @@ import java.net.URLEncoder
 
 class OfflineRepository : Repository {
 	override suspend fun getFeeds(
-		server: Server,
-		context: Context
+		context: Context,
+		server: Server
 	): Map<String, FeedInfo>? {
 		val file = File(
-			context.cacheDir, URLEncoder.encode(server.apiPath, "utf-8")
+			context.filesDir, URLEncoder.encode(server.apiPath, "utf-8")
 		)
 		if (!file.exists()) {
 			return emptyMap()
@@ -84,7 +84,6 @@ class OfflineRepository : Repository {
 	}
 
 	override suspend fun queryQueryables(
-		cm: ConnectivityManager,
 		query: String,
 		context: Context
 	): List<Queryable>? {
@@ -92,7 +91,6 @@ class OfflineRepository : Repository {
 	}
 
 	override suspend fun locateQueryables(
-		cm: ConnectivityManager,
 		position: Position,
 		context: Context
 	): List<Queryable>? {

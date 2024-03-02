@@ -18,8 +18,8 @@ interface Locatable {
 
 interface Repository {
 	suspend fun getFeeds(
-		server: Server,
-		context: Context
+		context: Context,
+		server: Server = Server.get(context)
 	): Map<String, FeedInfo>?
 
 	suspend fun getDepartures(
@@ -45,13 +45,11 @@ interface Repository {
 	): Line?
 
 	suspend fun queryQueryables(
-		cm: ConnectivityManager,
 		query: String,
 		context: Context
 	): List<Queryable>?
 
 	suspend fun locateQueryables(
-		cm: ConnectivityManager,
 		position: Position,
 		context: Context
 	): List<Queryable>?

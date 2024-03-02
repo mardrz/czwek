@@ -5,14 +5,13 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import xyz.apiote.bimba.czwek.api.Server
 
 class FeedsViewModel : ViewModel() {
 	private val _settings = MutableLiveData<FeedsSettings>()
 	val settings: LiveData<FeedsSettings> = _settings
 
 	fun loadSettings(context: Context) {
-		_settings.value = FeedsSettings.load(context, Server.get(context).apiPath)
+		_settings.value = FeedsSettings.load(context)
 	}
 
 	fun setSettings(feedID: String, feedSettings: FeedSettings) {

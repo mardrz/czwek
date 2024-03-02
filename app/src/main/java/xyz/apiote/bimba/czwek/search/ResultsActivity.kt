@@ -25,10 +25,12 @@ import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.databinding.ActivityResultsBinding
+import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
+import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
 
 class ResultsActivity : AppCompatActivity(), LocationListener {
 	enum class Mode {
@@ -79,7 +81,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		}
 	}
 
-	private fun getMode():Mode {
+	private fun getMode(): Mode {
 		return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 			intent.extras!!.getSerializable("mode", Mode::class.java)!!
 		} else {
@@ -132,12 +134,21 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		handler.removeCallbacks(runnable)
 	}
 
+	private suspend fun getFeeds() {
+		if (adapter.feeds.isNullOrEmpty()) {
+			adapter.feeds = OfflineRepository().getFeeds(this)
+		}
+		if (adapter.feedsSettings == null) {
+			adapter.feedsSettings = FeedsSettings.load(this)
+		}
+	}
+
 	private fun getQueryablesByQuery(query: String, context: Context) {
-		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
 			try {
 				val repository = OnlineRepository()
-				val result = repository.queryQueryables(cm, query, context)
+				val result = repository.queryQueryables(query, context)
+				getFeeds()
 				updateItems(result)
 			} catch (e: TrafficResponseException) {
 				Log.w("Suggestion", "$e")
@@ -147,11 +158,11 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 	}
 
 	private fun getQueryablesByLocation(position: Position, context: Context) {
-		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
 			try {
 				val repository = OnlineRepository()
-				val result = repository.locateQueryables(cm, position, context)
+				val result = repository.locateQueryables(position, context)
+				getFeeds()
 				updateItems(result)
 			} catch (e: TrafficResponseException) {
 				Log.w("Suggestion", "$e")

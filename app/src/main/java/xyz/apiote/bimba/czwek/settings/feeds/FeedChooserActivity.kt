@@ -93,7 +93,7 @@ class FeedChooserActivity : AppCompatActivity() {
 		MainScope().launch {
 			val offlineRepository = OfflineRepository()
 			val offlineFeeds =
-				offlineRepository.getFeeds(Server.get(this@FeedChooserActivity), this@FeedChooserActivity)
+				offlineRepository.getFeeds(this@FeedChooserActivity)
 			if (!offlineFeeds.isNullOrEmpty()) {
 				feeds.putAll(offlineFeeds)
 				updateItems(offlineFeeds.map { it.value }, null)
@@ -101,7 +101,7 @@ class FeedChooserActivity : AppCompatActivity() {
 			try {
 				val repository = OnlineRepository()
 				val onlineFeeds =
-					repository.getFeeds(Server.get(this@FeedChooserActivity), this@FeedChooserActivity)
+					repository.getFeeds(this@FeedChooserActivity)
 				feeds.clear()
 				joinFeeds(offlineFeeds, onlineFeeds).let { joinedFeeds ->
 					feeds.putAll(joinedFeeds)

@@ -15,7 +15,8 @@ import java.net.URLEncoder
 @Serializable
 @OptIn(ExperimentalStdlibApi::class)
 data class FeedsSettings(val settings: MutableMap<String, FeedSettings>) {
-	fun getIDs() = settings.filter { it.value.enabled }.keys.joinToString(",")
+	fun activeFeeds() = settings.count { it.value.enabled && it.value.useOnline }
+	fun getIDs() = settings.filter { it.value.enabled && it.value.useOnline }.keys.joinToString(",")
 
 	fun save(context: Context, server: Server) {
 		val doc = KBson().dump(serializer(), this).toHexString()
@@ -28,7 +29,7 @@ data class FeedsSettings(val settings: MutableMap<String, FeedSettings>) {
 	}
 
 	companion object {
-		fun load(context: Context, apiPath: String): FeedsSettings {
+		fun load(context: Context, apiPath: String = Server.get(context).apiPath): FeedsSettings {
 			val doc = context.getSharedPreferences(
 				"feeds_settings",
 				Context.MODE_PRIVATE
