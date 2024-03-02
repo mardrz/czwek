@@ -141,7 +141,7 @@ class BimbaFeedInfoAdapter(
 
 class FeedBottomSheet(
 	private val feedID: String,
-	private val feeds: MutableMap<String, FeedInfo>,
+	private val feeds: Map<String, FeedInfo>,
 	private val feedsSettings: FeedsSettings,
 	private val onDismiss: (FeedSettings?) -> Unit
 ) :

@@ -111,4 +111,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="information_may_be_outdated">Information may be outdated</string>
 	<string name="current_timetable_validity">Current timetable valid: %1$s to %2$s</string>
 	<string name="error_406">App version is not compatible with the server</string>
+	<string name="filter_localities">filter localities</string>
 </resources>
