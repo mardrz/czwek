@@ -84,13 +84,13 @@ class OnlineRepository : Repository {
 	}
 
 	override suspend fun getDepartures(
-		cm: ConnectivityManager,
 		feedID: String,
 		stop: String,
 		line: String?,
 		context: Context,
 		limit: Int?
 	): StopDepartures? {
+		val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		val result =
 			xyz.apiote.bimba.czwek.api.getDepartures(cm, Server.get(context), feedID, stop, line, limit)
 		if (result.error != null) {

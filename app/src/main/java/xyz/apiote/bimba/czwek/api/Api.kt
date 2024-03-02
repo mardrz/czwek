@@ -147,6 +147,22 @@ suspend fun getDepartures(
 	)
 }
 
+fun mapHttpError(code: Int): Pair<Int, Int> {
+	return when (code) {
+		400 -> Pair(R.string.error_400, R.drawable.error_app)
+		401 -> Pair(R.string.error_401, R.drawable.error_sec)
+		403 -> Pair(R.string.error_403, R.drawable.error_sec)
+		404 -> Pair(R.string.error_404, R.drawable.error_search)
+		406 -> Pair(R.string.error_406, R.drawable.error_accept)
+		429 -> Pair(R.string.error_429, R.drawable.error_limit)
+		500 -> Pair(R.string.error_50x, R.drawable.error_server)
+		502 -> Pair(R.string.error_50x, R.drawable.error_server)
+		503 -> Pair(R.string.error_50x, R.drawable.error_server)
+		504 -> Pair(R.string.error_50x, R.drawable.error_server)
+		else -> Pair(R.string.error_unknown, R.drawable.error_other)
+	}
+}
+
 suspend fun rawRequest(
 	url: URL, server: Server, cm: ConnectivityManager, responseVersion: Array<UInt>
 ): Result {
@@ -163,19 +179,7 @@ suspend fun rawRequest(
 			if (c.responseCode == 200) {
 				Result(c.inputStream, null)
 			} else {
-				val (string, image) = when (c.responseCode) {
-					400 -> Pair(R.string.error_400, R.drawable.error_app)
-					401 -> Pair(R.string.error_401, R.drawable.error_sec)
-					403 -> Pair(R.string.error_403, R.drawable.error_sec)
-					404 -> Pair(R.string.error_404, R.drawable.error_search)
-					406 -> Pair(R.string.error_406, R.drawable.error_accept)
-					429 -> Pair(R.string.error_429, R.drawable.error_limit)
-					500 -> Pair(R.string.error_50x, R.drawable.error_server)
-					502 -> Pair(R.string.error_50x, R.drawable.error_server)
-					503 -> Pair(R.string.error_50x, R.drawable.error_server)
-					504 -> Pair(R.string.error_50x, R.drawable.error_server)
-					else -> Pair(R.string.error_unknown, R.drawable.error_other)
-				}
+				val (string, image) = mapHttpError(c.responseCode)
 				Result(c.errorStream, Error(c.responseCode, string, image))
 			}
 		} catch (e: IOException) {

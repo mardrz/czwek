@@ -23,7 +23,6 @@ interface Repository {
 	): Map<String, FeedInfo>?
 
 	suspend fun getDepartures(
-		cm: ConnectivityManager,
 		feedID: String,
 		stop: String,
 		line: String?,

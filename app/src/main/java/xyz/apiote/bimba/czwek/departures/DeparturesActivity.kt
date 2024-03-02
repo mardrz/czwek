@@ -4,30 +4,24 @@
 
 package xyz.apiote.bimba.czwek.departures
 
-import android.content.Context
 import android.content.Intent
-import android.net.ConnectivityManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.Runnable
-import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
 import xyz.apiote.bimba.czwek.repo.Departure
-import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Stop
-import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 
 class DeparturesActivity : AppCompatActivity() {
 	private var _binding: ActivityDeparturesBinding? = null
@@ -40,13 +34,22 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private var openBottomSheet: DepartureBottomSheet? = null
 
-	private var requestedItemsNumber = 12
-	private var allItemsRequested = false
+	private lateinit var viewModel: DeparturesViewModel
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		_binding = ActivityDeparturesBinding.inflate(layoutInflater)
 		setContentView(binding.root)
+
+		viewModel = ViewModelProvider(this)[DeparturesViewModel::class.java]
+
+		viewModel.departures.observe(this){stopDepartures ->
+			updateItems(stopDepartures.departures, stopDepartures.stop)
+			openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
+		}
+		viewModel.error.observe(this) {
+			showError(it)
+		}
 
 		binding.collapsingLayout.apply {
 			title = getName()
@@ -63,8 +66,8 @@ class DeparturesActivity : AppCompatActivity() {
 					val llm = binding.departuresRecycler.layoutManager as LinearLayoutManager
 					val dataLength = adapter.itemCount
 					if (llm.findLastCompletelyVisibleItemPosition() == dataLength - 1) {
-						if (!allItemsRequested) {
-							requestedItemsNumber += 12
+						if (!viewModel.allItemsRequested) {
+							viewModel.requestedItemsNumber += 12
 							getDepartures()
 						}
 					}
@@ -119,7 +122,7 @@ class DeparturesActivity : AppCompatActivity() {
 	private fun getFeedID(): String {
 		return when (intent?.action) {
 			Intent.ACTION_VIEW -> {
-				return when (intent?.data?.host) {
+				@Suppress("SpellCheckingInspection") return when (intent?.data?.host) {
 					"www.peka.poznan.pl" -> "poznan_ztm"
 					"rj.metropoliaztm.pl" -> "gzm_ztm"
 					else -> ""
@@ -141,27 +144,9 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 	}
 
-	private fun getDepartures() {
-		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-		MainScope().launch {
-			try {
-				val repository = OnlineRepository()
-				val stopDepartures =
-					repository.getDepartures(
-						cm,
-						getFeedID(),
-						getCode(),
-						getLine(),
-						this@DeparturesActivity,
-						requestedItemsNumber
-					)
-				updateItems(stopDepartures!!.departures, stopDepartures.stop)
-				openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
-			} catch (e: TrafficResponseException) {
-				showError(e.error)
-				Log.w("Departures", "$e")
-			}
-		}
+	fun getDepartures() {
+		adapter.refreshItems()
+		viewModel.getDepartures(this, getFeedID(), getCode(), getLine())
 		handler.removeCallbacks(runnable)
 		runnable = Runnable { getDepartures() }
 		handler.postDelayed(runnable, 30 * 1000)
@@ -195,8 +180,8 @@ class DeparturesActivity : AppCompatActivity() {
 				)
 			)
 		} else {
-			if (departures.size < requestedItemsNumber) {
-				allItemsRequested = true
+			if (departures.size < viewModel.requestedItemsNumber) {
+				viewModel.allItemsRequested = true
 			}
 			binding.departuresOverlay.visibility = View.GONE
 			binding.errorImage.visibility = View.GONE

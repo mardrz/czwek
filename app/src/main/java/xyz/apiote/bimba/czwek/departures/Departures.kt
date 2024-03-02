@@ -29,7 +29,6 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.Departure
 import xyz.apiote.bimba.czwek.repo.Vehicle
-import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.util.*
@@ -93,10 +92,7 @@ class BimbaDeparturesAdapter(
 			val oldDeparture = oldDepartures[oldItemPosition]
 			val newDeparture = newDepartures[newItemPosition]
 			return oldDeparture.vehicle.Line == newDeparture.vehicle.Line && oldDeparture.vehicle.Headsign == newDeparture.vehicle.Headsign &&
-				Duration.between(lastUpdate, oldDeparture.time.toDateTime()) == Duration.between(
-				ZonedDateTime.now(),
-				oldDeparture.time.toDateTime()
-			)
+				oldDeparture.statusText(context) == newDeparture.statusText(context)
 		}
 	}
 
@@ -139,6 +135,10 @@ class BimbaDeparturesAdapter(
 		departuresPositions = newPositions
 		lastUpdate = ZonedDateTime.now()
 		diff.dispatchUpdatesTo(this)
+	}
+
+	fun refreshItems() {
+		update(this.departures)
 	}
 }
 
