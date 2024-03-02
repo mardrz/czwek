@@ -13,6 +13,8 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.edit
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.transition.TransitionManager
+import com.google.android.material.transition.MaterialFade
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
@@ -63,6 +65,11 @@ class FeedChooserActivity : AppCompatActivity() {
 			viewModel.settings.value ?: FeedsSettings(mutableMapOf())
 		) { settings ->
 			if (settings != null) {
+				val fade = MaterialFade().apply {
+					addTarget(R.id.feed_switch_container)
+					duration = 500L
+				}
+				TransitionManager.beginDelayedTransition(binding.root, fade)
 				viewModel.setSettings(feedID, settings)
 				updateItems(null, viewModel.settings.value, false)
 				adapter.notifyItemChanged(adapter.getItemPosition(feedID))

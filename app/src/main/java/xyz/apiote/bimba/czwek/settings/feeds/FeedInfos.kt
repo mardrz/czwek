@@ -11,10 +11,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.divider.MaterialDivider
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textview.MaterialTextView
 import xyz.apiote.bimba.czwek.R
@@ -26,7 +26,7 @@ class BimbaFeedInfoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView
 	val root: View = itemView.findViewById(R.id.feed)
 	val switch: MaterialSwitch = itemView.findViewById(R.id.feed_switch)
 	val name: TextView = itemView.findViewById(R.id.feed_name)
-	val divider: MaterialDivider = itemView.findViewById(R.id.divider)
+	val switchContainer: ConstraintLayout = itemView.findViewById(R.id.feed_switch_container)
 
 	companion object {
 		fun bind(
@@ -52,9 +52,8 @@ class BimbaFeedInfoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView
 			}
 			holder?.name?.text = feed.name
 			if (feedSettings != null) {
-				holder?.divider?.visibility = View.VISIBLE
+				holder?.switchContainer?.visibility = View.VISIBLE
 				holder?.switch?.apply {
-					visibility = View.VISIBLE
 					isChecked = feedSettings.enabled
 					setOnCheckedChangeListener { _, isChecked ->
 						onCheckedChangeListener(feed.id, isChecked)

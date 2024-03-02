@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.settings.feeds
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -22,7 +21,6 @@ class FeedsViewModel : ViewModel() {
 		val feedsSettings = _settings.value ?: FeedsSettings(mutableMapOf())
 		feedsSettings.settings[feedID] = feedSettings
 		_settings.value = feedsSettings
-		Log.i("Settings", "${_settings.value}")
 	}
 
 	fun setEnabled(feedID: String, enabled: Boolean) {
