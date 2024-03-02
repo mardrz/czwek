@@ -9,6 +9,7 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.net.ConnectivityManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -54,8 +55,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 		WindowCompat.setDecorFitsSystemWindows(window, false)
 
-		@Suppress("DEPRECATION")  // fixme later getSerializable in API>=33
-		when (intent.extras?.get("mode")) {
+
+
+		when (getMode()) {
 			Mode.MODE_LOCATION -> {
 				supportActionBar?.title = getString(R.string.stops_nearby)
 				locate()
@@ -74,6 +76,15 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 				supportActionBar?.title = getString(R.string.results_for, query)
 				getQueryablesByQuery(query, this)
 			}
+		}
+	}
+
+	private fun getMode():Mode {
+		return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			intent.extras!!.getSerializable("mode", Mode::class.java)!!
+		} else {
+			@Suppress("DEPRECATION")
+			intent.extras!!.get("mode") as Mode
 		}
 	}
 
@@ -102,8 +113,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 	override fun onResume() {
 		super.onResume()
-		@Suppress("DEPRECATION")  // fixme later getSerializable in API>=33
-		if (intent.extras?.get("mode") == Mode.MODE_LOCATION) {
+		if (getMode() == Mode.MODE_LOCATION) {
 			locate()
 		}
 	}
@@ -176,8 +186,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 				)
 			)
 		} else {
-			@Suppress("DEPRECATION")  // fixme later getSerializable in API>=33
-			if (queryables.size == 1 && intent.extras?.get("mode") == Mode.MODE_SEARCH) {
+			if (queryables.size == 1 && getMode() == Mode.MODE_SEARCH) {
 				adapter.click(0)
 			}
 			binding.resultsOverlay.visibility = View.GONE
