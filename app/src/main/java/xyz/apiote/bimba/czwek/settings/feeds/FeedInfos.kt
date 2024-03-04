@@ -59,6 +59,8 @@ class BimbaFeedInfoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView
 						onCheckedChangeListener(feed.id, isChecked)
 					}
 				}
+			} else {
+				holder?.switchContainer?.visibility = View.GONE
 			}
 		}
 	}
