@@ -43,7 +43,7 @@ class DeparturesActivity : AppCompatActivity() {
 
 		viewModel = ViewModelProvider(this)[DeparturesViewModel::class.java]
 
-		viewModel.departures.observe(this){stopDepartures ->
+		viewModel.departures.observe(this) { stopDepartures ->
 			updateItems(stopDepartures.departures, stopDepartures.stop)
 			openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
 		}
@@ -97,42 +97,8 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private fun getName(): String {
 		return when (intent?.action) {
-			Intent.ACTION_VIEW -> getCode()
+			Intent.ACTION_VIEW -> getString(R.string.stop_from_qr_code)
 			null -> intent?.extras?.getString("name") ?: ""
-			else -> ""
-		}
-	}
-
-	private fun getCode(): String {
-		@Suppress("SpellCheckingInspection") return when (intent?.action) {
-			Intent.ACTION_VIEW -> {
-				when (intent?.data?.host) {
-					"www.peka.poznan.pl" -> intent?.data?.getQueryParameter("przystanek") ?: ""
-					"rj.metropoliaztm.pl" -> intent?.data?.lastPathSegment ?: ""
-					else -> ""
-				}
-
-			}
-
-			null -> intent?.extras?.getString("code") ?: ""
-			else -> ""
-		}
-	}
-
-	private fun getFeedID(): String {
-		return when (intent?.action) {
-			Intent.ACTION_VIEW -> {
-				@Suppress("SpellCheckingInspection") return when (intent?.data?.host) {
-					"www.peka.poznan.pl" -> "poznan_ztm"
-					"rj.metropoliaztm.pl" -> "gzm_ztm"
-					else -> ""
-				}
-			}
-
-			null -> {
-				intent?.extras?.getString("feedID") ?: ""
-			}
-
 			else -> ""
 		}
 	}
@@ -146,7 +112,7 @@ class DeparturesActivity : AppCompatActivity() {
 
 	fun getDepartures() {
 		adapter.refreshItems()
-		viewModel.getDepartures(this, getFeedID(), getCode(), getLine())
+		viewModel.getDepartures(this, getLine())
 		handler.removeCallbacks(runnable)
 		runnable = Runnable { getDepartures() }
 		handler.postDelayed(runnable, 30 * 1000)

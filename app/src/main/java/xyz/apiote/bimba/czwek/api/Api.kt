@@ -149,6 +149,7 @@ suspend fun getDepartures(
 
 fun mapHttpError(code: Int): Pair<Int, Int> {
 	return when (code) {
+		41 -> Pair(R.string.error_41, R.drawable.error_other) // TODO error_locality
 		400 -> Pair(R.string.error_400, R.drawable.error_app)
 		401 -> Pair(R.string.error_401, R.drawable.error_sec)
 		403 -> Pair(R.string.error_403, R.drawable.error_sec)

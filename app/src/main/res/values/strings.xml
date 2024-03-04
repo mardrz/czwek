@@ -112,4 +112,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="current_timetable_validity">Current timetable valid: %1$s to %2$s</string>
 	<string name="error_406">App version is not compatible with the server</string>
 	<string name="filter_localities">filter localities</string>
+	<string name="error_41">This locality is not supported by the server</string>
+	<string name="stop_from_qr_code">QR code stop</string>
 </resources>

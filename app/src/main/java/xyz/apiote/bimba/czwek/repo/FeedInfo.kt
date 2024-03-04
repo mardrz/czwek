@@ -74,8 +74,8 @@ fun FeedInfo?.join(other: FeedInfo?): FeedInfo {
 		other.qrHost,
 		other.qrIn,
 		other.qrSelector,
-		if (validSince == null || validSince.isAfter(other.validSince)) validSince else other.validSince,
-		if (validTill == null || validTill.isAfter(other.validTill)) validTill else other.validTill,
+		if (other.validSince == null || (validSince?:LocalDate.MIN).isAfter(other.validSince)) validSince else other.validSince,
+		if (other.validTill == null || (validTill?:LocalDate.MIN).isAfter(other.validTill)) validTill else other.validTill,
 		this.cached && other.cached
 	)
 }
