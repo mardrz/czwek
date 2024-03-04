@@ -44,6 +44,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item name="android:statusBarColor">@android:color/transparent</item>
 		<item name="android:enforceStatusBarContrast">false</item>
 		<item name="lightStatusBar">true</item>
+		<item name="randomColourLightness">.2</item>
 	</style>
 
 	<style name="Theme.Bimba.SearchResult.Title" parent="Theme.Bimba">

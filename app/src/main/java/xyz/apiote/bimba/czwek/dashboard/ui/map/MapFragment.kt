@@ -41,6 +41,8 @@ import xyz.apiote.bimba.czwek.databinding.FragmentMapBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.ErrorLocatable
 import xyz.apiote.bimba.czwek.repo.Position
+import xyz.apiote.bimba.czwek.repo.Stop
+import xyz.apiote.bimba.czwek.repo.Vehicle
 
 class MapFragment : Fragment() {
 
@@ -146,8 +148,13 @@ class MapFragment : Fragment() {
 			it.forEach { locatable ->
 				val marker = Marker(binding.map)
 				marker.position = GeoPoint(locatable.location().latitude, locatable.location().longitude)
-				marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-				marker.icon = context?.let { ctx -> locatable.icon(ctx, 2f) }
+				when (locatable) {
+					is Stop -> marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+					is Vehicle -> marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+				}
+
+				val scale = binding.map.zoomLevelDouble / -4 + 5.5
+				marker.icon = context?.let { ctx -> locatable.icon(ctx, scale.toFloat()) }
 
 				context?.let { ctx ->
 					marker.setOnMarkerClickListener { _, _ ->
