@@ -114,4 +114,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="filter_localities">filter localities</string>
 	<string name="error_41">This locality is not supported by the server</string>
 	<string name="stop_from_qr_code">QR code stop</string>
+    <string name="departures_snackbar">Last update: %1$s</string>
 </resources>

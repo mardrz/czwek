@@ -8,6 +8,9 @@ import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.format.DateUtils
+import android.text.format.DateUtils.MINUTE_IN_MILLIS
+import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
@@ -16,12 +19,14 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.Runnable
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
 import xyz.apiote.bimba.czwek.repo.Departure
 import xyz.apiote.bimba.czwek.repo.Stop
+import java.time.ZonedDateTime
 
 class DeparturesActivity : AppCompatActivity() {
 	private var _binding: ActivityDeparturesBinding? = null
@@ -33,6 +38,7 @@ class DeparturesActivity : AppCompatActivity() {
 	private var runnable = Runnable {}
 
 	private var openBottomSheet: DepartureBottomSheet? = null
+	private lateinit var snackbar: Snackbar
 
 	private lateinit var viewModel: DeparturesViewModel
 
@@ -83,6 +89,8 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 		binding.departuresRecycler.adapter = adapter
 		WindowCompat.setDecorFitsSystemWindows(window, false)
+
+		snackbar = Snackbar.make(binding.root, "", Snackbar.LENGTH_INDEFINITE)
 	}
 
 	override fun onResume() {
@@ -112,10 +120,26 @@ class DeparturesActivity : AppCompatActivity() {
 
 	fun getDepartures() {
 		adapter.refreshItems()
+		setupSnackbar()
 		viewModel.getDepartures(this, getLine())
 		handler.removeCallbacks(runnable)
 		runnable = Runnable { getDepartures() }
 		handler.postDelayed(runnable, 30 * 1000)
+	}
+
+	private fun setupSnackbar() {
+		val lastUpdateAgo = ZonedDateTime.now().toEpochSecond() - adapter.lastUpdate.toEpochSecond()
+		if (lastUpdateAgo > 59 && adapter.lastUpdate.year != 0) {
+			snackbar.setText(getString(R.string.departures_snackbar,
+				DateUtils.getRelativeTimeSpanString(
+				adapter.lastUpdate.toEpochSecond() * 1000,
+				ZonedDateTime.now().toEpochSecond() * 1000,
+				MINUTE_IN_MILLIS,
+				DateUtils.FORMAT_ABBREV_RELATIVE))
+			).show()
+		} else {
+			snackbar.dismiss()
+		}
 	}
 
 	private fun showError(error: Error) {
@@ -129,6 +153,7 @@ class DeparturesActivity : AppCompatActivity() {
 	}
 
 	private fun updateItems(departures: List<Departure>, stop: Stop) {
+		setupSnackbar()
 		binding.departuresProgress.visibility = View.GONE
 		adapter.update(departures, true)
 		binding.collapsingLayout.apply {

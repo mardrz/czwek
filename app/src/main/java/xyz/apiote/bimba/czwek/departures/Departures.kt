@@ -75,8 +75,9 @@ class BimbaDeparturesAdapter(
 	private val onClickListener: ((Departure) -> Unit)
 ) :
 	RecyclerView.Adapter<BimbaDepartureViewHolder>() {
-	private var lastUpdate: ZonedDateTime =
+	var lastUpdate: ZonedDateTime =
 		ZonedDateTime.of(0, 1, 1, 0, 0, 0, 0, ZoneId.systemDefault())
+		private set
 
 	inner class DiffUtilCallback(
 		private val oldDepartures: List<Departure>,
