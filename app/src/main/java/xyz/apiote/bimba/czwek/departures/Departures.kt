@@ -7,7 +7,9 @@ package xyz.apiote.bimba.czwek.departures
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.DialogInterface
-import android.content.res.Configuration.*
+import android.content.res.Configuration.UI_MODE_NIGHT_MASK
+import android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -31,7 +33,6 @@ import xyz.apiote.bimba.czwek.repo.Departure
 import xyz.apiote.bimba.czwek.repo.Vehicle
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.util.*
 
 
 class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -92,7 +93,7 @@ class BimbaDeparturesAdapter(
 			val oldDeparture = oldDepartures[oldItemPosition]
 			val newDeparture = newDepartures[newItemPosition]
 			return oldDeparture.vehicle.Line == newDeparture.vehicle.Line && oldDeparture.vehicle.Headsign == newDeparture.vehicle.Headsign &&
-				oldDeparture.statusText(context) == newDeparture.statusText(context)
+				oldDeparture.statusText(context, lastUpdate) == newDeparture.statusText(context)
 		}
 	}
 
@@ -124,7 +125,7 @@ class BimbaDeparturesAdapter(
 		}
 	}
 
-	fun update(departures: List<Departure>) {
+	fun update(departures: List<Departure>, areNewObserved: Boolean = false) {
 		val newPositions: MutableMap<String, Int> = HashMap()
 		departures.forEachIndexed { i, departure ->
 			newPositions[departure.ID] = i
@@ -133,7 +134,9 @@ class BimbaDeparturesAdapter(
 
 		this.departures = departures
 		departuresPositions = newPositions
-		lastUpdate = ZonedDateTime.now()
+		if (areNewObserved) {
+			lastUpdate = ZonedDateTime.now()
+		}
 		diff.dispatchUpdatesTo(this)
 	}
 

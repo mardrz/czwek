@@ -130,7 +130,7 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private fun updateItems(departures: List<Departure>, stop: Stop) {
 		binding.departuresProgress.visibility = View.GONE
-		adapter.update(departures)
+		adapter.update(departures, true)
 		binding.collapsingLayout.apply {
 			title = stop.name
 		}
