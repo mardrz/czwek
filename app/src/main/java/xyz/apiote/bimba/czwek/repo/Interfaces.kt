@@ -1,8 +1,13 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.net.ConnectivityManager
+import xyz.apiote.bimba.czwek.api.Server
 
 interface Queryable
 interface Locatable {
@@ -12,12 +17,17 @@ interface Locatable {
 }
 
 interface Repository {
+	suspend fun getFeeds(
+		context: Context,
+		server: Server = Server.get(context)
+	): Map<String, FeedInfo>?
+
 	suspend fun getDepartures(
-		cm: ConnectivityManager,
 		feedID: String,
 		stop: String,
 		line: String?,
-		context: Context
+		context: Context,
+		limit: Int?
 	): StopDepartures?
 
 	suspend fun getLocatablesIn(
@@ -35,13 +45,11 @@ interface Repository {
 	): Line?
 
 	suspend fun queryQueryables(
-		cm: ConnectivityManager,
 		query: String,
 		context: Context
 	): List<Queryable>?
 
 	suspend fun locateQueryables(
-		cm: ConnectivityManager,
 		position: Position,
 		context: Context
 	): List<Queryable>?

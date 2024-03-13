@@ -4,5 +4,6 @@ Aktualne funkcje:
 * sprawdzanie rozładu wg przystanków,
 * szukanie przystanków w pobliżu,
 * szukanie przystanków po kodach QR (w wybranych rozkładach),
+* szukanie przystanków na linii,
 * atrybuty pojazdów (w zależności od udostępnianych informacji),
 * przystanki i pojazdy na mapie w czasie rzeczywistym

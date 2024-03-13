@@ -1,4 +1,7 @@
-// xxx ignore not resolved classes; gradle can manage. fixes reproducible builds
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 import com.android.tools.profgen.ArtProfileKt
 import com.android.tools.profgen.ArtProfileSerializer
 import com.android.tools.profgen.DexFile
@@ -7,20 +10,25 @@ plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
     id "org.jetbrains.kotlin.plugin.parcelize"
+    id 'org.jetbrains.kotlin.plugin.serialization' version '1.9.22'
 }
 
 android {
-    compileSdk 33
+    compileSdk 34
 
     defaultConfig {
         applicationId "xyz.apiote.bimba.czwek"
         minSdk 21
-        targetSdk 33
-        versionCode 23
-        versionName "3.1.1"
+        targetSdk 34
+        versionCode 24
+        versionName "3.2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += ["en", "pl", "it"]
+    }
+
+    applicationVariants.configureEach { variant ->
+        variant.resValue "string", "versionName", variant.versionName
     }
 
     buildTypes {
@@ -38,38 +46,40 @@ android {
         viewBinding true
     }
     namespace 'xyz.apiote.bimba.czwek'
-    buildToolsVersion '33.0.1'
+    buildToolsVersion = '34.0.0'
 }
 
 dependencies {
-    implementation 'androidx.core:core-ktx:1.10.1'
+    implementation 'androidx.core:core-ktx:1.12.0'
     implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'com.google.android.material:material:1.11.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.6.1'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.1'
-    implementation 'androidx.navigation:navigation-fragment-ktx:2.6.0'
-    implementation 'androidx.navigation:navigation-ui-ktx:2.6.0'
+    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0'
+    implementation 'androidx.navigation:navigation-fragment-ktx:2.7.7'
+    implementation 'androidx.navigation:navigation-ui-ktx:2.7.7'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'androidx.core:core-splashscreen:1.0.1'
     implementation 'com.google.openlocationcode:openlocationcode:1.0.4'
-    implementation 'org.osmdroid:osmdroid-android:6.1.16'
-    implementation 'org.yaml:snakeyaml:2.0'
-    implementation 'androidx.activity:activity:1.7.2'
+    implementation 'org.osmdroid:osmdroid-android:6.1.18'
+    implementation 'org.yaml:snakeyaml:2.2'
+    implementation 'androidx.activity:activity-ktx:1.8.2'
     implementation 'com.google.openlocationcode:openlocationcode:1.0.4'
     implementation 'com.otaliastudios:zoomlayout:1.9.0'
     implementation 'dev.bandb.graphview:graphview:0.8.1'
+    implementation 'org.jetbrains.kotlinx:kotlinx-serialization-core:1.6.3'
+    implementation 'com.github.jershell:kbson:0.5.0'
 
     implementation project(path: ':fruchtfleisch')
 
-    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.3'
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
 
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
 }
 
-// note fixes reproducible builds
+// NOTE fixes reproducible builds
 project.afterEvaluate {
     tasks.each { task ->
         if (task.name.startsWith("compile") && task.name.endsWith("ReleaseArtProfile")) {
@@ -81,7 +91,6 @@ project.afterEvaluate {
                         def profile = ArtProfileKt.ArtProfile(file)
                         def keys = new ArrayList(profile.profileData.keySet())
                         def sortedData = new LinkedHashMap()
-                        // xxx ignore not resolved classes; gradle can manage
                         Collections.sort keys, new DexFile.Companion()
                         keys.each { key -> sortedData[key] = profile.profileData[key] }
                         new FileOutputStream(file).with {

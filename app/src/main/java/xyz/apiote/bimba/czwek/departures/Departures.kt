@@ -1,15 +1,22 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package xyz.apiote.bimba.czwek.departures
 
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.DialogInterface
-import android.content.res.Configuration.*
+import android.content.res.Configuration.UI_MODE_NIGHT_MASK
+import android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -24,7 +31,8 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.Departure
 import xyz.apiote.bimba.czwek.repo.Vehicle
-import java.util.*
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 
 class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -67,6 +75,28 @@ class BimbaDeparturesAdapter(
 	private val onClickListener: ((Departure) -> Unit)
 ) :
 	RecyclerView.Adapter<BimbaDepartureViewHolder>() {
+	var lastUpdate: ZonedDateTime =
+		ZonedDateTime.of(0, 1, 1, 0, 0, 0, 0, ZoneId.systemDefault())
+		private set
+
+	inner class DiffUtilCallback(
+		private val oldDepartures: List<Departure>,
+		private val newDepartures: List<Departure>
+	) : DiffUtil.Callback() {
+		override fun getOldListSize() = oldDepartures.size
+
+		override fun getNewListSize() = newDepartures.size
+
+		override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+			oldDepartures[oldItemPosition].ID == newDepartures[newItemPosition].ID
+
+		override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+			val oldDeparture = oldDepartures[oldItemPosition]
+			val newDeparture = newDepartures[newItemPosition]
+			return oldDeparture.vehicle.Line == newDeparture.vehicle.Line && oldDeparture.vehicle.Headsign == newDeparture.vehicle.Headsign &&
+				oldDeparture.statusText(context, lastUpdate) == newDeparture.statusText(context)
+		}
+	}
 
 	private var departuresPositions: MutableMap<String, Int> = HashMap()
 
@@ -96,16 +126,23 @@ class BimbaDeparturesAdapter(
 		}
 	}
 
-	@SuppressLint("NotifyDataSetChanged") // todo [3.2] DiffUtil
-	fun update(departures: List<Departure>) {
+	fun update(departures: List<Departure>, areNewObserved: Boolean = false) {
 		val newPositions: MutableMap<String, Int> = HashMap()
 		departures.forEachIndexed { i, departure ->
 			newPositions[departure.ID] = i
 		}
+		val diff = DiffUtil.calculateDiff(DiffUtilCallback(this.departures, departures))
 
 		this.departures = departures
 		departuresPositions = newPositions
-		notifyDataSetChanged()
+		if (areNewObserved) {
+			lastUpdate = ZonedDateTime.now()
+		}
+		diff.dispatchUpdatesTo(this)
+	}
+
+	fun refreshItems() {
+		update(this.departures)
 	}
 }
 
@@ -262,7 +299,7 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 				findViewById<MapView>(R.id.map).let { map ->
 					map.setTileSource(TileSourceFactory.MAPNIK)
 					if (((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
-										and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+							and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
 					) {
 						map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 					}

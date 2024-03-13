@@ -1,7 +1,9 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package xyz.apiote.bimba.czwek.dashboard.ui.home
 
-import android.content.Context
-import android.net.ConnectivityManager
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.LayoutInflater
@@ -36,6 +38,8 @@ class HomeFragment : Fragment() {
 		val homeViewModel =
 			ViewModelProvider(this)[HomeViewModel::class.java]
 		homeViewModel.queryables.observe(viewLifecycleOwner) {
+			adapter.feedsSettings = homeViewModel.feedsSettings
+			adapter.feeds = homeViewModel.feeds
 			adapter.update(it)
 		}
 
@@ -70,12 +74,8 @@ class HomeFragment : Fragment() {
 		adapter = BimbaResultsAdapter(layoutInflater, activity, listOf())
 		binding.suggestionsRecycler.adapter = adapter
 
-		val cm = requireContext().getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		binding.searchView.editText.addTextChangedListener(
-			homeViewModel.SearchBarWatcher(
-				requireContext(),
-				cm
-			)
+			homeViewModel.SearchBarWatcher(requireContext())
 		)
 		binding.searchView.editText.setOnKeyListener { v, keyCode, event ->
 			when (keyCode) {

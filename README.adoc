@@ -1,6 +1,10 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 = Bimba
 Adam Evyčędo <me@apiote.xyz>
-v3.1 2023-06-27
+v3.2 2024-03-13
 :toc:
 
 Bimba is a FLOSS public transport passenger companion; a timetable in your pocket.
@@ -23,9 +27,13 @@ image::https://f-droid.org/badge/get-it-on.png[Get it on F-Droid,207,80]
 
 This project uses The Code of Merit, which is available as CODE_OF_CONDUCT file.
 
+Bimba is translated using https://hosted.weblate.org/projects/bimba/[Weblate]
+
 The roadmap is available in `CHANGELOG.adoc` file and—although it’s not set in stone—feature requests are highly discouraged. Contributions, however, are welcome as patches; please send them to `bimba@git.apiote.xyz` using `git send-email`. Patches must include a sign-off to certify agreement to https://developercertificate.org/[Developer Certificate of Origin].
 
 All communication—questions, bugs, etc.—should go through the mailing list available at `bimba@git.apiote.xyz`. Note that all communication will be made public at https://asgard.apiote.xyz/.
+
+This project can be translated using Weblate at https://hosted.weblate.org/projects/bimba/
 
 == Mirrors
 

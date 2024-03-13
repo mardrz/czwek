@@ -1,0 +1,13 @@
+Changes in version 3.2:
+* Added ‘about’ screen
+* Scroll to bottom loads more departures
+* Localities info and settings are cached offline
+* Lists update only changed items
+* Search results include locality name
+* Locality list can be filtered (over 12 items)
+* Changed stop icons
+* Icons on map are scaled
+* TRAFFIC version clockworkOrange compatibility
+* Last update of departures is shown if over a minute
+* New German translations
+* Bimba is REUSE compliant

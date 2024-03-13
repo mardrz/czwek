@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package xyz.apiote.bimba.czwek.search
 
 import android.content.Context
@@ -5,6 +9,7 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import android.net.ConnectivityManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -14,14 +19,18 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.WindowCompat
 import androidx.recyclerview.widget.LinearLayoutManager
-import kotlinx.coroutines.*
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.Runnable
+import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.*
+import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.databinding.ActivityResultsBinding
-import xyz.apiote.bimba.czwek.repo.TrafficResponseException
+import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
+import xyz.apiote.bimba.czwek.repo.TrafficResponseException
+import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
 
 class ResultsActivity : AppCompatActivity(), LocationListener {
 	enum class Mode {
@@ -48,8 +57,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 		WindowCompat.setDecorFitsSystemWindows(window, false)
 
-		@Suppress("DEPRECATION")  // fixme later getSerializable in API>=33
-		when (intent.extras?.get("mode")) {
+
+
+		when (getMode()) {
 			Mode.MODE_LOCATION -> {
 				supportActionBar?.title = getString(R.string.stops_nearby)
 				locate()
@@ -68,6 +78,15 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 				supportActionBar?.title = getString(R.string.results_for, query)
 				getQueryablesByQuery(query, this)
 			}
+		}
+	}
+
+	private fun getMode(): Mode {
+		return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			intent.extras!!.getSerializable("mode", Mode::class.java)!!
+		} else {
+			@Suppress("DEPRECATION")
+			intent.extras!!.get("mode") as Mode
 		}
 	}
 
@@ -96,8 +115,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 	override fun onResume() {
 		super.onResume()
-		@Suppress("DEPRECATION")  // fixme later getSerializable in API>=33
-		if (intent.extras?.get("mode") == Mode.MODE_LOCATION) {
+		if (getMode() == Mode.MODE_LOCATION) {
 			locate()
 		}
 	}
@@ -116,12 +134,21 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		handler.removeCallbacks(runnable)
 	}
 
+	private suspend fun getFeeds() {
+		if (adapter.feeds.isNullOrEmpty()) {
+			adapter.feeds = OfflineRepository().getFeeds(this)
+		}
+		if (adapter.feedsSettings == null) {
+			adapter.feedsSettings = FeedsSettings.load(this)
+		}
+	}
+
 	private fun getQueryablesByQuery(query: String, context: Context) {
-		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
 			try {
 				val repository = OnlineRepository()
-				val result = repository.queryQueryables(cm, query, context)
+				val result = repository.queryQueryables(query, context)
+				getFeeds()
 				updateItems(result)
 			} catch (e: TrafficResponseException) {
 				Log.w("Suggestion", "$e")
@@ -131,11 +158,11 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 	}
 
 	private fun getQueryablesByLocation(position: Position, context: Context) {
-		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
 			try {
 				val repository = OnlineRepository()
-				val result = repository.locateQueryables(cm, position, context)
+				val result = repository.locateQueryables(position, context)
+				getFeeds()
 				updateItems(result)
 			} catch (e: TrafficResponseException) {
 				Log.w("Suggestion", "$e")
@@ -170,8 +197,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 				)
 			)
 		} else {
-			@Suppress("DEPRECATION")  // fixme later getSerializable in API>=33
-			if (queryables.size == 1 && intent.extras?.get("mode") == Mode.MODE_SEARCH) {
+			if (queryables.size == 1 && getMode() == Mode.MODE_SEARCH) {
 				adapter.click(0)
 			}
 			binding.resultsOverlay.visibility = View.GONE

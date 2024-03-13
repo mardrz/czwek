@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: Adam Evyčędo
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
 <resources>
 	<string name="app_name">Bimba</string>
 	<string name="title_home">Casa</string>
@@ -95,4 +102,19 @@
 	<string name="stop_stub_on_demand_in_zone">Fermata su richiesta nella zona %1$s</string>
 	<string name="stop_stub_on_demand">Fermata su richiesta</string>
 	<string name="stop_stub_in_zone">Fermata nella zona %1$s</string>
+	<string name="title_about">Che cos\'è</string>
+	<string name="translation_button_description">link al servizio di traduzioni</string>
+	<string name="app_description">Compagno FLOSS di passeggero di trasport pubblico; un orario nella tasca</string>
+	<string name="website_button_description">link al sito web</string>
+	<string name="code_button_description">link al codice sorgente</string>
+	<string name="mastodon_button_description">link a Mastodon</string>
+	<string name="use_online_feed">Usa online</string>
+	<string name="information_may_be_outdated">Le informazioni possono essere obsolete</string>
+	<string name="current_timetable_validity">Orario attuale valido: %1$s fino alla %1$s</string>
+	<string name="error_406">La versione dell’app non è compatibile con il server</string>
+	<string name="filter_localities">filtra le località</string>
+	<string name="error_41">Questa località non è supportata dal server</string>
+	<string name="credits">Font yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) basato su Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n L’icona Mastodona (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later\n\n Logo Bimby stworzone przez https://github.com/tebriz159\n\n Material icons © Google, Apache-2.0\n\n Dane mapy © kontrybutorzy OpenStreetMap, ODbL-1.0</string>
+	<string name="stop_from_qr_code">Stop del codice QR</string>
+	<string name="departures_snackbar">L’ultimo aggiornamento: %1$s</string>
 </resources>

@@ -1,26 +1,32 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package xyz.apiote.bimba.czwek.departures
 
-import android.content.Context
 import android.content.Intent
-import android.net.ConnectivityManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.format.DateUtils
+import android.text.format.DateUtils.MINUTE_IN_MILLIS
 import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
-import kotlinx.coroutines.*
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.Runnable
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.*
+import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
 import xyz.apiote.bimba.czwek.repo.Departure
-import xyz.apiote.bimba.czwek.repo.TrafficResponseException
-import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Stop
+import java.time.ZonedDateTime
 
 class DeparturesActivity : AppCompatActivity() {
 	private var _binding: ActivityDeparturesBinding? = null
@@ -32,11 +38,24 @@ class DeparturesActivity : AppCompatActivity() {
 	private var runnable = Runnable {}
 
 	private var openBottomSheet: DepartureBottomSheet? = null
+	private lateinit var snackbar: Snackbar
+
+	private lateinit var viewModel: DeparturesViewModel
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		_binding = ActivityDeparturesBinding.inflate(layoutInflater)
 		setContentView(binding.root)
+
+		viewModel = ViewModelProvider(this)[DeparturesViewModel::class.java]
+
+		viewModel.departures.observe(this) { stopDepartures ->
+			updateItems(stopDepartures.departures, stopDepartures.stop)
+			openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
+		}
+		viewModel.error.observe(this) {
+			showError(it)
+		}
 
 		binding.collapsingLayout.apply {
 			title = getName()
@@ -46,6 +65,21 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 
 		binding.departuresRecycler.layoutManager = LinearLayoutManager(this)
+		binding.departuresRecycler.addOnScrollListener(
+			object : RecyclerView.OnScrollListener() {
+				override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+					super.onScrolled(recyclerView, dx, dy)
+					val llm = binding.departuresRecycler.layoutManager as LinearLayoutManager
+					val dataLength = adapter.itemCount
+					if (llm.findLastCompletelyVisibleItemPosition() == dataLength - 1) {
+						if (!viewModel.allItemsRequested) {
+							viewModel.requestedItemsNumber += 12
+							getDepartures()
+						}
+					}
+				}
+			}
+		)
 		adapter = BimbaDeparturesAdapter(layoutInflater, this, listOf()) {
 			DepartureBottomSheet(it).apply {
 				show(supportFragmentManager, DepartureBottomSheet.TAG)
@@ -55,6 +89,8 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 		binding.departuresRecycler.adapter = adapter
 		WindowCompat.setDecorFitsSystemWindows(window, false)
+
+		snackbar = Snackbar.make(binding.root, "", Snackbar.LENGTH_INDEFINITE)
 	}
 
 	override fun onResume() {
@@ -69,42 +105,8 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private fun getName(): String {
 		return when (intent?.action) {
-			Intent.ACTION_VIEW -> getCode()
+			Intent.ACTION_VIEW -> getString(R.string.stop_from_qr_code)
 			null -> intent?.extras?.getString("name") ?: ""
-			else -> ""
-		}
-	}
-
-	private fun getCode(): String {
-		@Suppress("SpellCheckingInspection") return when (intent?.action) {
-			Intent.ACTION_VIEW -> {
-				when (intent?.data?.host) {
-					"www.peka.poznan.pl" -> intent?.data?.getQueryParameter("przystanek") ?: ""
-					"rj.metropoliaztm.pl" -> intent?.data?.lastPathSegment ?: ""
-					else -> ""
-				}
-
-			}
-
-			null -> intent?.extras?.getString("code") ?: ""
-			else -> ""
-		}
-	}
-
-	private fun getFeedID(): String {
-		return when (intent?.action) {
-			Intent.ACTION_VIEW -> {
-				return when (intent?.data?.host) {
-					"www.peka.poznan.pl" -> "poznan_ztm"
-					"rj.metropoliaztm.pl" -> "gzm_ztm"
-					else -> ""
-				}
-			}
-
-			null -> {
-				intent?.extras?.getString("feedID") ?: ""
-			}
-
 			else -> ""
 		}
 	}
@@ -116,23 +118,28 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 	}
 
-	private fun getDepartures() {
-		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-		MainScope().launch {
-			try {
-				val repository = OnlineRepository()
-				val stopDepartures =
-					repository.getDepartures(cm, getFeedID(), getCode(), getLine(), this@DeparturesActivity)
-				updateItems(stopDepartures!!.departures, stopDepartures.stop)
-				openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
-			} catch (e: TrafficResponseException) {
-				showError(e.error)
-				Log.w("Departures", "$e")
-			}
-		}
+	fun getDepartures() {
+		adapter.refreshItems()
+		setupSnackbar()
+		viewModel.getDepartures(this, getLine())
 		handler.removeCallbacks(runnable)
 		runnable = Runnable { getDepartures() }
 		handler.postDelayed(runnable, 30 * 1000)
+	}
+
+	private fun setupSnackbar() {
+		val lastUpdateAgo = ZonedDateTime.now().toEpochSecond() - adapter.lastUpdate.toEpochSecond()
+		if (lastUpdateAgo > 59 && adapter.lastUpdate.year != 0) {
+			snackbar.setText(getString(R.string.departures_snackbar,
+				DateUtils.getRelativeTimeSpanString(
+				adapter.lastUpdate.toEpochSecond() * 1000,
+				ZonedDateTime.now().toEpochSecond() * 1000,
+				MINUTE_IN_MILLIS,
+				DateUtils.FORMAT_ABBREV_RELATIVE))
+			).show()
+		} else {
+			snackbar.dismiss()
+		}
 	}
 
 	private fun showError(error: Error) {
@@ -146,8 +153,9 @@ class DeparturesActivity : AppCompatActivity() {
 	}
 
 	private fun updateItems(departures: List<Departure>, stop: Stop) {
+		setupSnackbar()
 		binding.departuresProgress.visibility = View.GONE
-		adapter.update(departures)
+		adapter.update(departures, true)
 		binding.collapsingLayout.apply {
 			title = stop.name
 		}
@@ -163,6 +171,9 @@ class DeparturesActivity : AppCompatActivity() {
 				)
 			)
 		} else {
+			if (departures.size < viewModel.requestedItemsNumber) {
+				viewModel.allItemsRequested = true
+			}
 			binding.departuresOverlay.visibility = View.GONE
 			binding.errorImage.visibility = View.GONE
 			binding.errorText.visibility = View.GONE

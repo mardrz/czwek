@@ -1,28 +1,16 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
 import android.net.ConnectivityManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import xyz.apiote.bimba.czwek.api.DeparturesResponse
-import xyz.apiote.bimba.czwek.api.DeparturesResponseDev
-import xyz.apiote.bimba.czwek.api.DeparturesResponseV1
-import xyz.apiote.bimba.czwek.api.DeparturesResponseV2
-import xyz.apiote.bimba.czwek.api.ErrorResponse
-import xyz.apiote.bimba.czwek.api.LineResponse
-import xyz.apiote.bimba.czwek.api.LineResponseDev
-import xyz.apiote.bimba.czwek.api.LineResponseV1
 import xyz.apiote.bimba.czwek.api.LineV1
 import xyz.apiote.bimba.czwek.api.LineV2
-import xyz.apiote.bimba.czwek.api.LocatablesResponse
-import xyz.apiote.bimba.czwek.api.LocatablesResponseDev
-import xyz.apiote.bimba.czwek.api.LocatablesResponseV1
-import xyz.apiote.bimba.czwek.api.LocatablesResponseV2
 import xyz.apiote.bimba.czwek.api.PositionV1
-import xyz.apiote.bimba.czwek.api.QueryablesResponse
-import xyz.apiote.bimba.czwek.api.QueryablesResponseDev
-import xyz.apiote.bimba.czwek.api.QueryablesResponseV1
-import xyz.apiote.bimba.czwek.api.QueryablesResponseV2
 import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.api.StopV2
@@ -30,19 +18,81 @@ import xyz.apiote.bimba.czwek.api.UnknownResourceException
 import xyz.apiote.bimba.czwek.api.VehicleV1
 import xyz.apiote.bimba.czwek.api.VehicleV2
 import xyz.apiote.bimba.czwek.api.VehicleV3
+import xyz.apiote.bimba.czwek.api.responses.DeparturesResponse
+import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseDev
+import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV1
+import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV2
+import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV3
+import xyz.apiote.bimba.czwek.api.responses.ErrorResponse
+import xyz.apiote.bimba.czwek.api.responses.FeedsResponse
+import xyz.apiote.bimba.czwek.api.responses.FeedsResponseDev
+import xyz.apiote.bimba.czwek.api.responses.FeedsResponseV1
+import xyz.apiote.bimba.czwek.api.responses.FeedsResponseV2
+import xyz.apiote.bimba.czwek.api.responses.LineResponse
+import xyz.apiote.bimba.czwek.api.responses.LineResponseDev
+import xyz.apiote.bimba.czwek.api.responses.LineResponseV1
+import xyz.apiote.bimba.czwek.api.responses.LineResponseV2
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponse
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseDev
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseV1
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseV2
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseV3
+import xyz.apiote.bimba.czwek.api.responses.QueryablesResponse
+import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseDev
+import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV1
+import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV2
+import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV3
+import java.io.File
+import java.net.URLEncoder
 
 // todo [3.2] in Repository check if responses are BARE or HTML
 
 class OnlineRepository : Repository {
+	private fun saveFeedCache(server: Server, context: Context, rawResponse: ByteArray) {
+		val file = File(
+			context.filesDir, URLEncoder.encode(server.apiPath, "utf-8")
+		)
+		file.writeBytes(rawResponse)
+	}
+
+	override suspend fun getFeeds(
+		context: Context,
+		server: Server
+	): Map<String, FeedInfo>? {
+		val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+		val result =
+			xyz.apiote.bimba.czwek.api.getFeeds(cm, server)
+		if (result.error != null) {
+			if (result.stream != null) {
+				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
+				throw TrafficResponseException(result.error.statusCode, response.message, result.error)
+			} else {
+				throw TrafficResponseException(result.error.statusCode, "", result.error)
+			}
+		} else {
+			val rawResponse = result.stream!!.readBytes()
+			saveFeedCache(server, context, rawResponse)
+			return when (val response =
+				withContext(Dispatchers.IO) { FeedsResponse.unmarshal(rawResponse.inputStream()) }) {
+				is FeedsResponseDev -> response.feeds.associate { Pair(it.id, FeedInfo(it)) }
+				is FeedsResponseV2 -> response.feeds.associate { Pair(it.id, FeedInfo(it)) }
+				is FeedsResponseV1 -> response.feeds.associate { Pair(it.id, FeedInfo(it)) }
+
+				else -> null
+			}
+		}
+	}
+
 	override suspend fun getDepartures(
-		cm: ConnectivityManager,
 		feedID: String,
 		stop: String,
 		line: String?,
-		context: Context
+		context: Context,
+		limit: Int?
 	): StopDepartures? {
+		val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		val result =
-			xyz.apiote.bimba.czwek.api.getDepartures(cm, Server.get(context), feedID, stop, line)
+			xyz.apiote.bimba.czwek.api.getDepartures(cm, Server.get(context), feedID, stop, line, limit)
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
@@ -58,12 +108,17 @@ class OnlineRepository : Repository {
 					Stop(response.stop),
 					response.alerts.map { Alert(it) })
 
-				is DeparturesResponseV1 -> StopDepartures(
+				is DeparturesResponseV3 -> StopDepartures(
 					response.departures.map { Departure(it) },
 					Stop(response.stop),
 					response.alerts.map { Alert(it) })
 
 				is DeparturesResponseV2 -> StopDepartures(
+					response.departures.map { Departure(it) },
+					Stop(response.stop),
+					response.alerts.map { Alert(it) })
+
+				is DeparturesResponseV1 -> StopDepartures(
 					response.departures.map { Departure(it) },
 					Stop(response.stop),
 					response.alerts.map { Alert(it) })
@@ -103,10 +158,10 @@ class OnlineRepository : Repository {
 					}
 				}
 
-				is LocatablesResponseV1 -> response.locatables.map {
+				is LocatablesResponseV3 -> response.locatables.map {
 					when (it) {
-						is StopV1 -> Stop(it)
-						is VehicleV1 -> Vehicle(it)
+						is StopV2 -> Stop(it)
+						is VehicleV3 -> Vehicle(it)
 						else -> throw UnknownResourceException("locatables", it::class)
 					}
 				}
@@ -115,6 +170,14 @@ class OnlineRepository : Repository {
 					when (it) {
 						is StopV2 -> Stop(it)
 						is VehicleV2 -> Vehicle(it)
+						else -> throw UnknownResourceException("locatables", it::class)
+					}
+				}
+
+				is LocatablesResponseV1 -> response.locatables.map {
+					when (it) {
+						is StopV1 -> Stop(it)
+						is VehicleV1 -> Vehicle(it)
 						else -> throw UnknownResourceException("locatables", it::class)
 					}
 				}
@@ -140,26 +203,28 @@ class OnlineRepository : Repository {
 				withContext(Dispatchers.IO) { LineResponse.unmarshal(result.stream!!) }) {
 				is LineResponseDev -> Line(response.line)
 				is LineResponseV1 -> Line(response.line)
+				is LineResponseV2 -> Line(response.line)
 				else -> null
 			}
 		}
 	}
 
 	override suspend fun queryQueryables(
-		cm: ConnectivityManager, query: String, context: Context
+		query: String, context: Context
 	): List<Queryable>? {
-		return getQueryables(cm, query, null, context, "query")
+		return getQueryables(query, null, context, "query")
 	}
 
 	override suspend fun locateQueryables(
-		cm: ConnectivityManager, position: Position, context: Context
+		position: Position, context: Context
 	): List<Queryable>? {
-		return getQueryables(cm, null, position, context, "locate")
+		return getQueryables(null, position, context, "locate")
 	}
 
 	private suspend fun getQueryables(
-		cm: ConnectivityManager, query: String?, position: Position?, context: Context, type: String
+		query: String?, position: Position?, context: Context, type: String
 	): List<Queryable>? {
+		val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		val result = when (type) {
 			"query" -> {
 				xyz.apiote.bimba.czwek.api.queryQueryables(cm, Server.get(context), query!!, limit = 12)
@@ -200,6 +265,14 @@ class OnlineRepository : Repository {
 					when (it) {
 						is StopV2 -> Stop(it)
 						is LineV1 -> Line(it)
+						else -> throw UnknownResourceException("queryablesV2", it::class)
+					}
+				}
+
+				is QueryablesResponseV3 -> response.queryables.map {
+					when (it) {
+						is StopV2 -> Stop(it)
+						is LineV2 -> Line(it)
 						else -> throw UnknownResourceException("queryablesV2", it::class)
 					}
 				}

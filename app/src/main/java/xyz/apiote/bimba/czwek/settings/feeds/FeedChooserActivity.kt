@@ -1,30 +1,31 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package xyz.apiote.bimba.czwek.settings.feeds
 
-import android.content.Context
 import android.content.Intent
-import android.net.ConnectivityManager
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.edit
+import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import xyz.apiote.bimba.czwek.api.ErrorResponse
-import xyz.apiote.bimba.czwek.api.FeedInfoV1
-import xyz.apiote.bimba.czwek.api.FeedsResponse
-import xyz.apiote.bimba.czwek.api.FeedsResponseDev
-import xyz.apiote.bimba.czwek.api.FeedsResponseV1
+import androidx.transition.TransitionManager
+import com.google.android.material.transition.MaterialFade
+import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Server
-import xyz.apiote.bimba.czwek.api.getFeeds
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.ActivityFeedChooserBinding
+import xyz.apiote.bimba.czwek.repo.FeedInfo
+
+// TODO on internet connection -> getServer
+// TODO swipe to refresh?
 
 class FeedChooserActivity : AppCompatActivity() {
+	private lateinit var viewModel: FeedsViewModel
 	private var _binding: ActivityFeedChooserBinding? = null
 	private val binding get() = _binding!!
 
@@ -35,53 +36,77 @@ class FeedChooserActivity : AppCompatActivity() {
 		_binding = ActivityFeedChooserBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
+		viewModel = ViewModelProvider(this)[FeedsViewModel::class.java]
+
+		migrateFeedsSettings(this)
+		viewModel.loadSettings(this)
+
 		setUpRecycler()
+
 		getServer()
+
+		binding.searchBar.editText?.doAfterTextChanged { editable ->
+			if (editable != null) {
+				updateItems((viewModel.feeds.value ?: emptyMap()).values.filter {
+					it.name.contains(editable, true)
+				}, null)
+			}
+		}
 
 		binding.button.setOnClickListener {
 			moveOn()
 		}
 	}
 
+	private fun showBottomSheet(feedID: String) {
+		FeedBottomSheet(
+			feedID,
+			viewModel.feeds.value!!,
+			viewModel.settings.value ?: FeedsSettings(mutableMapOf())
+		) { settings ->
+			if (settings != null) {
+				val fade = MaterialFade().apply {
+					addTarget(R.id.feed_switch_container)
+					duration = 500L
+				}
+				TransitionManager.beginDelayedTransition(binding.root, fade)
+				viewModel.setSettings(feedID, settings)
+				updateItems(null, viewModel.settings.value, false)
+				adapter.notifyItemChanged(adapter.getItemPosition(feedID))
+			}
+		}.show(supportFragmentManager, FeedBottomSheet.TAG)
+	}
+
 	private fun setUpRecycler() {
 		binding.resultsRecycler.layoutManager = LinearLayoutManager(this)
-		adapter = BimbaFeedInfoAdapter(layoutInflater, listOf(), this) {
-			FeedBottomSheet(it).show(supportFragmentManager, FeedBottomSheet.TAG)
-		}
+		adapter =
+			BimbaFeedInfoAdapter(
+				layoutInflater,
+				(viewModel.feeds.value ?: emptyMap()).map { it.value }.sortedBy { it.name },
+				viewModel.settings.value!!,
+				this,
+				{
+					showBottomSheet(it)
+				},
+				{ feedID, isEnabled -> viewModel.setEnabled(feedID, isEnabled) }
+			)
 		binding.resultsRecycler.adapter = adapter
 	}
 
 	private fun getServer() {
 		binding.progress.visibility = View.VISIBLE
 		binding.resultsRecycler.visibility = View.GONE
-
-		MainScope().launch {
-			val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-			Log.i("FeedChooser", "${Server.get(this@FeedChooserActivity)}")
-			val result = getFeeds(cm, Server.get(this@FeedChooserActivity))
-			if (result.error != null) {
-				showError(result.error.imageResource, result.error.stringResource)
-				if (result.stream != null) {
-					val response = withContext(Dispatchers.IO) {ErrorResponse.unmarshal(result.stream)}
-					Log.w("FeedChooser", "${result.error.statusCode}, ${response.message}")
-				} else {
-					Log.w(
-						"FeedChooser",
-						"${result.error.statusCode}, ${getString(result.error.stringResource)}"
-					)
-				}
-				return@launch
-			}
-			val feeds = when (val response = withContext(Dispatchers.IO) {FeedsResponse.unmarshal(result.stream!!)}) {
-				is FeedsResponseDev -> response.feeds
-				is FeedsResponseV1 -> response.feeds
-				else -> null
-			}
-			updateItems(feeds!!)
+		viewModel.loadFeeds(this)
+		viewModel.feeds.observe(this) { feeds ->
+			updateItems(feeds.map { it.value }, null)
+		}
+		viewModel.error.observe(this) {
+			showError(it.imageResource, it.stringResource)
 		}
 	}
 
 	private fun moveOn() {
+		viewModel.settings.value?.save(this, Server.get(this))
 		val preferences = getSharedPreferences("shp", MODE_PRIVATE)
 		preferences.edit(true) {
 			putBoolean("inFeedsTransaction", false)
@@ -107,10 +132,22 @@ class FeedChooserActivity : AppCompatActivity() {
 
 	}
 
-	private fun updateItems(feeds: List<FeedInfoV1>) {
+	private fun updateItems(
+		feeds: List<FeedInfo>?,
+		feedsSettings: FeedsSettings?,
+		notify: Boolean = true
+	) {
 		binding.feedsOverlay.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.VISIBLE
+		binding.searchBar.visibility = if ((viewModel.feeds.value?.size ?: 0) > 12) {
+			View.VISIBLE
+		} else {
+			View.GONE
+		}
 		binding.button.visibility = View.VISIBLE
-		adapter.update(feeds)
+		adapter.update(feeds, feedsSettings, notify)
+		if (feeds?.isEmpty() == true) {
+			showError(R.drawable.error_search, R.string.error_404)
+		}
 	}
 }

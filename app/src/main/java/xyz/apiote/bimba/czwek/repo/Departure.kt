@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
@@ -109,19 +113,23 @@ data class Departure(
 	constructor(d: DepartureV3) : this(
 		d.ID,
 		d.time,
-		d.status,
+		d.status.ordinal.toULong(), // TODO VehicleStatus
 		d.isRealtime,
 		Vehicle(d.vehicle),
 		d.boarding
 	)
 
-	fun statusText(context: Context?): String {
-		val now = Instant.now().atZone(ZoneId.systemDefault())
+	fun statusText(context: Context?, at: ZonedDateTime? = null): String {
+		val now = at ?: Instant.now().atZone(ZoneId.systemDefault())
 		val departureTime = ZonedDateTime.of(
 			now.year, now.monthValue, now.dayOfMonth,
 			time.Hour.toInt(), time.Minute.toInt(), time.Second.toInt(), 0, ZoneId.of(time.Zone)
 		).plus(time.DayOffset.toLong(), ChronoUnit.DAYS)
-		return when (val r = status.toUInt()) {
+		var r = status.toUInt()
+		if (departureTime.isBefore(now) && r < 3u) {
+			r = 0u
+		}
+		return when (r) {
 			0u -> DateUtils.getRelativeTimeSpanString(
 				departureTime.toEpochSecond() * 1000,
 				now.toEpochSecond() * 1000,

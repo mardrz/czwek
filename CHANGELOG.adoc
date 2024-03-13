@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 = Changelog
 
 All notable changes to this project will be documented in this file.
@@ -7,10 +11,55 @@ and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Version
 
 == Unreleased
 
-* Searching lines
 * Travel planning
 * Offline timetable
 * Alerts
+
+== [3.2] – 2024-03-13
+
+=== Added
+
+* about screen
+* scroll to bottom loading more departures
+* locality names in search results
+* filtering over 12 items in localities list
+* last update of departures if over a minute
+* German translations
+* REUSE compliancy
+* offline cache of localities
+
+=== Changed
+
+* dependency updates, bug fixes, and some code refactor
+* localities settings
+* updating lists using DiffUtil
+* stop icons shape and colour
+* scaling stop icons
+* TRAFFIC version clockworkOrange compatibility
+
+== [3.1.1]
+
+=== Fixed
+
+* continue button in server selection
+
+== [3.1]
+
+=== Added
+
+* monochrome launcher icon and predictive back gesture for Android 12
+* Material You theme with system colors
+* searching by Open Location Code
+* Polish and Italian translations
+* multiple feeds handling
+* QR codes in Metropolis GZM
+* searching by line (and picking stops on graphs)
+
+=== Changed
+
+* new search bar
+* gliding instead of jumping in minimap
+* dependency updates, bug fixes, and some code refactor
 
 == [3.0] – 2023-04-11
 

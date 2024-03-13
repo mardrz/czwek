@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package xyz.apiote.bimba.czwek.search.ui
 
 import android.content.Context
@@ -5,6 +9,7 @@ import android.content.Intent
 import android.content.res.TypedArray
 import android.graphics.CornerPathEffect
 import android.graphics.Paint
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -65,11 +70,15 @@ class LineGraphFragment : Fragment() {
 		}))
 		binding.recycler.adapter = adapter
 		pageViewModel.let {
-			val lineGraph = arguments?.getParcelable("graph") as LineGraph?
+			val lineGraph = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+				arguments?.getParcelable("graph", LineGraph::class.java)
+			} else {
+				@Suppress("DEPRECATION")
+				arguments?.getParcelable("graph") as LineGraph?
+			}
 			it.setupGraphView(lineGraph!!)
 			it.data.observe(viewLifecycleOwner) { graph ->
 				adapter.submitGraph(graph)
-				// adapter.notifyDataSetChanged()
 			}
 		}
 

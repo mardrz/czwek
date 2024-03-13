@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: Adam Evyčędo
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 	<item
 		android:id="@+id/drawer_feeds"
@@ -17,4 +24,7 @@
 		</menu>
 	</item>
 	<!-- other settings -->
+	<item
+		android:id="@+id/drawer_about"
+		android:title="@string/title_about"/>
 </menu>

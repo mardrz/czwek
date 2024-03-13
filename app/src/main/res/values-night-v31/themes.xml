@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+
+<!--
+SPDX-FileCopyrightText: Adam Evyčędo
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
 <resources>
 
 	<style name="Theme.Bimba" parent="Theme.Material3.Dark.NoActionBar">
@@ -37,11 +44,8 @@
 		<item name="android:statusBarColor">@android:color/transparent</item>
 		<item name="android:enforceStatusBarContrast">false</item>
 		<item name="lightStatusBar">false</item>
+		<item name="randomColourLightness">.75</item>
 	</style>
-
-	<declare-styleable name="Theme.Bimba">
-		<attr name="lightStatusBar" format="boolean" />
-	</declare-styleable>
 
 	<style name="Theme.Bimba.SearchResult.Title" parent="Theme.Bimba">
 		<item name="android:textColor">@android:color/system_neutral2_100</item>
