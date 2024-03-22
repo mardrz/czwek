@@ -11,6 +11,7 @@ plugins {
     id 'org.jetbrains.kotlin.android'
     id "org.jetbrains.kotlin.plugin.parcelize"
     id 'org.jetbrains.kotlin.plugin.serialization' version '1.9.22'
+    id 'com.mermake.locale-resource-generator' version '0.1'
 }
 
 android {
@@ -24,7 +25,7 @@ android {
         versionName "3.2.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        resourceConfigurations += ["en", "pl", "it"]
+        resourceConfigurations += ["en", "pl", "it", "de"]
     }
 
     applicationVariants.configureEach { variant ->
