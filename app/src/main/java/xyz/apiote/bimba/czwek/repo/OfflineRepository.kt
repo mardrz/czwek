@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
-import android.net.ConnectivityManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.api.Server
@@ -68,19 +67,17 @@ class OfflineRepository : Repository {
 	}
 
 	override suspend fun getLocatablesIn(
-		cm: ConnectivityManager,
+		context: Context,
 		bl: Position,
 		tr: Position,
-		context: Context
 	): List<Locatable>? {
 		TODO("Not yet implemented")
 	}
 
 	override suspend fun getLine(
-		cm: ConnectivityManager,
+		context: Context,
 		feedID: String,
 		line: String,
-		context: Context
 	): Line? {
 		TODO("Not yet implemented")
 	}

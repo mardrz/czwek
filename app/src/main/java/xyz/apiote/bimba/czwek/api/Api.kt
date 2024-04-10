@@ -7,6 +7,7 @@ package xyz.apiote.bimba.czwek.api
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
 import android.net.ConnectivityManager
+import android.os.Build
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.R
@@ -47,20 +48,20 @@ data class Result(val stream: InputStream?, val error: Error?)
 
 data class Error(val statusCode: Int, val stringResource: Int, val imageResource: Int)
 
-suspend fun getBimba(cm: ConnectivityManager, server: Server): Result {
+suspend fun getBimba(context: Context, server: Server): Result {
 	return try {
 		rawRequest(
-			URL("${hostWithScheme(server.host)}/.well-known/traffic-api"), server, cm, emptyArray()
+			URL("${hostWithScheme(server.host)}/.well-known/traffic-api"), server, context, emptyArray()
 		)
 	} catch (e: MalformedURLException) {
 		Result(null, Error(0, R.string.error_url, R.drawable.error_url))
 	}
 }
 
-suspend fun getFeeds(cm: ConnectivityManager, server: Server): Result {
+suspend fun getFeeds(context: Context, server: Server): Result {
 	return try {
 		rawRequest(
-			URL("${server.apiPath}/"), server, cm, arrayOf(1u, 2u)
+			URL("${server.apiPath}/"), server, context, arrayOf(1u, 2u)
 		)
 	} catch (_: MalformedURLException) {
 		Result(null, Error(0, R.string.error_url, R.drawable.error_url))
@@ -68,7 +69,7 @@ suspend fun getFeeds(cm: ConnectivityManager, server: Server): Result {
 }
 
 suspend fun queryQueryables(
-	cm: ConnectivityManager, server: Server, query: String, limit: Int? = null
+	context: Context, server: Server, query: String, limit: Int? = null
 ): Result {
 	val params = mutableMapOf("q" to query)
 	if (limit != null) {
@@ -79,52 +80,52 @@ suspend fun queryQueryables(
 		"queryables",
 		null,
 		params,
-		cm,
+		context,
 		arrayOf(1u, 2u, 3u),
 		null
 	)
 }
 
-suspend fun locateQueryables(cm: ConnectivityManager, server: Server, near: PositionV1): Result {
+suspend fun locateQueryables(context: Context, server: Server, near: PositionV1): Result {
 	return request(
 		server,
 		"queryables",
 		null,
 		mapOf("near" to near.toString()),
-		cm,
+		context,
 		arrayOf(1u, 2u, 3u),
 		null
 	)
 }
 
 suspend fun getLocatablesIn(
-	cm: ConnectivityManager, server: Server, bl: PositionV1, tr: PositionV1
+	context: Context, server: Server, bl: PositionV1, tr: PositionV1
 ): Result {
 	return request(
 		server,
 		"locatables",
 		null,
 		mapOf("lb" to bl.toString(), "rt" to tr.toString()),
-		cm,
+		context,
 		arrayOf(1u, 2u, 3u),
 		null
 	)
 }
 
-suspend fun getLine(cm: ConnectivityManager, server: Server, feedID: String, line: String): Result {
+suspend fun getLine(context: Context, server: Server, feedID: String, line: String): Result {
 	return request(
 		server,
 		"lines",
 		line,
 		mapOf(),
-		cm,
+		context,
 		arrayOf(1u, 2u),
 		feedID
 	)
 }
 
 suspend fun getDepartures(
-	cm: ConnectivityManager,
+	context: Context,
 	server: Server,
 	feedID: String,
 	stop: String,
@@ -147,7 +148,7 @@ suspend fun getDepartures(
 		"departures",
 		null,
 		params,
-		cm,
+		context,
 		arrayOf(1u, 2u, 3u),
 		feedID
 	)
@@ -171,14 +172,16 @@ fun mapHttpError(code: Int): Pair<Int, Int> {
 }
 
 suspend fun rawRequest(
-	url: URL, server: Server, cm: ConnectivityManager, responseVersion: Array<UInt>
+	url: URL, server: Server, context: Context, responseVersion: Array<UInt>
 ): Result {
+	val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 	@Suppress("DEPRECATION")  // fixme later(API_29, API_23) https://developer.android.com/reference/android/net/ConnectivityManager#getActiveNetwork()
 	if (cm.activeNetworkInfo == null) {
 		return Result(null, Error(0, R.string.error_offline, R.drawable.error_net))
 	}
 	return withContext(Dispatchers.IO) {
 		val c = (url.openConnection() as HttpURLConnection).apply {
+			setRequestProperty("User-Agent", "${context.getString(R.string.applicationId)}/${context.getString(R.string.versionName)} (${Build.VERSION.SDK_INT})")
 			setRequestProperty("X-Bimba-Token", server.token)
 			responseVersion.forEach { addRequestProperty("Accept", "application/$it+bare") }
 		}
@@ -200,7 +203,7 @@ suspend fun request(
 	resource: String,
 	item: String?,
 	params: Map<String, String>,
-	cm: ConnectivityManager,
+	context: Context,
 	responseVersion: Array<UInt>,
 	feeds: String?
 ): Result {
@@ -222,7 +225,7 @@ suspend fun request(
 				}.joinToString("&", "?")
 			}"
 		)
-		rawRequest(url, server, cm, responseVersion)
+		rawRequest(url, server, context, responseVersion)
 	}
 }
 

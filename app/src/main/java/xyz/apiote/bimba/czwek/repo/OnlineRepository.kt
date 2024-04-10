@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
-import android.net.ConnectivityManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.api.LineV1
@@ -60,9 +59,8 @@ class OnlineRepository : Repository {
 		context: Context,
 		server: Server
 	): Map<String, FeedInfo>? {
-		val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		val result =
-			xyz.apiote.bimba.czwek.api.getFeeds(cm, server)
+			xyz.apiote.bimba.czwek.api.getFeeds(context, server)
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
@@ -92,9 +90,8 @@ class OnlineRepository : Repository {
 		context: Context,
 		limit: Int?
 	): StopDepartures? {
-		val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		val result =
-			xyz.apiote.bimba.czwek.api.getDepartures(cm, Server.get(context), feedID, stop, date, line, limit)
+			xyz.apiote.bimba.czwek.api.getDepartures(context, Server.get(context), feedID, stop, date, line, limit)
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
@@ -131,13 +128,12 @@ class OnlineRepository : Repository {
 	}
 
 	override suspend fun getLocatablesIn(
-		cm: ConnectivityManager,
+		context: Context,
 		bl: Position,
 		tr: Position,
-		context: Context
 	): List<Locatable>? {
 		val result = xyz.apiote.bimba.czwek.api.getLocatablesIn(
-			cm,
+			context,
 			Server.get(context),
 			PositionV1(bl.latitude, bl.longitude),
 			PositionV1(tr.latitude, tr.longitude)
@@ -190,9 +186,9 @@ class OnlineRepository : Repository {
 	}
 
 	override suspend fun getLine(
-		cm: ConnectivityManager, feedID: String, line: String, context: Context
+		context: Context, feedID: String, line: String
 	): Line? {
-		val result = xyz.apiote.bimba.czwek.api.getLine(cm, Server.get(context), feedID, line)
+		val result = xyz.apiote.bimba.czwek.api.getLine(context, Server.get(context), feedID, line)
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
@@ -226,14 +222,13 @@ class OnlineRepository : Repository {
 	private suspend fun getQueryables(
 		query: String?, position: Position?, context: Context, type: String
 	): List<Queryable>? {
-		val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		val result = when (type) {
 			"query" -> {
-				xyz.apiote.bimba.czwek.api.queryQueryables(cm, Server.get(context), query!!, limit = 12)
+				xyz.apiote.bimba.czwek.api.queryQueryables(context, Server.get(context), query!!, limit = 12)
 			}
 
 			"locate" -> xyz.apiote.bimba.czwek.api.locateQueryables(
-				cm, Server.get(context), PositionV1(position!!.latitude, position.longitude)
+				context, Server.get(context), PositionV1(position!!.latitude, position.longitude)
 			)
 
 			else -> throw RuntimeException("Unknown query type $type")

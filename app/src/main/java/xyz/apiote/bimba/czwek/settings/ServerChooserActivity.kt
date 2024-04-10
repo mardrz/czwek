@@ -134,7 +134,7 @@ class ServerChooserActivity : AppCompatActivity() {
 	private fun checkServer(isSimple: Boolean) {
 		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
-			val result = getBimba(cm, Server.get(this@ServerChooserActivity))
+			val result = getBimba(this@ServerChooserActivity, Server.get(this@ServerChooserActivity))
 			if (result.error != null) {
 				showDialog(R.string.error, result.error.stringResource, result.error.imageResource, null)
 				Log.w(

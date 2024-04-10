@@ -30,6 +30,7 @@ android {
 
     applicationVariants.configureEach { variant ->
         variant.resValue "string", "versionName", variant.versionName
+        variant.resValue "string", "applicationId", variant.applicationId
     }
 
     buildTypes {

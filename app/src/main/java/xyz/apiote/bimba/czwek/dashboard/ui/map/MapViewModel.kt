@@ -7,7 +7,6 @@ package xyz.apiote.bimba.czwek.dashboard.ui.map
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -38,12 +37,12 @@ class MapViewModel : ViewModel() {
 	private val _locatables = MutableLiveData<List<Locatable>>()
 	val locatables: MutableLiveData<List<Locatable>> = _locatables
 
-	fun getLocatablesIn(cm: ConnectivityManager, bl: Position, tr: Position, context: Context) {
+	fun getLocatablesIn(bl: Position, tr: Position, context: Context) {
 		viewModelScope.launch {
 			viewModelScope.launch {
 				try {
 					val repository = OnlineRepository()
-					_locatables.value = repository.getLocatablesIn(cm, bl, tr, context) ?: emptyList()
+					_locatables.value = repository.getLocatablesIn(context, bl, tr) ?: emptyList()
 				} catch (e: TrafficResponseException) {
 					Log.w("Map", "$e")
 				}

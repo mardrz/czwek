@@ -5,12 +5,12 @@
 package xyz.apiote.bimba.czwek.dashboard.ui.map
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.Context.MODE_PRIVATE
 import android.content.SharedPreferences
-import android.content.res.Configuration.*
+import android.content.res.Configuration.UI_MODE_NIGHT_MASK
+import android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.graphics.Bitmap
-import android.net.ConnectivityManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -197,8 +197,7 @@ class MapFragment : Fragment() {
 				)
 			}
 			context?.let {
-				val cm = it.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-				mapViewModel.getLocatablesIn(cm, bl, tr, it)
+				mapViewModel.getLocatablesIn(bl, tr, it)
 			}
 			delayGetLocatables(30000)
 		}
