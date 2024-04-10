@@ -115,7 +115,6 @@ class BimbaDeparturesAdapter(
 	}
 
 	override fun onBindViewHolder(holder: BimbaDepartureViewHolder, position: Int) {
-		Log.i("show as time?", "$showAsTime")
 		BimbaDepartureViewHolder.bind(departures[position], holder, context, showAsTime, onClickListener)
 	}
 

@@ -19,7 +19,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.datepicker.MaterialDatePicker
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import com.google.android.material.timepicker.MaterialTimePicker
+import com.google.android.material.timepicker.TimeFormat
 import kotlinx.coroutines.Runnable
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
@@ -28,6 +31,7 @@ import xyz.apiote.bimba.czwek.repo.Departure
 import xyz.apiote.bimba.czwek.repo.Stop
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -46,10 +50,17 @@ class DeparturesActivity : AppCompatActivity() {
 	private lateinit var viewModel: DeparturesViewModel
 
 	private val datePicker =
-		MaterialDatePicker.Builder.datePicker().setTitleText("Select day of departures")
+		MaterialDatePicker.Builder.datePicker().setTitleText(R.string.title_select_date)
 			.setNegativeButtonText(R.string.clear_date_selection)
 			.build()
+	private var timePickerStart: MaterialTimePicker? = null
+	private var timePickerEnd: MaterialTimePicker? = null
+	private var linePicker: MaterialAlertDialogBuilder? = null
 	private var date: LocalDate? = null
+	private val linesFilter = mutableMapOf<String, Boolean>()
+	private val linesFilterTemporary = mutableMapOf<String, Boolean>()
+	private var startTime: LocalTime = LocalTime.MIN
+	private var endTime: LocalTime = LocalTime.MAX
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -58,21 +69,66 @@ class DeparturesActivity : AppCompatActivity() {
 
 		viewModel = ViewModelProvider(this)[DeparturesViewModel::class.java]
 
+		linePicker = MaterialAlertDialogBuilder(this)
+			.setTitle(resources.getString(R.string.title_select_line))
+			.setNegativeButton(R.string.clear_date_selection) { _, _ ->
+				linesFilter.clear()
+				getDepartures()
+			}
+			.setPositiveButton(R.string.ok) { _, _ ->
+				linesFilterTemporary.forEach { linesFilter[it.key] = it.value }
+				getDepartures()
+			}
+
 		viewModel.departures.observe(this) { stopDepartures ->
-			updateItems(stopDepartures.departures, stopDepartures.stop)
+			updateItems(
+				stopDepartures.departures
+					.filter { d ->
+						linesFilter.values.all { !it } or (linesFilter[d.vehicle.Line.name] ?: false)
+					}
+					.filter { d ->
+						val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
+						t >= startTime && t <= endTime
+					},
+				stopDepartures.stop
+			)
 			openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
+
+			val lines = stopDepartures.departures.map { it.vehicle.Line.name }.sortedWith { s1, s2 ->
+				val s1n = s1.toIntOrNull()
+				val s2n = s2.toIntOrNull()
+				if (s1n != null && s2n != null) {
+					s1.toInt() - s2.toInt()
+				} else {
+					s1.compareTo(s2)
+				}
+			}.toSet().toTypedArray()
+			val selections = lines.map { linesFilter.getOrDefault(it, false) }.toBooleanArray()
+
+			linePicker?.setMultiChoiceItems(lines, selections) { _, which, checked ->
+				linesFilterTemporary[lines[which]] = checked
+			}
 		}
 		viewModel.error.observe(this) {
 			showError(it)
 		}
 
+		binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(false)
+
+
 		datePicker.addOnNegativeButtonClickListener {
 			date = null
+			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(false)
 			getDepartures()  // TODO force clear and error
 		}
 		datePicker.addOnPositiveButtonClickListener {
+			if (date == null) {
+				startTime = LocalTime.MIN
+				endTime = LocalTime.MAX
+			}
 			date = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())
 				.toLocalDate()
+			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(true)
 			getDepartures()  // TODO force clear and error
 		}
 
@@ -86,6 +142,47 @@ class DeparturesActivity : AppCompatActivity() {
 			when (it.itemId) {
 				R.id.departures_calendar -> {
 					datePicker.show(supportFragmentManager, "datePicker")
+					true
+				}
+
+				R.id.departures_filter_byline -> {
+					linesFilterTemporary.clear()
+					linesFilter.forEach { filter -> linesFilterTemporary[filter.key] = filter.value }
+					linePicker?.show()
+					true
+				}
+
+				R.id.departures_filter_bytime -> {
+					timePickerStart =
+						MaterialTimePicker.Builder().setTitleText(R.string.title_select_time_start)
+							.setTimeFormat(TimeFormat.CLOCK_24H)
+							.setHour(startTime.hour)
+							.setMinute(startTime.minute)
+							.setNegativeButtonText(R.string.clear_date_selection)
+							.build()
+					timePickerEnd = MaterialTimePicker.Builder().setTitleText(R.string.title_select_time_end)
+						.setTimeFormat(TimeFormat.CLOCK_24H)
+						.setHour(endTime.hour)
+						.setMinute(endTime.minute)
+						.setNegativeButtonText(R.string.clear_date_selection)
+						.build()
+					timePickerEnd!!.addOnPositiveButtonClickListener {
+						endTime = LocalTime.of(timePickerEnd!!.hour, timePickerEnd!!.minute)
+						getDepartures()  // TODO force clear and error
+					}
+					timePickerEnd!!.addOnNegativeButtonClickListener {
+						endTime = LocalTime.MAX
+						getDepartures()  // TODO force clear and error
+					}
+					timePickerStart!!.addOnPositiveButtonClickListener {
+						startTime = LocalTime.of(timePickerStart!!.hour, timePickerStart!!.minute)
+						timePickerEnd!!.show(supportFragmentManager, "timePickerEnd")
+					}
+					timePickerStart!!.addOnNegativeButtonClickListener {
+						startTime = LocalTime.MIN
+						timePickerEnd!!.show(supportFragmentManager, "timePickerEnd")
+					}
+					timePickerStart!!.show(supportFragmentManager, "timePickerStart")
 					true
 				}
 
