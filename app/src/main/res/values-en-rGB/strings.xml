@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <!--
 SPDX-FileCopyrightText: Adam Evyčędo and contributors using Weblate
 
 SPDX-License-Identifier: GPL-3.0-or-later
--->
-
-<resources></resources>
+--><resources>
+    <string name="app_name">Bimba</string>
+    <string name="title_home">Home</string>
+    <string name="title_map">Map</string>
+    <string name="title_voyage">Journey</string>
+    <string name="title_activity_results">Results</string>
+    <string name="cont">Continue</string>
+    <string name="save">Save</string>
+</resources>
