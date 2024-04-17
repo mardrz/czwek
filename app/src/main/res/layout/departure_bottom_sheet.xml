@@ -231,6 +231,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:srcCompat="@drawable/usb"
 		tool:ignore="MissingConstraints" />
 
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/alerts"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_margin="16dp"
+		android:visibility="gone"
+		tool:text="Severe stops on Metropolitan line towards Tower Hill through Victoria"
+		app:layout_constraintTop_toBottomOf="@+id/capabilities" />
+
 	<org.osmdroid.views.MapView
 		android:id="@+id/map"
 		android:layout_width="match_parent"
@@ -238,5 +247,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_margin="16dp"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/capabilities" />
+		app:layout_constraintTop_toBottomOf="@+id/alerts" />
 </androidx.constraintlayout.widget.ConstraintLayout>

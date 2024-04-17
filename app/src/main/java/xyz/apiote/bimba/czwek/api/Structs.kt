@@ -456,6 +456,35 @@ data class DepartureV3(
 	}
 }
 
+data class DepartureV4(
+	val ID: String,
+	val time: Time,
+	val status: VehicleStatusV1,
+	val isRealtime: Boolean,
+	val vehicle: VehicleV3,
+	val boarding: UByte,
+	val alerts: List<AlertV1>
+) {
+
+	companion object {
+		fun unmarshal(stream: InputStream): DepartureV4 {
+			val reader = Reader(stream)
+			val id = reader.readString()
+			val time = Time.unmarshal(stream)
+			val status = VehicleStatusV1.of(reader.readUInt().toULong().toUInt())
+			val isRealtime = reader.readBoolean()
+			val vehicle = VehicleV3.unmarshal(stream)
+			val boarding = reader.readU8()
+			val alertsNum = reader.readUInt().toULong()
+			val alerts = mutableListOf<AlertV1>()
+			for (i in 0UL until alertsNum) {
+				alerts.add(AlertV1.unmarshal(stream))
+			}
+			return DepartureV4(id, time, status, isRealtime, vehicle, boarding, alerts)
+		}
+	}
+}
+
 @Parcelize
 data class StopV2(
 	val code: String,

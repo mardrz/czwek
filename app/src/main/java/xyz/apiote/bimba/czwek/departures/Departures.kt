@@ -17,10 +17,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.widget.TooltipCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.textview.MaterialTextView
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
@@ -30,7 +32,9 @@ import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dpToPixelI
+import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Departure
+import xyz.apiote.bimba.czwek.repo.OccupancyStatus
 import xyz.apiote.bimba.czwek.repo.Vehicle
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -215,41 +219,90 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 			// todo units -- [3.2] settings or system-based
 			findViewById<TextView>(R.id.speed_text).text =
 				getString(R.string.speed_in_km_per_h, departure.vehicle.Speed * 3.6)
-			findViewById<TextView>(R.id.congestion_text).text = departure.vehicle.congestion(ctx)
-			findViewById<TextView>(R.id.occupancy_text).text = departure.vehicle.occupancy(ctx)
 
-			findViewById<ImageView>(R.id.ac).visibility =
-				if (departure.vehicle.getCapability(Vehicle.Capability.AC)) {
-					View.VISIBLE
-				} else {
-					View.GONE
-				}
-			findViewById<ImageView>(R.id.bike).visibility =
-				if (departure.vehicle.getCapability(Vehicle.Capability.BIKE)) {
-					View.VISIBLE
-				} else {
-					View.GONE
-				}
-			findViewById<ImageView>(R.id.voice).visibility =
-				if (departure.vehicle.getCapability(Vehicle.Capability.VOICE)) {
-					View.VISIBLE
-				} else {
-					View.GONE
-				}
-			findViewById<ImageView>(R.id.ticket).visibility =
-				if (departure.vehicle.let {
+			findViewById<TextView>(R.id.congestion_text).let {
+				it.visibility =
+					if (departure.vehicle.congestionLevel == CongestionLevel.UNKNOWN) View.INVISIBLE else View.VISIBLE
+				it.text = departure.vehicle.congestion(ctx)
+			}
+			findViewById<TextView>(R.id.congestion_icon).visibility =
+				if (departure.vehicle.congestionLevel == CongestionLevel.UNKNOWN) View.INVISIBLE else View.VISIBLE
+
+			findViewById<TextView>(R.id.occupancy_text).let {
+				it.visibility =
+					if (departure.vehicle.occupancyStatus == OccupancyStatus.UNKNOWN) View.INVISIBLE else View.VISIBLE
+				it.text = departure.vehicle.occupancy(ctx)
+			}
+			findViewById<TextView>(R.id.occupancy_icon).visibility =
+				if (departure.vehicle.occupancyStatus == OccupancyStatus.UNKNOWN) View.INVISIBLE else View.VISIBLE
+
+			findViewById<ImageView>(R.id.ac).let {
+				TooltipCompat.setTooltipText(
+					it,
+					getString(R.string.air_condition_content_description)
+				)
+				it.visibility =
+					if (departure.vehicle.getCapability(Vehicle.Capability.AC)) View.VISIBLE else View.GONE
+			}
+
+			findViewById<ImageView>(R.id.bike).let {
+				TooltipCompat.setTooltipText(
+					it,
+					getString(R.string.bicycles_allowed_content_description)
+				)
+				it.visibility =
+					if (departure.vehicle.getCapability(Vehicle.Capability.BIKE)) {
+						View.VISIBLE
+					} else {
+						View.GONE
+					}
+			}
+
+			findViewById<ImageView>(R.id.voice).let {
+				TooltipCompat.setTooltipText(
+					it,
+					getString(R.string.voice_announcements_content_description)
+				)
+				it.visibility =
+					if (departure.vehicle.getCapability(Vehicle.Capability.VOICE)) {
+						View.VISIBLE
+					} else {
+						View.GONE
+					}
+			}
+			findViewById<ImageView>(R.id.ticket).let { ticketImage ->
+				TooltipCompat.setTooltipText(
+					ticketImage,
+					getString(R.string.tickets_sold_content_description)
+				)
+				ticketImage.visibility = if (departure.vehicle.let {
 						it.getCapability(Vehicle.Capability.TICKET_DRIVER) || it.getCapability(Vehicle.Capability.TICKET_MACHINE)
 					}) {
 					View.VISIBLE
 				} else {
 					View.GONE
 				}
-			findViewById<ImageView>(R.id.usb).visibility =
-				if (departure.vehicle.getCapability(Vehicle.Capability.USB_CHARGING)) {
-					View.VISIBLE
-				} else {
-					View.GONE
+			}
+			findViewById<ImageView>(R.id.usb).let {
+				TooltipCompat.setTooltipText(
+					it,
+					getString(R.string.usb_charging_content_description)
+				)
+				it.visibility =
+					if (departure.vehicle.getCapability(Vehicle.Capability.USB_CHARGING)) {
+						View.VISIBLE
+					} else {
+						View.GONE
+					}
+			}
+
+			if (departure.alerts.isNotEmpty()) {
+				findViewById<MaterialTextView>(R.id.alerts).let { alertsView ->
+					alertsView.text = departure.alerts.joinToString(separator = "\n") { it.header }
+					alertsView.visibility = View.VISIBLE
 				}
+			}
+
 			findViewById<MapView>(R.id.map).let { map ->
 				if (departure.vehicle.Position.isZero()) {
 					map.visibility = View.GONE
@@ -259,13 +312,13 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 					GeoPoint(
 						departure.vehicle.location().latitude,
 						departure.vehicle.location().longitude
-					).let {
+					).let { geoPoint ->
 						if (updating) {
 							animateTo(
-								it, 19.0f.toDouble(), 3 * 1000
+								geoPoint, 19.0f.toDouble(), 3 * 1000
 							)
 						} else {
-							setCenter(it)
+							setCenter(geoPoint)
 							setZoom(19f.toDouble())
 						}
 					}
