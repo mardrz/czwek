@@ -11,7 +11,6 @@ import android.content.res.Configuration.UI_MODE_NIGHT_MASK
 import android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -101,7 +100,10 @@ class BimbaDeparturesAdapter(
 			val oldDeparture = oldDepartures[oldItemPosition]
 			val newDeparture = newDepartures[newItemPosition]
 			return oldDeparture.vehicle.Line == newDeparture.vehicle.Line && oldDeparture.vehicle.Headsign == newDeparture.vehicle.Headsign &&
-				oldDeparture.statusText(context, false, lastUpdate) == newDeparture.statusText(context, false)
+				oldDeparture.statusText(context, false, lastUpdate) == newDeparture.statusText(
+				context,
+				false
+			)
 		}
 	}
 
@@ -119,7 +121,13 @@ class BimbaDeparturesAdapter(
 	}
 
 	override fun onBindViewHolder(holder: BimbaDepartureViewHolder, position: Int) {
-		BimbaDepartureViewHolder.bind(departures[position], holder, context, showAsTime, onClickListener)
+		BimbaDepartureViewHolder.bind(
+			departures[position],
+			holder,
+			context,
+			showAsTime,
+			onClickListener
+		)
 	}
 
 	override fun getItemCount(): Int = departures.size
@@ -225,7 +233,7 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 					if (departure.vehicle.congestionLevel == CongestionLevel.UNKNOWN) View.INVISIBLE else View.VISIBLE
 				it.text = departure.vehicle.congestion(ctx)
 			}
-			findViewById<TextView>(R.id.congestion_icon).visibility =
+			findViewById<ImageView>(R.id.congestion_icon).visibility =
 				if (departure.vehicle.congestionLevel == CongestionLevel.UNKNOWN) View.INVISIBLE else View.VISIBLE
 
 			findViewById<TextView>(R.id.occupancy_text).let {
@@ -233,7 +241,7 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 					if (departure.vehicle.occupancyStatus == OccupancyStatus.UNKNOWN) View.INVISIBLE else View.VISIBLE
 				it.text = departure.vehicle.occupancy(ctx)
 			}
-			findViewById<TextView>(R.id.occupancy_icon).visibility =
+			findViewById<ImageView>(R.id.occupancy_icon).visibility =
 				if (departure.vehicle.occupancyStatus == OccupancyStatus.UNKNOWN) View.INVISIBLE else View.VISIBLE
 
 			findViewById<ImageView>(R.id.ac).let {
