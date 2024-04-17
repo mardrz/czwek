@@ -4,6 +4,8 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+set -e
+
 releaseType=""
 phase=0
 case "$1" in
@@ -95,9 +97,17 @@ then
 	git add app/build.gradle
 	git add metadata/
 	git commit -S -m "release version $newVersionName ($newVersionCode)"
+	echo 'pushing …'
 	git push
 	git switch master
 	git merge -S --no-ff -m "merge develop into master for version $newVersionName" develop
+	echo 'pushing …'
+	git push
+	echo 'tag and push tag?'
+	read -r yn
+	if [ "$yn" != 'y' ] && [ "$yn" != 'Y' ]; then
+		exit 1
+	fi
 	git tag -s -m "v${newVersionName}" "v${newVersionName}"
 	git push origin --tags
 	git switch develop
