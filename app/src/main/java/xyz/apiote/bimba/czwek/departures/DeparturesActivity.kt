@@ -61,6 +61,7 @@ class DeparturesActivity : AppCompatActivity() {
 	private val linesFilterTemporary = mutableMapOf<String, Boolean>()
 	private var startTime: LocalTime = LocalTime.MIN
 	private var endTime: LocalTime = LocalTime.MAX
+	private var alertDescriptions: String = ""
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -80,7 +81,24 @@ class DeparturesActivity : AppCompatActivity() {
 				getDepartures()
 			}
 
+		binding.moreButton.setOnClickListener {
+			MaterialAlertDialogBuilder(this)
+				.setTitle("Alerts")
+				.setPositiveButton(R.string.ok) { _, _ -> }
+				.setMessage(alertDescriptions)
+		}
+
 		viewModel.departures.observe(this) { stopDepartures ->
+			if (stopDepartures.alerts.isNotEmpty()) {
+				binding.alerts.visibility = View.VISIBLE
+				binding.alertsText.text = stopDepartures.alerts.joinToString(separator = "\n") { it.header }
+				alertDescriptions = stopDepartures.alerts.map { it.description }.filter { it != "" }
+					.joinToString(separator = "\n")
+				binding.moreButton.visibility = if (alertDescriptions == "") View.GONE else View.VISIBLE
+
+			} else {
+				binding.alerts.visibility = View.GONE
+			}
 			updateItems(
 				stopDepartures.departures
 					.filter { d ->

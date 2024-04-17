@@ -23,6 +23,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
 	<com.google.android.material.card.MaterialCardView
+		android:id="@+id/alerts"
 		android:layout_width="match_parent"
 		android:layout_height="100dp"
 		app:cardBackgroundColor="?attr/colorSurface"
@@ -35,6 +36,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:layout_height="match_parent">
 
 			<com.google.android.material.textview.MaterialTextView
+				android:id="@+id/alerts_text"
 				android:layout_width="0dp"
 				android:layout_marginStart="8dp"
 				android:layout_marginEnd="8dp"
