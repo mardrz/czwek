@@ -40,7 +40,8 @@ interface Repository {
 	suspend fun getLine(
 		context: Context,
 		feedID: String,
-		line: String,
+		lineName: String,
+		lineID: String,
 	): Line?
 
 	suspend fun queryQueryables(

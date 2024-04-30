@@ -494,7 +494,7 @@ data class StopV2(
 	val feedID: String,
 	val position: PositionV1,
 	val changeOptions: List<ChangeOptionV1>
-) : QueryableV2, Parcelable, LocatableV2, QueryableV3, LocatableV3 {
+) : QueryableV2, Parcelable, LocatableV2, QueryableV3, LocatableV3, QueryableV4 {
 	companion object {
 		fun unmarshal(stream: InputStream): StopV2 {
 			val reader = Reader(stream)
@@ -628,6 +628,54 @@ data class LineV2(
 				graphs.add(LineGraph.unmarshal(stream))
 			}
 			return LineV2(
+				name = name,
+				colour = colour,
+				type = LineTypeV3.of(type.toULong().toUInt()),
+				feedID = feedID,
+				headsigns = headsigns,
+				graphs = graphs
+			)
+		}
+	}
+}
+
+data class LineV3(
+	val id: String,
+	val name: String,
+	val colour: ColourV1,
+	val type: LineTypeV3,
+	val feedID: String,
+	val headsigns: List<List<String>>,
+	val graphs: List<LineGraph>,
+) : QueryableV4 {
+	override fun toString(): String {
+		return "$name ($type) [$colour]\n${headsigns.map { "-> ${it.joinToString()}" }}"
+	}
+
+	companion object {
+		fun unmarshal(stream: InputStream): LineV3 {
+			val reader = Reader(stream)
+			val id = reader.readString()
+			val name = reader.readString()
+			val colour = ColourV1.unmarshal(stream)
+			val type = reader.readUInt()
+			val feedID = reader.readString()
+			var directionsNum = reader.readUInt().toULong()
+			val headsigns = (0UL until directionsNum).map {
+				val headsignsNum = reader.readUInt().toULong()
+				val headsignsDir = mutableListOf<String>()
+				for (j in 0UL until headsignsNum) {
+					headsignsDir.add(reader.readString())
+				}
+				headsignsDir
+			}
+			directionsNum = reader.readUInt().toULong()
+			val graphs = mutableListOf<LineGraph>()
+			for (i in 0UL until directionsNum) {
+				graphs.add(LineGraph.unmarshal(stream))
+			}
+			return LineV3(
+				id = id,
 				name = name,
 				colour = colour,
 				type = LineTypeV3.of(type.toULong().toUInt()),

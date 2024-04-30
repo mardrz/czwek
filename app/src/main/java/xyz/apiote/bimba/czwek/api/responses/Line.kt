@@ -6,7 +6,7 @@ package xyz.apiote.bimba.czwek.api.responses
 
 import xyz.apiote.bimba.czwek.api.LineV1
 import xyz.apiote.bimba.czwek.api.LineV2
-import xyz.apiote.bimba.czwek.api.responses.UnknownResponseVersion
+import xyz.apiote.bimba.czwek.api.LineV3
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
 
@@ -25,11 +25,11 @@ interface LineResponse {
 }
 
 data class LineResponseDev(
-	val line: LineV2
+	val line: LineV3
 ) : LineResponse {
 	companion object {
 		fun unmarshal(stream: InputStream): LineResponseDev {
-			return LineResponseDev(LineV2.unmarshal(stream))
+			return LineResponseDev(LineV3.unmarshal(stream))
 		}
 	}
 }
@@ -38,8 +38,8 @@ data class LineResponseV2(
 	val line: LineV2
 ) : LineResponse {
 	companion object {
-		fun unmarshal(stream: InputStream): LineResponseDev {
-			return LineResponseDev(LineV2.unmarshal(stream))
+		fun unmarshal(stream: InputStream): LineResponseV2 {
+			return LineResponseV2(LineV2.unmarshal(stream))
 		}
 	}
 }

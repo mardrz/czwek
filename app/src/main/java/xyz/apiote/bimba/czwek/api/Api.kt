@@ -112,14 +112,14 @@ suspend fun getLocatablesIn(
 	)
 }
 
-suspend fun getLine(context: Context, server: Server, feedID: String, line: String): Result {
+suspend fun getLine(context: Context, server: Server, feedID: String, lineName: String, lineID: String): Result {
 	return request(
 		server,
 		"lines",
-		line,
-		mapOf(),
+		lineName,
+		mapOf("lineID" to lineID),
 		context,
-		arrayOf(1u, 2u),
+		arrayOf(1u, 2u, 0u),
 		feedID
 	)
 }
@@ -213,7 +213,7 @@ suspend fun request(
 				if (item == null) {
 					""
 				} else {
-					"/$item"
+					"/${URLEncoder.encode(item, "utf-8")}"
 				}
 			}${
 				params.map {

@@ -226,7 +226,8 @@ class BimbaResultsAdapter(
 
 			is Line -> {
 				val intent = Intent(context, LineGraphActivity::class.java).apply {
-					putExtra("line", it.name)
+					putExtra("lineName", it.name)
+					putExtra("lineID", it.id)
 					putExtra("feedID", it.feedID)
 				}
 				context!!.startActivity(intent)

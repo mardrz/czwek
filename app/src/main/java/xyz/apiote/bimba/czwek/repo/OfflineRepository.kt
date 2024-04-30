@@ -77,7 +77,8 @@ class OfflineRepository : Repository {
 	override suspend fun getLine(
 		context: Context,
 		feedID: String,
-		line: String,
+		lineName: String,
+		lineID: String,
 	): Line? {
 		TODO("Not yet implemented")
 	}

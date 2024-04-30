@@ -6,13 +6,14 @@ package xyz.apiote.bimba.czwek.api.responses
 
 import xyz.apiote.bimba.czwek.api.LineV1
 import xyz.apiote.bimba.czwek.api.LineV2
+import xyz.apiote.bimba.czwek.api.LineV3
 import xyz.apiote.bimba.czwek.api.QueryableV1
 import xyz.apiote.bimba.czwek.api.QueryableV2
 import xyz.apiote.bimba.czwek.api.QueryableV3
+import xyz.apiote.bimba.czwek.api.QueryableV4
 import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.api.StopV2
 import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
-import xyz.apiote.bimba.czwek.api.responses.UnknownResponseVersion
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
 
@@ -31,10 +32,10 @@ interface QueryablesResponse {
 	}
 }
 
-data class QueryablesResponseDev(val queryables: List<QueryableV3>) : QueryablesResponse {
+data class QueryablesResponseDev(val queryables: List<QueryableV4>) : QueryablesResponse {
 	companion object {
 		fun unmarshal(stream: InputStream): QueryablesResponseDev {
-			val queryables = mutableListOf<QueryableV3>()
+			val queryables = mutableListOf<QueryableV4>()
 			val reader = Reader(stream)
 			val n = reader.readUInt().toULong()
 			for (i in 0UL until n) {
@@ -44,7 +45,7 @@ data class QueryablesResponseDev(val queryables: List<QueryableV3>) : Queryables
 					}
 
 					1UL -> {
-						queryables.add(LineV2.unmarshal(stream))
+						queryables.add(LineV3.unmarshal(stream))
 					}
 
 					else -> {
@@ -59,7 +60,7 @@ data class QueryablesResponseDev(val queryables: List<QueryableV3>) : Queryables
 
 data class QueryablesResponseV3(val queryables: List<QueryableV3>) : QueryablesResponse {
 	companion object {
-		fun unmarshal(stream: InputStream): QueryablesResponseDev {
+		fun unmarshal(stream: InputStream): QueryablesResponseV3 {
 			val queryables = mutableListOf<QueryableV3>()
 			val reader = Reader(stream)
 			val n = reader.readUInt().toULong()
@@ -78,7 +79,7 @@ data class QueryablesResponseV3(val queryables: List<QueryableV3>) : QueryablesR
 					}
 				}
 			}
-			return QueryablesResponseDev(queryables)
+			return QueryablesResponseV3(queryables)
 		}
 	}
 }

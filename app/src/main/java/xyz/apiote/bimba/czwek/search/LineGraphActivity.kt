@@ -29,20 +29,22 @@ class LineGraphActivity : AppCompatActivity() {
 		binding = ActivityLineGraphBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
-		val lineName = intent.getStringExtra("line")!!
+		val lineName = intent.getStringExtra("lineName")!!
+		val lineID = intent.getStringExtra("lineID")!!
 		val feedID = intent.getStringExtra("feedID")!!
 		binding.title.text = lineName
-		getGraph(lineName, feedID)
+		getGraph(lineName, lineID, feedID)
 	}
 
 	private fun getGraph(
 		lineName: String,
+		lineID: String,
 		feedID: String,
 	) {
 		MainScope().launch {
 			try {
 				val repository = OnlineRepository()
-				val line = repository.getLine(this@LineGraphActivity, feedID, lineName)
+				val line = repository.getLine(this@LineGraphActivity, feedID, lineName, lineID)
 				line?.let {
 					sectionsPagerAdapter = SectionsPagerAdapter(supportFragmentManager, it)
 					val viewPager: ViewPager = binding.viewPager

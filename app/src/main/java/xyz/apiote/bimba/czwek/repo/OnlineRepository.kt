@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.api.LineV1
 import xyz.apiote.bimba.czwek.api.LineV2
+import xyz.apiote.bimba.czwek.api.LineV3
 import xyz.apiote.bimba.czwek.api.PositionV1
 import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.api.StopV1
@@ -186,9 +187,9 @@ class OnlineRepository : Repository {
 	}
 
 	override suspend fun getLine(
-		context: Context, feedID: String, line: String
+		context: Context, feedID: String, lineName: String, lineID: String
 	): Line? {
-		val result = xyz.apiote.bimba.czwek.api.getLine(context, Server.get(context), feedID, line)
+		val result = xyz.apiote.bimba.czwek.api.getLine(context, Server.get(context), feedID, lineName, lineID)
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
@@ -246,8 +247,8 @@ class OnlineRepository : Repository {
 				is QueryablesResponseDev -> response.queryables.map {
 					when (it) {
 						is StopV2 -> Stop(it)
-						is LineV2 -> Line(it)
-						else -> throw UnknownResourceException("queryablesV2", it::class)
+						is LineV3 -> Line(it)
+						else -> throw UnknownResourceException("queryablesV4", it::class)
 					}
 				}
 
@@ -270,7 +271,7 @@ class OnlineRepository : Repository {
 					when (it) {
 						is StopV2 -> Stop(it)
 						is LineV2 -> Line(it)
-						else -> throw UnknownResourceException("queryablesV2", it::class)
+						else -> throw UnknownResourceException("queryablesV3", it::class)
 					}
 				}
 
