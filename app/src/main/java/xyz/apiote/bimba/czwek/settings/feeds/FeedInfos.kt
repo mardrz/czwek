@@ -33,20 +33,11 @@ class BimbaFeedInfoViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView
 			feed: FeedInfo,
 			feedSettings: FeedSettings?,
 			holder: BimbaFeedInfoViewHolder?,
-			context: Context,
 			onClickListener: (String) -> Unit,
 			onCheckedChangeListener: (String, Boolean) -> Unit
 		) {
-			val colorAttr = if (feed.cached) {
-				com.google.android.material.R.attr.colorOnSurfaceVariant
-			} else {
-				com.google.android.material.R.attr.colorOnSurface
-			}
-			holder?.name?.setTextColor(
-				context.theme.obtainStyledAttributes(
-					R.style.Theme_Bimba, intArrayOf(colorAttr)
-				).getColor(0, 0)
-			)
+			holder?.name?.alpha = if (feed.cached) { .5f } else { 1f }
+
 			holder?.root?.setOnClickListener {
 				onClickListener(feed.id)
 			}
@@ -70,7 +61,6 @@ class BimbaFeedInfoAdapter(
 	private val inflater: LayoutInflater,
 	private var feeds: List<FeedInfo>,
 	private var feedsSettings: FeedsSettings,
-	private val context: Context,
 	private val onClickListener: ((String) -> Unit),
 	private val onEnabledChangedListener: ((String, Boolean) -> Unit)
 ) :
@@ -109,7 +99,6 @@ class BimbaFeedInfoAdapter(
 			feed,
 			feedsSettings.settings[feed.id],
 			holder,
-			context,
 			onClickListener,
 			onEnabledChangedListener
 		)
