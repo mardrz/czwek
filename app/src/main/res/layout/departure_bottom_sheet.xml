@@ -94,7 +94,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<LinearLayout
 		android:id="@+id/boarding"
 		android:layout_width="wrap_content"
-		android:layout_height="wrap_content">
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical">
 
 		<ImageView
 			android:id="@+id/boarding_icon"
@@ -116,7 +117,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<LinearLayout
 		android:id="@+id/speed"
 		android:layout_width="wrap_content"
-		android:layout_height="wrap_content">
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical">
 
 		<ImageView
 			android:id="@+id/speed_icon"
@@ -138,7 +140,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<LinearLayout
 		android:id="@+id/congestion"
 		android:layout_width="wrap_content"
-		android:layout_height="wrap_content">
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical">
 
 		<ImageView
 			android:id="@+id/congestion_icon"
@@ -160,7 +163,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<LinearLayout
 		android:id="@+id/occupancy"
 		android:layout_width="wrap_content"
-		android:layout_height="wrap_content">
+		android:layout_height="wrap_content"
+		android:gravity="center_vertical">
 
 		<ImageView
 			android:id="@+id/occupancy_icon"
@@ -235,16 +239,33 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:srcCompat="@drawable/usb"
 		tool:ignore="MissingConstraints" />
 
-	<com.google.android.material.textview.MaterialTextView
+	<LinearLayout
+		android:layout_marginTop="8dp"
 		android:id="@+id/alerts"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:layout_margin="16dp"
-		android:background="@color/safety"
-		android:textColor="@color/black"
+		android:gravity="center_vertical"
 		android:visibility="gone"
-		app:layout_constraintTop_toBottomOf="@+id/capabilities"
-		tool:text="Severe stops on Metropolitan line towards Tower Hill through Victoria" />
+		android:background="@color/safety"
+		app:layout_constraintTop_toBottomOf="@+id/capabilities">
+
+		<ImageView
+			android:layout_marginStart="8dp"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			app:tint="@color/black"
+			android:importantForAccessibility="no"
+			android:src="@drawable/warning" />
+
+		<com.google.android.material.textview.MaterialTextView
+			android:id="@+id/alerts_text"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_margin="8dp"
+			android:padding="8dp"
+			android:textColor="@color/black"
+			tool:text="Severe stops on Metropolitan line towards Tower Hill through Victoria" />
+	</LinearLayout>
 
 	<org.osmdroid.views.MapView
 		android:id="@+id/map"
