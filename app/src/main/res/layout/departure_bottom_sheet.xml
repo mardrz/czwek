@@ -240,6 +240,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_margin="16dp"
+		android:background="@color/safety"
+		android:textColor="@color/black"
 		android:visibility="gone"
 		app:layout_constraintTop_toBottomOf="@+id/capabilities"
 		tool:text="Severe stops on Metropolitan line towards Tower Hill through Victoria" />

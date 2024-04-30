@@ -86,6 +86,7 @@ class DeparturesActivity : AppCompatActivity() {
 				.setTitle("Alerts")
 				.setPositiveButton(R.string.ok) { _, _ -> }
 				.setMessage(alertDescriptions)
+				.show()
 		}
 
 		viewModel.departures.observe(this) { stopDepartures ->

@@ -26,7 +26,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:id="@+id/alerts"
 		android:layout_width="match_parent"
 		android:layout_height="100dp"
-		app:cardBackgroundColor="?attr/colorSurface"
+		android:backgroundTint="@color/safety"
 		app:layout_anchor="@id/app_bar_layout"
 		android:visibility="gone"
 		app:layout_anchorGravity="bottom">
@@ -44,6 +44,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 				android:layout_marginTop="58dp"
 				android:ellipsize="end"
 				android:maxLines="2"
+				android:textColor="@color/black"
 				tool:text="Warning: Serious blockade on Piastowska towards Wojska Polskiego. Lines 5, 14, 163 diverted. Change for other means of transport, e.g. lines \n\naaaaa"
 				app:layout_constraintBottom_toBottomOf="parent"
 				app:layout_constraintEnd_toStartOf="@+id/more_button"
@@ -56,6 +57,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
 				android:text="@string/more"
+				android:textColor="@color/link"
 				app:layout_constraintBottom_toBottomOf="parent"
 				app:layout_constraintEnd_toEndOf="parent" />
 		</androidx.constraintlayout.widget.ConstraintLayout>
