@@ -8,7 +8,6 @@ import xyz.apiote.bimba.czwek.api.AlertV1
 import xyz.apiote.bimba.czwek.api.DepartureV1
 import xyz.apiote.bimba.czwek.api.DepartureV2
 import xyz.apiote.bimba.czwek.api.DepartureV3
-import xyz.apiote.bimba.czwek.api.DepartureV4
 import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.api.StopV2
 import xyz.apiote.fruchtfleisch.Reader
@@ -25,33 +24,6 @@ interface DeparturesResponse {
 				3UL -> DeparturesResponseV3.unmarshal(stream)
 				else -> throw UnknownResponseVersion("Departures", v)
 			}
-		}
-	}
-}
-
-data class DeparturesResponseDev(
-	val alerts: List<AlertV1>,
-	val departures: List<DepartureV4>,
-	val stop: StopV2
-) : DeparturesResponse {
-	companion object {
-		fun unmarshal(stream: InputStream): DeparturesResponseDev {
-			val alerts = mutableListOf<AlertV1>()
-			val departures = mutableListOf<DepartureV4>()
-
-			val reader = Reader(stream)
-			val alertsNum = reader.readUInt().toULong()
-			for (i in 0UL until alertsNum) {
-				val alert = AlertV1.unmarshal(stream)
-				alerts.add(alert)
-			}
-			val departuresNum = reader.readUInt().toULong()
-			for (i in 0UL until departuresNum) {
-				val departure = DepartureV4.unmarshal(stream)
-				departures.add(departure)
-			}
-
-			return DeparturesResponseDev(alerts, departures, StopV2.unmarshal(stream))
 		}
 	}
 }
