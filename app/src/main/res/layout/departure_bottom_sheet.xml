@@ -23,11 +23,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:id="@+id/time"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginTop="48dp"
+		android:layout_marginTop="0dp"
 		android:textAppearance="@style/TextAppearance.Material3.DisplaySmall"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toTopOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/drag_handle"
 		tool:text="at 12:10:30" />
 
 	<com.google.android.material.textview.MaterialTextView
@@ -75,105 +75,109 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@id/time" />
 
-	<ImageView
-		android:id="@+id/boarding_icon"
-		android:layout_width="16dp"
-		android:layout_height="16dp"
-		android:layout_marginEnd="8dp"
-		android:importantForAccessibility="no"
-		app:layout_constraintBottom_toBottomOf="@+id/boarding_text"
-		app:layout_constraintEnd_toStartOf="@+id/boarding_text"
-		app:layout_constraintTop_toTopOf="@+id/boarding_text"
-		app:srcCompat="@drawable/transfer" />
-
-	<com.google.android.material.textview.MaterialTextView
-		android:id="@+id/boarding_text"
-		android:layout_width="wrap_content"
+	<androidx.constraintlayout.helper.widget.Flow
+		android:id="@+id/info"
+		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		android:layout_marginStart="8dp"
-		android:layout_marginTop="180dp"
-		android:layout_marginEnd="8dp"
-		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-		app:layout_constraintEnd_toEndOf="@id/middle"
-		app:layout_constraintTop_toTopOf="parent"
-		tool:text="on demand" />
+		android:layout_marginStart="48dp"
+		android:layout_marginTop="48dp"
+		android:layout_marginEnd="48dp"
+		app:constraint_referenced_ids="boarding,speed,congestion,occupancy"
+		app:flow_horizontalGap="4dp"
+		app:flow_horizontalStyle="spread_inside"
+		app:flow_verticalGap="4dp"
+		app:flow_wrapMode="chain"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/line" />
 
-	<ImageView
-		android:id="@+id/speed_icon"
-		android:layout_width="16dp"
-		android:layout_height="16dp"
-		android:layout_marginEnd="8dp"
-		android:importantForAccessibility="no"
-		app:layout_constraintBottom_toBottomOf="@+id/speed_text"
-		app:layout_constraintEnd_toStartOf="@+id/speed_text"
-		app:layout_constraintTop_toTopOf="@+id/speed_text"
-		app:srcCompat="@drawable/speed" />
-
-	<com.google.android.material.textview.MaterialTextView
-		android:id="@+id/speed_text"
+	<LinearLayout
+		android:id="@+id/boarding"
 		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:layout_marginTop="8dp"
-		android:layout_marginEnd="8dp"
-		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-		app:layout_constraintEnd_toStartOf="@+id/middle"
-		app:layout_constraintTop_toBottomOf="@id/boarding_text"
-		tool:text="10 Vl" />
+		android:layout_height="wrap_content">
 
-	<ImageView
-		android:id="@+id/congestion_icon"
-		android:layout_width="16dp"
-		android:layout_height="16dp"
-		android:layout_marginStart="8dp"
-		android:layout_marginEnd="8dp"
-		android:importantForAccessibility="no"
-		app:layout_constraintBottom_toBottomOf="@+id/congestion_text"
-		app:layout_constraintStart_toStartOf="@+id/middle"
-		app:layout_constraintTop_toTopOf="@+id/congestion_text"
-		app:srcCompat="@drawable/traffic" />
+		<ImageView
+			android:id="@+id/boarding_icon"
+			android:layout_width="16dp"
+			android:layout_height="16dp"
+			android:layout_marginEnd="8dp"
+			android:importantForAccessibility="no"
+			app:srcCompat="@drawable/transfer" />
 
-	<com.google.android.material.textview.MaterialTextView
-		android:id="@+id/congestion_text"
+		<com.google.android.material.textview.MaterialTextView
+			android:id="@+id/boarding_text"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginEnd="8dp"
+			android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+			tool:text="on demand" />
+	</LinearLayout>
+
+	<LinearLayout
+		android:id="@+id/speed"
 		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:layout_marginStart="8dp"
-		android:layout_marginTop="180dp"
-		android:layout_marginEnd="8dp"
-		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-		app:layout_constraintStart_toEndOf="@id/congestion_icon"
-		app:layout_constraintTop_toTopOf="parent"
-		tool:text="smooth traffic" />
+		android:layout_height="wrap_content">
 
-	<ImageView
-		android:id="@+id/occupancy_icon"
-		android:layout_width="16dp"
-		android:layout_height="16dp"
-		android:layout_marginStart="8dp"
-		android:layout_marginEnd="8dp"
-		android:importantForAccessibility="no"
-		app:layout_constraintBottom_toBottomOf="@+id/occupancy_text"
-		app:layout_constraintStart_toStartOf="@+id/middle"
-		app:layout_constraintTop_toTopOf="@+id/occupancy_text"
-		app:srcCompat="@drawable/crowd" />
+		<ImageView
+			android:id="@+id/speed_icon"
+			android:layout_width="16dp"
+			android:layout_height="16dp"
+			android:layout_marginEnd="8dp"
+			android:importantForAccessibility="no"
+			app:srcCompat="@drawable/speed" />
 
-	<com.google.android.material.textview.MaterialTextView
-		android:id="@+id/occupancy_text"
+		<com.google.android.material.textview.MaterialTextView
+			android:id="@+id/speed_text"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginEnd="8dp"
+			android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+			tool:text="10 Vl" />
+	</LinearLayout>
+
+	<LinearLayout
+		android:id="@+id/congestion"
 		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:layout_marginStart="8dp"
-		android:layout_marginTop="8dp"
-		android:layout_marginEnd="8dp"
-		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-		app:layout_constraintStart_toEndOf="@id/occupancy_icon"
-		app:layout_constraintTop_toBottomOf="@id/congestion_text"
-		tool:text="empty vehicle" />
+		android:layout_height="wrap_content">
 
-	<androidx.constraintlayout.widget.Guideline
-		android:id="@+id/middle"
+		<ImageView
+			android:id="@+id/congestion_icon"
+			android:layout_width="16dp"
+			android:layout_height="16dp"
+			android:layout_marginEnd="8dp"
+			android:importantForAccessibility="no"
+			app:srcCompat="@drawable/traffic" />
+
+		<com.google.android.material.textview.MaterialTextView
+			android:id="@+id/congestion_text"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginEnd="8dp"
+			android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+			tool:text="smooth traffic" />
+	</LinearLayout>
+
+	<LinearLayout
+		android:id="@+id/occupancy"
 		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:orientation="vertical"
-		app:layout_constraintGuide_percent=".5" />
+		android:layout_height="wrap_content">
+
+		<ImageView
+			android:id="@+id/occupancy_icon"
+			android:layout_width="16dp"
+			android:layout_height="16dp"
+			android:layout_marginEnd="8dp"
+			android:importantForAccessibility="no"
+			app:srcCompat="@drawable/crowd" />
+
+		<com.google.android.material.textview.MaterialTextView
+			android:id="@+id/occupancy_text"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginEnd="8dp"
+			android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+			tool:text="empty vehicle" />
+	</LinearLayout>
 
 	<androidx.constraintlayout.helper.widget.Flow
 		android:id="@+id/capabilities"
@@ -189,7 +193,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:flow_wrapMode="chain"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/occupancy_text" />
+		app:layout_constraintTop_toBottomOf="@+id/info" />
 
 	<ImageView
 		android:id="@+id/ac"
@@ -237,8 +241,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		android:layout_margin="16dp"
 		android:visibility="gone"
-		tool:text="Severe stops on Metropolitan line towards Tower Hill through Victoria"
-		app:layout_constraintTop_toBottomOf="@+id/capabilities" />
+		app:layout_constraintTop_toBottomOf="@+id/capabilities"
+		tool:text="Severe stops on Metropolitan line towards Tower Hill through Victoria" />
 
 	<org.osmdroid.views.MapView
 		android:id="@+id/map"

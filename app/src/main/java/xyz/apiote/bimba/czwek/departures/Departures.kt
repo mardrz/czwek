@@ -15,6 +15,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.TooltipCompat
 import androidx.recyclerview.widget.DiffUtil
@@ -228,21 +229,13 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 			findViewById<TextView>(R.id.speed_text).text =
 				getString(R.string.speed_in_km_per_h, departure.vehicle.Speed * 3.6)
 
-			findViewById<TextView>(R.id.congestion_text).let {
-				it.visibility =
-					if (departure.vehicle.congestionLevel == CongestionLevel.UNKNOWN) View.INVISIBLE else View.VISIBLE
-				it.text = departure.vehicle.congestion(ctx)
-			}
-			findViewById<ImageView>(R.id.congestion_icon).visibility =
-				if (departure.vehicle.congestionLevel == CongestionLevel.UNKNOWN) View.INVISIBLE else View.VISIBLE
+			findViewById<LinearLayout>(R.id.congestion).visibility =
+				if (departure.vehicle.congestionLevel == CongestionLevel.UNKNOWN) View.GONE else View.VISIBLE
+			findViewById<TextView>(R.id.congestion_text).text = departure.vehicle.congestion(ctx)
 
-			findViewById<TextView>(R.id.occupancy_text).let {
-				it.visibility =
-					if (departure.vehicle.occupancyStatus == OccupancyStatus.UNKNOWN) View.INVISIBLE else View.VISIBLE
-				it.text = departure.vehicle.occupancy(ctx)
-			}
-			findViewById<ImageView>(R.id.occupancy_icon).visibility =
-				if (departure.vehicle.occupancyStatus == OccupancyStatus.UNKNOWN) View.INVISIBLE else View.VISIBLE
+			findViewById<LinearLayout>(R.id.occupancy).visibility =
+				if (departure.vehicle.occupancyStatus == OccupancyStatus.UNKNOWN) View.GONE else View.VISIBLE
+			findViewById<TextView>(R.id.occupancy_text).text = departure.vehicle.occupancy(ctx)
 
 			findViewById<ImageView>(R.id.ac).let {
 				TooltipCompat.setTooltipText(

@@ -149,7 +149,7 @@ suspend fun getDepartures(
 		null,
 		params,
 		context,
-		arrayOf(1u, 2u, 3u),
+		arrayOf(1u, 2u, 3u, 0u),
 		feedID
 	)
 }

@@ -15,19 +15,18 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.widget.TooltipCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.launch
 import org.osmdroid.views.MapView
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
-import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Locatable
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
@@ -63,7 +62,7 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 
 	private fun showVehicle(content: View, vehicle: Vehicle) {
 		context?.let { ctx ->
-			content.findViewById<TextView>(R.id.time).apply {
+			content.findViewById<TextView>(R.id.line).apply {
 				text = ctx.getString(R.string.vehicle_headsign, vehicle.Line.name, vehicle.Headsign)
 				contentDescription = ctx.getString(
 					R.string.vehicle_headsign_content_description,
@@ -72,10 +71,10 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 				)
 			}
 
-			content.findViewById<TextView>(R.id.line).visibility = View.GONE
+			content.findViewById<TextView>(R.id.time).visibility = View.GONE
 
 			content.findViewById<MapView>(R.id.map).visibility = View.GONE
-			content.findViewById<ImageView>(R.id.boarding_icon).visibility = View.GONE
+			content.findViewById<LinearLayout>(R.id.boarding).visibility = View.GONE
 			content.findViewById<ImageView>(R.id.rt_icon).visibility = View.GONE
 			// TODO vehicle accessible
 			content.findViewById<ImageView>(R.id.wheelchair_icon).visibility = View.GONE
@@ -84,22 +83,13 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 			content.findViewById<TextView>(R.id.speed_text).text =
 				ctx.getString(R.string.speed_in_km_per_h, vehicle.Speed * 3.6)
 
-			// XXX visibility is somehow ignored
-			content.findViewById<TextView>(R.id.congestion_text).let {
-				it.alpha =
-					if (vehicle.congestionLevel == CongestionLevel.UNKNOWN) 0f else 1f
-				it.text = vehicle.congestion(ctx)
-			}
-			content.findViewById<ImageView>(R.id.congestion_icon).alpha =
-				if (vehicle.congestionLevel == CongestionLevel.UNKNOWN) 0f else 1f
+			content.findViewById<LinearLayout>(R.id.congestion).visibility =
+				if (vehicle.congestionLevel == CongestionLevel.UNKNOWN) View.GONE else View.VISIBLE
+			content.findViewById<TextView>(R.id.congestion_text).text = vehicle.congestion(ctx)
 
-			content.findViewById<TextView>(R.id.occupancy_text).let {
-				it.alpha =
-					if (vehicle.occupancyStatus == OccupancyStatus.UNKNOWN) 0f else 1f
-				it.text = vehicle.occupancy(ctx)
-			}
-			content.findViewById<ImageView>(R.id.occupancy_icon).alpha =
-				if (vehicle.occupancyStatus == OccupancyStatus.UNKNOWN) 0f else 1f
+			content.findViewById<LinearLayout>(R.id.occupancy).visibility =
+				if (vehicle.occupancyStatus == OccupancyStatus.UNKNOWN) View.GONE else View.VISIBLE
+			content.findViewById<TextView>(R.id.occupancy_text).text = vehicle.occupancy(ctx)
 
 			content.findViewById<ImageView>(R.id.ac).let {
 				TooltipCompat.setTooltipText(
@@ -168,7 +158,7 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 
 	private fun showStop(content: View, stop: Stop) {
 		context?.let { ctx ->
-			content.findViewById<TextView>(R.id.title).text = stop.name
+			content.findViewById<TextView>(R.id.stop_name).text = stop.name
 			content.findViewById<Button>(R.id.departures_button).setOnClickListener {
 				val intent = Intent(ctx, DeparturesActivity::class.java).apply {
 					putExtra("code", stop.code)
@@ -205,7 +195,6 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 		container: ViewGroup?,
 		savedInstanceState: Bundle?
 	): View {
-		(dialog as BottomSheetDialog).behavior.peekHeight = dpToPixelI(110f)
 		return when (locatable) {
 			is Vehicle -> {
 				inflater.inflate(R.layout.departure_bottom_sheet, container, false).apply {
@@ -214,13 +203,13 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 			}
 
 			is Stop -> {
-				inflater.inflate(R.layout.map_bottom_sheet, container, false).apply {
+				inflater.inflate(R.layout.stop_bottom_sheet, container, false).apply {
 					showStop(this, locatable)
 				}
 			}
 
 			else -> {
-				return inflater.inflate(R.layout.map_bottom_sheet, container, false)
+				throw IllegalStateException("locatable is neither a vehicle nor a stop")
 			}
 		}
 	}

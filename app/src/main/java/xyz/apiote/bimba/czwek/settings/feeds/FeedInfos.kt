@@ -162,7 +162,7 @@ class FeedBottomSheet(
 		val content = inflater.inflate(R.layout.feed_bottom_sheet, container, false)
 		val feed = feeds[feedID]!!
 		var settings = feedsSettings.settings[feedID]
-		content.findViewById<MaterialTextView>(R.id.title).text = feed.name
+		content.findViewById<MaterialTextView>(R.id.feed_name).text = feed.name
 		content.findViewById<MaterialTextView>(R.id.description).text = feed.description
 		content.findViewById<MaterialTextView>(R.id.outdated_info_warning).visibility =
 			if (feed.cached) {

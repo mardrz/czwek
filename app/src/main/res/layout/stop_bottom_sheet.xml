@@ -20,7 +20,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 
 	<com.google.android.material.textview.MaterialTextView
-		android:id="@+id/title"
+		android:id="@+id/stop_name"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="8dp"
@@ -40,7 +40,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/title" />
+		app:layout_constraintTop_toBottomOf="@+id/stop_name" />
 
 	<Button
 		android:id="@+id/departures_button"
