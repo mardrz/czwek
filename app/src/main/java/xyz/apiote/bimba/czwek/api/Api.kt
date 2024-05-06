@@ -81,7 +81,7 @@ suspend fun queryQueryables(
 		null,
 		params,
 		context,
-		arrayOf(1u, 2u, 3u),
+		arrayOf(1u, 2u, 3u, 4u),
 		null
 	)
 }
@@ -93,7 +93,7 @@ suspend fun locateQueryables(context: Context, server: Server, near: PositionV1)
 		null,
 		mapOf("near" to near.toString()),
 		context,
-		arrayOf(1u, 2u, 3u),
+		arrayOf(1u, 2u, 3u, 4u),
 		null
 	)
 }
@@ -112,14 +112,20 @@ suspend fun getLocatablesIn(
 	)
 }
 
-suspend fun getLine(context: Context, server: Server, feedID: String, lineName: String, lineID: String): Result {
+suspend fun getLine(
+	context: Context,
+	server: Server,
+	feedID: String,
+	lineName: String,
+	lineID: String
+): Result {
 	return request(
 		server,
 		"lines",
 		lineName,
 		mapOf("lineID" to lineID),
 		context,
-		arrayOf(1u, 2u, 0u),
+		arrayOf(1u, 2u, 3u),
 		feedID
 	)
 }
@@ -149,7 +155,7 @@ suspend fun getDepartures(
 		null,
 		params,
 		context,
-		arrayOf(1u, 2u, 3u, 0u),
+		arrayOf(1u, 2u, 3u, 4u),
 		feedID
 	)
 }
@@ -181,7 +187,10 @@ suspend fun rawRequest(
 	}
 	return withContext(Dispatchers.IO) {
 		val c = (url.openConnection() as HttpURLConnection).apply {
-			setRequestProperty("User-Agent", "${context.getString(R.string.applicationId)}/${context.getString(R.string.versionName)} (${Build.VERSION.SDK_INT})")
+			setRequestProperty(
+				"User-Agent",
+				"${context.getString(R.string.applicationId)}/${context.getString(R.string.versionName)} (${Build.VERSION.SDK_INT})"
+			)
 			setRequestProperty("X-Bimba-Token", server.token)
 			responseVersion.forEach { addRequestProperty("Accept", "application/$it+bare") }
 		}

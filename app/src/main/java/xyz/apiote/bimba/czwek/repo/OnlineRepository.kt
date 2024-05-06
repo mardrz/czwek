@@ -23,6 +23,7 @@ import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseDev
 import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV1
 import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV2
 import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV3
+import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV4
 import xyz.apiote.bimba.czwek.api.responses.ErrorResponse
 import xyz.apiote.bimba.czwek.api.responses.FeedsResponse
 import xyz.apiote.bimba.czwek.api.responses.FeedsResponseDev
@@ -32,6 +33,7 @@ import xyz.apiote.bimba.czwek.api.responses.LineResponse
 import xyz.apiote.bimba.czwek.api.responses.LineResponseDev
 import xyz.apiote.bimba.czwek.api.responses.LineResponseV1
 import xyz.apiote.bimba.czwek.api.responses.LineResponseV2
+import xyz.apiote.bimba.czwek.api.responses.LineResponseV3
 import xyz.apiote.bimba.czwek.api.responses.LocatablesResponse
 import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseDev
 import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseV1
@@ -42,6 +44,7 @@ import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseDev
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV1
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV2
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV3
+import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV4
 import java.io.File
 import java.net.URLEncoder
 import java.time.LocalDate
@@ -92,7 +95,15 @@ class OnlineRepository : Repository {
 		limit: Int?
 	): StopDepartures? {
 		val result =
-			xyz.apiote.bimba.czwek.api.getDepartures(context, Server.get(context), feedID, stop, date, line, limit)
+			xyz.apiote.bimba.czwek.api.getDepartures(
+				context,
+				Server.get(context),
+				feedID,
+				stop,
+				date,
+				line,
+				limit
+			)
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
@@ -104,6 +115,11 @@ class OnlineRepository : Repository {
 			return when (val response =
 				withContext(Dispatchers.IO) { DeparturesResponse.unmarshal(result.stream!!) }) {
 				is DeparturesResponseDev -> StopDepartures(
+					response.departures.map { Departure(it) },
+					Stop(response.stop),
+					response.alerts.map { Alert(it) })
+
+				is DeparturesResponseV4 -> StopDepartures(
 					response.departures.map { Departure(it) },
 					Stop(response.stop),
 					response.alerts.map { Alert(it) })
@@ -189,7 +205,8 @@ class OnlineRepository : Repository {
 	override suspend fun getLine(
 		context: Context, feedID: String, lineName: String, lineID: String
 	): Line? {
-		val result = xyz.apiote.bimba.czwek.api.getLine(context, Server.get(context), feedID, lineName, lineID)
+		val result =
+			xyz.apiote.bimba.czwek.api.getLine(context, Server.get(context), feedID, lineName, lineID)
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
@@ -203,6 +220,7 @@ class OnlineRepository : Repository {
 				is LineResponseDev -> Line(response.line)
 				is LineResponseV1 -> Line(response.line)
 				is LineResponseV2 -> Line(response.line)
+				is LineResponseV3 -> Line(response.line)
 				else -> null
 			}
 		}
@@ -225,7 +243,12 @@ class OnlineRepository : Repository {
 	): List<Queryable>? {
 		val result = when (type) {
 			"query" -> {
-				xyz.apiote.bimba.czwek.api.queryQueryables(context, Server.get(context), query!!, limit = 12)
+				xyz.apiote.bimba.czwek.api.queryQueryables(
+					context,
+					Server.get(context),
+					query!!,
+					limit = 12
+				)
 			}
 
 			"locate" -> xyz.apiote.bimba.czwek.api.locateQueryables(
@@ -272,6 +295,14 @@ class OnlineRepository : Repository {
 						is StopV2 -> Stop(it)
 						is LineV2 -> Line(it)
 						else -> throw UnknownResourceException("queryablesV3", it::class)
+					}
+				}
+
+				is QueryablesResponseV4 -> response.queryables.map {
+					when (it) {
+						is StopV2 -> Stop(it)
+						is LineV3 -> Line(it)
+						else -> throw UnknownResourceException("queryablesV4", it::class)
 					}
 				}
 
