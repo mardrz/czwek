@@ -21,6 +21,6 @@ class SectionsPagerAdapter(fm: FragmentManager, val line: Line) :
 	}
 
 	override fun getCount(): Int {
-		return 2
+		return line.headsigns.size
 	}
 }
