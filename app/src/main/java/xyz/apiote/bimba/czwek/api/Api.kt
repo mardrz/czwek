@@ -123,7 +123,7 @@ suspend fun getLine(
 		server,
 		"lines",
 		lineName,
-		mapOf("lineID" to lineID),
+		mapOf("line" to lineID),
 		context,
 		arrayOf(1u, 2u, 3u),
 		feedID
