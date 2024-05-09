@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textview.MaterialTextView
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
@@ -300,7 +301,17 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 			if (departure.alerts.isNotEmpty()) {
 				findViewById<MaterialTextView>(R.id.alerts_text).text =
 					departure.alerts.joinToString(separator = "\n") { it.header }
-				findViewById<LinearLayout>(R.id.alerts).visibility = View.VISIBLE
+				findViewById<LinearLayout>(R.id.alerts).apply {
+					visibility = View.VISIBLE
+					setOnClickListener {
+						MaterialAlertDialogBuilder(context)
+							.setTitle("Alerts")
+							.setPositiveButton(R.string.ok) { _, _ -> }
+							.setMessage(departure.alerts.map { it.description }.filter { it != "" }
+								.joinToString(separator = "\n"))
+							.show()
+					}
+				}
 			}
 
 			findViewById<MapView>(R.id.map).let { map ->
