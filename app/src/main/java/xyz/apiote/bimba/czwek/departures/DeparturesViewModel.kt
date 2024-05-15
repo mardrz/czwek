@@ -34,7 +34,7 @@ class DeparturesViewModel : ViewModel() {
 	private var feed: FeedInfo? = null
 	private lateinit var code: String
 
-	fun getDepartures(context: Context, line: String?, date: LocalDate?) {
+	fun getDepartures(context: Context, date: LocalDate?) {
 		MainScope().launch {
 			try {
 				if (feed == null) {
@@ -47,7 +47,6 @@ class DeparturesViewModel : ViewModel() {
 					repository.getDepartures(
 						feed!!.id,
 						code,
-						line,
 						date,
 						context,
 						requestedItemsNumber

@@ -38,6 +38,7 @@ class LineGraphFragment : Fragment() {
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		adapter = LineGraphAdapter(
+			arguments?.getString("lineID", "") ?: "",
 			arguments?.getString("lineName", "") ?: "",
 			arguments?.getString("feedID", "") ?: ""
 		)
@@ -87,10 +88,16 @@ class LineGraphFragment : Fragment() {
 
 	companion object {
 		@JvmStatic
-		fun newInstance(lineGraph: LineGraph, lineName: String, feedID: String): LineGraphFragment {
+		fun newInstance(
+			lineGraph: LineGraph,
+			lineID: String,
+			lineName: String,
+			feedID: String
+		): LineGraphFragment {
 			return LineGraphFragment().apply {
 				arguments = Bundle().apply {
 					putParcelable("graph", lineGraph)
+					putString("lineID", lineID)
 					putString("lineName", lineName)
 					putString("feedID", feedID)
 				}
@@ -104,7 +111,11 @@ class LineGraphFragment : Fragment() {
 	}
 }
 
-class LineGraphAdapter(private val lineName: String, private val feedID: String) :
+class LineGraphAdapter(
+	private val lineID: String,
+	private val lineName: String,
+	private val feedID: String
+) :
 	AbstractGraphAdapter<BimbaViewHolder>() {
 	private lateinit var context: Context
 	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BimbaViewHolder {
@@ -120,6 +131,7 @@ class LineGraphAdapter(private val lineName: String, private val feedID: String)
 				putExtra("code", it.code)
 				putExtra("name", it.name)
 				putExtra("line", lineName)
+				putExtra("lineID", lineID)
 				putExtra("feedID", feedID)
 			}
 			context.startActivity(intent)

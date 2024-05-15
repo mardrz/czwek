@@ -58,7 +58,6 @@ class OfflineRepository : Repository {
 	override suspend fun getDepartures(
 		feedID: String,
 		stop: String,
-		line: String?,
 		date: LocalDate?,
 		context: Context,
 		limit: Int?

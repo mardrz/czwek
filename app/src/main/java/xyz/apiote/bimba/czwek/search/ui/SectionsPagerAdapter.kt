@@ -13,7 +13,7 @@ class SectionsPagerAdapter(fm: FragmentManager, val line: Line) :
 	FragmentPagerAdapter(fm, BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT) {
 
 	override fun getItem(position: Int): Fragment {
-		return LineGraphFragment.newInstance(line.graphs[position], line.name, line.feedID)
+		return LineGraphFragment.newInstance(line.graphs[position], line.id, line.name, line.feedID)
 	}
 
 	override fun getPageTitle(position: Int): CharSequence {

@@ -263,6 +263,14 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 	}
 
+	override fun onStart() {
+		super.onStart()
+		linesFilter.clear()
+		getLine()?.let {
+			linesFilter[it] = true
+		}
+	}
+
 	override fun onResume() {
 		super.onResume()
 		getDepartures()
@@ -291,7 +299,7 @@ class DeparturesActivity : AppCompatActivity() {
 	fun getDepartures() {
 		adapter.refreshItems()
 		setupSnackbar()
-		viewModel.getDepartures(this, getLine(), date)
+		viewModel.getDepartures(this, date)
 		handler.removeCallbacks(runnable)
 		runnable = Runnable { getDepartures() }
 		handler.postDelayed(runnable, 30 * 1000)

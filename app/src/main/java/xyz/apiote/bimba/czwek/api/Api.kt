@@ -136,15 +136,11 @@ suspend fun getDepartures(
 	feedID: String,
 	stop: String,
 	date: LocalDate?,
-	line: String? = null,
 	limit: Int? = null
 ): Result {
 	val params = mutableMapOf("code" to stop)
 	if (date != null) {
 		params["date"] = date.format(DateTimeFormatter.ISO_LOCAL_DATE)
-	}
-	if (line != null) {
-		params["line"] = line
 	}
 	if (limit != null) {
 		params["limit"] = limit.toString(10)

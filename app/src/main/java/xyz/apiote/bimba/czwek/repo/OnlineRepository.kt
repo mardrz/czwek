@@ -89,7 +89,6 @@ class OnlineRepository : Repository {
 	override suspend fun getDepartures(
 		feedID: String,
 		stop: String,
-		line: String?,
 		date: LocalDate?,
 		context: Context,
 		limit: Int?
@@ -101,7 +100,6 @@ class OnlineRepository : Repository {
 				feedID,
 				stop,
 				date,
-				line,
 				limit
 			)
 		if (result.error != null) {

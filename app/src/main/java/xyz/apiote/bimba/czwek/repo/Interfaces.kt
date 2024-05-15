@@ -25,7 +25,6 @@ interface Repository {
 	suspend fun getDepartures(
 		feedID: String,
 		stop: String,
-		line: String?,
 		date: LocalDate?,
 		context: Context,
 		limit: Int?
