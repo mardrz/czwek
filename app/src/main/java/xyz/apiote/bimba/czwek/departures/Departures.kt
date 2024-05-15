@@ -89,7 +89,8 @@ class BimbaDeparturesAdapter(
 
 	inner class DiffUtilCallback(
 		private val oldDepartures: List<Departure>,
-		private val newDepartures: List<Departure>
+		private val newDepartures: List<Departure>,
+		private val showAsTimeChanged: Boolean
 	) : DiffUtil.Callback() {
 		override fun getOldListSize() = oldDepartures.size
 
@@ -105,7 +106,7 @@ class BimbaDeparturesAdapter(
 				oldDeparture.statusText(context, false, lastUpdate) == newDeparture.statusText(
 				context,
 				false
-			)
+			)  && !showAsTimeChanged
 		}
 	}
 
@@ -144,12 +145,13 @@ class BimbaDeparturesAdapter(
 	}
 
 	fun update(departures: List<Departure>, showAsTime: Boolean, areNewObserved: Boolean = false) {
-		this.showAsTime = showAsTime
 		val newPositions: MutableMap<String, Int> = HashMap()
 		departures.forEachIndexed { i, departure ->
 			newPositions[departure.ID] = i
 		}
-		val diff = DiffUtil.calculateDiff(DiffUtilCallback(this.departures, departures))
+		val diff = DiffUtil.calculateDiff(DiffUtilCallback(this.departures, departures, this.showAsTime != showAsTime))
+
+		this.showAsTime = showAsTime
 
 		this.departures = departures
 		departuresPositions = newPositions

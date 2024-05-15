@@ -34,7 +34,7 @@ class DeparturesViewModel : ViewModel() {
 	private var feed: FeedInfo? = null
 	private lateinit var code: String
 
-	fun getDepartures(context: Context, date: LocalDate?) {
+	fun getDepartures(context: Context, date: LocalDate?, force: Boolean) {
 		MainScope().launch {
 			try {
 				if (feed == null) {
@@ -59,7 +59,7 @@ class DeparturesViewModel : ViewModel() {
 					_departures.value = it
 				}
 			} catch (e: TrafficResponseException) {
-				if (!departures.isInitialized) {
+				if (!departures.isInitialized || force) {
 					_error.value = e.error
 				}
 				Log.w("Departures", "$e")

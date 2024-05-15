@@ -147,8 +147,10 @@ class DeparturesActivity : AppCompatActivity() {
 
 		datePicker.addOnNegativeButtonClickListener {
 			date = null
+			startTime = LocalTime.MIN
+			endTime = LocalTime.MAX
 			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(false)
-			getDepartures()  // TODO force clear and error
+			getDepartures(true)
 		}
 		datePicker.addOnPositiveButtonClickListener {
 			if (date == null) {
@@ -158,7 +160,7 @@ class DeparturesActivity : AppCompatActivity() {
 			date = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())
 				.toLocalDate()
 			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(true)
-			getDepartures()  // TODO force clear and error
+			getDepartures(true)
 		}
 
 		binding.collapsingLayout.apply {
@@ -197,11 +199,11 @@ class DeparturesActivity : AppCompatActivity() {
 						.build()
 					timePickerEnd!!.addOnPositiveButtonClickListener {
 						endTime = LocalTime.of(timePickerEnd!!.hour, timePickerEnd!!.minute)
-						getDepartures()  // TODO force clear and error
+						getDepartures(true)
 					}
 					timePickerEnd!!.addOnNegativeButtonClickListener {
 						endTime = LocalTime.MAX
-						getDepartures()  // TODO force clear and error
+						getDepartures(true)
 					}
 					timePickerStart!!.addOnPositiveButtonClickListener {
 						startTime = LocalTime.of(timePickerStart!!.hour, timePickerStart!!.minute)
@@ -300,10 +302,14 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 	}
 
-	fun getDepartures() {
-		adapter.refreshItems()
-		setupSnackbar()
-		viewModel.getDepartures(this, date)
+	fun getDepartures(force: Boolean = false) {
+		if (force) {
+			showLoading()
+		} else {
+			adapter.refreshItems()
+			setupSnackbar()
+		}
+		viewModel.getDepartures(this, date, force)
 		handler.removeCallbacks(runnable)
 		runnable = Runnable { getDepartures() }
 		handler.postDelayed(runnable, 30 * 1000)
@@ -341,6 +347,12 @@ class DeparturesActivity : AppCompatActivity() {
 				error.imageResource
 			)
 		)
+	}
+
+	private fun showLoading() {
+		binding.departuresOverlay.visibility = View.VISIBLE
+		binding.departuresProgress.visibility = View.VISIBLE
+		binding.departuresRecycler.visibility = View.GONE
 	}
 
 	private fun updateItems(departures: List<Departure>, stop: Stop) {
