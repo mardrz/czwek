@@ -287,6 +287,12 @@ class DeparturesActivity : AppCompatActivity() {
 		handler.removeCallbacks(runnable)
 	}
 
+	override fun onStop() {
+		super.onStop()
+		handler.removeCallbacks(runnable)
+		handler.removeCallbacksAndMessages(null)
+	}
+
 	private fun getName(): String {
 		return when (intent?.action) {
 			Intent.ACTION_VIEW -> getString(R.string.stop_from_qr_code)
