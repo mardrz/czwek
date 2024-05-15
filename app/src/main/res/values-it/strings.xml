@@ -95,7 +95,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="error_traffic_spec">Impossibile verificare il server</string>
 	<string name="stops_near_code">Fermate vicino a %1$s</string>
 	<string name="code_is_not_full">Il codice non è pieno</string>
-	<string name="choose_server">Sceglii la varietà del server</string>
+	<string name="choose_server">Scegli la varietà del server</string>
 	<string name="ok">OK</string>
 	<string name="no_location_access">Accesso alla posizione non fornito</string>
 	<string name="no_location_message">È necessaria l’autorizzazione all’uso della posizione per trovare le fermate vicine e per mostrare la posizione corrente sulla mappa. Le altre funzioni funzionano anche senza l’autorizzazione. Può essere attivata e disattivata in qualsiasi momento nelle impostazioni di sistema.</string>
@@ -117,4 +117,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="credits">Font yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) basato su Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n L’icona Mastodona (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later\n\n Logo Bimby stworzone przez https://github.com/tebriz159\n\n Material icons © Google, Apache-2.0\n\n Dane mapy © kontrybutorzy OpenStreetMap, ODbL-1.0</string>
 	<string name="stop_from_qr_code">Stop del codice QR</string>
 	<string name="departures_snackbar">L’ultimo aggiornamento: %1$s</string>
+	<string name="title_select_date">Scegli il giorno della partenza</string>
+	<string name="title_select_line">Scegli la linea</string>
+	<string name="clear_date_selection">Azzera</string>
+	<string name="title_filter">Fìltra</string>
+	<string name="title_filter_byline">Filtra per linee</string>
+	<string name="title_filter_bytime">Filtra per orari</string>
+	<string name="title_select_time_start">Scegli l’inizio</string>
+	<string name="title_select_time_end">Scegli il fine</string>
+	<string name="more">Più</string>
+	<string name="alert_header">Informazioni tempestive</string>
 </resources>

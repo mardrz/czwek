@@ -124,4 +124,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="title_select_time_start">Select start time</string>
 	<string name="title_select_time_end">Select end time</string>
 	<string name="more">More</string>
+	<string name="alert_header">Status updates</string>
 </resources>

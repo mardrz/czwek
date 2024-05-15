@@ -117,4 +117,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="error_41">Ta lokalizacja nie jest obsługiwana przez serwer</string>
 	<string name="stop_from_qr_code">Przystanek z kodem QR</string>
 	<string name="departures_snackbar">Ostatnia aktualizacja: %1$s</string>
+	<string name="title_select_date">Wybierz dzień odjazdów</string>
+	<string name="title_select_line">Wybierz linię</string>
+	<string name="clear_date_selection">Wyczyść</string>
+	<string name="title_filter">Filter</string>
+	<string name="title_filter_byline">Filtrowanie po liniach</string>
+	<string name="title_filter_bytime">Filtrowanie po czasie</string>
+	<string name="title_select_time_start">Wybierz początkowy czas</string>
+	<string name="title_select_time_end">Wybierz końcowy czas</string>
+	<string name="more">Więcej</string>
+	<string name="alert_header">Komunikaty</string>
 </resources>
