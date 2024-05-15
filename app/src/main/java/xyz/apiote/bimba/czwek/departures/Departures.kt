@@ -299,8 +299,11 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 			}
 
 			if (departure.alerts.isNotEmpty()) {
-				findViewById<MaterialTextView>(R.id.alerts_text).text =
-					departure.alerts.joinToString(separator = "\n") { it.header }
+				findViewById<MaterialTextView>(R.id.alerts_text).text = departure.alerts.map {
+					it.header.ifEmpty {
+						getString(R.string.alert_header)
+					}
+				}.toSet().joinToString(separator = "\n")
 				findViewById<LinearLayout>(R.id.alerts).apply {
 					visibility = View.VISIBLE
 					setOnClickListener {

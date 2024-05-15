@@ -98,7 +98,11 @@ class DeparturesActivity : AppCompatActivity() {
 		viewModel.departures.observe(this) { stopDepartures ->
 			if (stopDepartures.alerts.isNotEmpty()) {
 				binding.alerts.visibility = View.VISIBLE
-				binding.alertsText.text = stopDepartures.alerts.joinToString(separator = "\n") { it.header }
+				binding.alertsText.text = stopDepartures.alerts.map {
+					it.header.ifEmpty {
+						getString(R.string.alert_header)
+					}
+				}.toSet().joinToString(separator = "\n")
 				alertDescriptions = stopDepartures.alerts.map { it.description }.filter { it != "" }
 					.joinToString(separator = "\n")
 				binding.moreButton.visibility = if (alertDescriptions == "") View.GONE else View.VISIBLE
