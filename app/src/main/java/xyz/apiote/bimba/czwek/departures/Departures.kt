@@ -135,8 +135,8 @@ class BimbaDeparturesAdapter(
 
 	override fun getItemCount(): Int = departures.size
 
-	fun get(ID: String): Departure? {
-		val position = departuresPositions[ID]
+	fun get(id: String): Departure? {
+		val position = departuresPositions[id]
 		return if (position == null) {
 			null
 		} else {

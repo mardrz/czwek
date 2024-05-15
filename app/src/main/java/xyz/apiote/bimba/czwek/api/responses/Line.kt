@@ -15,7 +15,7 @@ interface LineResponse {
 		fun unmarshal(stream: InputStream): LineResponse {
 			val reader = Reader(stream)
 			return when (val v = reader.readUInt().toULong()) {
-				0UL -> LineResponseDev.unmarshal(stream)
+				// 0UL -> LineResponseDev.unmarshal(stream)
 				1UL -> LineResponseV1.unmarshal(stream)
 				2UL -> LineResponseV2.unmarshal(stream)
 				3UL -> LineResponseV3.unmarshal(stream)

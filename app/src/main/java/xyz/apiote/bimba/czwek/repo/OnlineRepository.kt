@@ -45,8 +45,6 @@ import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV1
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV2
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV3
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV4
-import java.io.File
-import java.net.URLEncoder
 import java.time.LocalDate
 
 // todo [3.2] in Repository check if responses are BARE or HTML

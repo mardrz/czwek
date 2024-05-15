@@ -14,7 +14,7 @@ interface FeedsResponse {
 		fun unmarshal(stream: InputStream): FeedsResponse {
 			val reader = Reader(stream)
 			return when (val v = reader.readUInt().toULong()) {
-				0UL -> FeedsResponseDev.unmarshal(stream)
+				// 0UL -> FeedsResponseDev.unmarshal(stream)
 				1UL -> FeedsResponseV1.unmarshal(stream)
 				2UL -> FeedsResponseV2.unmarshal(stream)
 				else -> throw UnknownResponseVersion("Feeds", v)

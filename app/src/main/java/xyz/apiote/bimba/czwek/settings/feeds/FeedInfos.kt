@@ -4,7 +4,6 @@
 
 package xyz.apiote.bimba.czwek.settings.feeds
 
-import android.content.Context
 import android.content.DialogInterface
 import android.os.Bundle
 import android.view.LayoutInflater

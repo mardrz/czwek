@@ -11,11 +11,6 @@ import org.yaml.snakeyaml.Yaml
 import xyz.apiote.bimba.czwek.api.structs.VehicleStatusV1
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
-import java.time.LocalDate
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneId
-import java.time.ZonedDateTime
 import kotlin.reflect.KClass
 
 class TrafficFormatException(override val message: String) : IllegalArgumentException()
@@ -200,16 +195,6 @@ data class Time(
 				reader.readString()
 			)
 		}
-	}
-
-	fun toDateTime(): ZonedDateTime {
-		return ZonedDateTime.of(
-			LocalDateTime.of(
-				LocalDate.now().plusDays(DayOffset.toLong()),
-				LocalTime.of(Hour.toInt(), Minute.toInt(), Second.toInt())
-			),
-			ZoneId.of(Zone)
-		)
 	}
 }
 

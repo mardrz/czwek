@@ -110,7 +110,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="mastodon_button_description">link a Mastodon</string>
 	<string name="use_online_feed">Usa online</string>
 	<string name="information_may_be_outdated">Le informazioni possono essere obsolete</string>
-	<string name="current_timetable_validity">Orario attuale valido: %1$s fino alla %1$s</string>
+	<string name="current_timetable_validity">Orario attuale valido: %1$s fino alla %2$s</string>
 	<string name="error_406">La versione dell’app non è compatibile con il server</string>
 	<string name="filter_localities">filtra le località</string>
 	<string name="error_41">Questa località non è supportata dal server</string>

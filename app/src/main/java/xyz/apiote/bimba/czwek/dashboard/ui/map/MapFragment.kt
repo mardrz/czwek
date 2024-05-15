@@ -103,11 +103,13 @@ class MapFragment : Fragment() {
 
 		binding.map.addMapListener(object : MapListener {
 			override fun onScroll(event: ScrollEvent?): Boolean {
-				return onMapMove()
+				onMapMove()
+				return true
 			}
 
 			override fun onZoom(event: ZoomEvent?): Boolean {
-				return onMapMove()
+				onMapMove()
+				return true
 			}
 		})
 
@@ -119,18 +121,17 @@ class MapFragment : Fragment() {
 		return root
 	}
 
-	private fun onMapMove(): Boolean {
+	private fun onMapMove() {
 		snack?.dismiss()
-		return delayGetLocatables()
+		delayGetLocatables()
 	}
 
-	private fun delayGetLocatables(delay: Long = 1000): Boolean {
+	private fun delayGetLocatables(delay: Long = 1000) {
 		handler.removeCallbacks(workRunnable)
 		workRunnable = Runnable {
 			getLocatables()
 		}
 		handler.postDelayed(workRunnable, delay)
-		return true
 	}
 
 	private fun observeLocatables() {

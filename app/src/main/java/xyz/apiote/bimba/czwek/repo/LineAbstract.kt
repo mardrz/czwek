@@ -17,6 +17,7 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dpToPixel
 import xyz.apiote.bimba.czwek.dpToPixelI
 import kotlin.math.abs
+import kotlin.math.cbrt
 import kotlin.math.pow
 
 interface LineAbstract {
@@ -88,10 +89,10 @@ interface LineAbstract {
 		val path = Path()
 		path.moveTo(-radius.toFloat(), 0f)
 		for (x in -radius..radius) path.lineTo(
-			x.toFloat(), Math.cbrt(radiusToPow - abs(x * x * x)).toFloat()
+			x.toFloat(), cbrt(radiusToPow - abs(x * x * x)).toFloat()
 		)
 		for (x in radius downTo -radius) path.lineTo(
-			x.toFloat(), -Math.cbrt(radiusToPow - abs(x * x * x)).toFloat()
+			x.toFloat(), -cbrt(radiusToPow - abs(x * x * x)).toFloat()
 		)
 		path.close()
 		val matrix = Matrix()

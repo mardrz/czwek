@@ -163,7 +163,3 @@ fun FeedInfo?.join(other: FeedInfo?): FeedInfo {
 		this.cached && other.cached
 	)
 }
-
-fun migrateFeeds() {
-
-}

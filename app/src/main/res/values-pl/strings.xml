@@ -111,7 +111,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="mastodon_button_description">link do Mastodona</string>
 	<string name="use_online_feed">Używaj online</string>
 	<string name="information_may_be_outdated">Informacje mogą być nieaktualne</string>
-	<string name="current_timetable_validity">Aktualny rozkła ważny: %1$s do %2$s</string>
+	<string name="current_timetable_validity">Aktualny rozkład ważny: %1$s do %2$s</string>
 	<string name="error_406">Wersja aplikacji jest niekompatybilna z serwerem</string>
 	<string name="filter_localities">filtruj lokalizacje</string>
 	<string name="error_41">Ta lokalizacja nie jest obsługiwana przez serwer</string>

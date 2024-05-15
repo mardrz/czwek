@@ -6,6 +6,8 @@ package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
 import androidx.core.content.edit
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.fruchtfleisch.Reader
 import xyz.apiote.fruchtfleisch.Writer
@@ -37,7 +39,9 @@ class OfflineRepository : Repository {
 		server: Server
 	): Map<String, FeedInfo>? {
 		val file = File(
-			context.filesDir, URLEncoder.encode(server.apiPath, "utf-8")
+			context.filesDir, withContext(Dispatchers.IO) {
+				URLEncoder.encode(server.apiPath, "utf-8")
+			}
 		)
 		if (!file.exists()) {
 			return emptyMap()
