@@ -52,13 +52,6 @@ import java.time.LocalDate
 // todo [3.2] in Repository check if responses are BARE or HTML
 
 class OnlineRepository : Repository {
-	private fun saveFeedCache(server: Server, context: Context, rawResponse: ByteArray) {
-		val file = File(
-			context.filesDir, URLEncoder.encode(server.apiPath, "utf-8")
-		)
-		file.writeBytes(rawResponse)
-	}
-
 	override suspend fun getFeeds(
 		context: Context,
 		server: Server
@@ -74,7 +67,6 @@ class OnlineRepository : Repository {
 			}
 		} else {
 			val rawResponse = result.stream!!.readBytes()
-			saveFeedCache(server, context, rawResponse)
 			return when (val response =
 				withContext(Dispatchers.IO) { FeedsResponse.unmarshal(rawResponse.inputStream()) }) {
 				is FeedsResponseDev -> response.feeds.associate { Pair(it.id, FeedInfo(it)) }

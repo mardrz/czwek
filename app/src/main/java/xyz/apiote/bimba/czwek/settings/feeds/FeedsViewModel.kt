@@ -11,6 +11,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
@@ -44,25 +45,36 @@ class FeedsViewModel : ViewModel() {
 	}
 
 	fun loadFeeds(context: Context) {
+		var offlineFeeds: Map<String, FeedInfo>? = null
+		var onlineFeeds: Map<String, FeedInfo>? = null
+		var error: Error? = null
 		MainScope().launch {
-			val offlineRepository = OfflineRepository()
-			val offlineFeeds =
-				offlineRepository.getFeeds(context)
-			if (!offlineFeeds.isNullOrEmpty()) {
-				_feeds.value = offlineFeeds!!
+			withContext(coroutineContext) {
+				launch {
+					offlineFeeds =
+						OfflineRepository().getFeeds(context)
+					if (!offlineFeeds.isNullOrEmpty()) {
+						_feeds.value = offlineFeeds!!
+					}
+				}
+				launch {
+					try {
+						val repository = OnlineRepository()
+						onlineFeeds =
+							repository.getFeeds(context)
+					} catch (e: TrafficResponseException) {
+						error = e.error
+						Log.e("Feeds", "$e")
+					}
+				}
 			}
-			try {
-				val repository = OnlineRepository()
-				val onlineFeeds =
-					repository.getFeeds(context)
+			if (offlineFeeds.isNullOrEmpty() && error != null) {
+				_error.value = error!!
+			}  else{
 				joinFeeds(offlineFeeds, onlineFeeds).let { joinedFeeds ->
 					_feeds.value = joinedFeeds
+					OfflineRepository().saveFeedCache(context, joinedFeeds)
 				}
-			} catch (e: TrafficResponseException) {
-				if (offlineFeeds.isNullOrEmpty()) {
-					_error.value = e.error
-				}
-				Log.e("Feeds", "$e")
 			}
 		}
 	}
@@ -82,6 +94,8 @@ class FeedsViewModel : ViewModel() {
 			return feeds1
 		}
 
-		return feeds1.keys.union(feeds2.keys).associateWith { feeds1[it].join(feeds2[it]) }
+		return feeds1.keys.union(feeds2.keys).associateWith {
+			feeds1[it].join(feeds2[it])
+		}
 	}
 }

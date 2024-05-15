@@ -9,17 +9,10 @@ import java.io.InputStream
 import java.lang.Double.longBitsToDouble
 import java.lang.Float.intBitsToFloat
 
-data class IntVar(private val v: Long) {
-	fun toLong() = v
-}
-data class UIntVar(private val v: ULong) {
-	fun toULong() = v
-}
-
 @Suppress("MemberVisibilityCanBePrivate", "unused", "BooleanMethodIsAlwaysInverted")
 class Reader(private val stream: InputStream) {
 	fun readUInt(): UIntVar {
-		var result: ULong = 0UL
+		var result = 0UL
 		var i = 0
 		var s = 0
 		while (true) {

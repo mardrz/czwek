@@ -72,6 +72,9 @@ class DeparturesViewModel : ViewModel() {
 		var feeds = OfflineRepository().getFeeds(context)
 		if (feeds.isNullOrEmpty()) {
 			feeds = OnlineRepository().getFeeds(context)
+			if (feeds != null) {
+				OfflineRepository().saveFeedCache(context, feeds)
+			}
 		}
 		return when (intent.action) {
 			Intent.ACTION_VIEW -> {
