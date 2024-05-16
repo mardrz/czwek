@@ -21,8 +21,8 @@ android {
         applicationId "xyz.apiote.bimba.czwek"
         minSdk 21
         targetSdk 34
-        versionCode 24
-        versionName "3.2.0"
+        versionCode 25
+        versionName "3.3.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += ["en", "pl", "it", "de"]
