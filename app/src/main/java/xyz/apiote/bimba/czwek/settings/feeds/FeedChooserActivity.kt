@@ -84,7 +84,6 @@ class FeedChooserActivity : AppCompatActivity() {
 				layoutInflater,
 				(viewModel.feeds.value ?: emptyMap()).map { it.value }.sortedBy { it.name },
 				viewModel.settings.value!!,
-				this,
 				{
 					showBottomSheet(it)
 				},

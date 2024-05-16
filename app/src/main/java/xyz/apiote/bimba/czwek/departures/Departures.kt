@@ -15,11 +15,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.widget.TooltipCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textview.MaterialTextView
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
@@ -29,7 +33,9 @@ import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dpToPixelI
+import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Departure
+import xyz.apiote.bimba.czwek.repo.OccupancyStatus
 import xyz.apiote.bimba.czwek.repo.Vehicle
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -47,6 +53,7 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 			departure: Departure,
 			holder: BimbaDepartureViewHolder?,
 			context: Context?,
+			showAsTime: Boolean,
 			onClickListener: (Departure) -> Unit
 		) {
 			holder?.root?.setOnClickListener {
@@ -63,7 +70,7 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 					departure.vehicle.Headsign
 				)
 
-			holder?.departureTime?.text = departure.statusText(context)
+			holder?.departureTime?.text = departure.statusText(context, showAsTime)
 		}
 	}
 }
@@ -78,10 +85,12 @@ class BimbaDeparturesAdapter(
 	var lastUpdate: ZonedDateTime =
 		ZonedDateTime.of(0, 1, 1, 0, 0, 0, 0, ZoneId.systemDefault())
 		private set
+	private var showAsTime: Boolean = false
 
 	inner class DiffUtilCallback(
 		private val oldDepartures: List<Departure>,
-		private val newDepartures: List<Departure>
+		private val newDepartures: List<Departure>,
+		private val showAsTimeChanged: Boolean
 	) : DiffUtil.Callback() {
 		override fun getOldListSize() = oldDepartures.size
 
@@ -94,7 +103,10 @@ class BimbaDeparturesAdapter(
 			val oldDeparture = oldDepartures[oldItemPosition]
 			val newDeparture = newDepartures[newItemPosition]
 			return oldDeparture.vehicle.Line == newDeparture.vehicle.Line && oldDeparture.vehicle.Headsign == newDeparture.vehicle.Headsign &&
-				oldDeparture.statusText(context, lastUpdate) == newDeparture.statusText(context)
+				oldDeparture.statusText(context, false, lastUpdate) == newDeparture.statusText(
+				context,
+				false
+			)  && !showAsTimeChanged
 		}
 	}
 
@@ -112,13 +124,19 @@ class BimbaDeparturesAdapter(
 	}
 
 	override fun onBindViewHolder(holder: BimbaDepartureViewHolder, position: Int) {
-		BimbaDepartureViewHolder.bind(departures[position], holder, context, onClickListener)
+		BimbaDepartureViewHolder.bind(
+			departures[position],
+			holder,
+			context,
+			showAsTime,
+			onClickListener
+		)
 	}
 
 	override fun getItemCount(): Int = departures.size
 
-	fun get(ID: String): Departure? {
-		val position = departuresPositions[ID]
+	fun get(id: String): Departure? {
+		val position = departuresPositions[id]
 		return if (position == null) {
 			null
 		} else {
@@ -126,12 +144,14 @@ class BimbaDeparturesAdapter(
 		}
 	}
 
-	fun update(departures: List<Departure>, areNewObserved: Boolean = false) {
+	fun update(departures: List<Departure>, showAsTime: Boolean, areNewObserved: Boolean = false) {
 		val newPositions: MutableMap<String, Int> = HashMap()
 		departures.forEachIndexed { i, departure ->
 			newPositions[departure.ID] = i
 		}
-		val diff = DiffUtil.calculateDiff(DiffUtilCallback(this.departures, departures))
+		val diff = DiffUtil.calculateDiff(DiffUtilCallback(this.departures, departures, this.showAsTime != showAsTime))
+
+		this.showAsTime = showAsTime
 
 		this.departures = departures
 		departuresPositions = newPositions
@@ -142,7 +162,7 @@ class BimbaDeparturesAdapter(
 	}
 
 	fun refreshItems() {
-		update(this.departures)
+		update(this.departures, showAsTime)
 	}
 }
 
@@ -211,41 +231,94 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 			// todo units -- [3.2] settings or system-based
 			findViewById<TextView>(R.id.speed_text).text =
 				getString(R.string.speed_in_km_per_h, departure.vehicle.Speed * 3.6)
+
+			findViewById<LinearLayout>(R.id.congestion).visibility =
+				if (departure.vehicle.congestionLevel == CongestionLevel.UNKNOWN) View.GONE else View.VISIBLE
 			findViewById<TextView>(R.id.congestion_text).text = departure.vehicle.congestion(ctx)
+
+			findViewById<LinearLayout>(R.id.occupancy).visibility =
+				if (departure.vehicle.occupancyStatus == OccupancyStatus.UNKNOWN) View.GONE else View.VISIBLE
 			findViewById<TextView>(R.id.occupancy_text).text = departure.vehicle.occupancy(ctx)
 
-			findViewById<ImageView>(R.id.ac).visibility =
-				if (departure.vehicle.getCapability(Vehicle.Capability.AC)) {
-					View.VISIBLE
-				} else {
-					View.GONE
-				}
-			findViewById<ImageView>(R.id.bike).visibility =
-				if (departure.vehicle.getCapability(Vehicle.Capability.BIKE)) {
-					View.VISIBLE
-				} else {
-					View.GONE
-				}
-			findViewById<ImageView>(R.id.voice).visibility =
-				if (departure.vehicle.getCapability(Vehicle.Capability.VOICE)) {
-					View.VISIBLE
-				} else {
-					View.GONE
-				}
-			findViewById<ImageView>(R.id.ticket).visibility =
-				if (departure.vehicle.let {
+			findViewById<ImageView>(R.id.ac).let {
+				TooltipCompat.setTooltipText(
+					it,
+					getString(R.string.air_condition_content_description)
+				)
+				it.visibility =
+					if (departure.vehicle.getCapability(Vehicle.Capability.AC)) View.VISIBLE else View.GONE
+			}
+
+			findViewById<ImageView>(R.id.bike).let {
+				TooltipCompat.setTooltipText(
+					it,
+					getString(R.string.bicycles_allowed_content_description)
+				)
+				it.visibility =
+					if (departure.vehicle.getCapability(Vehicle.Capability.BIKE)) {
+						View.VISIBLE
+					} else {
+						View.GONE
+					}
+			}
+
+			findViewById<ImageView>(R.id.voice).let {
+				TooltipCompat.setTooltipText(
+					it,
+					getString(R.string.voice_announcements_content_description)
+				)
+				it.visibility =
+					if (departure.vehicle.getCapability(Vehicle.Capability.VOICE)) {
+						View.VISIBLE
+					} else {
+						View.GONE
+					}
+			}
+			findViewById<ImageView>(R.id.ticket).let { ticketImage ->
+				TooltipCompat.setTooltipText(
+					ticketImage,
+					getString(R.string.tickets_sold_content_description)
+				)
+				ticketImage.visibility = if (departure.vehicle.let {
 						it.getCapability(Vehicle.Capability.TICKET_DRIVER) || it.getCapability(Vehicle.Capability.TICKET_MACHINE)
 					}) {
 					View.VISIBLE
 				} else {
 					View.GONE
 				}
-			findViewById<ImageView>(R.id.usb).visibility =
-				if (departure.vehicle.getCapability(Vehicle.Capability.USB_CHARGING)) {
-					View.VISIBLE
-				} else {
-					View.GONE
+			}
+			findViewById<ImageView>(R.id.usb).let {
+				TooltipCompat.setTooltipText(
+					it,
+					getString(R.string.usb_charging_content_description)
+				)
+				it.visibility =
+					if (departure.vehicle.getCapability(Vehicle.Capability.USB_CHARGING)) {
+						View.VISIBLE
+					} else {
+						View.GONE
+					}
+			}
+
+			if (departure.alerts.isNotEmpty()) {
+				findViewById<MaterialTextView>(R.id.alerts_text).text = departure.alerts.map {
+					it.header.ifEmpty {
+						getString(R.string.alert_header)
+					}
+				}.toSet().joinToString(separator = "\n")
+				findViewById<LinearLayout>(R.id.alerts).apply {
+					visibility = View.VISIBLE
+					setOnClickListener {
+						MaterialAlertDialogBuilder(context)
+							.setTitle("Alerts")
+							.setPositiveButton(R.string.ok) { _, _ -> }
+							.setMessage(departure.alerts.map { it.description }.filter { it != "" }
+								.joinToString(separator = "\n"))
+							.show()
+					}
 				}
+			}
+
 			findViewById<MapView>(R.id.map).let { map ->
 				if (departure.vehicle.Position.isZero()) {
 					map.visibility = View.GONE
@@ -255,13 +328,13 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 					GeoPoint(
 						departure.vehicle.location().latitude,
 						departure.vehicle.location().longitude
-					).let {
+					).let { geoPoint ->
 						if (updating) {
 							animateTo(
-								it, 19.0f.toDouble(), 3 * 1000
+								geoPoint, 19.0f.toDouble(), 3 * 1000
 							)
 						} else {
-							setCenter(it)
+							setCenter(geoPoint)
 							setZoom(19f.toDouble())
 						}
 					}

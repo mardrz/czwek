@@ -6,8 +6,8 @@ package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
 import android.graphics.drawable.Drawable
-import android.net.ConnectivityManager
 import xyz.apiote.bimba.czwek.api.Server
+import java.time.LocalDate
 
 interface Queryable
 interface Locatable {
@@ -25,23 +25,22 @@ interface Repository {
 	suspend fun getDepartures(
 		feedID: String,
 		stop: String,
-		line: String?,
+		date: LocalDate?,
 		context: Context,
 		limit: Int?
 	): StopDepartures?
 
 	suspend fun getLocatablesIn(
-		cm: ConnectivityManager,
+		context: Context,
 		bl: Position,
 		tr: Position,
-		context: Context
 	): List<Locatable>?
 
 	suspend fun getLine(
-		cm: ConnectivityManager,
+		context: Context,
 		feedID: String,
-		line: String,
-		context: Context
+		lineName: String,
+		lineID: String,
 	): Line?
 
 	suspend fun queryQueryables(

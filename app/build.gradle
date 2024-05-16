@@ -11,6 +11,7 @@ plugins {
     id 'org.jetbrains.kotlin.android'
     id "org.jetbrains.kotlin.plugin.parcelize"
     id 'org.jetbrains.kotlin.plugin.serialization' version '1.9.22'
+    id 'com.mermake.locale-resource-generator' version '0.1'
 }
 
 android {
@@ -20,15 +21,16 @@ android {
         applicationId "xyz.apiote.bimba.czwek"
         minSdk 21
         targetSdk 34
-        versionCode 24
-        versionName "3.2.0"
+        versionCode 25
+        versionName "3.3.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        resourceConfigurations += ["en", "pl", "it"]
+        resourceConfigurations += ["en", "pl", "it", "de"]
     }
 
     applicationVariants.configureEach { variant ->
         variant.resValue "string", "versionName", variant.versionName
+        variant.resValue "string", "applicationId", variant.applicationId
     }
 
     buildTypes {
@@ -50,12 +52,12 @@ android {
 }
 
 dependencies {
-    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.core:core-ktx:1.13.1'
     implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'com.google.android.material:material:1.12.0'
     implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
-    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.7.0'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.7.0'
+    implementation 'androidx.lifecycle:lifecycle-livedata-ktx:2.8.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.0'
     implementation 'androidx.navigation:navigation-fragment-ktx:2.7.7'
     implementation 'androidx.navigation:navigation-ui-ktx:2.7.7'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
@@ -63,7 +65,7 @@ dependencies {
     implementation 'com.google.openlocationcode:openlocationcode:1.0.4'
     implementation 'org.osmdroid:osmdroid-android:6.1.18'
     implementation 'org.yaml:snakeyaml:2.2'
-    implementation 'androidx.activity:activity-ktx:1.8.2'
+    implementation 'androidx.activity:activity-ktx:1.9.0'
     implementation 'com.google.openlocationcode:openlocationcode:1.0.4'
     implementation 'com.otaliastudios:zoomlayout:1.9.0'
     implementation 'dev.bandb.graphview:graphview:0.8.1'

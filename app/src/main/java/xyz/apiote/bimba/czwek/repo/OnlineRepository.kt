@@ -5,11 +5,11 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
-import android.net.ConnectivityManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.api.LineV1
 import xyz.apiote.bimba.czwek.api.LineV2
+import xyz.apiote.bimba.czwek.api.LineV3
 import xyz.apiote.bimba.czwek.api.PositionV1
 import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.api.StopV1
@@ -23,6 +23,7 @@ import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseDev
 import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV1
 import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV2
 import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV3
+import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV4
 import xyz.apiote.bimba.czwek.api.responses.ErrorResponse
 import xyz.apiote.bimba.czwek.api.responses.FeedsResponse
 import xyz.apiote.bimba.czwek.api.responses.FeedsResponseDev
@@ -32,6 +33,7 @@ import xyz.apiote.bimba.czwek.api.responses.LineResponse
 import xyz.apiote.bimba.czwek.api.responses.LineResponseDev
 import xyz.apiote.bimba.czwek.api.responses.LineResponseV1
 import xyz.apiote.bimba.czwek.api.responses.LineResponseV2
+import xyz.apiote.bimba.czwek.api.responses.LineResponseV3
 import xyz.apiote.bimba.czwek.api.responses.LocatablesResponse
 import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseDev
 import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseV1
@@ -42,26 +44,18 @@ import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseDev
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV1
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV2
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV3
-import java.io.File
-import java.net.URLEncoder
+import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV4
+import java.time.LocalDate
 
 // todo [3.2] in Repository check if responses are BARE or HTML
 
 class OnlineRepository : Repository {
-	private fun saveFeedCache(server: Server, context: Context, rawResponse: ByteArray) {
-		val file = File(
-			context.filesDir, URLEncoder.encode(server.apiPath, "utf-8")
-		)
-		file.writeBytes(rawResponse)
-	}
-
 	override suspend fun getFeeds(
 		context: Context,
 		server: Server
 	): Map<String, FeedInfo>? {
-		val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		val result =
-			xyz.apiote.bimba.czwek.api.getFeeds(cm, server)
+			xyz.apiote.bimba.czwek.api.getFeeds(context, server)
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
@@ -71,7 +65,6 @@ class OnlineRepository : Repository {
 			}
 		} else {
 			val rawResponse = result.stream!!.readBytes()
-			saveFeedCache(server, context, rawResponse)
 			return when (val response =
 				withContext(Dispatchers.IO) { FeedsResponse.unmarshal(rawResponse.inputStream()) }) {
 				is FeedsResponseDev -> response.feeds.associate { Pair(it.id, FeedInfo(it)) }
@@ -86,13 +79,19 @@ class OnlineRepository : Repository {
 	override suspend fun getDepartures(
 		feedID: String,
 		stop: String,
-		line: String?,
+		date: LocalDate?,
 		context: Context,
 		limit: Int?
 	): StopDepartures? {
-		val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		val result =
-			xyz.apiote.bimba.czwek.api.getDepartures(cm, Server.get(context), feedID, stop, line, limit)
+			xyz.apiote.bimba.czwek.api.getDepartures(
+				context,
+				Server.get(context),
+				feedID,
+				stop,
+				date,
+				limit
+			)
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
@@ -104,6 +103,11 @@ class OnlineRepository : Repository {
 			return when (val response =
 				withContext(Dispatchers.IO) { DeparturesResponse.unmarshal(result.stream!!) }) {
 				is DeparturesResponseDev -> StopDepartures(
+					response.departures.map { Departure(it) },
+					Stop(response.stop),
+					response.alerts.map { Alert(it) })
+
+				is DeparturesResponseV4 -> StopDepartures(
 					response.departures.map { Departure(it) },
 					Stop(response.stop),
 					response.alerts.map { Alert(it) })
@@ -129,13 +133,12 @@ class OnlineRepository : Repository {
 	}
 
 	override suspend fun getLocatablesIn(
-		cm: ConnectivityManager,
+		context: Context,
 		bl: Position,
 		tr: Position,
-		context: Context
 	): List<Locatable>? {
 		val result = xyz.apiote.bimba.czwek.api.getLocatablesIn(
-			cm,
+			context,
 			Server.get(context),
 			PositionV1(bl.latitude, bl.longitude),
 			PositionV1(tr.latitude, tr.longitude)
@@ -188,9 +191,10 @@ class OnlineRepository : Repository {
 	}
 
 	override suspend fun getLine(
-		cm: ConnectivityManager, feedID: String, line: String, context: Context
+		context: Context, feedID: String, lineName: String, lineID: String
 	): Line? {
-		val result = xyz.apiote.bimba.czwek.api.getLine(cm, Server.get(context), feedID, line)
+		val result =
+			xyz.apiote.bimba.czwek.api.getLine(context, Server.get(context), feedID, lineName, lineID)
 		if (result.error != null) {
 			if (result.stream != null) {
 				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
@@ -204,6 +208,7 @@ class OnlineRepository : Repository {
 				is LineResponseDev -> Line(response.line)
 				is LineResponseV1 -> Line(response.line)
 				is LineResponseV2 -> Line(response.line)
+				is LineResponseV3 -> Line(response.line)
 				else -> null
 			}
 		}
@@ -224,14 +229,18 @@ class OnlineRepository : Repository {
 	private suspend fun getQueryables(
 		query: String?, position: Position?, context: Context, type: String
 	): List<Queryable>? {
-		val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		val result = when (type) {
 			"query" -> {
-				xyz.apiote.bimba.czwek.api.queryQueryables(cm, Server.get(context), query!!, limit = 12)
+				xyz.apiote.bimba.czwek.api.queryQueryables(
+					context,
+					Server.get(context),
+					query!!,
+					limit = 12
+				)
 			}
 
 			"locate" -> xyz.apiote.bimba.czwek.api.locateQueryables(
-				cm, Server.get(context), PositionV1(position!!.latitude, position.longitude)
+				context, Server.get(context), PositionV1(position!!.latitude, position.longitude)
 			)
 
 			else -> throw RuntimeException("Unknown query type $type")
@@ -249,8 +258,8 @@ class OnlineRepository : Repository {
 				is QueryablesResponseDev -> response.queryables.map {
 					when (it) {
 						is StopV2 -> Stop(it)
-						is LineV2 -> Line(it)
-						else -> throw UnknownResourceException("queryablesV2", it::class)
+						is LineV3 -> Line(it)
+						else -> throw UnknownResourceException("queryablesV4", it::class)
 					}
 				}
 
@@ -273,7 +282,15 @@ class OnlineRepository : Repository {
 					when (it) {
 						is StopV2 -> Stop(it)
 						is LineV2 -> Line(it)
-						else -> throw UnknownResourceException("queryablesV2", it::class)
+						else -> throw UnknownResourceException("queryablesV3", it::class)
+					}
+				}
+
+				is QueryablesResponseV4 -> response.queryables.map {
+					when (it) {
+						is StopV2 -> Stop(it)
+						is LineV3 -> Line(it)
+						else -> throw UnknownResourceException("queryablesV4", it::class)
 					}
 				}
 

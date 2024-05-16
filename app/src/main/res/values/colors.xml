@@ -16,6 +16,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<color name="bimba_orange">#be7e3e</color>
 	<color name="black">#FF000000</color>
 	<color name="white">#FFFFFFFF</color>
+	<color name="safety">#eeD202</color>
+	<color name="link">#0000ff</color>
 
 	<color name="seed">#54af39</color>
 	<color name="md_theme_light_primary">#1A6D00</color> <!-- 40 -->

@@ -5,12 +5,12 @@
 package xyz.apiote.bimba.czwek.dashboard.ui.map
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.Context.MODE_PRIVATE
 import android.content.SharedPreferences
-import android.content.res.Configuration.*
+import android.content.res.Configuration.UI_MODE_NIGHT_MASK
+import android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.graphics.Bitmap
-import android.net.ConnectivityManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -103,11 +103,13 @@ class MapFragment : Fragment() {
 
 		binding.map.addMapListener(object : MapListener {
 			override fun onScroll(event: ScrollEvent?): Boolean {
-				return onMapMove()
+				onMapMove()
+				return true
 			}
 
 			override fun onZoom(event: ZoomEvent?): Boolean {
-				return onMapMove()
+				onMapMove()
+				return true
 			}
 		})
 
@@ -119,18 +121,17 @@ class MapFragment : Fragment() {
 		return root
 	}
 
-	private fun onMapMove(): Boolean {
+	private fun onMapMove() {
 		snack?.dismiss()
-		return delayGetLocatables()
+		delayGetLocatables()
 	}
 
-	private fun delayGetLocatables(delay: Long = 1000): Boolean {
+	private fun delayGetLocatables(delay: Long = 1000) {
 		handler.removeCallbacks(workRunnable)
 		workRunnable = Runnable {
 			getLocatables()
 		}
 		handler.postDelayed(workRunnable, delay)
-		return true
 	}
 
 	private fun observeLocatables() {
@@ -197,8 +198,7 @@ class MapFragment : Fragment() {
 				)
 			}
 			context?.let {
-				val cm = it.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-				mapViewModel.getLocatablesIn(cm, bl, tr, it)
+				mapViewModel.getLocatablesIn(bl, tr, it)
 			}
 			delayGetLocatables(30000)
 		}

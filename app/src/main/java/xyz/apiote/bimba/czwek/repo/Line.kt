@@ -9,8 +9,10 @@ import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import xyz.apiote.bimba.czwek.api.LineV1
 import xyz.apiote.bimba.czwek.api.LineV2
+import xyz.apiote.bimba.czwek.api.LineV3
 
 data class Line(
+	val id: String,
 	val name: String,
 	val colour: Colour,
 	val type: LineType,
@@ -21,6 +23,7 @@ data class Line(
 
 	constructor(line: LineV1) : this(
 		line.name,
+		line.name,
 		Colour(line.colour),
 		LineType.of(line.type),
 		line.feedID,
@@ -28,6 +31,17 @@ data class Line(
 		line.graphs.map{LineGraph(it)}
 	)
 	constructor(line: LineV2) : this(
+		line.name,
+		line.name,
+		Colour(line.colour),
+		LineType.of(line.type),
+		line.feedID,
+		line.headsigns,
+		line.graphs.map{LineGraph(it)}
+	)
+
+	constructor(line: LineV3) : this(
+		line.id,
 		line.name,
 		Colour(line.colour),
 		LineType.of(line.type),

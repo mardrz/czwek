@@ -4,8 +4,6 @@
 
 package xyz.apiote.bimba.czwek.search
 
-import android.content.Context
-import android.net.ConnectivityManager
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -31,22 +29,22 @@ class LineGraphActivity : AppCompatActivity() {
 		binding = ActivityLineGraphBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
-		val lineName = intent.getStringExtra("line")!!
+		val lineName = intent.getStringExtra("lineName")!!
+		val lineID = intent.getStringExtra("lineID")!!
 		val feedID = intent.getStringExtra("feedID")!!
-		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		binding.title.text = lineName
-		getGraph(lineName, feedID, cm)
+		getGraph(lineName, lineID, feedID)
 	}
 
 	private fun getGraph(
 		lineName: String,
+		lineID: String,
 		feedID: String,
-		cm: ConnectivityManager,
 	) {
 		MainScope().launch {
 			try {
 				val repository = OnlineRepository()
-				val line = repository.getLine(cm, feedID, lineName, this@LineGraphActivity)
+				val line = repository.getLine(this@LineGraphActivity, feedID, lineName, lineID)
 				line?.let {
 					sectionsPagerAdapter = SectionsPagerAdapter(supportFragmentManager, it)
 					val viewPager: ViewPager = binding.viewPager

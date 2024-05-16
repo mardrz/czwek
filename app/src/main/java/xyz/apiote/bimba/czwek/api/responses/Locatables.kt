@@ -10,7 +10,6 @@ import xyz.apiote.bimba.czwek.api.LocatableV3
 import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.api.StopV2
 import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
-import xyz.apiote.bimba.czwek.api.responses.UnknownResponseVersion
 import xyz.apiote.bimba.czwek.api.VehicleV1
 import xyz.apiote.bimba.czwek.api.VehicleV2
 import xyz.apiote.bimba.czwek.api.VehicleV3
@@ -22,7 +21,7 @@ interface LocatablesResponse {
 		fun unmarshal(stream: InputStream): LocatablesResponse {
 			val reader = Reader(stream)
 			return when (val v = reader.readUInt().toULong()) {
-				0UL -> LocatablesResponseDev.unmarshal(stream)
+				// 0UL -> LocatablesResponseDev.unmarshal(stream)
 				1UL -> LocatablesResponseV1.unmarshal(stream)
 				2UL -> LocatablesResponseV2.unmarshal(stream)
 				3UL -> LocatablesResponseV3.unmarshal(stream)
@@ -32,31 +31,6 @@ interface LocatablesResponse {
 	}
 }
 
-data class LocatablesResponseDev(val locatables: List<LocatableV3>) : LocatablesResponse {
-	companion object {
-		fun unmarshal(stream: InputStream): LocatablesResponseDev {
-			val locatables = mutableListOf<LocatableV3>()
-			val reader = Reader(stream)
-			val n = reader.readUInt().toULong()
-			for (i in 0UL until n) {
-				when (val r = reader.readUInt().toULong()) {
-					0UL -> {
-						locatables.add(StopV2.unmarshal(stream))
-					}
-
-					1UL -> {
-						locatables.add(VehicleV3.unmarshal(stream))
-					}
-
-					else -> {
-						throw UnknownResourceVersionException("Locatable/$r", 0u)
-					}
-				}
-			}
-			return LocatablesResponseDev(locatables)
-		}
-	}
-}
 
 data class LocatablesResponseV3(val locatables: List<LocatableV3>) : LocatablesResponse {
 	companion object {

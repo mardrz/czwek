@@ -20,4 +20,13 @@ enum class QrLocation {
 			}
 		}
 	}
+
+	fun value(): UInt {
+		return when (this) {
+			UNKNOWN -> 0u
+			NONE -> 1u
+			PATH -> 2u
+			QUERY -> 3u
+		}
+	}
 }

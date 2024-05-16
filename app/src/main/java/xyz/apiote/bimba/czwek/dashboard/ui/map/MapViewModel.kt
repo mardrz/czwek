@@ -7,7 +7,6 @@ package xyz.apiote.bimba.czwek.dashboard.ui.map
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -16,17 +15,21 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.constraintlayout.widget.Group
+import androidx.appcompat.widget.TooltipCompat
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.launch
+import org.osmdroid.views.MapView
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
+import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Locatable
+import xyz.apiote.bimba.czwek.repo.OccupancyStatus
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
@@ -38,12 +41,12 @@ class MapViewModel : ViewModel() {
 	private val _locatables = MutableLiveData<List<Locatable>>()
 	val locatables: MutableLiveData<List<Locatable>> = _locatables
 
-	fun getLocatablesIn(cm: ConnectivityManager, bl: Position, tr: Position, context: Context) {
+	fun getLocatablesIn(bl: Position, tr: Position, context: Context) {
 		viewModelScope.launch {
 			viewModelScope.launch {
 				try {
 					val repository = OnlineRepository()
-					_locatables.value = repository.getLocatablesIn(cm, bl, tr, context) ?: emptyList()
+					_locatables.value = repository.getLocatablesIn(context, bl, tr) ?: emptyList()
 				} catch (e: TrafficResponseException) {
 					Log.w("Map", "$e")
 				}
@@ -58,11 +61,8 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 	}
 
 	private fun showVehicle(content: View, vehicle: Vehicle) {
-		content.findViewById<Group>(R.id.stop_group).visibility = View.GONE
-		content.findViewById<Group>(R.id.vehicle_group).visibility = View.VISIBLE
-
 		context?.let { ctx ->
-			content.findViewById<TextView>(R.id.title).apply {
+			content.findViewById<TextView>(R.id.line).apply {
 				text = ctx.getString(R.string.vehicle_headsign, vehicle.Line.name, vehicle.Headsign)
 				contentDescription = ctx.getString(
 					R.string.vehicle_headsign_content_description,
@@ -70,51 +70,95 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 					vehicle.Headsign
 				)
 			}
+
+			content.findViewById<TextView>(R.id.time).visibility = View.GONE
+
+			content.findViewById<MapView>(R.id.map).visibility = View.GONE
+			content.findViewById<LinearLayout>(R.id.boarding).visibility = View.GONE
+			content.findViewById<ImageView>(R.id.rt_icon).visibility = View.GONE
+			// TODO vehicle accessible
+			content.findViewById<ImageView>(R.id.wheelchair_icon).visibility = View.GONE
+
 			// todo units -- [3.2] settings or system-based
 			content.findViewById<TextView>(R.id.speed_text).text =
 				ctx.getString(R.string.speed_in_km_per_h, vehicle.Speed * 3.6)
+
+			content.findViewById<LinearLayout>(R.id.congestion).visibility =
+				if (vehicle.congestionLevel == CongestionLevel.UNKNOWN) View.GONE else View.VISIBLE
 			content.findViewById<TextView>(R.id.congestion_text).text = vehicle.congestion(ctx)
+
+			content.findViewById<LinearLayout>(R.id.occupancy).visibility =
+				if (vehicle.occupancyStatus == OccupancyStatus.UNKNOWN) View.GONE else View.VISIBLE
 			content.findViewById<TextView>(R.id.occupancy_text).text = vehicle.occupancy(ctx)
-			content.findViewById<ImageView>(R.id.ac).visibility =
-				if (vehicle.getCapability(Vehicle.Capability.AC)) {
-					View.VISIBLE
-				} else {
-					View.GONE
-				}
-			content.findViewById<ImageView>(R.id.bike).visibility =
-				if (vehicle.getCapability(Vehicle.Capability.BIKE)) {
-					View.VISIBLE
-				} else {
-					View.GONE
-				}
-			content.findViewById<ImageView>(R.id.voice).visibility =
-				if (vehicle.getCapability(Vehicle.Capability.VOICE)) {
-					View.VISIBLE
-				} else {
-					View.GONE
-				}
-			content.findViewById<ImageView>(R.id.ticket).visibility =
-				if (vehicle.let {
-						it.getCapability(Vehicle.Capability.TICKET_DRIVER) || it.getCapability(Vehicle.Capability.TICKET_MACHINE)
-					}) {
-					View.VISIBLE
-				} else {
-					View.GONE
-				}
-			content.findViewById<ImageView>(R.id.usb).visibility =
-				if (vehicle.getCapability(Vehicle.Capability.USB_CHARGING)) {
-					View.VISIBLE
-				} else {
-					View.GONE
-				}
+
+			content.findViewById<ImageView>(R.id.ac).let {
+				TooltipCompat.setTooltipText(
+					it,
+					getString(R.string.air_condition_content_description)
+				)
+				it.visibility =
+					if (vehicle.getCapability(Vehicle.Capability.AC)) {
+						View.VISIBLE
+					} else {
+						View.GONE
+					}
+			}
+			content.findViewById<ImageView>(R.id.bike).let {
+				TooltipCompat.setTooltipText(
+					it,
+					getString(R.string.bicycles_allowed_content_description)
+				)
+				it.visibility =
+					if (vehicle.getCapability(Vehicle.Capability.BIKE)) {
+						View.VISIBLE
+					} else {
+						View.GONE
+					}
+			}
+			content.findViewById<ImageView>(R.id.voice).let {
+				TooltipCompat.setTooltipText(
+					it,
+					getString(R.string.voice_announcements_content_description)
+				)
+				it.visibility =
+					if (vehicle.getCapability(Vehicle.Capability.VOICE)) {
+						View.VISIBLE
+					} else {
+						View.GONE
+					}
+			}
+			content.findViewById<ImageView>(R.id.ticket).let { ticketImage ->
+				TooltipCompat.setTooltipText(
+					ticketImage,
+					getString(R.string.tickets_sold_content_description)
+				)
+				ticketImage.visibility =
+					if (vehicle.let {
+							it.getCapability(Vehicle.Capability.TICKET_DRIVER) || it.getCapability(Vehicle.Capability.TICKET_MACHINE)
+						}) {
+						View.VISIBLE
+					} else {
+						View.GONE
+					}
+			}
+			content.findViewById<ImageView>(R.id.usb).let {
+				TooltipCompat.setTooltipText(
+					it,
+					getString(R.string.usb_charging_content_description)
+				)
+				it.visibility =
+					if (vehicle.getCapability(Vehicle.Capability.USB_CHARGING)) {
+						View.VISIBLE
+					} else {
+						View.GONE
+					}
+			}
 		}
 	}
 
 	private fun showStop(content: View, stop: Stop) {
 		context?.let { ctx ->
-			content.findViewById<Group>(R.id.stop_group).visibility = View.VISIBLE
-			content.findViewById<Group>(R.id.vehicle_group).visibility = View.GONE
-			content.findViewById<TextView>(R.id.title).text = stop.name
+			content.findViewById<TextView>(R.id.stop_name).text = stop.name
 			content.findViewById<Button>(R.id.departures_button).setOnClickListener {
 				val intent = Intent(ctx, DeparturesActivity::class.java).apply {
 					putExtra("code", stop.code)
@@ -151,20 +195,22 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 		container: ViewGroup?,
 		savedInstanceState: Bundle?
 	): View {
-		val content = inflater.inflate(R.layout.map_bottom_sheet, container, false)
-		content.apply {
-			when (locatable) {
-				is Vehicle -> {
+		return when (locatable) {
+			is Vehicle -> {
+				inflater.inflate(R.layout.departure_bottom_sheet, container, false).apply {
 					showVehicle(this, locatable)
 				}
+			}
 
-				is Stop -> {
+			is Stop -> {
+				inflater.inflate(R.layout.stop_bottom_sheet, container, false).apply {
 					showStop(this, locatable)
 				}
 			}
-		}
-		//(dialog as BottomSheetDialog).behavior.peekHeight = dpToPixelI(90f)
 
-		return content
+			else -> {
+				throw IllegalStateException("locatable is neither a vehicle nor a stop")
+			}
+		}
 	}
 }

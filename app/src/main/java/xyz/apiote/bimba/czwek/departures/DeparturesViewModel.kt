@@ -22,6 +22,7 @@ import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.QrLocation
 import xyz.apiote.bimba.czwek.repo.StopDepartures
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
+import java.time.LocalDate
 
 class DeparturesViewModel : ViewModel() {
 	private val _departures = MutableLiveData<StopDepartures>()
@@ -33,7 +34,7 @@ class DeparturesViewModel : ViewModel() {
 	private var feed: FeedInfo? = null
 	private lateinit var code: String
 
-	fun getDepartures(context: Context, line: String?) {
+	fun getDepartures(context: Context, date: LocalDate?, force: Boolean) {
 		MainScope().launch {
 			try {
 				if (feed == null) {
@@ -46,19 +47,19 @@ class DeparturesViewModel : ViewModel() {
 					repository.getDepartures(
 						feed!!.id,
 						code,
-						line,
+						date,
 						context,
 						requestedItemsNumber
 					)
 				stopDepartures?.let {
-					if (stopDepartures.departures.isEmpty()) {
+					if (stopDepartures.departures.isEmpty()) {  // TODO other error for empty than not-found
 						val (string, image) = mapHttpError(404)
 						throw TrafficResponseException(404, "", Error(404, string, image))
 					}
 					_departures.value = it
 				}
 			} catch (e: TrafficResponseException) {
-				if (!departures.isInitialized) {
+				if (!departures.isInitialized || force) {
 					_error.value = e.error
 				}
 				Log.w("Departures", "$e")
@@ -71,6 +72,9 @@ class DeparturesViewModel : ViewModel() {
 		var feeds = OfflineRepository().getFeeds(context)
 		if (feeds.isNullOrEmpty()) {
 			feeds = OnlineRepository().getFeeds(context)
+			if (feeds != null) {
+				OfflineRepository().saveFeedCache(context, feeds)
+			}
 		}
 		return when (intent.action) {
 			Intent.ACTION_VIEW -> {
