@@ -13,7 +13,28 @@ and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Version
 
 * Travel planning
 * Offline timetable
+
+== [3.3] – 2024-05-16
+
+=== Added
+
 * Alerts
+* Selecting date
+* Filtering by time or line
+* Automatically adding locales from build.gradle
+
+=== Changed
+
+* Cached localities have lower alpha
+* Updated deprecated methods
+* Updated dependencies
+
+=== Fixed
+
+* Landscape about screen
+* Vehicle capabilities on map
+* Lines directions other than 2
+* Feed info is cached, not latest response
 
 == [3.2] – 2024-03-13
 
