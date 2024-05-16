@@ -359,6 +359,8 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.departuresOverlay.visibility = View.VISIBLE
 		binding.departuresProgress.visibility = View.VISIBLE
 		binding.departuresRecycler.visibility = View.GONE
+		binding.errorImage.visibility = View.GONE
+		binding.errorText.visibility = View.GONE
 	}
 
 	private fun updateItems(departures: List<Departure>, stop: Stop) {
