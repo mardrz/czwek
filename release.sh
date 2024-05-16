@@ -11,8 +11,14 @@ phase=0
 case "$1" in
 	major|minor|patch) releaseType=$1 ;;
 	-c) phase=1 ;;
+	-t) phase=2 ;;
+	-h)
+		echo "release.sh (major|minor|patch)"
+		echo "release.sh (-c|-t)"
+		exit 0
+		;;
 	*)
-		echo "no release type given or -c given"
+		echo "no release type, -c, or -t given"
 		exit 1
 		;;
 esac
@@ -108,6 +114,13 @@ then
 	if [ "$yn" != 'y' ] && [ "$yn" != 'Y' ]; then
 		exit 1
 	fi
+	git tag -s -m "v${newVersionName}" "v${newVersionName}"
+	git push origin --tags
+	git switch develop
+	git merge master
+elif [ $phase -eq 2 ]
+then
+	newVersionName=$(grep 'versionName' app/build.gradle | tr -s ' ' | cut -d ' ' -f3 | tr -d '"')
 	git tag -s -m "v${newVersionName}" "v${newVersionName}"
 	git push origin --tags
 	git switch develop
