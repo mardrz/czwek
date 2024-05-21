@@ -1,0 +1,14 @@
+Zmiany w wersji 3.3.1
+* Naprawniono błąd przy zbyt dużym powiększaniu mapy
+Zmiany w wersji 3.3
+* Dodano wybieranie daty i filtrowanie po czasie
+* Dodano filtrowanie po linii
+* Dodany alerty przy przystankach i odjazdach
+* Poprawiono horyzontalną wersję ekranu o Bimbie
+* Poprawiono cechy pojazdów na mapie
+* Zmieniono zapisane lokalizacje na mniejszy kontrast
+* Poprawiono kierunki linii dla innej liczby niż 2
+* Poprawiono zapisuwanie lokalizacji
+* Zaktualizowano zależności
+* Zaktualizowano przestarzałe metody w kodzie
+
