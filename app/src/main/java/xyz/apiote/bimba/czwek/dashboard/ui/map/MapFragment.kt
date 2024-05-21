@@ -78,6 +78,8 @@ class MapFragment : Fragment() {
 			binding.map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 		}
 		binding.map.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
+		binding.map.maxZoomLevel = 21.5
+		binding.map.minZoomLevel = 10.5
 		binding.map.setMultiTouchControls(true)
 		binding.map.overlays.add(RotationGestureOverlay(binding.map).apply { isEnabled = true })
 
