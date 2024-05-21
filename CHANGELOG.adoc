@@ -14,6 +14,12 @@ and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Version
 * Travel planning
 * Offline timetable
 
+== [3.3.1] – 2024-05-21
+
+=== Fixed
+
+* Limited map zoom leves so that markers scaling won’t crash
+
 == [3.3] – 2024-05-16
 
 === Added
