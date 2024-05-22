@@ -4,7 +4,7 @@
 
 = Bimba
 Adam Evyčędo <me@apiote.xyz>
-v3.3.1 2024-05-21
+v3.3.2 2024-05-22
 :toc:
 
 Bimba is a FLOSS public transport passenger companion; a timetable in your pocket.
