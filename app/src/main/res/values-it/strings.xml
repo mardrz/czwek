@@ -111,7 +111,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="error_406">La versione dell’app non è compatibile con il server</string>
     <string name="filter_localities">filtra le località</string>
     <string name="error_41">Questa località non è supportata dal server</string>
-    <string name="credits">Font yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) basato su Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n L’icona Mastodona (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later\n\n Logo Bimby stworzone przez https://github.com/tebriz159\n\n Material icons © Google, Apache-2.0\n\n Dane mapy © kontrybutorzy OpenStreetMap, ODbL-1.0</string>
+    <string name="credits">Font yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) basato su Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n L’icona di Mastodon (https://github.com/mastodon/joinmastodon) © collaboratori Mastodon, AGPL-3.0-or-later\n\n L’icona di Bimba creata da https://github.com/tebriz159\n\n Material icons © Google, Apache-2.0\n\n Dati della carta © collaboratori OpenStreetMap (https://www.openstreetmap.org/copyright), ODbL-1.0</string>
     <string name="stop_from_qr_code">Stop del codice QR</string>
     <string name="departures_snackbar">L’ultimo aggiornamento: %1$s</string>
     <string name="title_select_date">Scegli il giorno della partenza</string>
@@ -124,4 +124,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="title_select_time_end">Scegli il fine</string>
     <string name="more">Più</string>
     <string name="alert_header">Informazioni tempestive</string>
+    <string name="map_attribution"><![CDATA[© collaboratori <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>]]></string>
 </resources>

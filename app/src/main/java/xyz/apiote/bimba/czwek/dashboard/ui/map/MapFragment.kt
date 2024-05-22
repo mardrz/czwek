@@ -14,10 +14,16 @@ import android.graphics.Bitmap
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.Html
+import android.text.method.LinkMovementMethod
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.content.edit
 import androidx.core.graphics.drawable.toBitmap
 import androidx.fragment.app.Fragment
@@ -43,6 +49,7 @@ import xyz.apiote.bimba.czwek.repo.ErrorLocatable
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.Vehicle
+
 
 class MapFragment : Fragment() {
 
@@ -119,6 +126,23 @@ class MapFragment : Fragment() {
 			binding.floatingActionButton.show()
 			false
 		}
+
+		val attributionOverlay = TextView(context).apply {
+			// TODO deprecated in API 24
+			text =
+				Html.fromHtml(getString(R.string.map_attribution))
+			linksClickable = true
+			movementMethod = LinkMovementMethod.getInstance()
+			setPadding(10,10,10,10)
+		}
+		val layoutParams = CoordinatorLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
+			gravity = Gravity.END or Gravity.BOTTOM
+		}
+		binding.mapFragmentRoot.addView(
+			attributionOverlay,
+			layoutParams
+		)
+		attributionOverlay.bringToFront()
 
 		return root
 	}
