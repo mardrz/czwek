@@ -14,6 +14,13 @@ and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Version
 * Travel planning
 * Offline timetable
 
+== [3.3.2] – 2024-05-22
+
+=== Changed
+
+* Openstreetmap attribution
+* Changed minimal map zoom level
+
 == [3.3.1] – 2024-05-21
 
 === Fixed

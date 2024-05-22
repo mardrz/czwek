@@ -11,4 +11,3 @@ Zmiany w wersji 3.3
 * Poprawiono zapisuwanie lokalizacji
 * Zaktualizowano zależności
 * Zaktualizowano przestarzałe metody w kodzie
-
