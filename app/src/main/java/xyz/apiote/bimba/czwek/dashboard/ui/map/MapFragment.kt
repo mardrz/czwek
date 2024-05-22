@@ -16,6 +16,7 @@ import android.os.Handler
 import android.os.Looper
 import android.text.Html
 import android.text.method.LinkMovementMethod
+import android.util.Log
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -86,7 +87,7 @@ class MapFragment : Fragment() {
 		}
 		binding.map.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
 		binding.map.maxZoomLevel = 21.5
-		binding.map.minZoomLevel = 10.5
+		binding.map.minZoomLevel = 5.5
 		binding.map.setMultiTouchControls(true)
 		binding.map.overlays.add(RotationGestureOverlay(binding.map).apply { isEnabled = true })
 
@@ -149,6 +150,7 @@ class MapFragment : Fragment() {
 
 	private fun onMapMove() {
 		snack?.dismiss()
+		Log.i("ZOOM", "${binding.map.zoomLevelDouble}")
 		delayGetLocatables()
 	}
 
