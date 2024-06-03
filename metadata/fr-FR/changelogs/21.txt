@@ -1,0 +1,5 @@
+La version 3.0 a été complètement réécrite, et présente une toute nouvelle architecture.
+
+* Les favoris sont supprimés
+* Les arrêts et véhicules sont indiqués sur une carte
+* L'interface est désormais Material3

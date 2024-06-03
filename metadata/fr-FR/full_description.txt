@@ -1,0 +1,9 @@
+Bimba vous permet de consulter les horaires des transports publics, avec départs en temps réels dans plusieurs villes.
+
+Caractéristiques :
+* consulter les départs par arrêts,
+* chercher les arrêts à proximité,
+* chercher des arrêts avec un code QR (dans les horaires sélectionnés),
+* chercher les arrêts sur une ligne,
+* caractéristiques des véhicules (en fonction des informations disponibles),
+* véhicules et arrêts sur la carte en temps réel,

@@ -1,0 +1,11 @@
+Caractéristiques de la version 3.1 :
+* icône de lancement monochrome pour Android 12,
+* thème Material You avec couleurs du système,
+* nouvelle barre de recherche,
+* recherche par code Open Location,
+* glissement dans la minicarte,
+* traduction en polonais et en italien,
+* gestion de multiples flux,
+* codes QR dans la Métropole GZM,
+* Recherche par ligne (et sélection d'arrêt sur graphes),
+* mise à jour des dépendances, corrections de bugs, et refactorisation du code.
