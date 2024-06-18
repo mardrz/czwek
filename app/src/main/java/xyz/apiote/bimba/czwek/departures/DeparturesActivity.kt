@@ -39,7 +39,6 @@ import xyz.apiote.bimba.czwek.units.Millisecond
 import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.Tim
 import java.time.Instant
-import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -64,10 +63,7 @@ class DeparturesActivity : AppCompatActivity() {
 	private var timePickerStart: MaterialTimePicker? = null
 	private var timePickerEnd: MaterialTimePicker? = null
 	private var linePicker: MaterialAlertDialogBuilder? = null
-	private var date: LocalDate? = null
 	private val linesFilterTemporary = mutableMapOf<String, Boolean>()
-	private var startTime: LocalTime = LocalTime.MIN
-	private var endTime: LocalTime = LocalTime.MAX
 	private var alertDescriptions: String = ""
 
 	// TODO [elizabeth] millisInFuture from header Cache-Control max-age
@@ -133,7 +129,7 @@ class DeparturesActivity : AppCompatActivity() {
 					}
 					.filter { d ->
 						val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
-						t >= startTime && t <= endTime
+						t >= viewModel.startTime && t <= viewModel.endTime
 					},
 				stopDepartures.stop
 			)
@@ -162,18 +158,18 @@ class DeparturesActivity : AppCompatActivity() {
 
 
 		datePicker.addOnNegativeButtonClickListener {
-			date = null
-			startTime = LocalTime.MIN
-			endTime = LocalTime.MAX
+			viewModel.date = null
+			viewModel.startTime = LocalTime.MIN
+			viewModel.endTime = LocalTime.MAX
 			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(false)
 			getDepartures(true)
 		}
 		datePicker.addOnPositiveButtonClickListener {
-			if (date == null) {
-				startTime = LocalTime.MIN
-				endTime = LocalTime.MAX
+			if (viewModel.date == null) {
+				viewModel.startTime = LocalTime.MIN
+				viewModel.endTime = LocalTime.MAX
 			}
-			date = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())
+			viewModel.date = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())
 				.toLocalDate()
 			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(true)
 			getDepartures(true)
@@ -203,30 +199,30 @@ class DeparturesActivity : AppCompatActivity() {
 					timePickerStart =
 						MaterialTimePicker.Builder().setTitleText(R.string.title_select_time_start)
 							.setTimeFormat(TimeFormat.CLOCK_24H)
-							.setHour(startTime.hour)
-							.setMinute(startTime.minute)
+							.setHour(viewModel.startTime.hour)
+							.setMinute(viewModel.startTime.minute)
 							.setNegativeButtonText(R.string.clear_date_selection)
 							.build()
 					timePickerEnd = MaterialTimePicker.Builder().setTitleText(R.string.title_select_time_end)
 						.setTimeFormat(TimeFormat.CLOCK_24H)
-						.setHour(endTime.hour)
-						.setMinute(endTime.minute)
+						.setHour(viewModel.endTime.hour)
+						.setMinute(viewModel.endTime.minute)
 						.setNegativeButtonText(R.string.clear_date_selection)
 						.build()
 					timePickerEnd!!.addOnPositiveButtonClickListener {
-						endTime = LocalTime.of(timePickerEnd!!.hour, timePickerEnd!!.minute)
+						viewModel.endTime = LocalTime.of(timePickerEnd!!.hour, timePickerEnd!!.minute)
 						getDepartures(true)
 					}
 					timePickerEnd!!.addOnNegativeButtonClickListener {
-						endTime = LocalTime.MAX
+						viewModel.endTime = LocalTime.MAX
 						getDepartures(true)
 					}
 					timePickerStart!!.addOnPositiveButtonClickListener {
-						startTime = LocalTime.of(timePickerStart!!.hour, timePickerStart!!.minute)
+						viewModel.startTime = LocalTime.of(timePickerStart!!.hour, timePickerStart!!.minute)
 						timePickerEnd!!.show(supportFragmentManager, "timePickerEnd")
 					}
 					timePickerStart!!.addOnNegativeButtonClickListener {
-						startTime = LocalTime.MIN
+						viewModel.startTime = LocalTime.MIN
 						timePickerEnd!!.show(supportFragmentManager, "timePickerEnd")
 					}
 					timePickerStart!!.show(supportFragmentManager, "timePickerStart")
@@ -323,7 +319,7 @@ class DeparturesActivity : AppCompatActivity() {
 			adapter.refreshItems()
 			setupSnackbar()
 		}
-		viewModel.getDepartures(this, date, force)
+		viewModel.getDepartures(this, viewModel.date, force)
 	}
 
 	private fun setupSnackbar() {
@@ -382,7 +378,7 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 		countdown.cancel()
 		countdown.start()
-		adapter.update(departures, date != null, true)
+		adapter.update(departures, viewModel.date != null, true)
 		binding.collapsingLayout.apply {
 			title = stop.name
 		}

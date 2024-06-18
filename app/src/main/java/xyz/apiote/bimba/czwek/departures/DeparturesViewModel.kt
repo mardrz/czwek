@@ -23,6 +23,7 @@ import xyz.apiote.bimba.czwek.repo.QrLocation
 import xyz.apiote.bimba.czwek.repo.StopDepartures
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import java.time.LocalDate
+import java.time.LocalTime
 
 class DeparturesViewModel : ViewModel() {
 	private val _departures = MutableLiveData<StopDepartures>()
@@ -35,6 +36,11 @@ class DeparturesViewModel : ViewModel() {
 	private lateinit var code: String
 	// TODO observe in activity, maybe refreshing and not getting departures is enough
 	val linesFilter = mutableMapOf<String, Boolean>()
+	// TODO observe in activity, maybe refreshing and not getting departures is enough
+	var startTime: LocalTime = LocalTime.MIN
+	var endTime: LocalTime = LocalTime.MAX
+	// TODO observe in activity, maybe refreshing and not getting departures is enough
+	var date: LocalDate? = null
 
 	fun getDepartures(context: Context, date: LocalDate?, force: Boolean) {
 		MainScope().launch {
