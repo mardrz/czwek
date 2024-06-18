@@ -33,6 +33,7 @@ class DeparturesViewModel : ViewModel() {
 	var requestedItemsNumber = 12
 	var allItemsRequested = false
 	private var feed: FeedInfo? = null
+	var openBottomSheet: DepartureBottomSheet? = null
 	private lateinit var code: String
 	// TODO observe in activity, maybe refreshing and not getting departures is enough
 	val linesFilter = mutableMapOf<String, Boolean>()

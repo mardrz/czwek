@@ -13,8 +13,6 @@ import android.net.NetworkRequest
 import android.os.Build
 import android.os.Bundle
 import android.os.CountDownTimer
-import android.os.Handler
-import android.os.Looper
 import android.text.format.DateUtils
 import android.text.format.DateUtils.MINUTE_IN_MILLIS
 import android.view.View
@@ -49,9 +47,6 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private lateinit var adapter: BimbaDeparturesAdapter
 
-	private val handler = Handler(Looper.getMainLooper())
-
-	private var openBottomSheet: DepartureBottomSheet? = null
 	private lateinit var snackbar: Snackbar
 
 	private lateinit var viewModel: DeparturesViewModel
@@ -133,7 +128,7 @@ class DeparturesActivity : AppCompatActivity() {
 					},
 				stopDepartures.stop
 			)
-			openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
+			viewModel.openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { viewModel.openBottomSheet?.update(it) }
 
 			val lines = stopDepartures.departures.map { it.vehicle.Line.name }.sortedWith { s1, s2 ->
 				val s1n = s1.toIntOrNull()
@@ -252,8 +247,8 @@ class DeparturesActivity : AppCompatActivity() {
 		adapter = BimbaDeparturesAdapter(layoutInflater, this, listOf()) {
 			DepartureBottomSheet(it).apply {
 				show(supportFragmentManager, DepartureBottomSheet.TAG)
-				openBottomSheet = this
-				setOnCancel { openBottomSheet = null }
+				viewModel.openBottomSheet = this
+				setOnCancel { viewModel.openBottomSheet = null }
 			}
 		}
 		binding.departuresRecycler.adapter = adapter
@@ -284,9 +279,11 @@ class DeparturesActivity : AppCompatActivity() {
 	override fun onResume() {
 		super.onResume()
 		getDepartures()
+		viewModel.openBottomSheet?.show(supportFragmentManager, DepartureBottomSheet.TAG)
 	}
 
 	override fun onPause() {
+		viewModel.openBottomSheet?.dismiss()
 		super.onPause()
 		countdown.cancel()
 	}
