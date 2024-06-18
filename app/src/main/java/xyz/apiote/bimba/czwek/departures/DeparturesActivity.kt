@@ -65,7 +65,6 @@ class DeparturesActivity : AppCompatActivity() {
 	private var timePickerEnd: MaterialTimePicker? = null
 	private var linePicker: MaterialAlertDialogBuilder? = null
 	private var date: LocalDate? = null
-	private val linesFilter = mutableMapOf<String, Boolean>()
 	private val linesFilterTemporary = mutableMapOf<String, Boolean>()
 	private var startTime: LocalTime = LocalTime.MIN
 	private var endTime: LocalTime = LocalTime.MAX
@@ -89,15 +88,18 @@ class DeparturesActivity : AppCompatActivity() {
 		setContentView(binding.root)
 
 		viewModel = ViewModelProvider(this)[DeparturesViewModel::class.java]
+		getLine()?.let {
+			viewModel.linesFilter[it] = true
+		}
 
 		linePicker = MaterialAlertDialogBuilder(this)
 			.setTitle(resources.getString(R.string.title_select_line))
 			.setNegativeButton(R.string.clear_date_selection) { _, _ ->
-				linesFilter.clear()
+				viewModel.linesFilter.clear()
 				getDepartures()
 			}
 			.setPositiveButton(R.string.ok) { _, _ ->
-				linesFilterTemporary.forEach { linesFilter[it.key] = it.value }
+				linesFilterTemporary.forEach { viewModel.linesFilter[it.key] = it.value }
 				getDepartures()
 			}
 
@@ -127,7 +129,7 @@ class DeparturesActivity : AppCompatActivity() {
 			updateItems(
 				stopDepartures.departures
 					.filter { d ->
-						linesFilter.values.all { !it } or (linesFilter[d.vehicle.Line.name] ?: false)
+						viewModel.linesFilter.values.all { !it } or (viewModel.linesFilter[d.vehicle.Line.name] ?: false)
 					}
 					.filter { d ->
 						val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
@@ -146,7 +148,7 @@ class DeparturesActivity : AppCompatActivity() {
 					s1.compareTo(s2)
 				}
 			}.toSet().toTypedArray()
-			val selections = lines.map { linesFilter.getOrDefault(it, false) }.toBooleanArray()
+			val selections = lines.map { viewModel.linesFilter.getOrDefault(it, false) }.toBooleanArray()
 
 			linePicker?.setMultiChoiceItems(lines, selections) { _, which, checked ->
 				linesFilterTemporary[lines[which]] = checked
@@ -192,7 +194,7 @@ class DeparturesActivity : AppCompatActivity() {
 
 				R.id.departures_filter_byline -> {
 					linesFilterTemporary.clear()
-					linesFilter.forEach { filter -> linesFilterTemporary[filter.key] = filter.value }
+					viewModel.linesFilter.forEach { filter -> linesFilterTemporary[filter.key] = filter.value }
 					linePicker?.show()
 					true
 				}
@@ -280,14 +282,6 @@ class DeparturesActivity : AppCompatActivity() {
 			val request = NetworkRequest.Builder()
 				.addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build()
 			connectivityManager.registerNetworkCallback(request, networkCallback)
-		}
-	}
-
-	override fun onStart() {
-		super.onStart()
-		linesFilter.clear()
-		getLine()?.let {
-			linesFilter[it] = true
 		}
 	}
 

@@ -33,6 +33,8 @@ class DeparturesViewModel : ViewModel() {
 	var allItemsRequested = false
 	private var feed: FeedInfo? = null
 	private lateinit var code: String
+	// TODO observe in activity, maybe refreshing and not getting departures is enough
+	val linesFilter = mutableMapOf<String, Boolean>()
 
 	fun getDepartures(context: Context, date: LocalDate?, force: Boolean) {
 		MainScope().launch {
