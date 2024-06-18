@@ -12,6 +12,7 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Build
 import android.os.Bundle
+import android.os.CountDownTimer
 import android.os.Handler
 import android.os.Looper
 import android.text.format.DateUtils
@@ -29,12 +30,14 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
-import kotlinx.coroutines.Runnable
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
 import xyz.apiote.bimba.czwek.repo.Departure
 import xyz.apiote.bimba.czwek.repo.Stop
+import xyz.apiote.bimba.czwek.units.Millisecond
+import xyz.apiote.bimba.czwek.units.Second
+import xyz.apiote.bimba.czwek.units.Tim
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -48,7 +51,6 @@ class DeparturesActivity : AppCompatActivity() {
 	private lateinit var adapter: BimbaDeparturesAdapter
 
 	private val handler = Handler(Looper.getMainLooper())
-	private var runnable = Runnable {}
 
 	private var openBottomSheet: DepartureBottomSheet? = null
 	private lateinit var snackbar: Snackbar
@@ -68,6 +70,18 @@ class DeparturesActivity : AppCompatActivity() {
 	private var startTime: LocalTime = LocalTime.MIN
 	private var endTime: LocalTime = LocalTime.MAX
 	private var alertDescriptions: String = ""
+
+	// TODO [elizabeth] millisInFuture from header Cache-Control max-age
+	private val countdown = object : CountDownTimer(Millisecond(Second(30)).millis, Millisecond(Tim(1)).millis) {
+		override fun onTick(millisUntilFinished: Long) {
+			val timsUntillFinished = Tim(Millisecond(millisUntilFinished))
+			binding.departuresUpdatesProgress.progress = timsUntillFinished.tims
+		}
+
+		override fun onFinish() {
+			getDepartures()
+		}
+	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -284,13 +298,12 @@ class DeparturesActivity : AppCompatActivity() {
 
 	override fun onPause() {
 		super.onPause()
-		handler.removeCallbacks(runnable)
+		countdown.cancel()
 	}
 
 	override fun onStop() {
 		super.onStop()
-		handler.removeCallbacks(runnable)
-		handler.removeCallbacksAndMessages(null)
+		countdown.cancel()
 	}
 
 	private fun getName(): String {
@@ -309,6 +322,7 @@ class DeparturesActivity : AppCompatActivity() {
 	}
 
 	fun getDepartures(force: Boolean = false) {
+		binding.departuresUpdatesProgress.isIndeterminate = true
 		if (force) {
 			showLoading()
 		} else {
@@ -316,9 +330,6 @@ class DeparturesActivity : AppCompatActivity() {
 			setupSnackbar()
 		}
 		viewModel.getDepartures(this, date, force)
-		handler.removeCallbacks(runnable)
-		runnable = Runnable { getDepartures() }
-		handler.postDelayed(runnable, 30 * 1000)
 	}
 
 	private fun setupSnackbar() {
@@ -343,6 +354,7 @@ class DeparturesActivity : AppCompatActivity() {
 	private fun showError(error: Error) {
 		binding.departuresProgress.visibility = View.GONE
 		binding.departuresRecycler.visibility = View.GONE
+		binding.departuresUpdatesProgress.visibility = View.GONE
 		binding.errorImage.visibility = View.VISIBLE
 		binding.errorText.visibility = View.VISIBLE
 
@@ -361,11 +373,21 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.departuresRecycler.visibility = View.GONE
 		binding.errorImage.visibility = View.GONE
 		binding.errorText.visibility = View.GONE
+		binding.departuresUpdatesProgress.visibility = View.GONE
 	}
 
 	private fun updateItems(departures: List<Departure>, stop: Stop) {
 		setupSnackbar()
 		binding.departuresProgress.visibility = View.GONE
+		// TODO [elizabeth] max, progress from header Cache-Control max-age
+		binding.departuresUpdatesProgress.apply {
+			visibility = View.VISIBLE
+			isIndeterminate = false
+			max = Tim(Second(30)).tims
+			progress = Tim(Second(30)).tims
+		}
+		countdown.cancel()
+		countdown.start()
 		adapter.update(departures, date != null, true)
 		binding.collapsingLayout.apply {
 			title = stop.name
