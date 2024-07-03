@@ -18,11 +18,16 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.search.SearchView.TransitionState
+import com.google.android.material.snackbar.Snackbar
+import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.FragmentHomeBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
+import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.search.BimbaResultsAdapter
 import xyz.apiote.bimba.czwek.units.Millisecond
 import xyz.apiote.bimba.czwek.units.Second
@@ -36,7 +41,7 @@ class HomeFragment : Fragment() {
 	private lateinit var viewModel: HomeViewModel
 
 	private val countdown =
-		object : CountDownTimer(Millisecond(Second(60)).millis, Millisecond(Second(10)).millis) {
+		object : CountDownTimer(Millisecond(Second(30)).millis, Millisecond(Second(10)).millis) {
 			override fun onTick(millisUntilFinished: Long) {
 			}
 
@@ -61,6 +66,7 @@ class HomeFragment : Fragment() {
 		}
 		viewModel.favourites.observe(viewLifecycleOwner) {
 			favouritesAdapter.updateFavourites(it)
+			refreshDepartures()
 		}
 		viewModel.departures.observe(viewLifecycleOwner) {
 			favouritesAdapter.updateDepartures(it)
@@ -141,6 +147,52 @@ class HomeFragment : Fragment() {
 		binding.favourites.adapter = favouritesAdapter
 
 		viewModel.getFavourites(requireContext())
+
+		val ith = ItemTouchHelper(object : ItemTouchHelper.Callback() {
+			var newFavourites = emptyList<Favourite>()
+			override fun onMove(
+				recyclerView: RecyclerView,
+				viewHolder: RecyclerView.ViewHolder,
+				target: RecyclerView.ViewHolder
+			): Boolean {
+				newFavourites =
+					favouritesAdapter.swap(viewHolder.absoluteAdapterPosition, target.absoluteAdapterPosition)
+				return true
+			}
+
+			override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+				val (newFavourites, removedFavourite) = favouritesAdapter.delete(viewHolder.absoluteAdapterPosition)
+				this.newFavourites = newFavourites
+				// FIXME snackbar should appear above FAB (and be in CoordinatorLayout)
+				Snackbar.make(binding.fragmentContent, R.string.favourite_deleted, Snackbar.LENGTH_LONG)
+					.setAction(R.string.undo) {
+						this.newFavourites = favouritesAdapter.insert(removedFavourite)
+						viewModel.saveFavourites(this.newFavourites, requireContext())
+					}
+					.show()
+			}
+
+			override fun clearView(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder) {
+				super.clearView(recyclerView, viewHolder)
+
+				viewModel.saveFavourites(newFavourites, requireContext())
+			}
+
+			override fun getMovementFlags(
+				recyclerView: RecyclerView,
+				viewHolder: RecyclerView.ViewHolder
+			): Int {
+				return makeFlag(
+					ItemTouchHelper.ACTION_STATE_DRAG,
+					ItemTouchHelper.DOWN or ItemTouchHelper.UP
+				) or makeFlag(
+					ItemTouchHelper.ACTION_STATE_SWIPE,
+					ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT
+				)
+			}
+		})
+		ith.attachToRecyclerView(binding.favourites)
+
 
 		return binding.root
 	}

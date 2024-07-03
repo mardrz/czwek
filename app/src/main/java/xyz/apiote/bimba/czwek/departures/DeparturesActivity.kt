@@ -496,6 +496,7 @@ class DeparturesActivity : AppCompatActivity() {
 				return@launch
 			}
 			val favourite = (repo.getFavourite(code) ?: Favourite(
+				null,
 				feedID,
 				feedName,
 				code,

@@ -28,6 +28,7 @@ import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
+import java.sql.SQLException
 
 class HomeViewModel : ViewModel() {
 	private val mutableQueryables = MutableLiveData<List<Queryable>>()
@@ -56,8 +57,9 @@ class HomeViewModel : ViewModel() {
 			try {
 				getFeeds(context)
 				val repository = OfflineRepository(context)
-				mutableFavourites.value = repository.getFavourites(feedsSettings?.activeFeeds()?: emptySet())
-			} catch (e: TrafficResponseException) {
+				mutableFavourites.value =
+					repository.getFavourites(feedsSettings?.activeFeeds() ?: emptySet())
+			} catch (e: SQLException) {
 				Log.w("FavouritesForFavourite", "$e")
 			}
 			getDeparturesOnly(context)
@@ -91,7 +93,11 @@ class HomeViewModel : ViewModel() {
 								val (string, image) = mapHttpError(44)
 								throw TrafficResponseException(44, "", Error(44, string, image))
 							}
-							sDs.departures.find {departure -> favourite.lines.isEmpty() or favourite.lines.contains(departure.vehicle.Line.name) }
+							sDs.departures.find { departure ->
+								favourite.lines.isEmpty() or favourite.lines.contains(
+									departure.vehicle.Line.name
+								)
+							}
 						}
 					} catch (e: TrafficResponseException) {
 						Log.w("DeparturesForFavourite", "$e")
@@ -105,6 +111,18 @@ class HomeViewModel : ViewModel() {
 	private suspend fun getFeeds(context: Context) {
 		feeds = OfflineRepository(context).getFeeds(context)
 		feedsSettings = FeedsSettings.load(context)
+	}
+
+	fun saveFavourites(newFavourites: List<Favourite>, context: Context) {
+		viewModelScope.launch {
+			try {
+				val repository = OfflineRepository(context)
+				repository.saveFavourites(newFavourites.toSet())
+				mutableFavourites.value = newFavourites
+			} catch (e: SQLException) {
+				Log.w("FavouritesForFavourite", "$e")
+			}
+		}
 	}
 
 

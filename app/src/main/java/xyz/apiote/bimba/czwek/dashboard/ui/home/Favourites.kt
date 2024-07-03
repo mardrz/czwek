@@ -16,10 +16,9 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.repo.Departure
 import xyz.apiote.bimba.czwek.repo.Favourite
+import java.util.Collections
 import java.util.Optional
 
-// TODO deleting favourite
-// TODO drag-drop sorting
 // TODO diffUtil
 class BimbaFavouritesAdapter(
 	private var favourites: List<Favourite>,
@@ -48,6 +47,36 @@ class BimbaFavouritesAdapter(
 	fun updateDepartures(departures: List<Departure?>) {
 		this.departures = departures.map { Optional.ofNullable(it) }
 		notifyDataSetChanged()
+	}
+
+	fun swap(from: Int, to: Int): List<Favourite> {
+		Collections.swap(favourites, from, to)
+		Collections.swap(departures, from, to)
+		favourites = favourites.mapIndexed { i, it ->
+			it.copy(sequence = i)
+		}
+		notifyItemMoved(from, to)
+		return favourites
+	}
+
+	fun delete(position: Int): Pair<List<Favourite>, Favourite> {
+		val removedFavourite = favourites[position]
+		favourites = favourites.filterIndexed { i, _ ->
+			i != position
+		}.mapIndexed { i, it ->
+			it.copy(sequence = i)
+		}
+		notifyItemRemoved(position)
+		return Pair(favourites, removedFavourite)
+	}
+
+	fun insert(removedFavourite: Favourite): List<Favourite> {
+		favourites = favourites.toMutableList().apply {
+			add(removedFavourite.sequence!!, removedFavourite)
+		}.mapIndexed { i, it ->
+			it.copy(sequence = i)
+		}
+		return favourites
 	}
 }
 

@@ -62,6 +62,10 @@ class OnlineRepository : Repository {
 		TODO("Not yet implemented; waits for ampelmänchen")
 	}
 
+	override suspend fun saveFavourites(favourites: Set<Favourite>) {
+		TODO("Not yet implemented; waits for ampelmänchen")
+	}
+
 	override suspend fun getFeeds(
 		context: Context,
 		server: Server
