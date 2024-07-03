@@ -18,7 +18,7 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.android.material.search.SearchView
+import com.google.android.material.search.SearchView.TransitionState
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.FragmentHomeBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
@@ -46,17 +46,20 @@ class HomeFragment : Fragment() {
 		}
 
 		val onBackPressedCallback = object :
-			OnBackPressedCallback(binding.searchView.currentTransitionState == SearchView.TransitionState.SHOWN) {
+			OnBackPressedCallback(binding.searchView.currentTransitionState == TransitionState.SHOWN) {
 			override fun handleOnBackPressed() {
-				binding.searchView.hide()
+				binding.searchBar.collapse(binding.searchView)
 			}
 		}
 		activity?.onBackPressedDispatcher?.addCallback(onBackPressedCallback)
 		binding.searchView.addTransitionListener { _, _, newState ->
 			onBackPressedCallback.isEnabled = when (newState) {
-				SearchView.TransitionState.SHOWN -> true
-				SearchView.TransitionState.HIDDEN -> false
+				TransitionState.SHOWN -> true
+				TransitionState.HIDDEN -> false
 				else -> false
+			}
+			if (newState === TransitionState.HIDING) {
+				adapter.update(listOf())
 			}
 		}
 
