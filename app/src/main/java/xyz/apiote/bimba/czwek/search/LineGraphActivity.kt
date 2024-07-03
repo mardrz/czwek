@@ -7,8 +7,12 @@ package xyz.apiote.bimba.czwek.search
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.viewpager.widget.ViewPager
 import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.MainScope
@@ -24,10 +28,17 @@ class LineGraphActivity : AppCompatActivity() {
 	private lateinit var sectionsPagerAdapter: SectionsPagerAdapter
 
 	override fun onCreate(savedInstanceState: Bundle?) {
+		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 
 		binding = ActivityLineGraphBinding.inflate(layoutInflater)
 		setContentView(binding.root)
+
+		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
+			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			v.updatePadding(top = insets.top, left = insets.left, right = insets.right)
+			windowInsets
+		}
 
 		val lineName = intent.getStringExtra("lineName")!!
 		val lineID = intent.getStringExtra("lineID")!!

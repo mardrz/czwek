@@ -257,7 +257,7 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 
 	fun update(departure: Departure) {
 		this.departure = departure
-		this.view?.let { context?.let { ctx -> setContent(it, ctx, true) } }
+		view?.let { context?.let { ctx -> setContent(it, ctx, true) } }
 	}
 
 	private fun setContent(view: View, ctx: Context, updating: Boolean = false) {

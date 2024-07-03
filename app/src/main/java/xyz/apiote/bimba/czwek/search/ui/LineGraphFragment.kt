@@ -14,6 +14,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import dev.bandb.graphview.AbstractGraphAdapter
@@ -51,6 +54,12 @@ class LineGraphFragment : Fragment() {
 	): View {
 
 		_binding = FragmentLineGraphBinding.inflate(inflater, container, false)
+
+		ViewCompat.setOnApplyWindowInsetsListener(binding.recycler) { v, windowInsets ->
+			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			v.updatePadding(right = insets.right, left = insets.left, top = insets.top, bottom = insets.bottom)
+			windowInsets
+		}
 
 		val configuration = SugiyamaConfiguration.Builder()
 			.setLevelSeparation(100)

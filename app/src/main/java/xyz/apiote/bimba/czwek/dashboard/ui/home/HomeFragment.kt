@@ -9,17 +9,19 @@ import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.search.SearchView
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.FragmentHomeBinding
+import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.search.BimbaResultsAdapter
 
 class HomeFragment : Fragment() {
@@ -41,15 +43,6 @@ class HomeFragment : Fragment() {
 			adapter.feedsSettings = homeViewModel.feedsSettings
 			adapter.feeds = homeViewModel.feeds
 			adapter.update(it)
-		}
-
-		val root = binding.root
-		ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
-			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-			view.layoutParams = (view.layoutParams as FrameLayout.LayoutParams).apply {
-				topMargin = insets.top
-			}
-			WindowInsetsCompat.CONSUMED
 		}
 
 		val onBackPressedCallback = object :
@@ -94,6 +87,25 @@ class HomeFragment : Fragment() {
 
 		binding.floatingActionButton.setOnClickListener {
 			(context as MainActivity).onGpsClicked(this)
+		}
+
+		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			binding.floatingActionButton.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				rightMargin = insets.right + dpToPixelI(16f)
+			}
+			binding.searchBar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				rightMargin = insets.right + dpToPixelI(8f)
+				leftMargin = insets.left + dpToPixelI(8f)
+				topMargin = insets.top + dpToPixelI(8f)
+			}
+			binding.suggestionsRecycler.updatePadding(left = insets.left, right = insets.right)
+			windowInsets.displayCutout?.safeInsetLeft?.let {
+				binding.suggestionsRecycler.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+					leftMargin = it
+				}
+			}
+			windowInsets
 		}
 
 		return binding.root

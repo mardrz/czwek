@@ -11,10 +11,14 @@ import android.graphics.Color
 import android.net.ConnectivityManager
 import android.os.Bundle
 import android.util.Log
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.edit
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.core.widget.addTextChangedListener
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
@@ -44,7 +48,9 @@ class ServerChooserActivity : AppCompatActivity() {
 	private lateinit var preferences: SharedPreferences
 
 	override fun onCreate(savedInstanceState: Bundle?) {
+		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
+
 		preferences = getSharedPreferences("shp", MODE_PRIVATE)
 
 		if (intent.getBooleanExtra("simple", false)) {
@@ -53,6 +59,12 @@ class ServerChooserActivity : AppCompatActivity() {
 		} else {
 			_binding = ActivityServerChooserBinding.inflate(layoutInflater)
 			setContentView(binding.root)
+
+			ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
+				val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+				v.updatePadding(right = insets.right, left = insets.left, top = insets.top)
+				windowInsets
+			}
 
 			preferences.edit(true) {
 				putBoolean("inFeedsTransaction", true)

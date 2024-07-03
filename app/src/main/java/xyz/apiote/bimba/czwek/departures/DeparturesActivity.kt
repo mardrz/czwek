@@ -63,7 +63,6 @@ class DeparturesActivity : AppCompatActivity() {
 	private var timePickerEnd: MaterialTimePicker? = null
 	private var linePicker: MaterialAlertDialogBuilder? = null
 	private val linesFilterTemporary = mutableMapOf<String, Boolean>()
-	private var alertDescriptions: String = ""
 
 	// TODO [elizabeth] millisInFuture from header Cache-Control max-age
 	private val countdown =
@@ -84,8 +83,9 @@ class DeparturesActivity : AppCompatActivity() {
 		_binding = ActivityDeparturesBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
-		// TODO camera inset
 		ViewCompat.setOnApplyWindowInsetsListener(binding.departuresRecycler) { v, windowInsets ->
+			windowInsets.displayCutout?.safeInsetRight?.let { v.updatePadding(right = it) }
+			windowInsets.displayCutout?.safeInsetLeft?.let { v.updatePadding(left = it) }
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 			v.updatePadding(bottom = insets.bottom)
 			WindowInsetsCompat.CONSUMED
