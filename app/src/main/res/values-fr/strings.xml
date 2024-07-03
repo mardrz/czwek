@@ -114,5 +114,6 @@
     <string name="error_429">Limite dépassée. Réessayez plus tard</string>
     <string name="onboarding_simple_action">Choisir la localité</string>
     <string name="no_location_access">Accès à la position non autorisé</string>
+    <string name="seatbelts_everyone">En voiture tout le monde!</string>
     <string name="onboarding_simple">Simple</string>
 </resources>

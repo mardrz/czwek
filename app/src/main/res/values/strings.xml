@@ -131,7 +131,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="filtered">Filtered</string>
 	<string name="unfiltered">Unfiltered</string>
 	<string name="cannot_save_favourite">Couldn’t save the favourite</string>
-	<string name="no_next_departures">no next departures</string>
+	<string name="no_next_departures">no more departures</string>
 	<string name="error_44">No more departures</string>
 	<string name="loading">loading…</string>
 	<string name="favourite_deleted">Favourite deleted</string>
