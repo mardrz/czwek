@@ -102,7 +102,7 @@ then
 	fi
 	git add app/build.gradle
 	git add metadata/
-	git commit -S -m "release version $newVersionName ($newVersionCode)"
+	git commit -S -m "release version $newVersionName ($newVersionCode)" || true
 	echo 'pushing …'
 	git push
 	git switch master
