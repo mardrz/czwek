@@ -16,6 +16,7 @@ import android.os.CountDownTimer
 import android.text.format.DateUtils
 import android.text.format.DateUtils.MINUTE_IN_MILLIS
 import android.view.View
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
@@ -32,10 +33,16 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
+import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
 import xyz.apiote.bimba.czwek.repo.DepartureItem
+import xyz.apiote.bimba.czwek.repo.Favourite
+import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.units.Millisecond
 import xyz.apiote.bimba.czwek.units.Second
@@ -97,20 +104,44 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 
 		viewModel = ViewModelProvider(this)[DeparturesViewModel::class.java]
+
 		getLine()?.let {
-			viewModel.linesFilter[it] = true
+			viewModel.mutableLinesFilter.value = mapOf(Pair(it, true))
+		}
+
+		getLines()?.associate { Pair(it, true) }?.let {
+			if (it.isNotEmpty()) {
+				viewModel.mutableLinesFilter.value = it
+			}
 		}
 
 		linePicker = MaterialAlertDialogBuilder(this)
 			.setTitle(resources.getString(R.string.title_select_line))
 			.setNegativeButton(R.string.clear_date_selection) { _, _ ->
-				viewModel.linesFilter.clear()
-				getDepartures()
+				viewModel.mutableLinesFilter.value = emptyMap()
+				//getDepartures()
 			}
 			.setPositiveButton(R.string.ok) { _, _ ->
-				linesFilterTemporary.forEach { viewModel.linesFilter[it.key] = it.value }
-				getDepartures()
+				viewModel.mutableLinesFilter.value = emptyMap()
+				viewModel.mutableLinesFilter.value = linesFilterTemporary
+				//getDepartures()
 			}
+
+		viewModel.linesFilter.observe(this) {
+			// TODO if is before we got departures, do nothing
+			val departures = viewModel.departures.value?.departures ?: emptyList()
+			updateItems(departures
+				.filter { d ->
+					it.values.all { !it } or (it[d.vehicle.Line.name] ?: false)
+				}
+				.filter { d ->
+					val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
+					t >= viewModel.startTime && t <= viewModel.endTime
+				}.map { DepartureItem(it) },
+				null,
+				true
+			)
+		}
 
 		viewModel.departures.observe(this) { stopDepartures ->
 			val items = mutableListOf<DepartureItem>()
@@ -119,8 +150,9 @@ class DeparturesActivity : AppCompatActivity() {
 			}
 			items.addAll(stopDepartures.departures
 				.filter { d ->
-					viewModel.linesFilter.values.all { !it } or (viewModel.linesFilter[d.vehicle.Line.name]
-						?: false)
+					viewModel.linesFilter.value?.let { filter ->
+						filter.values.all { !it } or (filter[d.vehicle.Line.name] ?: false)
+					} ?: true
 				}
 				.filter { d ->
 					val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
@@ -129,6 +161,7 @@ class DeparturesActivity : AppCompatActivity() {
 			updateItems(items, stopDepartures.stop)
 			viewModel.openBottomSheet?.departureID()?.let { adapter.get(it) }
 				?.let { it.departure?.let { departure -> viewModel.openBottomSheet?.update(departure) } }
+
 
 			val lines = stopDepartures.departures.map { it.vehicle.Line.name }.sortedWith { s1, s2 ->
 				val s1n = s1.toIntOrNull()
@@ -139,7 +172,8 @@ class DeparturesActivity : AppCompatActivity() {
 					s1.compareTo(s2)
 				}
 			}.toSet().toTypedArray()
-			val selections = lines.map { viewModel.linesFilter.getOrDefault(it, false) }.toBooleanArray()
+			val selections =
+				lines.map { viewModel.linesFilter.value?.getOrDefault(it, false) ?: false }.toBooleanArray()
 
 			linePicker?.setMultiChoiceItems(lines, selections) { _, which, checked ->
 				linesFilterTemporary[lines[which]] = checked
@@ -151,6 +185,14 @@ class DeparturesActivity : AppCompatActivity() {
 
 		binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(false)
 
+		// TODO async esp. with Online
+		if (runBlocking {
+				OfflineRepository(this@DeparturesActivity).getFavourite(
+					getCode() ?: ""
+				)
+			} != null) {
+			binding.departuresAppBar.menu.findItem(R.id.favourite).setIcon(R.drawable.favourite_full)
+		}
 
 		datePicker.addOnNegativeButtonClickListener {
 			viewModel.date = null
@@ -176,8 +218,33 @@ class DeparturesActivity : AppCompatActivity() {
 			setCollapsedTitleTypeface(tf)
 			setExpandedTitleTypeface(tf)
 		}
+
 		binding.departuresAppBar.setOnMenuItemClickListener {
 			when (it.itemId) {
+				R.id.favourite -> {
+					if (!viewModel.linesFilter.value.isNullOrEmpty() && viewModel.linesFilter.value!!.any { filter -> filter.value }) {
+						MaterialAlertDialogBuilder(this).setIcon(
+							AppCompatResources.getDrawable(
+								this,
+								R.drawable.filter
+							)
+						)
+							.setTitle("Filtered departures")
+							.setMessage("Do you want to save a favourite filtered with selected lines?")
+							.setPositiveButton(R.string.filtered) { _, _ ->
+								saveFavourite(viewModel.linesFilter.value!!.keys)
+							}
+							.setNegativeButton(R.string.unfiltered) { _, _ ->
+								saveFavourite(setOf())
+							}
+							.setNeutralButton(R.string.cancel) { _, _ -> }
+							.show()
+					} else {
+						saveFavourite(setOf())
+					}
+					true
+				}
+
 				R.id.departures_calendar -> {
 					datePicker.show(supportFragmentManager, "datePicker")
 					true
@@ -185,7 +252,7 @@ class DeparturesActivity : AppCompatActivity() {
 
 				R.id.departures_filter_byline -> {
 					linesFilterTemporary.clear()
-					viewModel.linesFilter.forEach { filter ->
+					viewModel.linesFilter.value?.forEach { filter ->
 						linesFilterTemporary[filter.key] = filter.value
 					}
 					linePicker?.show()
@@ -247,10 +314,10 @@ class DeparturesActivity : AppCompatActivity() {
 			}
 		)
 		adapter = BimbaDeparturesAdapter(layoutInflater, this, listOf()) {
-				DepartureBottomSheet(it).apply {
-					show(supportFragmentManager, DepartureBottomSheet.TAG)
-					viewModel.openBottomSheet = this
-					setOnCancel { viewModel.openBottomSheet = null }
+			DepartureBottomSheet(it).apply {
+				show(supportFragmentManager, DepartureBottomSheet.TAG)
+				viewModel.openBottomSheet = this
+				setOnCancel { viewModel.openBottomSheet = null }
 			}
 		}
 		binding.departuresRecycler.adapter = adapter
@@ -310,6 +377,15 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 	}
 
+	private fun getLines(): List<String>? {
+		return when (intent?.action) {
+			null -> intent?.extras?.getStringArray("linesFilter")?.toList()
+			else -> null
+		}
+	}
+
+	private fun getCode() = intent?.extras?.getString("code")
+
 	fun getDepartures(force: Boolean = false) {
 		binding.departuresUpdatesProgress.isIndeterminate = true
 		if (force) {
@@ -363,8 +439,9 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.errorText.visibility = View.GONE
 	}
 
-	private fun updateItems(departures: List<DepartureItem>, stop: Stop) {
+	private fun updateItems(departures: List<DepartureItem>, stop: Stop?, leaveAlert: Boolean = false) {
 		setupSnackbar()
+		binding.departuresRecycler.scrollToPosition(0)
 		binding.departuresProgress.visibility = View.GONE
 		// TODO [elizabeth] max, progress from header Cache-Control max-age
 		binding.departuresUpdatesProgress.apply {
@@ -375,9 +452,9 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 		countdown.cancel()
 		countdown.start()
-		adapter.update(departures, viewModel.date != null, true)
+		adapter.update(departures, viewModel.date != null, true, leaveAlert)
 		binding.collapsingLayout.apply {
-			title = stop.name
+			stop?.let { title = it.name }
 		}
 		if (departures.isEmpty()) {
 			binding.errorImage.visibility = View.VISIBLE
@@ -400,5 +477,32 @@ class DeparturesActivity : AppCompatActivity() {
 			binding.departuresRecycler.visibility = View.VISIBLE
 		}
 		// todo [3.2; traffic] stop info
+	}
+
+	private fun saveFavourite(linesFilter: Set<String>) {
+		val context = this
+		val feedID = intent.extras?.getString("feedID")
+		val code = intent?.extras?.getString("code")
+		if (feedID == null || code == null) {
+			Toast.makeText(this, R.string.cannot_save_favourite, Toast.LENGTH_LONG).show()
+			return
+		}
+		binding.departuresAppBar.menu.findItem(R.id.favourite).setIcon(R.drawable.favourite_full)
+		MainScope().launch {
+			val repo = OfflineRepository(context)
+			val feedName = repo.getFeeds(context, Server.get(context))?.get(feedID)?.name
+			if (feedName == null) {
+				Toast.makeText(context, R.string.cannot_save_favourite, Toast.LENGTH_LONG).show()
+				return@launch
+			}
+			val favourite = (repo.getFavourite(code) ?: Favourite(
+				feedID,
+				feedName,
+				code,
+				getName(),
+				linesFilter.toList()
+			)).copy(lines = linesFilter.toList())
+			repo.saveFavourite(favourite)
+		}
 	}
 }

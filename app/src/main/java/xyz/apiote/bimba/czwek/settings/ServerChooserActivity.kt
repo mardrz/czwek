@@ -4,11 +4,9 @@
 
 package xyz.apiote.bimba.czwek.settings
 
-import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Color
-import android.net.ConnectivityManager
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.enableEdgeToEdge
@@ -134,9 +132,9 @@ class ServerChooserActivity : AppCompatActivity() {
 	) {
 		MaterialAlertDialogBuilder(this).setIcon(AppCompatResources.getDrawable(this, icon))
 			.setTitle(getString(title)).setMessage(getString(description))
-			.setNegativeButton(resources.getString(R.string.cancel)) { _, _ -> }.apply {
+			.setNegativeButton(R.string.cancel) { _, _ -> }.apply {
 				if (onPositive != null) {
-					setPositiveButton(resources.getString(R.string.cont)) { _, _ ->
+					setPositiveButton(R.string.cont) { _, _ ->
 						onPositive()
 					}
 				}
@@ -144,7 +142,6 @@ class ServerChooserActivity : AppCompatActivity() {
 	}
 
 	private fun checkServer(isSimple: Boolean) {
-		val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 		MainScope().launch {
 			val result = getBimba(this@ServerChooserActivity, Server.get(this@ServerChooserActivity))
 			if (result.error != null) {

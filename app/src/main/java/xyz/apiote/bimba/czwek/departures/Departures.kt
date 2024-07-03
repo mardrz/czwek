@@ -206,23 +206,29 @@ class BimbaDeparturesAdapter(
 	fun update(
 		departures: List<DepartureItem>,
 		showAsTime: Boolean,
-		areNewObserved: Boolean = false
+		areNewObserved: Boolean = false,
+		leaveAlert: Boolean = false
 	) {
+		val newDepartures = if (leaveAlert && items.getOrNull(0)?.alert?.isNotEmpty() == true) {
+			listOf(items[0]) + departures
+		} else {
+			departures
+		}
 		val newPositions: MutableMap<String, Int> = HashMap()
-		departures.forEachIndexed { i, departure ->
+		newDepartures.forEachIndexed { i, departure ->
 			newPositions[departure.departure?.ID ?: "alert"] = i
 		}
 		val diff = DiffUtil.calculateDiff(
 			DiffUtilCallback(
 				this.items,
-				departures,
+				newDepartures,
 				this.showAsTime != showAsTime
 			)
 		)
 
 		this.showAsTime = showAsTime
 
-		this.items = departures
+		this.items = newDepartures
 		departuresPositions = newPositions
 		if (areNewObserved) {
 			lastUpdate = ZonedDateTime.now()

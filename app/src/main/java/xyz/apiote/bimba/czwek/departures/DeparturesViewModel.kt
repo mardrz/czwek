@@ -35,12 +35,12 @@ class DeparturesViewModel : ViewModel() {
 	private var feed: FeedInfo? = null
 	var openBottomSheet: DepartureBottomSheet? = null
 	private lateinit var code: String
-	// TODO observe in activity, maybe refreshing and not getting departures is enough
-	val linesFilter = mutableMapOf<String, Boolean>()
+	val mutableLinesFilter = MutableLiveData<Map<String, Boolean>>()
+	val linesFilter: LiveData<Map<String, Boolean>> = mutableLinesFilter
 	// TODO observe in activity, maybe refreshing and not getting departures is enough
 	var startTime: LocalTime = LocalTime.MIN
 	var endTime: LocalTime = LocalTime.MAX
-	// TODO observe in activity, maybe refreshing and not getting departures is enough
+	// TODO observe in activity, refreshing is not enough
 	var date: LocalDate? = null
 
 	fun getDepartures(context: Context, date: LocalDate?, force: Boolean) {
@@ -61,9 +61,9 @@ class DeparturesViewModel : ViewModel() {
 						requestedItemsNumber
 					)
 				stopDepartures?.let {
-					if (stopDepartures.departures.isEmpty()) {  // TODO other error for empty than not-found
-						val (string, image) = mapHttpError(404)
-						throw TrafficResponseException(404, "", Error(404, string, image))
+					if (stopDepartures.departures.isEmpty()) {
+						val (string, image) = mapHttpError(44)
+						throw TrafficResponseException(44, "", Error(44, string, image))
 					}
 					_departures.value = it
 				}
@@ -78,11 +78,11 @@ class DeparturesViewModel : ViewModel() {
 
 	private suspend fun getFeed(context: Context): FeedInfo {
 		val intent = (context as Activity).intent
-		var feeds = OfflineRepository().getFeeds(context)
+		var feeds = OfflineRepository(context).getFeeds(context)
 		if (feeds.isNullOrEmpty()) {
 			feeds = OnlineRepository().getFeeds(context)
 			if (feeds != null) {
-				OfflineRepository().saveFeedCache(context, feeds)
+				OfflineRepository(context).saveFeedCache(context, feeds)
 			}
 		}
 		return when (intent.action) {

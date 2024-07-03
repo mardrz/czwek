@@ -52,7 +52,7 @@ class FeedsViewModel : ViewModel() {
 			withContext(coroutineContext) {
 				launch {
 					offlineFeeds =
-						OfflineRepository().getFeeds(context)
+						OfflineRepository(context).getFeeds(context)
 					if (!offlineFeeds.isNullOrEmpty()) {
 						_feeds.value = offlineFeeds!!
 					}
@@ -73,7 +73,7 @@ class FeedsViewModel : ViewModel() {
 			}  else{
 				joinFeeds(offlineFeeds, onlineFeeds).let { joinedFeeds ->
 					_feeds.value = joinedFeeds
-					OfflineRepository().saveFeedCache(context, joinedFeeds)
+					OfflineRepository(context).saveFeedCache(context, joinedFeeds)
 				}
 			}
 		}

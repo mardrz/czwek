@@ -12,6 +12,7 @@ plugins {
     id "org.jetbrains.kotlin.plugin.parcelize"
     id 'org.jetbrains.kotlin.plugin.serialization' version '1.9.22'
     id 'com.mermake.locale-resource-generator' version '0.1'
+    id "com.google.protobuf" version "0.9.4"
 }
 
 android {
@@ -49,6 +50,10 @@ android {
     }
     namespace 'xyz.apiote.bimba.czwek'
     buildToolsVersion = '34.0.0'
+
+    sourceSets {
+        main.java.srcDirs += 'src/main/proto'
+    }
 }
 
 dependencies {

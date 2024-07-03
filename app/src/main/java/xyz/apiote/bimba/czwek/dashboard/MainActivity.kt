@@ -151,7 +151,7 @@ class MainActivity : AppCompatActivity() {
 					)
 						.setTitle(getString(R.string.no_location_access))
 						.setMessage(getString(R.string.no_location_message))
-						.setPositiveButton(resources.getString(R.string.ok)) { _, _ -> }
+						.setPositiveButton(R.string.ok) { _, _ ->}
 						.show()
 					locationPermissionDialogShown = true
 				}

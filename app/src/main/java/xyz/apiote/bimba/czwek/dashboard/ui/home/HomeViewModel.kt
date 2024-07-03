@@ -14,7 +14,14 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import xyz.apiote.bimba.czwek.api.Error
+import xyz.apiote.bimba.czwek.api.mapHttpError
+import xyz.apiote.bimba.czwek.repo.Departure
+import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
@@ -27,6 +34,10 @@ class HomeViewModel : ViewModel() {
 	val queryables: LiveData<List<Queryable>> = mutableQueryables
 	var feeds: Map<String, FeedInfo>? = null
 	var feedsSettings: FeedsSettings? = null
+	private val mutableFavourites = MutableLiveData<List<Favourite>>()
+	val favourites: LiveData<List<Favourite>> = mutableFavourites
+	private val mutableDepartures = MutableLiveData<List<Departure?>>()
+	val departures: LiveData<List<Departure?>> = mutableDepartures
 
 	fun getQueryables(query: String, context: Context) {
 		viewModelScope.launch {
@@ -34,14 +45,65 @@ class HomeViewModel : ViewModel() {
 				getFeeds(context)
 				mutableQueryables.value = OnlineRepository().queryQueryables(query, context) ?: emptyList()
 			} catch (e: TrafficResponseException) {
-				// xxx intentionally no error showing in suggestions
+				// XXX intentionally no error showing in suggestions
 				Log.e("Suggestion", "$e")
 			}
 		}
 	}
 
+	fun getFavourites(context: Context) {
+		viewModelScope.launch {
+			try {
+				getFeeds(context)
+				val repository = OfflineRepository(context)
+				mutableFavourites.value = repository.getFavourites(feedsSettings?.activeFeeds()?: emptySet())
+			} catch (e: TrafficResponseException) {
+				Log.w("FavouritesForFavourite", "$e")
+			}
+			getDeparturesOnly(context)
+		}
+	}
+
+	fun getDepartures(context: Context) {
+		viewModelScope.launch {
+			getDeparturesOnly(context)
+		}
+	}
+
+	private suspend fun getDeparturesOnly(context: Context) {
+		coroutineScope {
+			if (favourites.value == null)
+				return@coroutineScope
+			mutableDepartures.value = favourites.value!!.map { favourite ->
+				async {
+					try {
+						val repository = OnlineRepository()
+						val stopDepartures =
+							repository.getDepartures(
+								favourite.feedID,
+								favourite.stopCode,
+								null,
+								context,
+								12  // XXX heuristics
+							)
+						stopDepartures?.let { sDs ->
+							if (sDs.departures.isEmpty()) {
+								val (string, image) = mapHttpError(44)
+								throw TrafficResponseException(44, "", Error(44, string, image))
+							}
+							sDs.departures.find {departure -> favourite.lines.isEmpty() or favourite.lines.contains(departure.vehicle.Line.name) }
+						}
+					} catch (e: TrafficResponseException) {
+						Log.w("DeparturesForFavourite", "$e")
+						null
+					}
+				}
+			}.awaitAll()
+		}
+	}
+
 	private suspend fun getFeeds(context: Context) {
-		feeds = OfflineRepository().getFeeds(context)
+		feeds = OfflineRepository(context).getFeeds(context)
 		feedsSettings = FeedsSettings.load(context)
 	}
 

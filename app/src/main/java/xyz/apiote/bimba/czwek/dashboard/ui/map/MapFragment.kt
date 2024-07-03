@@ -11,6 +11,7 @@ import android.content.res.Configuration.UI_MODE_NIGHT_MASK
 import android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -83,7 +84,7 @@ class MapFragment : Fragment() {
 
 		binding.map.setTileSource(TileSourceFactory.MAPNIK)
 		if (((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
-							and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+				and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
 		) {
 			binding.map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 		}
@@ -131,12 +132,15 @@ class MapFragment : Fragment() {
 		}
 
 		val attributionOverlay = TextView(context).apply {
-			// TODO deprecated in API 24
-			text =
+			text = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+				Html.fromHtml(getString(R.string.map_attribution), 0)
+			} else {
+				@Suppress("DEPRECATION")
 				Html.fromHtml(getString(R.string.map_attribution))
+			}
 			linksClickable = true
 			movementMethod = LinkMovementMethod.getInstance()
-			setPadding(10,10,10,10)
+			setPadding(10, 10, 10, 10)
 		}
 		val layoutParams = CoordinatorLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
 			gravity = Gravity.END or Gravity.BOTTOM
