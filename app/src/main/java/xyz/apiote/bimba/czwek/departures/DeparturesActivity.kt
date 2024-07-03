@@ -16,10 +16,14 @@ import android.os.CountDownTimer
 import android.text.format.DateUtils
 import android.text.format.DateUtils.MINUTE_IN_MILLIS
 import android.view.View
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -31,7 +35,7 @@ import com.google.android.material.timepicker.TimeFormat
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
-import xyz.apiote.bimba.czwek.repo.Departure
+import xyz.apiote.bimba.czwek.repo.DepartureItem
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.units.Millisecond
 import xyz.apiote.bimba.czwek.units.Second
@@ -62,21 +66,35 @@ class DeparturesActivity : AppCompatActivity() {
 	private var alertDescriptions: String = ""
 
 	// TODO [elizabeth] millisInFuture from header Cache-Control max-age
-	private val countdown = object : CountDownTimer(Millisecond(Second(30)).millis, Millisecond(Tim(1)).millis) {
-		override fun onTick(millisUntilFinished: Long) {
-			val timsUntillFinished = Tim(Millisecond(millisUntilFinished))
-			binding.departuresUpdatesProgress.progress = timsUntillFinished.tims
-		}
+	private val countdown =
+		object : CountDownTimer(Millisecond(Second(30)).millis, Millisecond(Tim(1)).millis) {
+			override fun onTick(millisUntilFinished: Long) {
+				val timsUntillFinished = Tim(Millisecond(millisUntilFinished))
+				binding.departuresUpdatesProgress.progress = timsUntillFinished.tims
+			}
 
-		override fun onFinish() {
-			getDepartures()
+			override fun onFinish() {
+				getDepartures()
+			}
 		}
-	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
+		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		_binding = ActivityDeparturesBinding.inflate(layoutInflater)
 		setContentView(binding.root)
+
+		// TODO camera inset
+		ViewCompat.setOnApplyWindowInsetsListener(binding.departuresRecycler) { v, windowInsets ->
+			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			v.updatePadding(bottom = insets.bottom)
+			WindowInsetsCompat.CONSUMED
+		}
+		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
+			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			v.updatePadding(right = insets.right, left = insets.left)
+			windowInsets
+		}
 
 		viewModel = ViewModelProvider(this)[DeparturesViewModel::class.java]
 		getLine()?.let {
@@ -94,41 +112,23 @@ class DeparturesActivity : AppCompatActivity() {
 				getDepartures()
 			}
 
-		binding.moreButton.setOnClickListener {
-			MaterialAlertDialogBuilder(this)
-				.setTitle("Alerts")
-				.setPositiveButton(R.string.ok) { _, _ -> }
-				.setMessage(alertDescriptions)
-				.show()
-		}
-
 		viewModel.departures.observe(this) { stopDepartures ->
+			val items = mutableListOf<DepartureItem>()
 			if (stopDepartures.alerts.isNotEmpty()) {
-				binding.alerts.visibility = View.VISIBLE
-				binding.alertsText.text = stopDepartures.alerts.map {
-					it.header.ifEmpty {
-						getString(R.string.alert_header)
-					}
-				}.toSet().joinToString(separator = "\n")
-				alertDescriptions = stopDepartures.alerts.map { it.description }.filter { it != "" }
-					.joinToString(separator = "\n")
-				binding.moreButton.visibility = if (alertDescriptions == "") View.GONE else View.VISIBLE
-
-			} else {
-				binding.alerts.visibility = View.GONE
+				items.add(DepartureItem(stopDepartures.alerts))
 			}
-			updateItems(
-				stopDepartures.departures
-					.filter { d ->
-						viewModel.linesFilter.values.all { !it } or (viewModel.linesFilter[d.vehicle.Line.name] ?: false)
-					}
-					.filter { d ->
-						val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
-						t >= viewModel.startTime && t <= viewModel.endTime
-					},
-				stopDepartures.stop
-			)
-			viewModel.openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { viewModel.openBottomSheet?.update(it) }
+			items.addAll(stopDepartures.departures
+				.filter { d ->
+					viewModel.linesFilter.values.all { !it } or (viewModel.linesFilter[d.vehicle.Line.name]
+						?: false)
+				}
+				.filter { d ->
+					val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
+					t >= viewModel.startTime && t <= viewModel.endTime
+				}.map { DepartureItem(it) })
+			updateItems(items, stopDepartures.stop)
+			viewModel.openBottomSheet?.departureID()?.let { adapter.get(it) }
+				?.let { it.departure?.let { departure -> viewModel.openBottomSheet?.update(departure) } }
 
 			val lines = stopDepartures.departures.map { it.vehicle.Line.name }.sortedWith { s1, s2 ->
 				val s1n = s1.toIntOrNull()
@@ -185,7 +185,9 @@ class DeparturesActivity : AppCompatActivity() {
 
 				R.id.departures_filter_byline -> {
 					linesFilterTemporary.clear()
-					viewModel.linesFilter.forEach { filter -> linesFilterTemporary[filter.key] = filter.value }
+					viewModel.linesFilter.forEach { filter ->
+						linesFilterTemporary[filter.key] = filter.value
+					}
 					linePicker?.show()
 					true
 				}
@@ -245,10 +247,10 @@ class DeparturesActivity : AppCompatActivity() {
 			}
 		)
 		adapter = BimbaDeparturesAdapter(layoutInflater, this, listOf()) {
-			DepartureBottomSheet(it).apply {
-				show(supportFragmentManager, DepartureBottomSheet.TAG)
-				viewModel.openBottomSheet = this
-				setOnCancel { viewModel.openBottomSheet = null }
+				DepartureBottomSheet(it).apply {
+					show(supportFragmentManager, DepartureBottomSheet.TAG)
+					viewModel.openBottomSheet = this
+					setOnCancel { viewModel.openBottomSheet = null }
 			}
 		}
 		binding.departuresRecycler.adapter = adapter
@@ -357,13 +359,11 @@ class DeparturesActivity : AppCompatActivity() {
 	private fun showLoading() {
 		binding.departuresOverlay.visibility = View.VISIBLE
 		binding.departuresProgress.visibility = View.VISIBLE
-		binding.departuresRecycler.visibility = View.GONE
 		binding.errorImage.visibility = View.GONE
 		binding.errorText.visibility = View.GONE
-		binding.departuresUpdatesProgress.visibility = View.GONE
 	}
 
-	private fun updateItems(departures: List<Departure>, stop: Stop) {
+	private fun updateItems(departures: List<DepartureItem>, stop: Stop) {
 		setupSnackbar()
 		binding.departuresProgress.visibility = View.GONE
 		// TODO [elizabeth] max, progress from header Cache-Control max-age

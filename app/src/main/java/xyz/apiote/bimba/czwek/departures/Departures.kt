@@ -14,12 +14,14 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.TooltipCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -33,15 +35,16 @@ import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dpToPixelI
+import xyz.apiote.bimba.czwek.repo.Alert
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Departure
+import xyz.apiote.bimba.czwek.repo.DepartureItem
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
 import xyz.apiote.bimba.czwek.repo.Vehicle
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
-
-class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 	val root: View = itemView.findViewById(R.id.departure)
 	val lineIcon: ImageView = itemView.findViewById(R.id.line_icon)
 	val departureTime: TextView = itemView.findViewById(R.id.departure_time)
@@ -75,85 +78,151 @@ class BimbaDepartureViewHolder(itemView: View) : RecyclerView.ViewHolder(itemVie
 	}
 }
 
+class BimbaAlertViewHolder(itemView: View) : ViewHolder(itemView) {
+	val root: View = itemView.findViewById(R.id.alerts)
+	val text: TextView = itemView.findViewById(R.id.alerts_text)
+	val moreButton: Button = itemView.findViewById(R.id.more_button)
+
+	companion object {
+		fun bind(
+			alerts: List<Alert>,
+			holder: BimbaAlertViewHolder?,
+			context: Context?
+		) {
+			val alertDescriptions = alerts.map { it.description }.filter { it != "" }
+				.joinToString(separator = "\n")
+			holder?.moreButton?.setOnClickListener{
+				MaterialAlertDialogBuilder(context!!)
+					.setTitle("Alerts")
+					.setPositiveButton(R.string.ok) { _, _ -> }
+					.setMessage(alertDescriptions)
+					.show()
+			}
+			holder?.moreButton?.visibility = if (alertDescriptions == "") View.GONE else View.VISIBLE
+			holder?.text?.text = alerts.map {
+				it.header.ifEmpty {
+					context!!.getString(R.string.alert_header)
+				}
+			}.toSet().joinToString(separator = "\n")
+		}
+	}
+}
+
 class BimbaDeparturesAdapter(
 	private val inflater: LayoutInflater,
 	private val context: Context?,
-	private var departures: List<Departure>,
+	private var items: List<DepartureItem>,
 	private val onClickListener: ((Departure) -> Unit)
 ) :
-	RecyclerView.Adapter<BimbaDepartureViewHolder>() {
+	RecyclerView.Adapter<ViewHolder>() {
 	var lastUpdate: ZonedDateTime =
 		ZonedDateTime.of(0, 1, 1, 0, 0, 0, 0, ZoneId.systemDefault())
 		private set
 	private var showAsTime: Boolean = false
 
 	inner class DiffUtilCallback(
-		private val oldDepartures: List<Departure>,
-		private val newDepartures: List<Departure>,
-		private val showAsTimeChanged: Boolean
+		private val oldDepartures: List<DepartureItem>,
+		private val newDepartures: List<DepartureItem>,
+		private val showAsTimeChanged: Boolean,
 	) : DiffUtil.Callback() {
 		override fun getOldListSize() = oldDepartures.size
 
 		override fun getNewListSize() = newDepartures.size
 
 		override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
-			oldDepartures[oldItemPosition].ID == newDepartures[newItemPosition].ID
+			(oldDepartures[oldItemPosition].departure?.ID
+				?: "alert") == (newDepartures[newItemPosition].departure?.ID ?: "alert")
 
 		override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
 			val oldDeparture = oldDepartures[oldItemPosition]
 			val newDeparture = newDepartures[newItemPosition]
-			return oldDeparture.vehicle.Line == newDeparture.vehicle.Line && oldDeparture.vehicle.Headsign == newDeparture.vehicle.Headsign &&
-				oldDeparture.statusText(context, false, lastUpdate) == newDeparture.statusText(
-				context,
+			return if (oldDeparture.departure != null && newDeparture.departure != null) {
+				oldDeparture.departure.vehicle.Line == newDeparture.departure.vehicle.Line &&
+					oldDeparture.departure.vehicle.Headsign == newDeparture.departure.vehicle.Headsign &&
+					oldDeparture.departure.statusText(
+						context,
+						false,
+						lastUpdate
+					) == newDeparture.departure.statusText(context, false) && !showAsTimeChanged
+			} else if (oldDeparture.alert.isNotEmpty() && newDeparture.alert.isEmpty()) {
+				oldDeparture.alert == newDeparture.alert
+			} else {
 				false
-			)  && !showAsTimeChanged
+			}
 		}
 	}
 
 	private var departuresPositions: MutableMap<String, Int> = HashMap()
 
 	init {
-		departures.forEachIndexed { i, departure ->
-			departuresPositions[departure.ID] = i
+		items.forEachIndexed { i, departure ->
+			departuresPositions[departure.departure?.ID ?: "alert"] = i
 		}
 	}
 
-	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BimbaDepartureViewHolder {
-		val rowView = inflater.inflate(R.layout.departure, parent, false)
-		return BimbaDepartureViewHolder(rowView)
+	override fun getItemViewType(position: Int): Int {
+		return if (items[position].departure != null) {
+			0
+		} else {
+			1
+		}
 	}
 
-	override fun onBindViewHolder(holder: BimbaDepartureViewHolder, position: Int) {
-		BimbaDepartureViewHolder.bind(
-			departures[position],
-			holder,
-			context,
-			showAsTime,
-			onClickListener
-		)
+	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
+		if (viewType == 0) {
+			val rowView = inflater.inflate(R.layout.departure, parent, false)
+			return BimbaDepartureViewHolder(rowView)
+		} else {
+			val rowView = inflater.inflate(R.layout.alert, parent, false)
+			return BimbaAlertViewHolder(rowView)
+		}
 	}
 
-	override fun getItemCount(): Int = departures.size
+	override fun onBindViewHolder(holder: ViewHolder, position: Int) {
+		if (holder is BimbaDepartureViewHolder) {
+			BimbaDepartureViewHolder.bind(
+				items[position].departure!!,
+				holder,
+				context,
+				showAsTime,
+				onClickListener
+			)
+		} else {
+			BimbaAlertViewHolder.bind(items[position].alert, holder as BimbaAlertViewHolder, context)
+		}
+	}
 
-	fun get(id: String): Departure? {
+	override fun getItemCount(): Int = items.size
+
+	fun get(id: String): DepartureItem? {
 		val position = departuresPositions[id]
 		return if (position == null) {
 			null
 		} else {
-			departures[position]
+			items[position]
 		}
 	}
 
-	fun update(departures: List<Departure>, showAsTime: Boolean, areNewObserved: Boolean = false) {
+	fun update(
+		departures: List<DepartureItem>,
+		showAsTime: Boolean,
+		areNewObserved: Boolean = false
+	) {
 		val newPositions: MutableMap<String, Int> = HashMap()
 		departures.forEachIndexed { i, departure ->
-			newPositions[departure.ID] = i
+			newPositions[departure.departure?.ID ?: "alert"] = i
 		}
-		val diff = DiffUtil.calculateDiff(DiffUtilCallback(this.departures, departures, this.showAsTime != showAsTime))
+		val diff = DiffUtil.calculateDiff(
+			DiffUtilCallback(
+				this.items,
+				departures,
+				this.showAsTime != showAsTime
+			)
+		)
 
 		this.showAsTime = showAsTime
 
-		this.departures = departures
+		this.items = departures
 		departuresPositions = newPositions
 		if (areNewObserved) {
 			lastUpdate = ZonedDateTime.now()
@@ -162,7 +231,7 @@ class BimbaDeparturesAdapter(
 	}
 
 	fun refreshItems() {
-		update(this.departures, showAsTime)
+		update(this.items, showAsTime)
 	}
 }
 

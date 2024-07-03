@@ -22,6 +22,20 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
+
+class DepartureItem {
+	private constructor(d: Departure?, a: List<Alert>) {
+		departure = d
+		alert = a
+	}
+
+	constructor(d: Departure) : this(d, emptyList())
+	constructor(a: List<Alert>) : this(null, a)
+
+	val departure: Departure?
+	val alert: List<Alert>
+}
+
 enum class AlertCause {
 	UNKNOWN, OTHER, TECHNICAL_PROBLEM, STRIKE, DEMONSTRATION, ACCIDENT, HOLIDAY, WEATHER, MAINTENANCE,
 	CONSTRUCTION, POLICE_ACTIVITY, MEDICAL_EMERGENCY;
@@ -61,7 +75,7 @@ enum class AlertEffect {
 				AlertEffectV1.DETOUR -> valueOf("DETOUR")
 				AlertEffectV1.ADDITIONAL_SERVICE -> valueOf("ADDITIONAL_SERVICE")
 				AlertEffectV1.MODIFIED_SERVICE -> valueOf("MODIFIED_SERVICE")
-				AlertEffectV1.STOP_MOVED  -> valueOf("STOP_MOVED")
+				AlertEffectV1.STOP_MOVED -> valueOf("STOP_MOVED")
 				AlertEffectV1.NONE -> valueOf("NONE")
 				AlertEffectV1.ACCESSIBILITY_ISSUE -> valueOf("ACCESSIBILITY_ISSUE")
 			}
@@ -76,7 +90,13 @@ data class Alert(
 	val cause: AlertCause,
 	val effect: AlertEffect
 ) {
-	constructor(a: AlertV1) : this(a.header, a.Description, a.Url, AlertCause.of(a.Cause), AlertEffect.of(a.Effect))
+	constructor(a: AlertV1) : this(
+		a.header,
+		a.Description,
+		a.Url,
+		AlertCause.of(a.Cause),
+		AlertEffect.of(a.Effect)
+	)
 }
 
 data class StopDepartures(
