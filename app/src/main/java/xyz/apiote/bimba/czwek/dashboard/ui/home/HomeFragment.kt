@@ -139,6 +139,15 @@ class HomeFragment : Fragment() {
 					leftMargin = it
 				}
 			}
+			binding.favourites.updatePadding(left = insets.left, right = insets.right)
+			binding.favourites.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				windowInsets.displayCutout?.safeInsetLeft?.let {
+					leftMargin = it + dpToPixelI(16f)
+				}
+				windowInsets.displayCutout?.safeInsetRight?.let {
+					rightMargin = it + dpToPixelI(16f)
+				}
+			}
 			windowInsets
 		}
 
@@ -163,8 +172,7 @@ class HomeFragment : Fragment() {
 			override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
 				val (newFavourites, removedFavourite) = favouritesAdapter.delete(viewHolder.absoluteAdapterPosition)
 				this.newFavourites = newFavourites
-				// FIXME snackbar should appear above FAB (and be in CoordinatorLayout)
-				Snackbar.make(binding.fragmentContent, R.string.favourite_deleted, Snackbar.LENGTH_LONG)
+				Snackbar.make(binding.fragmentRoot, R.string.favourite_deleted, Snackbar.LENGTH_LONG)
 					.setAction(R.string.undo) {
 						this.newFavourites = favouritesAdapter.insert(removedFavourite)
 						viewModel.saveFavourites(this.newFavourites, requireContext())
