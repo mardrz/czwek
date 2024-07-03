@@ -187,9 +187,12 @@ class DeparturesActivity : AppCompatActivity() {
 
 		// TODO async esp. with Online
 		if (runBlocking {
-				OfflineRepository(this@DeparturesActivity).getFavourite(
+				val repository = OfflineRepository(this@DeparturesActivity)
+				val f = repository.getFavourite(
 					getCode() ?: ""
 				)
+				repository.close()
+				f
 			} != null) {
 			binding.departuresAppBar.menu.findItem(R.id.favourite).setIcon(R.drawable.favourite_full)
 		}
@@ -439,7 +442,11 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.errorText.visibility = View.GONE
 	}
 
-	private fun updateItems(departures: List<DepartureItem>, stop: Stop?, leaveAlert: Boolean = false) {
+	private fun updateItems(
+		departures: List<DepartureItem>,
+		stop: Stop?,
+		leaveAlert: Boolean = false
+	) {
 		setupSnackbar()
 		binding.departuresRecycler.scrollToPosition(0)
 		binding.departuresProgress.visibility = View.GONE
@@ -504,6 +511,7 @@ class DeparturesActivity : AppCompatActivity() {
 				linesFilter.toList()
 			)).copy(lines = linesFilter.toList())
 			repo.saveFavourite(favourite)
+			repo.close()
 		}
 	}
 }

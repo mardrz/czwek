@@ -152,7 +152,7 @@ class HomeFragment : Fragment() {
 		}
 
 		binding.favourites.layoutManager = LinearLayoutManager(context)
-		favouritesAdapter = BimbaFavouritesAdapter(listOf(), listOf(), layoutInflater, requireContext())
+		favouritesAdapter = BimbaFavouritesAdapter(listOf(), mapOf(), layoutInflater, requireContext())
 		binding.favourites.adapter = favouritesAdapter
 
 		viewModel.getFavourites(requireContext())

@@ -18,8 +18,6 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import xyz.apiote.bimba.czwek.api.Error
-import xyz.apiote.bimba.czwek.api.mapHttpError
 import xyz.apiote.bimba.czwek.repo.Departure
 import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.FeedInfo
@@ -29,6 +27,7 @@ import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
 import java.sql.SQLException
+import java.util.Optional
 
 class HomeViewModel : ViewModel() {
 	private val mutableQueryables = MutableLiveData<List<Queryable>>()
@@ -37,8 +36,8 @@ class HomeViewModel : ViewModel() {
 	var feedsSettings: FeedsSettings? = null
 	private val mutableFavourites = MutableLiveData<List<Favourite>>()
 	val favourites: LiveData<List<Favourite>> = mutableFavourites
-	private val mutableDepartures = MutableLiveData<List<Departure?>>()
-	val departures: LiveData<List<Departure?>> = mutableDepartures
+	private val mutableDepartures = MutableLiveData<Map<String, Optional<Departure>>>()
+	val departures: LiveData<Map<String, Optional<Departure>>> = mutableDepartures
 
 	fun getQueryables(query: String, context: Context) {
 		viewModelScope.launch {
@@ -59,6 +58,7 @@ class HomeViewModel : ViewModel() {
 				val repository = OfflineRepository(context)
 				mutableFavourites.value =
 					repository.getFavourites(feedsSettings?.activeFeeds() ?: emptySet())
+				repository.close()
 			} catch (e: SQLException) {
 				Log.w("FavouritesForFavourite", "$e")
 			}
@@ -88,28 +88,30 @@ class HomeViewModel : ViewModel() {
 								context,
 								12  // XXX heuristics
 							)
-						stopDepartures?.let { sDs ->
-							if (sDs.departures.isEmpty()) {
-								val (string, image) = mapHttpError(44)
-								throw TrafficResponseException(44, "", Error(44, string, image))
-							}
-							sDs.departures.find { departure ->
-								favourite.lines.isEmpty() or favourite.lines.contains(
-									departure.vehicle.Line.name
-								)
-							}
-						}
+							stopDepartures?.let { sDs ->
+								if (sDs.departures.isEmpty()) {
+									Pair(favourite.feedID+favourite.stopCode, Optional.empty())
+								} else {
+									Pair(favourite.feedID+favourite.stopCode, Optional.ofNullable(sDs.departures.find { departure ->
+											favourite.lines.isEmpty() or favourite.lines.contains(
+												departure.vehicle.Line.name
+											)
+										}))
+								}
+						} ?: Pair(favourite.feedID+favourite.stopCode, Optional.empty())
 					} catch (e: TrafficResponseException) {
 						Log.w("DeparturesForFavourite", "$e")
-						null
+						Pair(favourite.feedID+favourite.stopCode, Optional.empty())
 					}
 				}
-			}.awaitAll()
+			}.awaitAll().associate { it }
 		}
 	}
 
 	private suspend fun getFeeds(context: Context) {
-		feeds = OfflineRepository(context).getFeeds(context)
+		val repository = OfflineRepository(context)
+		feeds = repository.getFeeds(context)
+		repository.close()
 		feedsSettings = FeedsSettings.load(context)
 	}
 
@@ -119,6 +121,7 @@ class HomeViewModel : ViewModel() {
 				val repository = OfflineRepository(context)
 				repository.saveFavourites(newFavourites.toSet())
 				mutableFavourites.value = newFavourites
+				repository.close()
 			} catch (e: SQLException) {
 				Log.w("FavouritesForFavourite", "$e")
 			}

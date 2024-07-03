@@ -37,9 +37,11 @@ class DeparturesViewModel : ViewModel() {
 	private lateinit var code: String
 	val mutableLinesFilter = MutableLiveData<Map<String, Boolean>>()
 	val linesFilter: LiveData<Map<String, Boolean>> = mutableLinesFilter
+
 	// TODO observe in activity, maybe refreshing and not getting departures is enough
 	var startTime: LocalTime = LocalTime.MIN
 	var endTime: LocalTime = LocalTime.MAX
+
 	// TODO observe in activity, refreshing is not enough
 	var date: LocalDate? = null
 
@@ -78,13 +80,15 @@ class DeparturesViewModel : ViewModel() {
 
 	private suspend fun getFeed(context: Context): FeedInfo {
 		val intent = (context as Activity).intent
-		var feeds = OfflineRepository(context).getFeeds(context)
+		val repository = OfflineRepository(context)
+		var feeds = repository.getFeeds(context)
 		if (feeds.isNullOrEmpty()) {
 			feeds = OnlineRepository().getFeeds(context)
 			if (feeds != null) {
-				OfflineRepository(context).saveFeedCache(context, feeds)
+				repository.saveFeedCache(context, feeds)
 			}
 		}
+		repository.close()
 		return when (intent.action) {
 			Intent.ACTION_VIEW -> {
 				val feed = feeds?.values?.find { it.qrHost == intent.data?.host }

@@ -11,22 +11,80 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.repo.Departure
 import xyz.apiote.bimba.czwek.repo.Favourite
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.util.Collections
 import java.util.Optional
 
-// TODO diffUtil
 class BimbaFavouritesAdapter(
 	private var favourites: List<Favourite>,
-	private var departures: List<Optional<Departure>?>,
+	private var departures: Map<String, Optional<Departure>>,
 	private val inflater: LayoutInflater,
 	private val context: Context
 ) :
 	RecyclerView.Adapter<FavouriteViewHolder>() {
+	var lastUpdate: ZonedDateTime =
+		ZonedDateTime.of(0, 1, 1, 0, 0, 0, 0, ZoneId.systemDefault())
+		private set
+
+	inner class DiffUtilCallback(
+		private val oldFavourites: List<Favourite>,
+		private val oldDepartures: Map<String, Optional<Departure>?>,
+		private val newFavourites: List<Favourite>,
+		private val newDepartures: Map<String, Optional<Departure>?>
+	) : DiffUtil.Callback() {
+		override fun getOldListSize() = oldFavourites.size
+
+		override fun getNewListSize() = newFavourites.size
+
+		override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+			oldFavourites[oldItemPosition].feedID + oldFavourites[oldItemPosition].stopCode == newFavourites[newItemPosition].feedID + newFavourites[newItemPosition].stopCode
+
+		@Suppress("KotlinConstantConditions", "UNNECESSARY_NOT_NULL_ASSERTION")
+		override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
+			val oldFav = oldFavourites[oldItemPosition]
+			val newFav = newFavourites[newItemPosition]
+			val oldDeparture = oldDepartures[oldFav.feedID + oldFav.stopCode]
+			val newDeparture = newDepartures[oldFav.feedID + oldFav.stopCode]
+
+			if ((oldDeparture == null && newDeparture != null) || (oldDeparture != null && newDeparture == null)) {
+				return false
+			}
+
+			val favouritesSame = oldFav.feedName == newFav.feedName &&
+				oldFav.stopName == newFav.stopName &&
+				oldFav.sequence == newFav.sequence &&
+				oldFav.lines == newFav.lines
+
+			if (!favouritesSame) {
+				return false
+			}
+
+			if ((oldDeparture == null && newDeparture == null) || (oldDeparture!!.isEmpty && newDeparture!!.isEmpty)) {
+				return true
+			}
+
+			if ((oldDeparture!!.isEmpty && !newDeparture!!.isEmpty) || (!oldDeparture!!.isEmpty && newDeparture!!.isEmpty)) {
+				return false
+			}
+
+			return oldDeparture!!.get().ID == newDeparture!!.get().ID &&
+				oldDeparture!!.get().vehicle.Line == newDeparture!!.get().vehicle.Line &&
+				oldDeparture!!.get().vehicle.Headsign == newDeparture!!.get().vehicle.Headsign &&
+				oldDeparture!!.get().statusText(
+					context,
+					false,
+					lastUpdate
+				) == newDeparture!!.get().statusText(context, false)
+		}
+	}
+
 	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FavouriteViewHolder {
 		val rowView = inflater.inflate(R.layout.favourite, parent, false)
 		return FavouriteViewHolder(rowView)
@@ -35,23 +93,33 @@ class BimbaFavouritesAdapter(
 	override fun getItemCount() = favourites.size
 
 	override fun onBindViewHolder(holder: FavouriteViewHolder, position: Int) {
-		FavouriteViewHolder.bind(favourites[position], holder, context, departures.getOrNull(position))
+		FavouriteViewHolder.bind(
+			favourites[position], holder, context,
+			departures[favourites[position].feedID + favourites[position].stopCode]
+		)
 	}
 
 	fun updateFavourites(favourites: List<Favourite>) {
+		val diff = DiffUtil.calculateDiff(
+			DiffUtilCallback(
+				this.favourites,
+				this.departures,
+				favourites,
+				this.departures
+			)
+		)
 		this.favourites = favourites
-		departures = favourites.map { Optional.empty() }
-		notifyDataSetChanged()
+		diff.dispatchUpdatesTo(this)
 	}
 
-	fun updateDepartures(departures: List<Departure?>) {
-		this.departures = departures.map { Optional.ofNullable(it) }
+	fun updateDepartures(departures: Map<String, Optional<Departure>>) {
+		this.departures = departures
 		notifyDataSetChanged()
+		lastUpdate = ZonedDateTime.now()
 	}
 
 	fun swap(from: Int, to: Int): List<Favourite> {
 		Collections.swap(favourites, from, to)
-		Collections.swap(departures, from, to)
 		favourites = favourites.mapIndexed { i, it ->
 			it.copy(sequence = i)
 		}
@@ -101,7 +169,7 @@ class FavouriteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				holder.feedName.text = favourite.feedName
 				holder.stopHeadline.text = favourite.stopName
 				holder.lineIcon.setImageDrawable(null)
-				holder.lineName.text = context.getString(R.string.no_next_departures)
+				holder.lineName.text = context.getString(R.string.loading)
 				holder.departureTime.text = ""
 				holder.departureTimeFull.text = ""
 				holder.headsign.text = ""
@@ -109,7 +177,7 @@ class FavouriteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				holder.feedName.text = favourite.feedName
 				holder.stopHeadline.text = favourite.stopName
 				holder.lineIcon.setImageDrawable(null)
-				holder.lineName.text = context.getString(R.string.loading)
+				holder.lineName.text = context.getString(R.string.no_next_departures)
 				holder.departureTime.text = ""
 				holder.departureTimeFull.text = ""
 				holder.headsign.text = ""

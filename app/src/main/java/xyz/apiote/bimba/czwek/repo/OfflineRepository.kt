@@ -200,6 +200,10 @@ class OfflineRepository(context: Context) : Repository {
 	): List<Queryable>? {
 		TODO("Not yet implemented")
 	}
+
+	fun close() {
+		db.close()
+	}
 }
 
 

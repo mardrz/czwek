@@ -153,7 +153,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 	private suspend fun getFeeds() {
 		if (adapter.feeds.isNullOrEmpty()) {
-			adapter.feeds = OfflineRepository(this).getFeeds(this)
+			val repository = OfflineRepository(this)
+			adapter.feeds = repository.getFeeds(this)
+			repository.close()
 		}
 		if (adapter.feedsSettings == null) {
 			adapter.feedsSettings = FeedsSettings.load(this)
