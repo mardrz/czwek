@@ -11,12 +11,12 @@ import android.content.res.Configuration.UI_MODE_NIGHT_MASK
 import android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.graphics.Bitmap
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.Html
 import android.text.method.LinkMovementMethod
-import android.util.Log
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -27,6 +27,9 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.content.edit
 import androidx.core.graphics.drawable.toBitmap
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.snackbar.Snackbar
@@ -81,7 +84,7 @@ class MapFragment : Fragment() {
 
 		binding.map.setTileSource(TileSourceFactory.MAPNIK)
 		if (((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
-							and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+				and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
 		) {
 			binding.map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 		}
@@ -129,12 +132,15 @@ class MapFragment : Fragment() {
 		}
 
 		val attributionOverlay = TextView(context).apply {
-			// TODO deprecated in API 24
-			text =
+			text = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+				Html.fromHtml(getString(R.string.map_attribution), 0)
+			} else {
+				@Suppress("DEPRECATION")
 				Html.fromHtml(getString(R.string.map_attribution))
+			}
 			linksClickable = true
 			movementMethod = LinkMovementMethod.getInstance()
-			setPadding(10,10,10,10)
+			setPadding(10, 10, 10, 10)
 		}
 		val layoutParams = CoordinatorLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).apply {
 			gravity = Gravity.END or Gravity.BOTTOM
@@ -145,12 +151,22 @@ class MapFragment : Fragment() {
 		)
 		attributionOverlay.bringToFront()
 
+		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			binding.floatingActionButton.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				rightMargin += insets.right
+			}
+			attributionOverlay.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				rightMargin += insets.right
+			}
+			windowInsets
+		}
+
 		return root
 	}
 
 	private fun onMapMove() {
 		snack?.dismiss()
-		Log.i("ZOOM", "${binding.map.zoomLevelDouble}")
 		delayGetLocatables()
 	}
 
@@ -263,9 +279,9 @@ class MapFragment : Fragment() {
 		val centre = binding.map.mapCenter
 		context?.let { ctx ->
 			ctx.getSharedPreferences("shp", MODE_PRIVATE).edit(true) {
-				this.putFloat("mapCentreLat", centre.latitude.toFloat())
-				this.putFloat("mapCentreLon", centre.longitude.toFloat())
-				this.putFloat("mapZoom", binding.map.zoomLevelDouble.toFloat())
+				putFloat("mapCentreLat", centre.latitude.toFloat())
+				putFloat("mapCentreLon", centre.longitude.toFloat())
+				putFloat("mapZoom", binding.map.zoomLevelDouble.toFloat())
 			}
 		}
 		handler.removeCallbacks(workRunnable)

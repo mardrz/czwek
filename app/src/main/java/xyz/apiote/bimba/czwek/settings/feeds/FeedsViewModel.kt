@@ -51,8 +51,10 @@ class FeedsViewModel : ViewModel() {
 		MainScope().launch {
 			withContext(coroutineContext) {
 				launch {
+					val repository = OfflineRepository(context)
 					offlineFeeds =
-						OfflineRepository().getFeeds(context)
+						repository.getFeeds(context)
+					repository.close()
 					if (!offlineFeeds.isNullOrEmpty()) {
 						_feeds.value = offlineFeeds!!
 					}
@@ -70,10 +72,12 @@ class FeedsViewModel : ViewModel() {
 			}
 			if (offlineFeeds.isNullOrEmpty() && error != null) {
 				_error.value = error!!
-			}  else{
+			} else {
 				joinFeeds(offlineFeeds, onlineFeeds).let { joinedFeeds ->
 					_feeds.value = joinedFeeds
-					OfflineRepository().saveFeedCache(context, joinedFeeds)
+					val repository = OfflineRepository(context)
+					repository.saveFeedCache(context, joinedFeeds)
+					repository.close()
 				}
 			}
 		}

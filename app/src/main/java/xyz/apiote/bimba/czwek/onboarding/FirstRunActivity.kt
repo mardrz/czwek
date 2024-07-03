@@ -9,6 +9,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.repo.migrateDB
 import xyz.apiote.bimba.czwek.settings.feeds.migrateFeedsSettings
 
 class FirstRunActivity : AppCompatActivity() {
@@ -19,6 +20,7 @@ class FirstRunActivity : AppCompatActivity() {
 		val preferences = getSharedPreferences("shp", MODE_PRIVATE)
 
 		migrateFeedsSettings(this)
+		migrateDB(this)
 
 		val intent = if (preferences.getBoolean("firstRun", true)) {
 			Intent(this, OnboardingActivity::class.java)

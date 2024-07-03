@@ -12,8 +12,12 @@ import android.text.SpannableStringBuilder
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 import android.widget.Button
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.databinding.ActivityOnboardingBinding
 import xyz.apiote.bimba.czwek.settings.ServerChooserActivity
@@ -30,10 +34,16 @@ class OnboardingActivity : AppCompatActivity() {
 		}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
+		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		_binding = ActivityOnboardingBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
+		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
+			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			v.updatePadding(right = insets.right, left = insets.left, bottom = insets.bottom)
+			windowInsets
+		}
 
 		prepareButton(
 			binding.buttonSimple,

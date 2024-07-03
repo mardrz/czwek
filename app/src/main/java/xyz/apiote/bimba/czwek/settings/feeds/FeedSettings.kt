@@ -15,8 +15,9 @@ import java.net.URLEncoder
 @Serializable
 @OptIn(ExperimentalStdlibApi::class)
 data class FeedsSettings(val settings: MutableMap<String, FeedSettings>) {
-	fun activeFeeds() = settings.count { it.value.enabled && it.value.useOnline }
-	fun getIDs() = settings.filter { it.value.enabled && it.value.useOnline }.keys.joinToString(",")
+	fun activeFeedsCount() = settings.count { it.value.enabled && it.value.useOnline }
+	fun activeFeeds() = settings.filter { it.value.enabled && it.value.useOnline }.keys
+	fun getIDs() = activeFeeds().joinToString(",")
 
 	fun save(context: Context, server: Server) {
 		val doc = KBson().dump(serializer(), this).toHexString()

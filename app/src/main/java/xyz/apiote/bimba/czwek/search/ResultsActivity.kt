@@ -14,9 +14,14 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.View
+import android.view.ViewGroup.MarginLayoutParams
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.view.WindowCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.LinearLayoutManager
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.Runnable
@@ -45,18 +50,31 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 	private var runnable = Runnable {}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
+		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		_binding = ActivityResultsBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
+		ViewCompat.setOnApplyWindowInsetsListener(binding.resultsRecycler) { v, windowInsets ->
+
+			windowInsets.displayCutout?.safeInsetLeft?.let {
+				v.updateLayoutParams<MarginLayoutParams> {
+					leftMargin = it
+				}
+			}
+			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			v.updatePadding(right = insets.right, left = insets.left)
+			windowInsets
+		}
+		ViewCompat.setOnApplyWindowInsetsListener(binding.topAppBar) { v, windowInsets ->
+			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			v.updatePadding(right = insets.right, left = insets.left)
+			windowInsets
+		}
+
 		binding.resultsRecycler.layoutManager = LinearLayoutManager(this)
 		adapter = BimbaResultsAdapter(layoutInflater, this, listOf())
 		binding.resultsRecycler.adapter = adapter
-		setSupportActionBar(binding.topAppBar)
-
-		WindowCompat.setDecorFitsSystemWindows(window, false)
-
-
 
 		when (getMode()) {
 			Mode.MODE_LOCATION -> {
@@ -135,7 +153,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 	private suspend fun getFeeds() {
 		if (adapter.feeds.isNullOrEmpty()) {
-			adapter.feeds = OfflineRepository().getFeeds(this)
+			val repository = OfflineRepository(this)
+			adapter.feeds = repository.getFeeds(this)
+			repository.close()
 		}
 		if (adapter.feedsSettings == null) {
 			adapter.feedsSettings = FeedsSettings.load(this)

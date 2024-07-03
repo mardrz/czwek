@@ -13,66 +13,51 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	android:layout_height="match_parent"
 	android:paddingBottom="16dp">
 
+	<com.google.android.material.appbar.AppBarLayout
+		android:id="@+id/app_bar_layout"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:fitsSystemWindows="true">
+
+		<com.google.android.material.appbar.CollapsingToolbarLayout
+			android:id="@+id/collapsing_layout"
+			style="?attr/collapsingToolbarLayoutMediumStyle"
+			android:layout_width="match_parent"
+			android:layout_height="?attr/collapsingToolbarLayoutMediumSize"
+			app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
+			app:maxLines="2">
+
+			<com.google.android.material.appbar.MaterialToolbar
+				android:id="@+id/departures_app_bar"
+				android:layout_width="match_parent"
+				android:layout_height="?attr/actionBarSize"
+				android:elevation="0dp"
+				app:layout_collapseMode="pin"
+				app:menu="@menu/departures_menu" />
+
+		</com.google.android.material.appbar.CollapsingToolbarLayout>
+
+		<com.google.android.material.progressindicator.LinearProgressIndicator
+			android:id="@+id/departures_updates_progress"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="4dp"
+			android:layout_marginEnd="4dp"
+			android:indeterminate="true"
+			android:visibility="gone" />
+
+	</com.google.android.material.appbar.AppBarLayout>
+
 	<androidx.recyclerview.widget.RecyclerView
 		android:id="@+id/departures_recycler"
 		android:layout_width="match_parent"
 		android:layout_height="match_parent"
+		android:layout_marginTop="8dp"
 		android:clipToPadding="false"
-		android:fitsSystemWindows="true"
-		android:visibility="gone"
-		app:layout_behavior="@string/appbar_scrolling_view_behavior" />
-
-	<com.google.android.material.card.MaterialCardView
-		android:id="@+id/alerts"
-		android:layout_width="match_parent"
-		android:layout_height="100dp"
-		android:backgroundTint="@color/safety"
-		android:visibility="gone"
-		app:layout_anchor="@id/app_bar_layout"
-		app:layout_anchorGravity="bottom">
-
-		<androidx.constraintlayout.widget.ConstraintLayout
-			android:layout_width="match_parent"
-			android:layout_height="match_parent">
-
-			<ImageView
-				android:id="@+id/imageView"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:layout_marginStart="8dp"
-				android:importantForAccessibility="no"
-				android:src="@drawable/warning"
-				app:layout_constraintStart_toStartOf="parent"
-				app:layout_constraintTop_toTopOf="@+id/alerts_text"
-				app:tint="@color/black" />
-
-			<com.google.android.material.textview.MaterialTextView
-				android:id="@+id/alerts_text"
-				android:layout_width="0dp"
-				android:layout_height="0dp"
-				android:layout_marginStart="8dp"
-				android:layout_marginTop="58dp"
-				android:layout_marginEnd="8dp"
-				android:ellipsize="end"
-				android:maxLines="2"
-				android:textColor="@color/black"
-				app:layout_constraintBottom_toBottomOf="parent"
-				app:layout_constraintEnd_toStartOf="@+id/more_button"
-				app:layout_constraintStart_toEndOf="@+id/imageView"
-				app:layout_constraintTop_toTopOf="parent"
-				tool:text="Warning: Serious blockade on Piastowska towards Wojska Polskiego. Lines 5, 14, 163 diverted. Change for other means of transport, e.g. lines \n\naaaaa" />
-
-			<com.google.android.material.button.MaterialButton
-				android:id="@+id/more_button"
-				style="@style/Widget.Material3.Button.TextButton"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:text="@string/more"
-				android:textColor="@color/link"
-				app:layout_constraintBottom_toBottomOf="parent"
-				app:layout_constraintEnd_toEndOf="parent" />
-		</androidx.constraintlayout.widget.ConstraintLayout>
-	</com.google.android.material.card.MaterialCardView>
+		app:layout_behavior="@string/appbar_scrolling_view_behavior"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@id/alerts" />
 
 	<androidx.constraintlayout.widget.ConstraintLayout
 		android:id="@+id/departures_overlay"
@@ -116,31 +101,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:layout_constraintTop_toBottomOf="@+id/error_image"
 			tool:text="No connection" />
 	</androidx.constraintlayout.widget.ConstraintLayout>
-
-	<com.google.android.material.appbar.AppBarLayout
-		android:id="@+id/app_bar_layout"
-		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
-		android:fitsSystemWindows="true">
-
-		<com.google.android.material.appbar.CollapsingToolbarLayout
-			android:id="@+id/collapsing_layout"
-			style="?attr/collapsingToolbarLayoutMediumStyle"
-			android:layout_width="match_parent"
-			android:layout_height="?attr/collapsingToolbarLayoutMediumSize"
-			app:layout_scrollFlags="scroll|exitUntilCollapsed|snap"
-			app:maxLines="2">
-
-			<com.google.android.material.appbar.MaterialToolbar
-				android:id="@+id/departures_app_bar"
-				android:layout_width="match_parent"
-				android:layout_height="?attr/actionBarSize"
-				android:elevation="0dp"
-				app:layout_collapseMode="pin"
-				app:menu="@menu/departures_menu" />
-
-		</com.google.android.material.appbar.CollapsingToolbarLayout>
-
-	</com.google.android.material.appbar.AppBarLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

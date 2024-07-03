@@ -50,6 +50,22 @@ import java.time.LocalDate
 // todo [3.2] in Repository check if responses are BARE or HTML
 
 class OnlineRepository : Repository {
+	override suspend fun getFavourite(stopCode: String): Favourite? {
+		TODO("Not yet implemented; waits for ampelmänchen")
+	}
+
+	override suspend fun getFavourites(feedIDs: Set<String>): List<Favourite> {
+		TODO("Not yet implemented; waits for ampelmänchen")
+	}
+
+	override suspend fun saveFavourite(favourite: Favourite) {
+		TODO("Not yet implemented; waits for ampelmänchen")
+	}
+
+	override suspend fun saveFavourites(favourites: Set<Favourite>) {
+		TODO("Not yet implemented; waits for ampelmänchen")
+	}
+
 	override suspend fun getFeeds(
 		context: Context,
 		server: Server

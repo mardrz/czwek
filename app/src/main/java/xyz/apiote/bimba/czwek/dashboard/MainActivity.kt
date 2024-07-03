@@ -11,14 +11,17 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
-import androidx.core.view.WindowCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.get
+import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout.DrawerListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
@@ -47,12 +50,20 @@ class MainActivity : AppCompatActivity() {
 	private var locationPermissionDialogShown = false
 
 	override fun onCreate(savedInstanceState: Bundle?) {
+		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		binding = ActivityMainBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
 		getSharedPreferences("shp", MODE_PRIVATE).edit(true) {
 			putBoolean("firstRun", false)
+		}
+
+		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
+			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			val l = windowInsets.displayCutout?.safeInsetLeft?.takeIf { it > 0 } ?: insets.left
+			binding.navigationDrawer.updatePadding(left = l)
+			windowInsets
 		}
 
 		supportFragmentManager.registerFragmentLifecycleCallbacks(
@@ -105,7 +116,6 @@ class MainActivity : AppCompatActivity() {
 			false
 		}
 
-		WindowCompat.setDecorFitsSystemWindows(window, false)
 		val navView: BottomNavigationView = binding.bottomNavigation
 		val navHostFragment =
 			supportFragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main) as NavHostFragment
@@ -117,7 +127,7 @@ class MainActivity : AppCompatActivity() {
 		) { permissions ->
 			when {
 				permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false ||
-								permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false -> {
+					permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false -> {
 					when (permissionAsker) {
 						is HomeFragment -> {
 							showResults(ResultsActivity.Mode.MODE_LOCATION)
@@ -133,10 +143,15 @@ class MainActivity : AppCompatActivity() {
 					if (locationPermissionDialogShown) {
 						return@registerForActivityResult
 					}
-					MaterialAlertDialogBuilder(this).setIcon(AppCompatResources.getDrawable(this, R.drawable.error_gps))
+					MaterialAlertDialogBuilder(this).setIcon(
+						AppCompatResources.getDrawable(
+							this,
+							R.drawable.error_gps
+						)
+					)
 						.setTitle(getString(R.string.no_location_access))
 						.setMessage(getString(R.string.no_location_message))
-						.setPositiveButton(resources.getString(R.string.ok)) { _, _ ->}
+						.setPositiveButton(R.string.ok) { _, _ ->}
 						.show()
 					locationPermissionDialogShown = true
 				}

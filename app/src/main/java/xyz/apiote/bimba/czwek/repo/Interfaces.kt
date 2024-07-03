@@ -17,6 +17,12 @@ interface Locatable {
 }
 
 interface Repository {
+	suspend fun getFavourite(stopCode: String): Favourite?
+	suspend fun getFavourites(feedIDs: Set<String> = emptySet()): List<Favourite>
+
+	suspend fun saveFavourite(favourite: Favourite)
+	suspend fun saveFavourites(favourites: Set<Favourite>)
+
 	suspend fun getFeeds(
 		context: Context,
 		server: Server = Server.get(context)

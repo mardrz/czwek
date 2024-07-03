@@ -159,7 +159,8 @@ suspend fun getDepartures(
 
 fun mapHttpError(code: Int): Pair<Int, Int> {
 	return when (code) {
-		41 -> Pair(R.string.error_41, R.drawable.error_other) // TODO error_locality
+		41 -> Pair(R.string.error_41, R.drawable.error_locality)
+		44 -> Pair(R.string.error_44, R.drawable.error_departures)
 		400 -> Pair(R.string.error_400, R.drawable.error_app)
 		401 -> Pair(R.string.error_401, R.drawable.error_sec)
 		403 -> Pair(R.string.error_403, R.drawable.error_sec)
@@ -205,15 +206,15 @@ suspend fun rawRequest(
 private fun isNetworkAvailable(context: Context): Boolean {
 	val connectivityManager =
 		context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-	
+
 	return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-		connectivityManager.activeNetwork?.let {network ->
-			connectivityManager.getNetworkCapabilities(network)?.let {capabilities ->
+		connectivityManager.activeNetwork?.let { network ->
+			connectivityManager.getNetworkCapabilities(network)?.let { capabilities ->
 				capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || capabilities.hasTransport(
 					NetworkCapabilities.TRANSPORT_CELLULAR
 				) || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
 			}
-		}?: false
+		} ?: false
 	} else {
 		@Suppress("DEPRECATION")
 		connectivityManager.activeNetworkInfo?.isConnected ?: false

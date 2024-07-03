@@ -5,7 +5,9 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.core.content.edit
+import androidx.core.database.sqlite.transaction
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.api.Server
@@ -15,7 +17,10 @@ import java.io.File
 import java.net.URLEncoder
 import java.time.LocalDate
 
-class OfflineRepository : Repository {
+class OfflineRepository(context: Context) : Repository {
+	private val db =
+		SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath("favourites").path, null)
+
 	fun saveFeedCache(context: Context, feedInfos: Map<String, FeedInfo>) {
 		val file = File(
 			context.filesDir, URLEncoder.encode(Server.get(context).apiPath, "utf-8")
@@ -31,6 +36,94 @@ class OfflineRepository : Repository {
 		}
 		stream.flush()
 		stream.close()
+	}
+
+	override suspend fun getFavourite(stopCode: String): Favourite? {
+		val cursor =
+			db.rawQuery(
+				"select sequence, stop_name, feed_id, feed_name, lines from favourites where stop_code = ?",
+				listOf(stopCode).toTypedArray()
+			)
+		if (cursor.count == 0) {
+			return null
+		}
+		cursor.moveToNext()
+		val f = Favourite(
+			cursor.getInt(0),
+			cursor.getString(2),
+			cursor.getString(3),
+			stopCode,
+			cursor.getString(1),
+			cursor.getString(4).split("||").filter { it != "" }
+		)
+		cursor.close()
+		return f
+	}
+
+	override suspend fun getFavourites(feedIDs: Set<String>): List<Favourite> {
+		val whereClause = if (feedIDs.isNotEmpty()) {
+			feedIDs.indices.joinToString(prefix = "where feed_id in (", postfix = ")") { "?" }
+		} else {
+			""
+		}
+		val cursor =
+			db.rawQuery(
+				"select sequence, stop_name, feed_id, feed_name, stop_code, lines from favourites $whereClause order by sequence",
+				feedIDs.toTypedArray()
+			)
+		val l = mutableListOf<Favourite>()
+		while (cursor.moveToNext()) {
+			l.add(
+				Favourite(
+					cursor.getInt(0),
+					cursor.getString(2),
+					cursor.getString(3),
+					cursor.getString(4),
+					cursor.getString(1),
+					cursor.getString(5).split("||").filter { it != "" }
+				)
+			)
+		}
+		cursor.close()
+		return l
+	}
+
+	override suspend fun saveFavourite(favourite: Favourite) {
+		val sequence = favourite.sequence ?: run {
+			val cursor =
+				db.rawQuery("select max(ROWID) from favourites", emptyArray<String?>())
+			val s = if (cursor.count == 0) {
+				0
+			} else {
+				cursor.moveToNext()
+				cursor.getInt(0)
+			}
+			cursor.close()
+			s
+		}
+		db.execSQL(
+			"insert into favourites(sequence, feed_id, feed_name, stop_code, stop_name, lines) values (?, ?,?,?,?,?) on conflict(feed_id, stop_code) do update set stop_name = ?, lines = ?, sequence = ?",
+			arrayOf(
+				sequence,
+				favourite.feedID,
+				favourite.feedName,
+				favourite.stopCode,
+				favourite.stopName,
+				favourite.lines.joinToString(separator = "||"),
+				favourite.stopName,
+				favourite.lines.joinToString(separator = "||"),
+				favourite.sequence
+			)
+		)
+	}
+
+	override suspend fun saveFavourites(favourites: Set<Favourite>) {
+		db.execSQL("delete from favourites")
+		db.transaction {
+			favourites.forEach {
+				saveFavourite(it)
+			}
+		}
 	}
 
 	@Suppress("RedundantNullableReturnType")
@@ -108,4 +201,13 @@ class OfflineRepository : Repository {
 		TODO("Not yet implemented")
 	}
 
+	fun close() {
+		db.close()
+	}
+}
+
+
+fun migrateDB(context: Context) {
+	val db = SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath("favourites").path, null)
+	db.execSQL("create table if not exists favourites(sequence integer, feed_id text, feed_name text, stop_code text, stop_name text, lines text, primary key(feed_id, stop_code))")
 }

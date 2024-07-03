@@ -13,6 +13,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	android:layout_height="match_parent"
 	android:paddingBottom="16dp">
 
+	<com.google.android.material.appbar.AppBarLayout
+		android:id="@+id/app_bar_layout"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:fitsSystemWindows="true">
+
+		<com.google.android.material.appbar.MaterialToolbar
+			android:id="@+id/top_app_bar"
+			android:layout_width="match_parent"
+			android:layout_height="?attr/actionBarSize"
+			app:title="@string/title_activity_results" />
+
+	</com.google.android.material.appbar.AppBarLayout>
+
 	<androidx.constraintlayout.widget.ConstraintLayout
 		android:id="@+id/results_overlay"
 		android:layout_width="match_parent"
@@ -56,20 +70,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			tool:text="No connection" />
 
 	</androidx.constraintlayout.widget.ConstraintLayout>
-
-	<com.google.android.material.appbar.AppBarLayout
-		android:layout_width="match_parent"
-		android:layout_height="wrap_content"
-		android:fitsSystemWindows="true"
-		app:liftOnScroll="true">
-
-		<com.google.android.material.appbar.MaterialToolbar
-			android:id="@+id/top_app_bar"
-			android:layout_width="match_parent"
-			android:layout_height="?attr/actionBarSize"
-			app:title="@string/title_activity_results" />
-
-	</com.google.android.material.appbar.AppBarLayout>
 
 	<androidx.recyclerview.widget.RecyclerView
 		android:id="@+id/results_recycler"

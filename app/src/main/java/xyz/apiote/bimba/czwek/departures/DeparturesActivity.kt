@@ -12,15 +12,19 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
+import android.os.CountDownTimer
 import android.text.format.DateUtils
 import android.text.format.DateUtils.MINUTE_IN_MILLIS
 import android.view.View
+import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -29,14 +33,21 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
-import kotlinx.coroutines.Runnable
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
+import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
-import xyz.apiote.bimba.czwek.repo.Departure
+import xyz.apiote.bimba.czwek.repo.DepartureItem
+import xyz.apiote.bimba.czwek.repo.Favourite
+import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.Stop
+import xyz.apiote.bimba.czwek.units.Millisecond
+import xyz.apiote.bimba.czwek.units.Second
+import xyz.apiote.bimba.czwek.units.Tim
 import java.time.Instant
-import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -47,10 +58,6 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private lateinit var adapter: BimbaDeparturesAdapter
 
-	private val handler = Handler(Looper.getMainLooper())
-	private var runnable = Runnable {}
-
-	private var openBottomSheet: DepartureBottomSheet? = null
 	private lateinit var snackbar: Snackbar
 
 	private lateinit var viewModel: DeparturesViewModel
@@ -62,66 +69,99 @@ class DeparturesActivity : AppCompatActivity() {
 	private var timePickerStart: MaterialTimePicker? = null
 	private var timePickerEnd: MaterialTimePicker? = null
 	private var linePicker: MaterialAlertDialogBuilder? = null
-	private var date: LocalDate? = null
-	private val linesFilter = mutableMapOf<String, Boolean>()
 	private val linesFilterTemporary = mutableMapOf<String, Boolean>()
-	private var startTime: LocalTime = LocalTime.MIN
-	private var endTime: LocalTime = LocalTime.MAX
-	private var alertDescriptions: String = ""
+
+	// TODO [elizabeth] millisInFuture from header Cache-Control max-age
+	private val countdown =
+		object : CountDownTimer(Millisecond(Second(30)).millis, Millisecond(Tim(1)).millis) {
+			override fun onTick(millisUntilFinished: Long) {
+				val timsUntillFinished = Tim(Millisecond(millisUntilFinished))
+				binding.departuresUpdatesProgress.progress = timsUntillFinished.tims
+			}
+
+			override fun onFinish() {
+				getDepartures()
+			}
+		}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
+		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		_binding = ActivityDeparturesBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
+		ViewCompat.setOnApplyWindowInsetsListener(binding.departuresRecycler) { v, windowInsets ->
+			windowInsets.displayCutout?.safeInsetRight?.let { v.updatePadding(right = it) }
+			windowInsets.displayCutout?.safeInsetLeft?.let { v.updatePadding(left = it) }
+			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			v.updatePadding(bottom = insets.bottom)
+			WindowInsetsCompat.CONSUMED
+		}
+		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
+			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			v.updatePadding(right = insets.right, left = insets.left)
+			windowInsets
+		}
+
 		viewModel = ViewModelProvider(this)[DeparturesViewModel::class.java]
+
+		getLine()?.let {
+			viewModel.mutableLinesFilter.value = mapOf(Pair(it, true))
+		}
+
+		getLines()?.associate { Pair(it, true) }?.let {
+			if (it.isNotEmpty()) {
+				viewModel.mutableLinesFilter.value = it
+			}
+		}
 
 		linePicker = MaterialAlertDialogBuilder(this)
 			.setTitle(resources.getString(R.string.title_select_line))
 			.setNegativeButton(R.string.clear_date_selection) { _, _ ->
-				linesFilter.clear()
-				getDepartures()
+				viewModel.mutableLinesFilter.value = emptyMap()
+				//getDepartures()
 			}
 			.setPositiveButton(R.string.ok) { _, _ ->
-				linesFilterTemporary.forEach { linesFilter[it.key] = it.value }
-				getDepartures()
+				viewModel.mutableLinesFilter.value = emptyMap()
+				viewModel.mutableLinesFilter.value = linesFilterTemporary
+				//getDepartures()
 			}
 
-		binding.moreButton.setOnClickListener {
-			MaterialAlertDialogBuilder(this)
-				.setTitle("Alerts")
-				.setPositiveButton(R.string.ok) { _, _ -> }
-				.setMessage(alertDescriptions)
-				.show()
+		viewModel.linesFilter.observe(this) {
+			// TODO if is before we got departures, do nothing
+			val departures = viewModel.departures.value?.departures ?: emptyList()
+			updateItems(departures
+				.filter { d ->
+					it.values.all { !it } or (it[d.vehicle.Line.name] ?: false)
+				}
+				.filter { d ->
+					val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
+					t >= viewModel.startTime && t <= viewModel.endTime
+				}.map { DepartureItem(it) },
+				null,
+				true
+			)
 		}
 
 		viewModel.departures.observe(this) { stopDepartures ->
+			val items = mutableListOf<DepartureItem>()
 			if (stopDepartures.alerts.isNotEmpty()) {
-				binding.alerts.visibility = View.VISIBLE
-				binding.alertsText.text = stopDepartures.alerts.map {
-					it.header.ifEmpty {
-						getString(R.string.alert_header)
-					}
-				}.toSet().joinToString(separator = "\n")
-				alertDescriptions = stopDepartures.alerts.map { it.description }.filter { it != "" }
-					.joinToString(separator = "\n")
-				binding.moreButton.visibility = if (alertDescriptions == "") View.GONE else View.VISIBLE
-
-			} else {
-				binding.alerts.visibility = View.GONE
+				items.add(DepartureItem(stopDepartures.alerts))
 			}
-			updateItems(
-				stopDepartures.departures
-					.filter { d ->
-						linesFilter.values.all { !it } or (linesFilter[d.vehicle.Line.name] ?: false)
-					}
-					.filter { d ->
-						val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
-						t >= startTime && t <= endTime
-					},
-				stopDepartures.stop
-			)
-			openBottomSheet?.departureID()?.let { adapter.get(it) }?.let { openBottomSheet?.update(it) }
+			items.addAll(stopDepartures.departures
+				.filter { d ->
+					viewModel.linesFilter.value?.let { filter ->
+						filter.values.all { !it } or (filter[d.vehicle.Line.name] ?: false)
+					} ?: true
+				}
+				.filter { d ->
+					val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
+					t >= viewModel.startTime && t <= viewModel.endTime
+				}.map { DepartureItem(it) })
+			updateItems(items, stopDepartures.stop)
+			viewModel.openBottomSheet?.departureID()?.let { adapter.get(it) }
+				?.let { it.departure?.let { departure -> viewModel.openBottomSheet?.update(departure) } }
+
 
 			val lines = stopDepartures.departures.map { it.vehicle.Line.name }.sortedWith { s1, s2 ->
 				val s1n = s1.toIntOrNull()
@@ -132,7 +172,8 @@ class DeparturesActivity : AppCompatActivity() {
 					s1.compareTo(s2)
 				}
 			}.toSet().toTypedArray()
-			val selections = lines.map { linesFilter.getOrDefault(it, false) }.toBooleanArray()
+			val selections =
+				lines.map { viewModel.linesFilter.value?.getOrDefault(it, false) ?: false }.toBooleanArray()
 
 			linePicker?.setMultiChoiceItems(lines, selections) { _, which, checked ->
 				linesFilterTemporary[lines[which]] = checked
@@ -144,20 +185,31 @@ class DeparturesActivity : AppCompatActivity() {
 
 		binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(false)
 
+		// TODO async esp. with Online
+		if (runBlocking {
+				val repository = OfflineRepository(this@DeparturesActivity)
+				val f = repository.getFavourite(
+					getCode() ?: ""
+				)
+				repository.close()
+				f
+			} != null) {
+			binding.departuresAppBar.menu.findItem(R.id.favourite).setIcon(R.drawable.favourite_full)
+		}
 
 		datePicker.addOnNegativeButtonClickListener {
-			date = null
-			startTime = LocalTime.MIN
-			endTime = LocalTime.MAX
+			viewModel.date = null
+			viewModel.startTime = LocalTime.MIN
+			viewModel.endTime = LocalTime.MAX
 			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(false)
 			getDepartures(true)
 		}
 		datePicker.addOnPositiveButtonClickListener {
-			if (date == null) {
-				startTime = LocalTime.MIN
-				endTime = LocalTime.MAX
+			if (viewModel.date == null) {
+				viewModel.startTime = LocalTime.MIN
+				viewModel.endTime = LocalTime.MAX
 			}
-			date = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())
+			viewModel.date = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())
 				.toLocalDate()
 			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(true)
 			getDepartures(true)
@@ -169,8 +221,33 @@ class DeparturesActivity : AppCompatActivity() {
 			setCollapsedTitleTypeface(tf)
 			setExpandedTitleTypeface(tf)
 		}
+
 		binding.departuresAppBar.setOnMenuItemClickListener {
 			when (it.itemId) {
+				R.id.favourite -> {
+					if (!viewModel.linesFilter.value.isNullOrEmpty() && viewModel.linesFilter.value!!.any { filter -> filter.value }) {
+						MaterialAlertDialogBuilder(this).setIcon(
+							AppCompatResources.getDrawable(
+								this,
+								R.drawable.filter
+							)
+						)
+							.setTitle("Filtered departures")
+							.setMessage("Do you want to save a favourite filtered with selected lines?")
+							.setPositiveButton(R.string.filtered) { _, _ ->
+								saveFavourite(viewModel.linesFilter.value!!.keys)
+							}
+							.setNegativeButton(R.string.unfiltered) { _, _ ->
+								saveFavourite(setOf())
+							}
+							.setNeutralButton(R.string.cancel) { _, _ -> }
+							.show()
+					} else {
+						saveFavourite(setOf())
+					}
+					true
+				}
+
 				R.id.departures_calendar -> {
 					datePicker.show(supportFragmentManager, "datePicker")
 					true
@@ -178,7 +255,9 @@ class DeparturesActivity : AppCompatActivity() {
 
 				R.id.departures_filter_byline -> {
 					linesFilterTemporary.clear()
-					linesFilter.forEach { filter -> linesFilterTemporary[filter.key] = filter.value }
+					viewModel.linesFilter.value?.forEach { filter ->
+						linesFilterTemporary[filter.key] = filter.value
+					}
 					linePicker?.show()
 					true
 				}
@@ -187,30 +266,30 @@ class DeparturesActivity : AppCompatActivity() {
 					timePickerStart =
 						MaterialTimePicker.Builder().setTitleText(R.string.title_select_time_start)
 							.setTimeFormat(TimeFormat.CLOCK_24H)
-							.setHour(startTime.hour)
-							.setMinute(startTime.minute)
+							.setHour(viewModel.startTime.hour)
+							.setMinute(viewModel.startTime.minute)
 							.setNegativeButtonText(R.string.clear_date_selection)
 							.build()
 					timePickerEnd = MaterialTimePicker.Builder().setTitleText(R.string.title_select_time_end)
 						.setTimeFormat(TimeFormat.CLOCK_24H)
-						.setHour(endTime.hour)
-						.setMinute(endTime.minute)
+						.setHour(viewModel.endTime.hour)
+						.setMinute(viewModel.endTime.minute)
 						.setNegativeButtonText(R.string.clear_date_selection)
 						.build()
 					timePickerEnd!!.addOnPositiveButtonClickListener {
-						endTime = LocalTime.of(timePickerEnd!!.hour, timePickerEnd!!.minute)
+						viewModel.endTime = LocalTime.of(timePickerEnd!!.hour, timePickerEnd!!.minute)
 						getDepartures(true)
 					}
 					timePickerEnd!!.addOnNegativeButtonClickListener {
-						endTime = LocalTime.MAX
+						viewModel.endTime = LocalTime.MAX
 						getDepartures(true)
 					}
 					timePickerStart!!.addOnPositiveButtonClickListener {
-						startTime = LocalTime.of(timePickerStart!!.hour, timePickerStart!!.minute)
+						viewModel.startTime = LocalTime.of(timePickerStart!!.hour, timePickerStart!!.minute)
 						timePickerEnd!!.show(supportFragmentManager, "timePickerEnd")
 					}
 					timePickerStart!!.addOnNegativeButtonClickListener {
-						startTime = LocalTime.MIN
+						viewModel.startTime = LocalTime.MIN
 						timePickerEnd!!.show(supportFragmentManager, "timePickerEnd")
 					}
 					timePickerStart!!.show(supportFragmentManager, "timePickerStart")
@@ -240,8 +319,8 @@ class DeparturesActivity : AppCompatActivity() {
 		adapter = BimbaDeparturesAdapter(layoutInflater, this, listOf()) {
 			DepartureBottomSheet(it).apply {
 				show(supportFragmentManager, DepartureBottomSheet.TAG)
-				openBottomSheet = this
-				setOnCancel { openBottomSheet = null }
+				viewModel.openBottomSheet = this
+				setOnCancel { viewModel.openBottomSheet = null }
 			}
 		}
 		binding.departuresRecycler.adapter = adapter
@@ -269,28 +348,21 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 	}
 
-	override fun onStart() {
-		super.onStart()
-		linesFilter.clear()
-		getLine()?.let {
-			linesFilter[it] = true
-		}
-	}
-
 	override fun onResume() {
 		super.onResume()
 		getDepartures()
+		viewModel.openBottomSheet?.show(supportFragmentManager, DepartureBottomSheet.TAG)
 	}
 
 	override fun onPause() {
+		viewModel.openBottomSheet?.dismiss()
 		super.onPause()
-		handler.removeCallbacks(runnable)
+		countdown.cancel()
 	}
 
 	override fun onStop() {
 		super.onStop()
-		handler.removeCallbacks(runnable)
-		handler.removeCallbacksAndMessages(null)
+		countdown.cancel()
 	}
 
 	private fun getName(): String {
@@ -308,17 +380,24 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 	}
 
+	private fun getLines(): List<String>? {
+		return when (intent?.action) {
+			null -> intent?.extras?.getStringArray("linesFilter")?.toList()
+			else -> null
+		}
+	}
+
+	private fun getCode() = intent?.extras?.getString("code")
+
 	fun getDepartures(force: Boolean = false) {
+		binding.departuresUpdatesProgress.isIndeterminate = true
 		if (force) {
 			showLoading()
 		} else {
 			adapter.refreshItems()
 			setupSnackbar()
 		}
-		viewModel.getDepartures(this, date, force)
-		handler.removeCallbacks(runnable)
-		runnable = Runnable { getDepartures() }
-		handler.postDelayed(runnable, 30 * 1000)
+		viewModel.getDepartures(this, viewModel.date, force)
 	}
 
 	private fun setupSnackbar() {
@@ -343,6 +422,7 @@ class DeparturesActivity : AppCompatActivity() {
 	private fun showError(error: Error) {
 		binding.departuresProgress.visibility = View.GONE
 		binding.departuresRecycler.visibility = View.GONE
+		binding.departuresUpdatesProgress.visibility = View.GONE
 		binding.errorImage.visibility = View.VISIBLE
 		binding.errorText.visibility = View.VISIBLE
 
@@ -358,17 +438,30 @@ class DeparturesActivity : AppCompatActivity() {
 	private fun showLoading() {
 		binding.departuresOverlay.visibility = View.VISIBLE
 		binding.departuresProgress.visibility = View.VISIBLE
-		binding.departuresRecycler.visibility = View.GONE
 		binding.errorImage.visibility = View.GONE
 		binding.errorText.visibility = View.GONE
 	}
 
-	private fun updateItems(departures: List<Departure>, stop: Stop) {
+	private fun updateItems(
+		departures: List<DepartureItem>,
+		stop: Stop?,
+		leaveAlert: Boolean = false
+	) {
 		setupSnackbar()
+		binding.departuresRecycler.scrollToPosition(0)
 		binding.departuresProgress.visibility = View.GONE
-		adapter.update(departures, date != null, true)
+		// TODO [elizabeth] max, progress from header Cache-Control max-age
+		binding.departuresUpdatesProgress.apply {
+			visibility = View.VISIBLE
+			isIndeterminate = false
+			max = Tim(Second(30)).tims
+			progress = Tim(Second(30)).tims
+		}
+		countdown.cancel()
+		countdown.start()
+		adapter.update(departures, viewModel.date != null, true, leaveAlert)
 		binding.collapsingLayout.apply {
-			title = stop.name
+			stop?.let { title = it.name }
 		}
 		if (departures.isEmpty()) {
 			binding.errorImage.visibility = View.VISIBLE
@@ -391,5 +484,34 @@ class DeparturesActivity : AppCompatActivity() {
 			binding.departuresRecycler.visibility = View.VISIBLE
 		}
 		// todo [3.2; traffic] stop info
+	}
+
+	private fun saveFavourite(linesFilter: Set<String>) {
+		val context = this
+		val feedID = intent.extras?.getString("feedID")
+		val code = intent?.extras?.getString("code")
+		if (feedID == null || code == null) {
+			Toast.makeText(this, R.string.cannot_save_favourite, Toast.LENGTH_LONG).show()
+			return
+		}
+		binding.departuresAppBar.menu.findItem(R.id.favourite).setIcon(R.drawable.favourite_full)
+		MainScope().launch {
+			val repo = OfflineRepository(context)
+			val feedName = repo.getFeeds(context, Server.get(context))?.get(feedID)?.name
+			if (feedName == null) {
+				Toast.makeText(context, R.string.cannot_save_favourite, Toast.LENGTH_LONG).show()
+				return@launch
+			}
+			val favourite = (repo.getFavourite(code) ?: Favourite(
+				null,
+				feedID,
+				feedName,
+				code,
+				getName(),
+				linesFilter.toList()
+			)).copy(lines = linesFilter.toList())
+			repo.saveFavourite(favourite)
+			repo.close()
+		}
 	}
 }
