@@ -39,6 +39,7 @@ import xyz.apiote.bimba.czwek.dashboard.ui.voyage.VoyageFragment
 import xyz.apiote.bimba.czwek.databinding.ActivityMainBinding
 import xyz.apiote.bimba.czwek.search.ResultsActivity
 import xyz.apiote.bimba.czwek.settings.ServerChooserActivity
+import xyz.apiote.bimba.czwek.settings.SettingsActivity
 import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity
 
 
@@ -107,6 +108,10 @@ class MainActivity : AppCompatActivity() {
 
 				R.id.drawer_cities -> {
 					startActivity(Intent(this, FeedChooserActivity::class.java))
+				}
+
+				R.id.drawer_settings -> {
+					startActivity(Intent(this, SettingsActivity::class.java))
 				}
 
 				R.id.drawer_about -> {

@@ -1,0 +1,10 @@
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+		<ListPreference
+			app:icon="@drawable/units"
+			app:defaultValue="default"
+			app:entries="@array/unit_entries"
+			app:entryValues="@array/unit_values"
+			app:key="unit_system"
+			app:title="@string/units_title"
+			app:useSimpleSummaryProvider="true" />
+</PreferenceScreen>

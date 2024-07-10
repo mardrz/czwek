@@ -35,6 +35,8 @@ import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.Vehicle
+import xyz.apiote.bimba.czwek.units.UnitSystem
+
 
 class MapViewModel : ViewModel() {
 
@@ -79,9 +81,11 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 			// TODO vehicle accessible
 			content.findViewById<ImageView>(R.id.wheelchair_icon).visibility = View.GONE
 
-			// todo units -- [3.2] settings or system-based
-			content.findViewById<TextView>(R.id.speed_text).text =
-				ctx.getString(R.string.speed_in_km_per_h, vehicle.Speed * 3.6)
+			Log.i("unit", "${vehicle.Speed.mps}")
+			UnitSystem.getSelected(requireContext()).let { us ->
+				content.findViewById<TextView>(R.id.speed_text).text =
+					us.toString(requireContext(), us.speedUnit(vehicle.Speed))
+			}
 
 			content.findViewById<LinearLayout>(R.id.congestion).visibility =
 				if (vehicle.congestionLevel == CongestionLevel.UNKNOWN) View.GONE else View.VISIBLE

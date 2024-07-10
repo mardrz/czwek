@@ -29,7 +29,6 @@ import xyz.apiote.bimba.czwek.databinding.FragmentHomeBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.search.BimbaResultsAdapter
-import xyz.apiote.bimba.czwek.units.Millisecond
 import xyz.apiote.bimba.czwek.units.Second
 
 class HomeFragment : Fragment() {
@@ -41,7 +40,7 @@ class HomeFragment : Fragment() {
 	private lateinit var viewModel: HomeViewModel
 
 	private val countdown =
-		object : CountDownTimer(Millisecond(Second(30)).millis, Millisecond(Second(10)).millis) {
+		object : CountDownTimer(Second(30).milliseconds(), Second(10).milliseconds()) {
 			override fun onTick(millisUntilFinished: Long) {
 			}
 

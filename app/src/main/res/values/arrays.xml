@@ -1,0 +1,19 @@
+<resources>
+	<string-array name="unit_entries">
+		<item>@string/units_locale_based</item>
+		<item>@string/units_metric</item>
+		<item>@string/units_imperial</item>
+		<item>@string/units_customary</item>
+		<item>@string/units_tgm10</item>
+		<item>@string/units_tgm12</item>
+	</string-array>
+
+	<string-array name="unit_values">
+		<item>locale</item>
+		<item>metric</item>
+		<item>imperial</item>
+		<item>customary</item>
+		<item>tgm10</item>
+		<item>tgm12</item>
+	</string-array>
+</resources>
