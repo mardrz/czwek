@@ -6,6 +6,8 @@ package xyz.apiote.bimba.czwek.search
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Matrix
+import android.location.Location
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -28,6 +30,8 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 	val title: TextView = itemView.findViewById(R.id.suggestion_title)
 	val description: TextView = itemView.findViewById(R.id.suggestion_description)
 	val feedName: TextView = itemView.findViewById(R.id.feed_name)
+	val distance: TextView = itemView.findViewById(R.id.distance)
+	val arrow: ImageView = itemView.findViewById(R.id.arrow)
 
 	companion object {
 		fun bind(
@@ -36,10 +40,12 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			context: Context?,
 			feeds: Map<String, FeedInfo>?,
 			feedsSettings: FeedsSettings?,
-			onClickListener: (Queryable) -> Unit
+			onClickListener: (Queryable) -> Unit,
+			position: Location?,
+			showArrow: Boolean
 		) {
 			when (queryable) {
-				is Stop -> bindStop(queryable, holder, context, feeds, feedsSettings)
+				is Stop -> bindStop(queryable, holder, context, feeds, feedsSettings, position, showArrow)
 				is Line -> bindLine(queryable, holder, context, feeds, feedsSettings)
 			}
 			holder?.root?.setOnClickListener {
@@ -82,8 +88,37 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			holder: BimbaViewHolder?,
 			context: Context?,
 			feeds: Map<String, FeedInfo>?,
-			feedsSettings: FeedsSettings?
+			feedsSettings: FeedsSettings?,
+			position: Location?,
+			showArrow: Boolean
 		) {
+
+			if (showArrow && position != null && position.hasBearing()) {
+				Location(null).apply {
+					latitude = stop.position.latitude
+					longitude = stop.position.longitude
+				}.let {
+					val rotation =
+						(360 + ((position.bearingTo(it) + 360).mod(360f)) - position.bearing).mod(360f)
+					val distance = position.distanceTo(it)
+					holder?.arrow?.apply {
+						setImageResource(R.drawable.arrow)
+						scaleType = ImageView.ScaleType.MATRIX
+						val matrix = Matrix()
+						matrix.postRotate(rotation, width.toFloat() / 2, height.toFloat() / 2)
+						imageMatrix = matrix
+						visibility = View.VISIBLE
+					}
+					holder?.distance?.apply {
+						text = "$distance m" // TODO units
+						visibility = View.VISIBLE
+					}
+				}
+			} else {
+				holder?.arrow?.visibility = View.GONE
+				holder?.distance?.visibility = View.GONE
+			}
+
 			holder?.icon?.apply {
 				setImageDrawable(stop.icon(context!!))
 				contentDescription = context.getString(R.string.stop_content_description)
@@ -149,11 +184,17 @@ class BimbaResultsAdapter(
 	private val inflater: LayoutInflater,
 	private val context: Context?,
 	private var queryables: List<Queryable>,
+	private var position: Location?,
+	private var showArrow: Boolean
 ) :
 	RecyclerView.Adapter<BimbaViewHolder>() {
 	class DiffUtilCallback(
 		private val oldQueryables: List<Queryable>,
-		private val newQueryables: List<Queryable>
+		private val newQueryables: List<Queryable>,
+		private val oldPosition: Location?,
+		private val newPosition: Location?,
+		private val oldShowArrow: Boolean,
+		private val newShowArrow: Boolean
 	) : DiffUtil.Callback() {
 		override fun getOldListSize() = oldQueryables.size
 
@@ -202,7 +243,7 @@ class BimbaResultsAdapter(
 						oldQueryable.changeOptions.joinToString { "${it.line}->${it.headsign}" }
 					val newChangeOptions =
 						(newQueryable as Stop).changeOptions.joinToString { "${it.line}->${it.headsign}" }
-					oldQueryable.name == newQueryable.name && oldChangeOptions == newChangeOptions
+					oldQueryable.name == newQueryable.name && oldChangeOptions == newChangeOptions && oldPosition == newPosition && oldShowArrow == newShowArrow
 				}
 
 				else -> false // XXX unreachable
@@ -247,15 +288,28 @@ class BimbaResultsAdapter(
 			context,
 			feeds,
 			feedsSettings,
-			onClickListener
+			onClickListener,
+			this.position,
+			showArrow
 		)
 	}
 
 	override fun getItemCount(): Int = queryables.size
 
-	fun update(queryables: List<Queryable>?) {
+	fun update(queryables: List<Queryable>?, position: Location?, showArrow: Boolean) {
 		val newQueryables = queryables ?: emptyList()
-		val diff = DiffUtil.calculateDiff(DiffUtilCallback(this.queryables, newQueryables))
+		val diff = DiffUtil.calculateDiff(
+			DiffUtilCallback(
+				this.queryables,
+				newQueryables,
+				this.position,
+				position,
+				this.showArrow,
+				showArrow
+			)
+		)
+		this.position = position
+		this.showArrow = showArrow
 		this.queryables = newQueryables
 		diff.dispatchUpdatesTo(this)
 	}

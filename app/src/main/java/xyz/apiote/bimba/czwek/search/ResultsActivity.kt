@@ -73,7 +73,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		}
 
 		binding.resultsRecycler.layoutManager = LinearLayoutManager(this)
-		adapter = BimbaResultsAdapter(layoutInflater, this, listOf())
+		adapter = BimbaResultsAdapter(layoutInflater, this, listOf(), null, false)
 		binding.resultsRecycler.adapter = adapter
 
 		when (getMode()) {
@@ -87,7 +87,10 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 				val lat = intent.extras?.getDouble("lat")
 				val lon = intent.extras?.getDouble("lon")
 				supportActionBar?.title = getString(R.string.stops_near_code, query)
-				getQueryablesByLocation(Position(lat!!, lon!!), this)
+				getQueryablesByLocation(Location(null).apply {
+					latitude = lat!!
+					longitude = lon!!
+				}, this)
 			}
 
 			Mode.MODE_SEARCH -> {
@@ -127,7 +130,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 	override fun onLocationChanged(location: Location) {
 		handler.removeCallbacks(runnable)
-		getQueryablesByLocation(Position(location.latitude, location.longitude), this)
+		getQueryablesByLocation(location, this, true)
 	}
 
 	override fun onResume() {
@@ -168,7 +171,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 				val repository = OnlineRepository()
 				val result = repository.queryQueryables(query, context)
 				getFeeds()
-				updateItems(result)
+				updateItems(result, null, false)
 			} catch (e: TrafficResponseException) {
 				Log.w("Suggestion", "$e")
 				showError(e.error)
@@ -176,13 +179,17 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		}
 	}
 
-	private fun getQueryablesByLocation(position: Position, context: Context) {
+	private fun getQueryablesByLocation(
+		position: Location,
+		context: Context,
+		showArrow: Boolean = false
+	) {
 		MainScope().launch {
 			try {
 				val repository = OnlineRepository()
-				val result = repository.locateQueryables(position, context)
+				val result = repository.locateQueryables(Position(position.latitude, position.longitude), context)
 				getFeeds()
-				updateItems(result)
+				updateItems(result, position, showArrow)
 			} catch (e: TrafficResponseException) {
 				Log.w("Suggestion", "$e")
 				showError(e.error)
@@ -200,9 +207,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		binding.errorImage.setImageDrawable(AppCompatResources.getDrawable(this, error.imageResource))
 	}
 
-	private fun updateItems(queryables: List<Queryable>?) {
+	private fun updateItems(queryables: List<Queryable>?, position: Location?, showArrow: Boolean) {
 		binding.resultsProgress.visibility = View.GONE
-		adapter.update(queryables)
+		adapter.update(queryables, position, showArrow)
 		if (queryables.isNullOrEmpty()) {
 			binding.errorImage.visibility = View.VISIBLE
 			binding.errorText.visibility = View.VISIBLE

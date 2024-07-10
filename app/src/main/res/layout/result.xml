@@ -24,6 +24,30 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		tool:ignore="ContentDescription"
 		tool:src="@drawable/vehicle_black" />
 
+	<ImageView
+		android:id="@+id/arrow"
+		android:layout_width="24dp"
+		android:layout_height="24dp"
+		android:importantForAccessibility="no"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="parent"
+		android:layout_marginEnd="8dp"
+		android:layout_marginTop="8dp"
+		android:visibility="gone"
+		tool:src="@drawable/arrow" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/distance"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginEnd="4dp"
+		android:visibility="gone"
+		app:layout_constraintBottom_toBottomOf="@+id/arrow"
+		app:layout_constraintEnd_toStartOf="@+id/arrow"
+		app:layout_constraintTop_toTopOf="@+id/arrow"
+		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		tool:text="650m" />
+
 	<!-- todo maxWidth or separate layout for graphView -->
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/suggestion_title"

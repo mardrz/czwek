@@ -61,7 +61,7 @@ class HomeFragment : Fragment() {
 		viewModel.queryables.observe(viewLifecycleOwner) {
 			adapter.feedsSettings = viewModel.feedsSettings
 			adapter.feeds = viewModel.feeds
-			adapter.update(it)
+			adapter.update(it, null, false)
 		}
 		viewModel.favourites.observe(viewLifecycleOwner) {
 			favouritesAdapter.updateFavourites(it)
@@ -89,7 +89,7 @@ class HomeFragment : Fragment() {
 				else -> false
 			}
 			if (newState === TransitionState.HIDING) {
-				adapter.update(listOf())
+				adapter.update(listOf(), null, false)
 			}
 		}
 
@@ -97,7 +97,7 @@ class HomeFragment : Fragment() {
 			(context as MainActivity).onNavigationClicked()
 		}
 		binding.suggestionsRecycler.layoutManager = LinearLayoutManager(activity)
-		adapter = BimbaResultsAdapter(layoutInflater, activity, listOf())
+		adapter = BimbaResultsAdapter(layoutInflater, activity, listOf(), null, false)
 		binding.suggestionsRecycler.adapter = adapter
 
 		binding.searchView.editText.addTextChangedListener(
