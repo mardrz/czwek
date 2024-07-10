@@ -28,27 +28,28 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:id="@+id/arrow"
 		android:layout_width="24dp"
 		android:layout_height="24dp"
-		android:importantForAccessibility="no"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintTop_toTopOf="parent"
-		android:layout_marginEnd="8dp"
-		android:layout_marginTop="8dp"
 		android:visibility="gone"
+		android:layout_marginStart="11dp"
+		android:layout_marginTop="8dp"
+		android:layout_marginEnd="8dp"
+		android:importantForAccessibility="no"
+		app:layout_constraintEnd_toEndOf="@+id/distance"
+		app:layout_constraintStart_toStartOf="@+id/distance"
+		app:layout_constraintTop_toTopOf="parent"
 		tool:src="@drawable/arrow" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/distance"
+		android:visibility="gone"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginEnd="4dp"
-		android:visibility="gone"
-		app:layout_constraintBottom_toBottomOf="@+id/arrow"
-		app:layout_constraintEnd_toStartOf="@+id/arrow"
-		app:layout_constraintTop_toTopOf="@+id/arrow"
+		android:layout_marginTop="4dp"
+		android:layout_marginEnd="8dp"
 		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/arrow"
 		tool:text="650m" />
 
-	<!-- todo maxWidth or separate layout for graphView -->
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/suggestion_title"
 		android:maxWidth="320dp"
@@ -71,14 +72,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:layout_constraintTop_toBottomOf="@+id/suggestion_title"
 		tool:text="TfL London" />
 
+	<!-- todo maxWidth or separate layout for graphView -->
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/suggestion_description"
 		style="@style/Theme.Bimba.SearchResult.Description"
-		android:layout_width="wrap_content"
+		android:layout_width="0dp"
 		android:layout_height="wrap_content"
 		android:maxWidth="360dp"
 		android:layout_marginTop="4dp"
+		android:layout_marginEnd="4dp"
 		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintEnd_toStartOf="@+id/distance"
 		app:layout_constraintStart_toStartOf="@+id/suggestion_title"
 		app:layout_constraintTop_toBottomOf="@+id/feed_name"
 		tool:text="Metropolitan » Baker Street, Tower Hill The Monument, Westminster, Piccadilly Circus, Oxford Street" />

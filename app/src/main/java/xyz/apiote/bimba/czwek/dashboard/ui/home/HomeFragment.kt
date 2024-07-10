@@ -97,7 +97,7 @@ class HomeFragment : Fragment() {
 			(context as MainActivity).onNavigationClicked()
 		}
 		binding.suggestionsRecycler.layoutManager = LinearLayoutManager(activity)
-		adapter = BimbaResultsAdapter(layoutInflater, activity, listOf(), null, false)
+		adapter = BimbaResultsAdapter(layoutInflater, activity, listOf(), null, null, false)
 		binding.suggestionsRecycler.adapter = adapter
 
 		binding.searchView.editText.addTextChangedListener(

@@ -5,6 +5,10 @@
 package xyz.apiote.bimba.czwek.search
 
 import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
@@ -36,7 +40,7 @@ import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
 
-class ResultsActivity : AppCompatActivity(), LocationListener {
+class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListener {
 	enum class Mode {
 		MODE_LOCATION, MODE_SEARCH, MODE_POSITION
 	}
@@ -48,6 +52,8 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 
 	private val handler = Handler(Looper.getMainLooper())
 	private var runnable = Runnable {}
+	private var gravity: FloatArray? = null
+	private var geomagnetic: FloatArray? = null
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		enableEdgeToEdge()
@@ -73,7 +79,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		}
 
 		binding.resultsRecycler.layoutManager = LinearLayoutManager(this)
-		adapter = BimbaResultsAdapter(layoutInflater, this, listOf(), null, false)
+		adapter = BimbaResultsAdapter(layoutInflater, this, listOf(), null, null, false)
 		binding.resultsRecycler.adapter = adapter
 
 		when (getMode()) {
@@ -111,6 +117,12 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 	}
 
 	private fun locate() {
+		val sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
+		val accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+		val magnetometer = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
+		sensorManager.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_NORMAL)
+		sensorManager.registerListener(this, magnetometer, SensorManager.SENSOR_DELAY_NORMAL)
+
 		try {
 			val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 			locationManager.requestLocationUpdates(
@@ -133,6 +145,21 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		getQueryablesByLocation(location, this, true)
 	}
 
+	override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
+	override fun onSensorChanged(event: SensorEvent?) {
+		if (event?.sensor?.type == Sensor.TYPE_ACCELEROMETER) gravity = event.values
+		if (event?.sensor?.type == Sensor.TYPE_MAGNETIC_FIELD) geomagnetic = event.values
+		if (gravity != null && geomagnetic != null) {
+			val r = FloatArray(9)
+			val success = SensorManager.getRotationMatrix(r, FloatArray(9), gravity, geomagnetic)
+			if (success) {
+				val orientation = FloatArray(3)
+				SensorManager.getOrientation(r, orientation)
+				adapter.update((orientation[0]*180/Math.PI).toFloat())
+			}
+		}
+	}
+
 	override fun onResume() {
 		super.onResume()
 		if (getMode() == Mode.MODE_LOCATION) {
@@ -145,6 +172,8 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
 		locationManager.removeUpdates(this)
 		handler.removeCallbacks(runnable)
+		val sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
+		sensorManager.unregisterListener(this)
 	}
 
 	override fun onDestroy() {
@@ -187,7 +216,8 @@ class ResultsActivity : AppCompatActivity(), LocationListener {
 		MainScope().launch {
 			try {
 				val repository = OnlineRepository()
-				val result = repository.locateQueryables(Position(position.latitude, position.longitude), context)
+				val result =
+					repository.locateQueryables(Position(position.latitude, position.longitude), context)
 				getFeeds()
 				updateItems(result, position, showArrow)
 			} catch (e: TrafficResponseException) {
