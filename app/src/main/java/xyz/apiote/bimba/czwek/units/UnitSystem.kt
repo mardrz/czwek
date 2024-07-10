@@ -31,7 +31,15 @@ abstract class UnitSystem(val base: Int) {
 				}
 			}
 
-		private fun forLocale(country: String): UnitSystem = Metric  // TODO
+		private fun forLocale(country: String): UnitSystem = if (setOf(
+				"AG", "BS", "BZ", "DM", "GD", "MH", "FM", "PW", "KN", "LC", "VC", "GB", "AI", "VG",
+				"IO", "KY", "FK", "MS", "SH", "TC", "GG", "IM", "JE", "US", "AS", "GU", "MP", "PR", "VI"
+			).contains(country)
+		) {
+			Imperial
+		} else {
+			Metric
+		}
 
 		private fun getDefault() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
 			forMeasureSystem(LocaleData.getMeasurementSystem(ULocale.forLocale(Locale.getDefault())))
