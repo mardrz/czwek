@@ -305,8 +305,12 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 
 			findViewById<TextView>(R.id.boarding_text).text = departure.boardingText(ctx)
 			UnitSystem.getSelected(requireContext()).let { us ->
-				findViewById<TextView>(R.id.speed_text).text =
-					us.toString(context, us.speedUnit(departure.vehicle.Speed))
+				findViewById<TextView>(R.id.speed_text).apply {
+					text =
+						us.toString(context, us.speedUnit(departure.vehicle.Speed))
+					contentDescription =
+						us.speedUnit(departure.vehicle.Speed).contentDescription(requireContext(), us.base)
+				}
 			}
 
 			findViewById<LinearLayout>(R.id.congestion).visibility =

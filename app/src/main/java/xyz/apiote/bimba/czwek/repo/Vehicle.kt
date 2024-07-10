@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
-import android.util.Log
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.CongestionLevelV1
 import xyz.apiote.bimba.czwek.api.OccupancyStatusV1
@@ -90,9 +89,7 @@ data class Vehicle(
 		v.Headsign,
 		CongestionLevel.of(v.CongestionLevel),
 		OccupancyStatus.of(v.OccupancyStatus)
-	) {
-		Log.i("unit", "veh: ${v.Speed}")
-	}
+	)
 
 	constructor(v: VehicleV2) : this(
 		v.ID,
@@ -103,9 +100,7 @@ data class Vehicle(
 		v.Headsign,
 		CongestionLevel.of(v.CongestionLevel),
 		OccupancyStatus.of(v.OccupancyStatus)
-	) {
-		Log.i("unit", "veh: ${v.Speed.toDouble()}")
-	}
+	)
 
 	constructor(v: VehicleV3) : this(
 		v.ID,
@@ -116,9 +111,7 @@ data class Vehicle(
 		v.Headsign,
 		CongestionLevel.of(v.CongestionLevel),
 		OccupancyStatus.of(v.OccupancyStatus)
-	) {
-		Log.i("unit", "veh: ${v.Speed.toDouble()}")
-	}
+	)
 
 	enum class Capability(val bit: UShort) {
 		RAMP(0b0001u), LOW_FLOOR(0b0010u), LOW_ENTRY(0b0001_0000_0000u), AC(0b0100u), BIKE(0b1000u), VOICE(

@@ -47,7 +47,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="code_button_description">Link zu Quellcode</string>
     <string name="mastodon_button_description">Link zu Mastodon</string>
     <string name="app_name">Bimba</string>
-    <string name="title_voyage">Reise</string>
+    <string name="title_journey">Reise</string>
     <string name="save">Speichern</string>
     <string name="error_404">Nicht gefunden</string>
     <string name="at_time_realtime">um %1$02d:%2$02d:%3$02d</string>

@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-FileCopyrightText: Adam Evyčędo and contributors using Weblate
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
 <resources>
     <string name="app_name">Bimba</string>
     <string name="title_home">Accueil</string>
@@ -49,7 +54,7 @@
     <string name="title_filter">Filtrer</string>
     <string name="cancel">Annuler</string>
     <string name="more">Plus</string>
-    <string name="title_voyage">Voyage</string>
+    <string name="title_journey">Voyage</string>
     <string name="title_activity_results">Résultats</string>
     <string name="title_map">Carte</string>
     <string name="no_departures">Aucun départ</string>
@@ -68,7 +73,7 @@
     <string name="error_offline">Vous êtes hors ligne. Connectez-vous à Internet</string>
     <string name="off_boarding">Débarquement</string>
     <string name="error_gps">Impossible d\'obtenir la position actuelle</string>
-    <string name="speed_in_km_per_h">%1$.3f km/h</string>
+    <string name="speed_in_km_per_h">%1$s km/h</string>
     <string name="occupancy_unknown">Inconnu</string>
     <string name="occupancy_few_seats">Peu de sièges</string>
     <string name="occupancy_crowded">Encombré</string>

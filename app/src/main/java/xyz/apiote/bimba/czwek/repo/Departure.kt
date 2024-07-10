@@ -157,6 +157,7 @@ data class Departure(
 		d.alerts.map { Alert(it) }
 	)
 
+	// TODO content description
 	fun statusText(context: Context?, showAsTime: Boolean, at: ZonedDateTime? = null): String {
 		val now = at ?: Instant.now().atZone(ZoneId.systemDefault())
 		val departureTime = ZonedDateTime.of(

@@ -83,8 +83,12 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 
 			Log.i("unit", "${vehicle.Speed.mps}")
 			UnitSystem.getSelected(requireContext()).let { us ->
-				content.findViewById<TextView>(R.id.speed_text).text =
-					us.toString(requireContext(), us.speedUnit(vehicle.Speed))
+				content.findViewById<TextView>(R.id.speed_text).apply {
+					text =
+						us.toString(requireContext(), us.speedUnit(vehicle.Speed))
+					contentDescription =
+						us.speedUnit(vehicle.Speed).contentDescription(requireContext(), us.base)
+				}
 			}
 
 			content.findViewById<LinearLayout>(R.id.congestion).visibility =

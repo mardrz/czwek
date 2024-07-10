@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-SPDX-FileCopyrightText: Adam Evyčędo
+SPDX-FileCopyrightText: Adam Evyčędo and contributors using Weblate
 
 SPDX-License-Identifier: GPL-3.0-or-later
 --><resources>
     <string name="app_name">Bimba</string>
     <string name="title_home">Casa</string>
     <string name="title_map">Cartina</string>
-    <string name="title_voyage">Viaggio</string>
+    <string name="title_journey">Viaggio</string>
     <string name="home_fab_description">icona GPS</string>
     <string name="search_placeholder">fermate, linee o codici OLC</string>
     <string name="title_activity_results">Risultati</string>

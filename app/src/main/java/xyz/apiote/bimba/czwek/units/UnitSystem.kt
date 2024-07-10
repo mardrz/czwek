@@ -64,9 +64,12 @@ abstract class UnitSystem(val base: Int) {
 	abstract fun timeUnit(other: TimeUnit): TimeUnit
 	abstract fun speedUnit(count: Double): SpeedUnit
 	abstract fun speedUnit(other: SpeedUnit): SpeedUnit
+	abstract fun distanceUnit(count: Double): DistanceUnit
+	abstract fun distanceUnit(other: DistanceUnit): DistanceUnit
 
 	abstract fun toString(context: Context, s: SpeedUnit): String
 	abstract fun toString(context: Context, t: TimeUnit): String
+	abstract fun toString(context: Context, d: DistanceUnit): String
 }
 
 interface TimeUnit {
@@ -77,6 +80,12 @@ interface TimeUnit {
 
 interface SpeedUnit {
 	fun mps(): Double
+	fun toString(context: Context, base: Int): String
+	fun contentDescription(context: Context, base: Int): String
+}
+
+interface DistanceUnit {
+	fun meters(): Double
 	fun toString(context: Context, base: Int): String
 	fun contentDescription(context: Context, base: Int): String
 }
