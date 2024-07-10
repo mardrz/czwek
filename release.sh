@@ -98,7 +98,11 @@ then
 	if ! find metadata -type d -name changelogs -print0 | xargs -0 -I{} [ -f "{}/$newVersionCode.txt" ]
 	then
 		echo "not all languages have changelog"
-		exit 1
+		echo "OK? [y/N]"
+		read -r yn
+		if [ "$yn" != 'y' ] && [ "$yn" != 'Y' ]; then
+			exit 1
+		fi
 	fi
 	git add app/build.gradle
 	git add metadata/
@@ -107,11 +111,14 @@ then
 	git push
 	git switch master
 	git merge -S --no-ff -m "merge develop into master for version $newVersionName" develop
-	echo 'push to master?'
-	read -r _
+	echo 'push to master? [y/N]'
+	read -r yn
+	if [ "$yn" != 'y' ] && [ "$yn" != 'Y' ]; then
+		exit 1
+	fi
 	echo 'pushing …'
 	git push
-	echo 'tag and push tag?'
+	echo 'tag and push tag? [y/N]'
 	read -r yn
 	if [ "$yn" != 'y' ] && [ "$yn" != 'Y' ]; then
 		exit 1
