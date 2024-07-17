@@ -51,4 +51,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item name="android:textColor">@color/md_theme_dark_onSurfaceVariant</item>
 		<item name="android:textSize">9sp</item>
 	</style>
+
+	<style name="Preference.SwitchPreferenceCompat" parent="@style/Preference.SwitchPreferenceCompat.Material" tool:ignore="ResourceCycle">
+		<item name="widgetLayout">@layout/preferences_switch_material</item>
+	</style>
+
 </resources>

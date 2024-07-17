@@ -6,7 +6,7 @@ SPDX-FileCopyrightText: Adam Evyčędo
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
-<resources>
+<resources xmlns:tool="http://schemas.android.com/tools">
 
 	<style name="Theme.Bimba" parent="Theme.Material3.Light.NoActionBar">
 		<item name="android:fontFamily">@font/yellowcircle8</item>
@@ -61,5 +61,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
 		<item name="windowSplashScreenIconBackgroundColor">@color/ic_launcher_background</item>
 		<item name="postSplashScreenTheme">@style/Theme.Bimba</item>
+	</style>
+
+	<style name="Preference.SwitchPreferenceCompat" parent="@style/Preference.SwitchPreferenceCompat.Material" tool:ignore="ResourceCycle">
+		<item name="widgetLayout">@layout/preferences_switch_material</item>
 	</style>
 </resources>

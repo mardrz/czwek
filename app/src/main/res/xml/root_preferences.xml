@@ -1,10 +1,22 @@
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
-		<ListPreference
-			app:icon="@drawable/units"
-			app:defaultValue="default"
-			app:entries="@array/unit_entries"
-			app:entryValues="@array/unit_values"
-			app:key="unit_system"
-			app:title="@string/units_title"
-			app:useSimpleSummaryProvider="true" />
+	<ListPreference
+		app:defaultValue="default"
+		app:entries="@array/unit_entries"
+		app:entryValues="@array/unit_values"
+		app:icon="@drawable/units"
+		app:key="unit_system"
+		app:title="@string/units_title"
+		app:useSimpleSummaryProvider="true" />
+
+	<PreferenceCategory app:title="Geocoding">
+		<SwitchPreferenceCompat
+			app:defaultValue="false"
+			app:icon="@drawable/sync"
+			app:key="autoupdate_cities_list"
+			app:title="Update cities list weekly" />
+		<Preference
+			app:icon="@drawable/download"
+			app:key="download_cities_list"
+			app:title="Update cities list now" />
+	</PreferenceCategory>
 </PreferenceScreen>

@@ -6,7 +6,7 @@ SPDX-FileCopyrightText: Adam Evyčędo
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
-<resources>
+<resources xmlns:tool="http://schemas.android.com/tools">
 
 	<style name="Theme.Bimba" parent="Theme.Material3.Dark.NoActionBar">
 		<item name="android:fontFamily">@font/yellowcircle8</item>
@@ -55,5 +55,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<style name="Theme.Bimba.SearchResult.Description" parent="Theme.Bimba">
 		<item name="android:textColor">@android:color/system_neutral2_100</item>
 		<item name="android:textSize">9sp</item>
+	</style>
+
+	<style name="Preference.SwitchPreferenceCompat" parent="@style/Preference.SwitchPreferenceCompat.Material" tool:ignore="ResourceCycle">
+		<item name="widgetLayout">@layout/preferences_switch_material</item>
 	</style>
 </resources>
