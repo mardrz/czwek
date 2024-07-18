@@ -32,7 +32,7 @@ class Miph(val miph: Double) : SpeedUnit {
 
 	override fun contentDescription(context: Context, base: Int): String =
 		context.resources.getQuantityString(
-			R.plurals.speed_in_mi_per_h_cd, miph.toInt(), miph
+			R.plurals.speed_in_mi_per_h_cd, miph.toInt(), miph.toInt()
 		)
 }
 

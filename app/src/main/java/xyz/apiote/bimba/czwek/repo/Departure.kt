@@ -17,6 +17,7 @@ import xyz.apiote.bimba.czwek.api.DepartureV4
 import xyz.apiote.bimba.czwek.api.Time
 import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
 import xyz.apiote.bimba.czwek.units.Second
+import xyz.apiote.bimba.czwek.units.TGM
 import xyz.apiote.bimba.czwek.units.UnitSystem
 import java.time.Instant
 import java.time.ZoneId
@@ -157,7 +158,6 @@ data class Departure(
 		d.alerts.map { Alert(it) }
 	)
 
-	// TODO content description
 	fun statusText(context: Context?, showAsTime: Boolean, at: ZonedDateTime? = null): String {
 		val now = at ?: Instant.now().atZone(ZoneId.systemDefault())
 		val departureTime = ZonedDateTime.of(
@@ -172,7 +172,7 @@ data class Departure(
 			r = 0u
 		}
 		return when (r) {
-			0u -> if (context != null && UnitSystem.getSelected(context).base == 12) {
+			0u -> if (context != null && UnitSystem.getSelected(context) is TGM) {
 				val us = UnitSystem.getSelected(context)
 				us.toString(
 					context,

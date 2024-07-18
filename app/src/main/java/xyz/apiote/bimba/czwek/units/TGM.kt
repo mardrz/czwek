@@ -38,7 +38,11 @@ class Tim(val tims: Long) : TimeUnit {
 			Pair(tims / base.toDouble().pow(2).toInt(), "²")
 		}
 		return if (base == 10) {
-			context.getString(res, NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(abs(t)), m)
+			context.getString(
+				res,
+				NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(abs(t)),
+				m
+			)
 		} else {
 			context.getString(
 				res,
@@ -48,8 +52,31 @@ class Tim(val tims: Long) : TimeUnit {
 		}
 	}
 
-	override fun contentDescription(context: Context, base: Int): String =
-		context.resources.getQuantityString(R.plurals.time_in_tm_cd, tims.toInt(), tims)
+	override fun contentDescription(context: Context, base: Int): String {
+		return if (base == 10) {
+			context.resources.getQuantityString(
+				R.plurals.time_in_tm_cd,
+				tims.toInt(),
+				tims.toInt()
+			)
+		} else {
+			if (tims > base.toDouble().pow(4)) {
+				val t = tims / base.toDouble().pow(4)
+				context.resources.getQuantityString(
+					R.plurals.time_in_4gf_12_cd,
+					t.toInt(),
+					t.toInt().toDozenalString(context)
+				)
+			} else {
+				val t = tims / base.toDouble().pow(2)
+				context.resources.getQuantityString(
+					R.plurals.time_in_2gf_12_cd,
+					t.toInt(),
+					t.toInt().toDozenalString(context)
+				)
+			}
+		}
+	}
 }
 
 class Grafut(val grafut: Double) : DistanceUnit {
@@ -65,7 +92,11 @@ class Grafut(val grafut: Double) : DistanceUnit {
 		}
 
 		return if (base == 10) {
-			context.getString(R.string.distance_in_gf, NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(g), m)
+			context.getString(
+				R.string.distance_in_gf,
+				NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(g),
+				m
+			)
 		} else {
 			context.getString(
 				R.string.distance_in_gf,
@@ -76,10 +107,29 @@ class Grafut(val grafut: Double) : DistanceUnit {
 	}
 
 	override fun contentDescription(context: Context, base: Int): String {
-		// TODO
-		return ""
+		return if (base == 10) {
+			context.resources.getQuantityString(
+				R.plurals.distance_in_gf_cd,
+				grafut.toInt(),
+				grafut.toInt()
+			)
+		} else {
+			if (grafut > base.toDouble().pow(3)) {
+				val g = grafut / base.toDouble().pow(3)
+				context.resources.getQuantityString(
+					R.plurals.distance_in_3gf_12_cd,
+					g.toInt(),
+					g.toInt().toDozenalString(context)
+				)
+			} else {
+				context.resources.getQuantityString(
+					R.plurals.distance_in_gf_12_cd,
+					grafut.toInt(),
+					grafut.toInt().toDozenalString(context)
+				)
+			}
+		}
 	}
-
 }
 
 class Vlos(val vlos: Double) : SpeedUnit {
@@ -87,8 +137,19 @@ class Vlos(val vlos: Double) : SpeedUnit {
 
 	override fun mps(): Double = vlos * 1.703133986928105
 	override fun contentDescription(context: Context, base: Int): String {
-		// TODO
-		return ""
+		return if (base == 10) {
+			context.resources.getQuantityString(
+				R.plurals.speed_in_vl_cd,
+				vlos.toInt(),
+				vlos.toInt()
+			)
+		} else {
+			context.resources.getQuantityString(
+				R.plurals.speed_in_vl_12_cd,
+				vlos.toInt(),
+				vlos.toInt().toDozenalString(context)
+			)
+		}
 	}
 
 	override fun toString(context: Context, base: Int): String {
@@ -107,11 +168,34 @@ fun Double.toString(radix: Int, precision: Int): String {
 	var frac = (x - x.toInt())
 	var digits = 0
 	while (frac > 0 && digits < precision) {
-		if (digits == 0) result += if (radix == 12) "·" else "."  // TODO separator based on locale
+		if (digits == 0) result += if (radix == 12) "·" else NumberFormat.getInstance().apply { maximumFractionDigits = 1 }.format(0.5).replace(Regex("[0-9]"), "")
 		frac *= radix
 		result += frac.toInt().toString(radix)
 		frac -= frac.toInt()
 		digits++
 	}
 	return result.lowercase().replace("a", "↊").replace("b", "↋")
+}
+
+fun Int.toDozenalString(context: Context): String {
+	if (this == 0) {
+		return context.resources.getStringArray(R.array.dozenal_digits)[0]
+	}
+	val r = StringBuilder()
+	var n = this
+	val digits = context.resources.getStringArray(R.array.dozenal_digits)
+	val multipliers = context.resources.getStringArray(R.array.dozenal_multipliers)
+	var i = 0
+	while (n > 0) {
+		val u = n % 12
+		if (u != 0) {
+			r.insert(0, " ")
+			r.insert(0, multipliers[i])
+			r.insert(0, " ")
+			r.insert(0, digits[u])
+		}
+		n /= 12
+		i++
+	}
+	return r.toString().trim()
 }

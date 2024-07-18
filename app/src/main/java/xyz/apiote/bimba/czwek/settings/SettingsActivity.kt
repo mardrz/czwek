@@ -2,7 +2,6 @@ package xyz.apiote.bimba.czwek.settings
 
 import android.content.Context
 import android.os.Bundle
-import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
@@ -47,6 +46,7 @@ class SettingsActivity : AppCompatActivity() {
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 			v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 				topMargin = insets.top
+				// TODO bottom, left, right, camera
 			}
 			windowInsets
 		}
@@ -67,12 +67,11 @@ class SettingsActivity : AppCompatActivity() {
 			}
 
 			if (isWorkScheduled(requireContext(), "download_cities")) {
-				findPreference<Preference>("download_cities_list")?.isEnabled = false // TODO more reliable
+				findPreference<Preference>("download_cities_list")?.isEnabled = false
 			}
 
 			val citiesLastUpdate = PreferenceManager.getDefaultSharedPreferences(requireContext())
 				.getLong("cities_last_update", -1)
-			Log.i("geocoding", "$citiesLastUpdate")
 			if (citiesLastUpdate > 0) {
 				// TODO localise
 				val lastUpdateTime =

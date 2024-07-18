@@ -105,5 +105,5 @@ class Kmph(val kmph: Double) : SpeedUnit {
 		)
 
 	override fun contentDescription(context: Context, base: Int): String =
-		context.resources.getQuantityString(R.plurals.speed_in_km_per_h_cd, kmph.toInt(), kmph)
+		context.resources.getQuantityString(R.plurals.speed_in_km_per_h_cd, kmph.toInt(), kmph.toInt())
 }

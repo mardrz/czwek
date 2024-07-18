@@ -60,6 +60,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="one">%1$d grafut</item>
 		<item quantity="other">%1$d grafuts</item>
 	</plurals>
+	<plurals name="distance_in_3gf_12_cd">
+		<item quantity="one">%1$s trinagrafut</item>
+		<item quantity="other">%1$s trinagrafuts</item>
+	</plurals>
+	<plurals name="distance_in_gf_12_cd">
+		<item quantity="one">%1$s grafut</item>
+		<item quantity="other">%1$s grafuts</item>
+	</plurals>
 	<string name="time_in_s">%1$s s</string>
 	<plurals name="time_in_s_cd">
 		<item quantity="one">%1$d second</item>
@@ -70,6 +78,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<plurals name="time_in_tm_cd">
 		<item quantity="one">%1$d tim</item>
 		<item quantity="other">%1$d tims</item>
+	</plurals>
+	<plurals name="time_in_4gf_12_cd">
+		<item quantity="one">%1$s quedratim</item>
+		<item quantity="other">%1$s quedratims</item>
+	</plurals>
+	<plurals name="time_in_2gf_12_cd">
+		<item quantity="one">%1$s dunatim</item>
+		<item quantity="other">%1$s dunatims</item>
 	</plurals>
 	<string name="speed_in_km_per_h">%1$s km/h</string>
 	<string name="speed_in_m_per_s">%1$s m/s</string>
@@ -88,6 +104,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="other">%1$d mile per hour</item>
 	</plurals>
 	<plurals name="speed_in_vl_cd">
+		<item quantity="one">%1$d vlos</item>
+		<item quantity="other">%1$d vlos</item>
+	</plurals>
+	<plurals name="speed_in_vl_12_cd">
 		<item quantity="one">%1$s vlos</item>
 		<item quantity="other">%1$s vlos</item>
 	</plurals>
@@ -218,4 +238,27 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="downloading_cities_list">downloading cities list</string>
 	<string name="finished_updating_geocoding_data">Finished updating geocoding data</string>
 	<string name="updating_geocoding_data_failed">Updating geocoding data failed</string>
+	<string name="zero">zero</string>
+	<string name="one">one</string>
+	<string name="two">two</string>
+	<string name="three">three</string>
+	<string name="four">four</string>
+	<string name="five">five</string>
+	<string name="six">six</string>
+	<string name="seven">seven</string>
+	<string name="eight">eight</string>
+	<string name="nine">nine</string>
+	<string name="ten">ten</string>
+	<string name="elv">elv</string>
+	<string name="zen">zen</string>
+	<string name="duna">duna</string>
+	<string name="quedra">quedra</string>
+	<string name="trin">trin</string>
+	<string name="quen">quen</string>
+	<string name="hes">hes</string>
+	<string name="sev">sev</string>
+	<string name="ak">ak</string>
+	<string name="neen">neen</string>
+	<string name="dex">dex</string>
+	<string name="lef">lef</string>
 </resources>
