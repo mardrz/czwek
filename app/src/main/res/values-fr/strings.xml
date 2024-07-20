@@ -62,7 +62,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="air_condition_content_description">Air conditionné</string>
     <string name="bicycles_allowed_content_description">Vélos autorisés</string>
     <string name="show_departures">Montrer les départs</string>
-    <string name="bimba_server_continue_button">Continuer</string>
     <string name="realtime_content_description">Départ en temps réel</string>
     <string name="open_in_maps_app">Ouvrir dans une application de cartes</string>
     <string name="departure_now">Maintenant</string>

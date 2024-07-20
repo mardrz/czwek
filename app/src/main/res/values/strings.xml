@@ -218,7 +218,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="loading">loading…</string>
 	<string name="favourite_deleted">Favourite deleted</string>
 	<string name="undo">Undo</string>
-	<string name="title_activity_settings">SettingsActivity</string>
 	<string name="units_title">Unit system</string>
 	<string name="units_locale_based">Locale based</string>
 	<string name="units_metric">Metric (SI)</string>
@@ -260,4 +259,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="neen">neen</string>
 	<string name="dex">dex</string>
 	<string name="lef">lef</string>
+	<string name="filtered_stop_question">Do you want to save a favourite filtered with selected lines?</string>
 </resources>

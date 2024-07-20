@@ -232,7 +232,7 @@ class DeparturesActivity : AppCompatActivity() {
 							)
 						)
 							.setTitle("Filtered departures")
-							.setMessage("Do you want to save a favourite filtered with selected lines?")
+							.setMessage(R.string.filtered_stop_question)
 							.setPositiveButton(R.string.filtered) { _, _ ->
 								saveFavourite(viewModel.linesFilter.value!!.keys)
 							}

@@ -62,7 +62,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="results_for">Risultati per «%1$s»</string>
     <string name="bimba_server_address_hint">Server</string>
     <string name="bimba_server_token_hint">Gettone</string>
-    <string name="bimba_server_continue_button">Continua</string>
     <string name="realtime_content_description">la partenza è in tempo reale</string>
     <string name="wheelchair_content_description">il veicolo è accessibile alle sedie a rotelle</string>
     <string name="air_condition_content_description">climatizzazione</string>

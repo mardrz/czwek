@@ -101,8 +101,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="results_for">Results for ‘%1$s’</string>
 	<string name="bimba_server_address_hint">Server</string>
 	<string name="bimba_server_token_hint">Token</string>
-	<string name="bimba_server_continue_button">Continue</string>
-	<string name="realtime_content_description">departure is realtime</string>
+    <string name="realtime_content_description">departure is realtime</string>
 	<string name="wheelchair_content_description">vehicle is wheelchair accessible</string>
 	<string name="air_condition_content_description">air conditioning</string>
 	<string name="bicycles_allowed_content_description">bicycles allowed</string>
@@ -176,7 +175,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="loading">loading…</string>
 	<string name="favourite_deleted">Favorite deleted</string>
 	<string name="undo">Undo</string>
-	<string name="title_activity_settings">SettingsActivity</string>
 	<string name="units_title">Unit system</string>
 	<string name="units_locale_based">Locale based</string>
 	<string name="units_metric">Metric (SI)</string>
@@ -185,4 +183,79 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="units_tgm10">TGM (base 10)</string>
 	<string name="units_tgm12">TGM (base 12)</string>
 	<string name="title_settings">Settings</string>
+	<string name="no_geocoding_data">No geocoding data</string>
+	<string name="no_geocoding_data_description">The query contains a short plus code but there is no geocoding data present. Download geocoding data or enable auto updating in settings.</string>
+	<string name="error_geocoding">City not found</string>
+	<string name="cities_channel_name">Cities update channel</string>
+	<string name="cities_channel_description">Notifications showing progress of updating geocoding local data</string>
+	<string name="saving_cities_list">saving cities list</string>
+	<string name="updating_geocoding_data">Updating geocoding data</string>
+	<string name="downloading_cities_list">downloading cities list</string>
+	<string name="finished_updating_geocoding_data">Finished updating geocoding data</string>
+	<string name="updating_geocoding_data_failed">Updating geocoding data failed</string>
+	<string name="zero">zero</string>
+	<string name="one">one</string>
+	<string name="two">two</string>
+	<string name="three">three</string>
+	<string name="four">four</string>
+	<string name="five">five</string>
+	<string name="six">six</string>
+	<string name="seven">seven</string>
+	<string name="eight">eight</string>
+	<string name="nine">nine</string>
+	<string name="ten">ten</string>
+	<string name="elv">elv</string>
+	<string name="zen">zen</string>
+	<string name="duna">duna</string>
+	<string name="quedra">quedra</string>
+	<string name="trin">trin</string>
+	<string name="quen">quen</string>
+	<string name="hes">hes</string>
+	<string name="sev">sev</string>
+	<string name="ak">ak</string>
+	<string name="neen">neen</string>
+	<string name="dex">dex</string>
+	<string name="lef">lef</string>
+	<string name="distance_in_two_units_cd">%1$s and %2$s</string>
+	<string name="distance_in_yd">%1$s yd</string>
+	<string name="distance_in_ft">%1$s ft</string>
+	<string name="distance_in_mi">%1$s mi</string>
+	<string name="distance_in_gf">%1$s %2$sGf</string>
+	<string name="filtered_stop_question">Do you want to save a favorite filtered with selected lines?</string>
+	<plurals name="distance_in_yd_cd">
+		<item quantity="one">%1$d yard</item>
+		<item quantity="other">%1$d yards</item>
+	</plurals>
+	<plurals name="distance_in_ft_cd">
+		<item quantity="one">%1$d foot</item>
+		<item quantity="other">%1$d feet</item>
+	</plurals>
+	<plurals name="distance_in_mi_cd">
+		<item quantity="one">%1$d mile</item>
+		<item quantity="other">%1$d miles</item>
+	</plurals>
+	<plurals name="distance_in_gf_cd">
+		<item quantity="one">%1$d grafut</item>
+		<item quantity="other">%1$d grafuts</item>
+	</plurals>
+	<plurals name="distance_in_3gf_12_cd">
+		<item quantity="one">%1$s trinagrafut</item>
+		<item quantity="other">%1$s trinagrafuts</item>
+	</plurals>
+	<plurals name="distance_in_gf_12_cd">
+		<item quantity="one">%1$s grafut</item>
+		<item quantity="other">%1$s grafuts</item>
+	</plurals>
+	<plurals name="time_in_4gf_12_cd">
+		<item quantity="one">%1$s quedratim</item>
+		<item quantity="other">%1$s quedratims</item>
+	</plurals>
+	<plurals name="time_in_2gf_12_cd">
+		<item quantity="one">%1$s dunatim</item>
+		<item quantity="other">%1$s dunatims</item>
+	</plurals>
+	<plurals name="speed_in_vl_12_cd">
+		<item quantity="one">%1$s vlos</item>
+		<item quantity="other">%1$s vlos</item>
+	</plurals>
 </resources>
