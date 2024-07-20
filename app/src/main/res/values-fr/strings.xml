@@ -9,7 +9,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="title_home">Accueil</string>
     <string name="home_fab_description">Icône GPS</string>
     <string name="save">Enregistrer</string>
-    <string name="cont">Continuer</string>
+    <string name="continue_">Continuer</string>
     <string name="search_placeholder">Arrêts, lignes, ou Plus Codes</string>
     <string name="error_401">Un jeton est nécessaire pour utiliser ce serveur</string>
     <string name="error_403">Le jeton fourni est incorrect</string>

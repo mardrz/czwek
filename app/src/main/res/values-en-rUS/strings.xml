@@ -12,7 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="home_fab_description">GPS icon</string>
 	<string name="search_placeholder">stops, lines, or plus codes</string>
 	<string name="title_activity_results">Results</string>
-	<string name="cont">Continue</string>
+	<string name="continue_">Continue</string>
 	<string name="save">Save</string>
 	<string name="error_400">The application made a malformed request</string>
 	<string name="error_401">A token is needed to use this server</string>

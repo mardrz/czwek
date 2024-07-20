@@ -2,6 +2,7 @@ package xyz.apiote.bimba.czwek.settings
 
 import android.content.Context
 import android.os.Bundle
+import android.text.format.DateUtils
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
@@ -9,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.PreferenceManager
@@ -19,10 +21,6 @@ import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import xyz.apiote.bimba.czwek.R
-import java.time.Instant
-import java.time.ZoneId
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME
 import java.util.concurrent.ExecutionException
 
 
@@ -44,9 +42,10 @@ class SettingsActivity : AppCompatActivity() {
 
 		ViewCompat.setOnApplyWindowInsetsListener(root) { v, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			v.updatePadding(left = windowInsets.displayCutout?.safeInsetLeft?.takeIf { it > 0 } ?: insets.left)
+			v.updatePadding(right = windowInsets.displayCutout?.safeInsetRight?.takeIf { it > 0 } ?: insets.right)
 			v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 				topMargin = insets.top
-				// TODO bottom, left, right, camera
 			}
 			windowInsets
 		}
@@ -73,12 +72,16 @@ class SettingsActivity : AppCompatActivity() {
 			val citiesLastUpdate = PreferenceManager.getDefaultSharedPreferences(requireContext())
 				.getLong("cities_last_update", -1)
 			if (citiesLastUpdate > 0) {
-				// TODO localise
-				val lastUpdateTime =
-					ZonedDateTime.ofInstant(Instant.ofEpochSecond(citiesLastUpdate), ZoneId.systemDefault())
-						.format(RFC_1123_DATE_TIME)
+				val lastUpdateTime = DateUtils.getRelativeDateTimeString(
+					context,
+					citiesLastUpdate * DateUtils.SECOND_IN_MILLIS,
+					DateUtils.DAY_IN_MILLIS,
+					DateUtils.WEEK_IN_MILLIS,
+					0
+				)
+
 				findPreference<SwitchPreferenceCompat>("autoupdate_cities_list")?.summary =
-					"Last update $lastUpdateTime"
+					getString(R.string.last_update, lastUpdateTime)
 			}
 		}
 
