@@ -111,7 +111,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 \n Lista miast użyta do geokodowania krótkich kodów OLC © Geonames (https://geonames.org), CC BY</string>
     <string name="title_about">O Bimbie</string>
     <string name="translation_button_description">link do narzędzia do tłumaczeń</string>
-    <string name="app_description">Wolny i otwarty kompan pasażerów transportu publicznego; rozkład jazdy w twojej kieszeni</string>
+    <string name="app_description">Wolny i otwarty kompan pasażerów transportu publicznego; rozkład jazdy w twojej kieszeni.</string>
     <string name="website_button_description">link do strony internetowej</string>
     <string name="code_button_description">link do kodu źródłowego</string>
     <string name="mastodon_button_description">link do Mastodona</string>
@@ -279,9 +279,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <item quantity="many">%1$d mil na godzinę</item>
     </plurals>
     <plurals name="speed_in_vl_cd">
-        <item quantity="one">%1$d vlos</item>
-        <item quantity="few">%1$d vlosy</item>
-        <item quantity="many">%1$d vlosów</item>
+        <item quantity="one">%1$d wlos</item>
+        <item quantity="few">%1$d wlosy</item>
+        <item quantity="many">%1$d wlosów</item>
+        <item quantity="other">%1$d wlosów</item>
     </plurals>
     <plurals name="speed_in_vl_12_cd">
         <item quantity="one">%1$s wlos</item>
