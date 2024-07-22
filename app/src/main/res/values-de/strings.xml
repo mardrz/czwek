@@ -53,4 +53,94 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="air_condition_content_description">Klimatisierung</string>
     <string name="error">Fehler</string>
     <string name="title_servers">Server</string>
+    <string name="time_in_s">%1$s s</string>
+    <string name="time_in_tm">%1$s %2$sTm</string>
+    <string name="time_in_tm_past">vor %1$s %2$sTm</string>
+    <string name="speed_in_m_per_s">%1$s m/s</string>
+    <string name="speed_in_mi_per_h">%1$s mph</string>
+    <string name="speed_in_vl">%1$s Vl</string>
+    <plurals name="speed_in_mi_per_h_cd">
+        <item quantity="one">%1$d meile pro stunde</item>
+        <item quantity="other">%1$d meilen pro stunde</item>
+    </plurals>
+    <plurals name="distance_in_3gf_12_cd">
+        <item quantity="one">%1$s trinagrafuß</item>
+        <item quantity="other">%1$s trinagrafüße</item>
+    </plurals>
+    <plurals name="distance_in_gf_12_cd">
+        <item quantity="one">%1$s grafuß</item>
+        <item quantity="other">%1$s grafüße</item>
+    </plurals>
+    <plurals name="time_in_s_cd">
+        <item quantity="one">%1$d sekunde</item>
+        <item quantity="other">%1$d sekunden</item>
+    </plurals>
+    <plurals name="time_in_tm_cd">
+        <item quantity="one">%1$d tim</item>
+        <item quantity="other">%1$d tims</item>
+    </plurals>
+    <plurals name="time_in_4gf_12_cd">
+        <item quantity="one">%1$s quedratim</item>
+        <item quantity="other">%1$s quedratims</item>
+    </plurals>
+    <plurals name="time_in_2gf_12_cd">
+        <item quantity="one">%1$s dunatim</item>
+        <item quantity="other">%1$s dunatims</item>
+    </plurals>
+    <plurals name="speed_in_m_per_s_cd">
+        <item quantity="one">%1$d meter pro sekunde</item>
+        <item quantity="other">%1$d meter pro sekunde</item>
+    </plurals>
+    <plurals name="speed_in_km_per_h_cd">
+        <item quantity="one">%1$d kilometer pro stunde</item>
+        <item quantity="other">%1$d kilometer pro stunde</item>
+    </plurals>
+    <plurals name="speed_in_vl_cd">
+        <item quantity="one">%1$d vlos</item>
+        <item quantity="other">%1$d vlos</item>
+    </plurals>
+    <plurals name="speed_in_vl_12_cd">
+        <item quantity="one">%1$s vlos</item>
+        <item quantity="other">%1$s vlos</item>
+    </plurals>
+    <string name="departure_momentarily">gleich</string>
+    <string name="departure_departed">abgefahren</string>
+    <string name="title_home">Start</string>
+    <string name="search_placeholder">Haltestellen, Linien oder Plus Codes</string>
+    <string name="occupancy_wont_let">wird nicht reinlassen</string>
+    <string name="stops_nearby">Haltestellen in der Nähe</string>
+    <string name="results_for">Ergebnisse für „%1$s“</string>
+    <string name="stop_content_description">Haltestelle</string>
+    <string name="stops_near_code">Haltestellen in der Nähe von %1$s</string>
+    <plurals name="distance_in_gf_cd">
+        <item quantity="one">%1$d grafuß</item>
+        <item quantity="other">%1$d grafüße</item>
+    </plurals>
+    <string name="distance_in_m">%1$s m</string>
+    <plurals name="distance_in_m_cd">
+        <item quantity="one">%1$d meter</item>
+        <item quantity="other">%1$d meter</item>
+    </plurals>
+    <string name="distance_in_km">%1$s km</string>
+    <plurals name="distance_in_km_cd">
+        <item quantity="one">%1$d kilometer</item>
+        <item quantity="other">%1$d kilometer</item>
+    </plurals>
+    <string name="distance_in_two_units_cd">%1$s und %2$s</string>
+    <string name="distance_in_yd">%1$s yd</string>
+    <plurals name="distance_in_yd_cd">
+        <item quantity="one">%1$d yard</item>
+        <item quantity="other">%1$d yard</item>
+    </plurals>
+    <string name="distance_in_ft">%1$s ft</string>
+    <plurals name="distance_in_ft_cd">
+        <item quantity="one">%1$d fuß</item>
+        <item quantity="other">%1$d füße</item>
+    </plurals>
+    <string name="distance_in_mi">%1$s mi</string>
+    <plurals name="distance_in_mi_cd">
+        <item quantity="one">%1$d meile</item>
+        <item quantity="other">%1$d meilen</item>
+    </plurals>
+    <string name="distance_in_gf">%1$s %2$sGf</string>
 </resources>
