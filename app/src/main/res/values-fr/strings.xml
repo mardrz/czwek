@@ -3,8 +3,7 @@
 SPDX-FileCopyrightText: Adam Evyčędo and contributors using Weblate
 
 SPDX-License-Identifier: GPL-3.0-or-later
--->
-<resources>
+--><resources>
     <string name="app_name">Bimba</string>
     <string name="title_home">Accueil</string>
     <string name="home_fab_description">Icône GPS</string>
@@ -120,4 +119,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="no_location_access">Accès à la position non autorisé</string>
     <string name="seatbelts_everyone">En voiture tout le monde!</string>
     <string name="onboarding_simple">Simple</string>
+    <string name="occupancy_wont_let">embarquement refusé</string>
+    <string name="choose_server">Choix du type de serveur</string>
 </resources>
