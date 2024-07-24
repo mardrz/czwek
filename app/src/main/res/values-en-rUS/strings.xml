@@ -130,7 +130,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="error_url">Malformed URL provided</string>
     <string name="error_traffic_spec">Cannot verify server</string>
     <string name="stops_near_code">Stops near %1$s</string>
-    <string name="code_is_not_full">Code is not full</string>
     <string name="choose_server">Choose server flavour</string>
     <string name="ok">OK</string>
     <string name="no_location_access">Location access not given</string>
@@ -164,7 +163,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="filter_localities">filter localities</string>
     <string name="error_41">This locality is not supported by the server</string>
     <string name="stop_from_qr_code">QR code stop</string>
-    <string name="departures_snackbar">Last update: %1$s</string>
     <string name="title_select_date">Select day of departures</string>
     <string name="title_select_line">Select line</string>
     <string name="clear_date_selection">Clear</string>
@@ -181,7 +179,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="filtered">Filtered</string>
     <string name="unfiltered">Unfiltered</string>
     <string name="cannot_save_favourite">Couldn’t save the favorite</string>
-    <string name="no_next_departures">no more departures</string>
     <string name="error_44">No more departures</string>
     <string name="loading">loading…</string>
     <string name="favourite_deleted">Favorite deleted</string>
@@ -257,11 +254,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <item quantity="one">%1$s grafut</item>
         <item quantity="other">%1$s grafuts</item>
     </plurals>
-    <plurals name="time_in_4gf_12_cd">
+    <plurals name="time_in_4tm_12_cd">
         <item quantity="one">%1$s quedratim</item>
         <item quantity="other">%1$s quedratims</item>
     </plurals>
-    <plurals name="time_in_2gf_12_cd">
+    <plurals name="time_in_2tm_12_cd">
         <item quantity="one">%1$s dunatim</item>
         <item quantity="other">%1$s dunatims</item>
     </plurals>

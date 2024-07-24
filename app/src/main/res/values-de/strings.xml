@@ -79,11 +79,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <item quantity="one">%1$d tim</item>
         <item quantity="other">%1$d tims</item>
     </plurals>
-    <plurals name="time_in_4gf_12_cd">
+    <plurals name="time_in_4tm_12_cd">
         <item quantity="one">%1$s quedratim</item>
         <item quantity="other">%1$s quedratims</item>
     </plurals>
-    <plurals name="time_in_2gf_12_cd">
+    <plurals name="time_in_2tm_12_cd">
         <item quantity="one">%1$s dunatim</item>
         <item quantity="other">%1$s dunatims</item>
     </plurals>
@@ -144,7 +144,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     </plurals>
     <string name="distance_in_gf">%1$s %2$sGf</string>
     <string name="app_description">Fahrgastbegleiter FLOSS für öffentlichen Verkehr: ein Fahrplan in deine Tasche.</string>
-    <string name="no_next_departures">keine Abfahrten</string>
     <string name="error_44">keine Abfahrten</string>
     <string name="loading">wird geladen…</string>
     <string name="units_metric">Metrisches (SI)</string>

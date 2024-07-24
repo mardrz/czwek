@@ -90,7 +90,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="error_url">Podano błędny URL</string>
     <string name="error_traffic_spec">Nie można zweryfikować serwera</string>
     <string name="stops_near_code">Przystanki w pobliżu %1$s</string>
-    <string name="code_is_not_full">Kod nie jest pełen</string>
     <string name="choose_server">Wybierz rodzaj serwera</string>
     <string name="ok">OK</string>
     <string name="no_location_access">Brak uprawnień do lokalizacji</string>
@@ -122,7 +121,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="filter_localities">filtruj lokalizacje</string>
     <string name="error_41">Ta lokalizacja nie jest obsługiwana przez serwer</string>
     <string name="stop_from_qr_code">Przystanek z kodem QR</string>
-    <string name="departures_snackbar">Ostatnia aktualizacja: %1$s</string>
     <string name="title_select_date">Wybierz dzień odjazdów</string>
     <string name="title_select_line">Wybierz linię</string>
     <string name="clear_date_selection">Wyczyść</string>
@@ -152,7 +150,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="filtered">Filtrowany</string>
     <string name="unfiltered">Niefiltrowany</string>
     <string name="cannot_save_favourite">Nie udało się zapisać do ulubionych</string>
-    <string name="no_next_departures">brak odjazdów</string>
     <string name="error_44">Brak odjazdów</string>
     <string name="loading">ładowanie…</string>
     <string name="favourite_deleted">Usunięto z ulubionych</string>
@@ -251,13 +248,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <item quantity="few">%1$d timy</item>
         <item quantity="many">%1$d timów</item>
     </plurals>
-    <plurals name="time_in_4gf_12_cd">
+    <plurals name="time_in_4tm_12_cd">
         <item quantity="one">%1$s kwedratim</item>
         <item quantity="few">%1$s quedratimy</item>
         <item quantity="many">%1$s kwedratimów</item>
         <item quantity="other">%1$s kwedratimów</item>
     </plurals>
-    <plurals name="time_in_2gf_12_cd">
+    <plurals name="time_in_2tm_12_cd">
         <item quantity="one">%1$s dunatim</item>
         <item quantity="few">%1$s dunatimy</item>
         <item quantity="many">%1$s dunatimów</item>

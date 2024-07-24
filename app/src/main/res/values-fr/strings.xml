@@ -49,7 +49,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="website_button_description">Lien vers le site</string>
     <string name="use_online_feed">Utiliser le flux en ligne</string>
     <string name="error_406">La version de l\'application est incompatible avec le serveur</string>
-    <string name="departures_snackbar">Dernière mise à jour : %1$s</string>
     <string name="title_filter">Filtrer</string>
     <string name="cancel">Annuler</string>
     <string name="more">Plus</string>

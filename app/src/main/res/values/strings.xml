@@ -23,7 +23,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="error_429">Rate limit exceeded. Try again later</string>
 	<string name="error_50x">There was an error on the sever. Try again later</string>
 	<string name="error_unknown">Unknown error happened</string>
-	<string name="error_connecting">Error connecting to the server. Try again later</string> <!-- send a bug report to bimba@git.apiote.xyz, details are: url=$URL, response=$response -->
+	<!-- send a bug report to bimba@git.apiote.xyz, details are: url=$URL, response=$response -->
+	<string name="error_connecting">Error connecting to the server. Try again later</string>
 	<string name="error_offline">You are offline. Connect to the Internet</string>
 	<string name="error_gps">Cannot obtain current location</string>
 	<string name="no_departures">No departures</string>
@@ -79,11 +80,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="one">%1$d tim</item>
 		<item quantity="other">%1$d tims</item>
 	</plurals>
-	<plurals name="time_in_4gf_12_cd">
+	<plurals name="time_in_4tm_12_cd">
 		<item quantity="one">%1$s quedratim</item>
 		<item quantity="other">%1$s quedratims</item>
 	</plurals>
-	<plurals name="time_in_2gf_12_cd">
+	<plurals name="time_in_2tm_12_cd">
 		<item quantity="one">%1$s dunatim</item>
 		<item quantity="other">%1$s dunatims</item>
 	</plurals>
@@ -154,7 +155,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="show_departures">Show departures</string>
 	<string name="open_in_maps_app">Open in maps app</string>
 	<string name="stop_content_description">stop</string>
-	<string name="seatbelts_everyone">Seatbelts, everyone!</string> <!-- taken from ‘Magic School Bus’. Should be translated like in the series. It’s the first words of the intro song -->
+	<!-- taken from ‘Magic School Bus’. Should be translated like in the series. It’s the first words of the intro song -->
+	<string name="seatbelts_everyone">Seatbelts, everyone!</string>
 	<string name="onboarding_question">How would you like to start?</string>
 	<string name="onboarding_simple">Simple</string>
 	<string name="onboarding_simple_action">choose localities</string>
@@ -172,7 +174,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="error_url">Malformed URL provided</string>
 	<string name="error_traffic_spec">Cannot verify server</string>
 	<string name="stops_near_code">Stops near %1$s</string>
-	<string name="code_is_not_full">Code is not full</string>
 	<string name="choose_server">Choose server flavour</string>
 	<string name="ok">OK</string>
 	<string name="no_location_access">Location access not given</string>
@@ -196,7 +197,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="filter_localities">filter localities</string>
 	<string name="error_41">This locality is not supported by the server</string>
 	<string name="stop_from_qr_code">QR code stop</string>
-	<string name="departures_snackbar">Last update: %1$s</string>
 	<string name="title_select_date">Select day of departures</string>
 	<string name="title_select_line">Select line</string>
 	<string name="clear_date_selection">Clear</string>
@@ -213,7 +213,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="filtered">Filtered</string>
 	<string name="unfiltered">Unfiltered</string>
 	<string name="cannot_save_favourite">Couldn’t save the favourite</string>
-	<string name="no_next_departures">no more departures</string>
 	<string name="error_44">No more departures</string>
 	<string name="loading">loading…</string>
 	<string name="favourite_deleted">Favourite deleted</string>

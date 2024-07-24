@@ -63,14 +63,14 @@ class Tim(val tims: Long) : TimeUnit {
 			if (tims > base.toDouble().pow(4)) {
 				val t = tims / base.toDouble().pow(4)
 				context.resources.getQuantityString(
-					R.plurals.time_in_4gf_12_cd,
+					R.plurals.time_in_4tm_12_cd,
 					t.toInt(),
 					t.toInt().toDozenalString(context)
 				)
 			} else {
 				val t = tims / base.toDouble().pow(2)
 				context.resources.getQuantityString(
-					R.plurals.time_in_2gf_12_cd,
+					R.plurals.time_in_2tm_12_cd,
 					t.toInt(),
 					t.toInt().toDozenalString(context)
 				)

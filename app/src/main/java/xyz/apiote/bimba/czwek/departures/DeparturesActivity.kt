@@ -404,7 +404,7 @@ class DeparturesActivity : AppCompatActivity() {
 		if (lastUpdateAgo > 59 && adapter.lastUpdate.year != 0) {
 			snackbar.setText(
 				getString(
-					R.string.departures_snackbar,
+					R.string.last_update,
 					DateUtils.getRelativeTimeSpanString(
 						adapter.lastUpdate.toEpochSecond() * 1000,
 						ZonedDateTime.now().toEpochSecond() * 1000,
