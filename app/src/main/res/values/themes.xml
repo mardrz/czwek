@@ -43,7 +43,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</style>
 
 	<declare-styleable name="Theme.Bimba">
-		<attr name="randomColourLightness" format="float"/>
+		<attr name="randomColourLightness" format="float" />
 		<attr name="lightStatusBar" format="boolean" />
 	</declare-styleable>
 
@@ -73,5 +73,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<style name="roundedImageView" parent="">
 		<item name="cornerFamily">rounded</item>
 		<item name="cornerSize">24dp</item>
+	</style>
+
+	<style name="Preference.SwitchPreferenceCompat" parent="@style/Preference.SwitchPreferenceCompat.Material" tool:ignore="ResourceCycle">
+		<item name="widgetLayout">@layout/preferences_switch_material</item>
 	</style>
 </resources>

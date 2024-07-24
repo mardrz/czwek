@@ -177,7 +177,7 @@ class FavouriteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				holder.feedName.text = favourite.feedName
 				holder.stopHeadline.text = favourite.stopName
 				holder.lineIcon.setImageDrawable(null)
-				holder.lineName.text = context.getString(R.string.no_next_departures)
+				holder.lineName.text = context.getString(R.string.no_departures).lowercase()
 				holder.departureTime.text = ""
 				holder.departureTimeFull.text = ""
 				holder.headsign.text = ""

@@ -7,15 +7,16 @@ package xyz.apiote.bimba.czwek.dashboard
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.view.ViewCompat
@@ -28,6 +29,7 @@ import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
+import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.openlocationcode.OpenLocationCode
@@ -39,6 +41,7 @@ import xyz.apiote.bimba.czwek.dashboard.ui.voyage.VoyageFragment
 import xyz.apiote.bimba.czwek.databinding.ActivityMainBinding
 import xyz.apiote.bimba.czwek.search.ResultsActivity
 import xyz.apiote.bimba.czwek.settings.ServerChooserActivity
+import xyz.apiote.bimba.czwek.settings.SettingsActivity
 import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity
 
 
@@ -109,6 +112,10 @@ class MainActivity : AppCompatActivity() {
 					startActivity(Intent(this, FeedChooserActivity::class.java))
 				}
 
+				R.id.drawer_settings -> {
+					startActivity(Intent(this, SettingsActivity::class.java))
+				}
+
 				R.id.drawer_about -> {
 					startActivity(Intent(this, AboutActivity::class.java))
 				}
@@ -151,10 +158,20 @@ class MainActivity : AppCompatActivity() {
 					)
 						.setTitle(getString(R.string.no_location_access))
 						.setMessage(getString(R.string.no_location_message))
-						.setPositiveButton(R.string.ok) { _, _ ->}
+						.setPositiveButton(R.string.ok) { _, _ -> }
 						.show()
 					locationPermissionDialogShown = true
 				}
+			}
+		}
+
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			if (ActivityCompat.checkSelfPermission(
+					this,
+					Manifest.permission.POST_NOTIFICATIONS
+				) != PackageManager.PERMISSION_GRANTED && shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+			) {
+				requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
 			}
 		}
 	}
@@ -200,11 +217,36 @@ class MainActivity : AppCompatActivity() {
 		if (OpenLocationCode.isValidCode(text.toString())) {
 			val olc = OpenLocationCode(text.toString())
 			if (!olc.isFull) {
-				Toast.makeText(this, getString(R.string.code_is_not_full), Toast.LENGTH_LONG).show()
-				return
+				showResults(ResultsActivity.Mode.MODE_SHORT_CODE_LOCATION, text.toString())
+			} else {
+				val area = olc.decode()
+				showResults(olc.code, area.centerLatitude, area.centerLongitude)
 			}
-			val area = olc.decode()
-			showResults(olc.code, area.centerLatitude, area.centerLongitude)
+		} else if (OpenLocationCode.isValidCode(
+				text.toString().trim().split(" ").first().trim(',').trim()
+			)
+		) {
+			if (PreferenceManager.getDefaultSharedPreferences(applicationContext)
+					.getLong("cities_last_update", -1) < 0
+			) {
+				if (!PreferenceManager.getDefaultSharedPreferences(applicationContext)
+						.getBoolean("no_geocoding_data_shown", false)
+				) {
+					MaterialAlertDialogBuilder(this)
+						.setIcon(R.drawable.geocoding)
+						.setTitle(R.string.no_geocoding_data)
+						.setMessage(R.string.no_geocoding_data_description)
+						.setPositiveButton(R.string.ok) { _, _ ->
+							showResults(
+								ResultsActivity.Mode.MODE_SEARCH,
+								text.toString()
+							)
+						}
+						.show()
+				}
+			} else {
+				showResults(ResultsActivity.Mode.MODE_SHORT_CODE, text.toString())
+			}
 		} else {
 			showResults(ResultsActivity.Mode.MODE_SEARCH, text.toString())
 		}

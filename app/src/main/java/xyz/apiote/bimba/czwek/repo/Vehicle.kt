@@ -11,6 +11,7 @@ import xyz.apiote.bimba.czwek.api.OccupancyStatusV1
 import xyz.apiote.bimba.czwek.api.VehicleV1
 import xyz.apiote.bimba.czwek.api.VehicleV2
 import xyz.apiote.bimba.czwek.api.VehicleV3
+import xyz.apiote.bimba.czwek.units.Mps
 
 enum class CongestionLevel {
 	UNKNOWN, SMOOTH, STOP_AND_GO, SIGNIFICANT, SEVERE;
@@ -73,7 +74,7 @@ data class Vehicle(
 	val ID: String,
 	val Position: Position,
 	val Capabilities: UShort,
-	val Speed: Float,
+	val Speed: Mps,
 	val Line: LineStub,
 	val Headsign: String,
 	val congestionLevel: CongestionLevel,
@@ -83,7 +84,7 @@ data class Vehicle(
 		v.ID,
 		Position(v.Position),
 		v.Capabilities,
-		v.Speed,
+		Mps(v.Speed.toDouble()),
 		LineStub(v.Line),
 		v.Headsign,
 		CongestionLevel.of(v.CongestionLevel),
@@ -94,7 +95,7 @@ data class Vehicle(
 		v.ID,
 		Position(v.Position),
 		v.Capabilities,
-		v.Speed,
+		Mps(v.Speed.toDouble()),
 		LineStub(v.Line),
 		v.Headsign,
 		CongestionLevel.of(v.CongestionLevel),
@@ -105,7 +106,7 @@ data class Vehicle(
 		v.ID,
 		Position(v.Position),
 		v.Capabilities,
-		v.Speed,
+		Mps(v.Speed.toDouble()),
 		LineStub(v.Line),
 		v.Headsign,
 		CongestionLevel.of(v.CongestionLevel),

@@ -41,6 +41,7 @@ import xyz.apiote.bimba.czwek.repo.Departure
 import xyz.apiote.bimba.czwek.repo.DepartureItem
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
 import xyz.apiote.bimba.czwek.repo.Vehicle
+import xyz.apiote.bimba.czwek.units.UnitSystem
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -91,7 +92,7 @@ class BimbaAlertViewHolder(itemView: View) : ViewHolder(itemView) {
 		) {
 			val alertDescriptions = alerts.map { it.description }.filter { it != "" }
 				.joinToString(separator = "\n")
-			holder?.moreButton?.setOnClickListener{
+			holder?.moreButton?.setOnClickListener {
 				MaterialAlertDialogBuilder(context!!)
 					.setTitle("Alerts")
 					.setPositiveButton(R.string.ok) { _, _ -> }
@@ -303,9 +304,14 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 			}
 
 			findViewById<TextView>(R.id.boarding_text).text = departure.boardingText(ctx)
-			// todo units -- [3.2] settings or system-based
-			findViewById<TextView>(R.id.speed_text).text =
-				getString(R.string.speed_in_km_per_h, departure.vehicle.Speed * 3.6)
+			UnitSystem.getSelected(requireContext()).let { us ->
+				findViewById<TextView>(R.id.speed_text).apply {
+					text =
+						us.toString(context, us.speedUnit(departure.vehicle.Speed))
+					contentDescription =
+						us.speedUnit(departure.vehicle.Speed).contentDescription(requireContext(), us.base)
+				}
+			}
 
 			findViewById<LinearLayout>(R.id.congestion).visibility =
 				if (departure.vehicle.congestionLevel == CongestionLevel.UNKNOWN) View.GONE else View.VISIBLE

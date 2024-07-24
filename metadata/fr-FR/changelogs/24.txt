@@ -7,4 +7,7 @@ Changements dans la version 3.2 :
 * La liste des localités peut être filtrée (plus de 12 éléments)
 * changement des icônes d'arrêts
 * les icônes sur la carte sont mises à l'échelle
+* TRAFFIC version clockworkOrange compatibility
+* Last update of departures is shown if over a minute
+* New German translations
 * Bimba est conforme REUSE

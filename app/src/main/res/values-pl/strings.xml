@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-SPDX-FileCopyrightText: Adam Evyčędo
+SPDX-FileCopyrightText: Adam Evyčędo and contributors using Weblate
 
 SPDX-License-Identifier: GPL-3.0-or-later
 --><resources>
     <string name="app_name">Bimba</string>
     <string name="title_home">Dom</string>
     <string name="title_map">Mapa</string>
-    <string name="title_voyage">Podróż</string>
+    <string name="title_journey">Podróż</string>
     <string name="home_fab_description">ikona lokalizacji</string>
     <string name="search_placeholder">przystanki, linie lub kody OLC</string>
     <string name="title_activity_results">Wyniki</string>
-    <string name="cont">Kontynuuj</string>
+    <string name="continue_">Kontynuuj</string>
     <string name="save">Zapisz</string>
     <string name="error_400">Aplikacja wykonała niepoprawne żądanie</string>
     <string name="error_401">Żeton jest wymagany, aby używać tego serwera</string>
@@ -27,7 +27,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="waiting_position">oczekiwanie na pozycję</string>
     <string name="vehicle_headsign">%1$s » %2$s</string>
     <string name="vehicle_headsign_content_description">%1$s w kierunku przystanku %2$s</string>
-    <string name="speed_in_km_per_h">%1$.3f km/h</string>
+    <string name="speed_in_km_per_h">%1$s km/h</string>
     <string name="congestion_unknown">nieznane</string>
     <string name="congestion_smooth">płynne</string>
     <string name="congestion_stop_and_go">przestoje</string>
@@ -62,7 +62,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="results_for">Wyniki dla „%1$s”</string>
     <string name="bimba_server_address_hint">Serwer</string>
     <string name="bimba_server_token_hint">Żeton</string>
-    <string name="bimba_server_continue_button">Kontynuuj</string>
     <string name="realtime_content_description">odjazd w czasie rzeczywistym</string>
     <string name="wheelchair_content_description">pojazd ma niską podłogę</string>
     <string name="air_condition_content_description">klimatyzacja</string>
@@ -91,7 +90,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="error_url">Podano błędny URL</string>
     <string name="error_traffic_spec">Nie można zweryfikować serwera</string>
     <string name="stops_near_code">Przystanki w pobliżu %1$s</string>
-    <string name="code_is_not_full">Kod nie jest pełen</string>
     <string name="choose_server">Wybierz rodzaj serwera</string>
     <string name="ok">OK</string>
     <string name="no_location_access">Brak uprawnień do lokalizacji</string>
@@ -99,10 +97,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="stop_stub_on_demand_in_zone">Przystanek na żądanie w strefie %1$s</string>
     <string name="stop_stub_on_demand">Przystanek na żądanie</string>
     <string name="stop_stub_in_zone">Przystanek w strefie %1$s</string>
-    <string name="credits">Font yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) na podstawie Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n Ikona Mastodona (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later\n\n Logo Bimby stworzone przez https://github.com/tebriz159\n\n Material icons © Google, Apache-2.0\n\n Dane mapy © kontrybutorzy OpenStreetMap (https://www.openstreetmap.org/copyright), ODbL-1.0</string>
+    <string name="credits">Font yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) na podstawie Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans
+\n
+\n Ikona Mastodona (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later
+\n
+\n Logo Bimby stworzone przez https://github.com/tebriz159
+\n
+\n Material icons © Google, Apache-2.0
+\n
+\n Dane mapy © kontrybutorzy OpenStreetMap (https://www.openstreetmap.org/copyright), ODbL-1.0
+\n
+\n Lista miast użyta do geokodowania krótkich kodów OLC © Geonames (https://geonames.org), CC BY</string>
     <string name="title_about">O Bimbie</string>
     <string name="translation_button_description">link do narzędzia do tłumaczeń</string>
-    <string name="app_description">Wolny i otwarty kompan pasażerów transportu publicznego; rozkład jazdy w twojej kieszeni</string>
+    <string name="app_description">Wolny i otwarty kompan pasażerów transportu publicznego; rozkład jazdy w twojej kieszeni.</string>
     <string name="website_button_description">link do strony internetowej</string>
     <string name="code_button_description">link do kodu źródłowego</string>
     <string name="mastodon_button_description">link do Mastodona</string>
@@ -113,7 +121,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="filter_localities">filtruj lokalizacje</string>
     <string name="error_41">Ta lokalizacja nie jest obsługiwana przez serwer</string>
     <string name="stop_from_qr_code">Przystanek z kodem QR</string>
-    <string name="departures_snackbar">Ostatnia aktualizacja: %1$s</string>
     <string name="title_select_date">Wybierz dzień odjazdów</string>
     <string name="title_select_line">Wybierz linię</string>
     <string name="clear_date_selection">Wyczyść</string>
@@ -125,4 +132,159 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="more">Więcej</string>
     <string name="alert_header">Komunikaty</string>
     <string name="map_attribution"><![CDATA[© kontrubutorzy <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>]]></string>
+    <string name="distance_in_m">%1$s m</string>
+    <string name="distance_in_km">%1$s km</string>
+    <string name="distance_in_two_units_cd">%1$s i %2$s</string>
+    <string name="distance_in_yd">%1$s yd</string>
+    <string name="distance_in_ft">%1$s ft</string>
+    <string name="distance_in_mi">%1$s mi</string>
+    <string name="distance_in_gf">%1$s %2$sGf</string>
+    <string name="time_in_s">%1$s s</string>
+    <string name="time_in_tm">%1$s %2$sTm</string>
+    <string name="time_in_tm_past">%1$s %2$sTm temu</string>
+    <string name="speed_in_m_per_s">%1$s m/s</string>
+    <string name="speed_in_mi_per_h">%1$s mph</string>
+    <string name="speed_in_vl">%1$s Vl</string>
+    <string name="favourite_content_description">Zapisz do ulubionych</string>
+    <string name="favourite">Ulubiony</string>
+    <string name="filtered">Filtrowany</string>
+    <string name="unfiltered">Niefiltrowany</string>
+    <string name="cannot_save_favourite">Nie udało się zapisać do ulubionych</string>
+    <string name="error_44">Brak odjazdów</string>
+    <string name="loading">ładowanie…</string>
+    <string name="favourite_deleted">Usunięto z ulubionych</string>
+    <string name="undo">Cofnij</string>
+    <string name="units_title">Układ jednostek</string>
+    <string name="units_locale_based">Na podstawie systemu</string>
+    <string name="units_metric">Metryczny (SI)</string>
+    <string name="units_imperial">Brytyjski</string>
+    <string name="units_customary">USA</string>
+    <string name="units_tgm10">TGM (podstawa 10)</string>
+    <string name="units_tgm12">TGM (podstawa 12)</string>
+    <string name="title_settings">Ustawienia</string>
+    <string name="no_geocoding_data">Brak danych do geokodowania</string>
+    <string name="no_geocoding_data_description">Zapytanie zawiera krótki kod OLC, ale brakuje danych geokodowania. Pobierz dane geokodowania lub włącz automatyczne aktualizowanie w ustawieniach.</string>
+    <string name="error_geocoding">Nie znaleziono miasta</string>
+    <string name="cities_channel_name">Kanał aktualizacji miast</string>
+    <string name="cities_channel_description">Powiadomienia pokazujące postęp pobierania danych geokodowania</string>
+    <string name="saving_cities_list">zapisywanie listy miast</string>
+    <string name="updating_geocoding_data">Aktualizowanie danych geokodowania</string>
+    <string name="downloading_cities_list">pobieranie listy miast</string>
+    <string name="finished_updating_geocoding_data">Zakończono aktualizowanie danych geokodowania</string>
+    <string name="updating_geocoding_data_failed">Aktualizowanie danych geokodowania zakończone niepowodzeniem</string>
+    <string name="zero">zero</string>
+    <string name="one">jeden</string>
+    <string name="two">dwa</string>
+    <string name="three">trzy</string>
+    <string name="four">cztery</string>
+    <string name="five">pięć</string>
+    <string name="six">sześć</string>
+    <string name="seven">siedem</string>
+    <string name="eight">osiem</string>
+    <string name="nine">dziewięć</string>
+    <string name="ten">dek</string>
+    <string name="elv">lem</string>
+    <string name="zen">zen</string>
+    <string name="duna">duna</string>
+    <string name="quedra">kwedra</string>
+    <string name="trin">tryn</string>
+    <string name="quen">kwen</string>
+    <string name="hes">hes</string>
+    <string name="sev">sew</string>
+    <string name="ak">ak</string>
+    <string name="neen">nin</string>
+    <string name="dex">deks</string>
+    <string name="lef">lef</string>
+    <string name="filtered_stop_question">Czy chcesz zapisać do ulubionych przefiltrowane wybranymi liniami?</string>
+    <plurals name="distance_in_m_cd">
+        <item quantity="one">%1$d metr</item>
+        <item quantity="few">%1$d metry</item>
+        <item quantity="many">%1$d metrów</item>
+    </plurals>
+    <plurals name="distance_in_km_cd">
+        <item quantity="one">%1$d kilometr</item>
+        <item quantity="few">%1$d kilometry</item>
+        <item quantity="many">%1$d kilometrów</item>
+    </plurals>
+    <plurals name="distance_in_yd_cd">
+        <item quantity="one">%1$d jard</item>
+        <item quantity="few">%1$d jardy</item>
+        <item quantity="many">%1$d jardów</item>
+    </plurals>
+    <plurals name="distance_in_ft_cd">
+        <item quantity="one">%1$d stopa</item>
+        <item quantity="few">%1$d stopy</item>
+        <item quantity="many">%1$d stóp</item>
+    </plurals>
+    <plurals name="distance_in_mi_cd">
+        <item quantity="one">%1$d mila</item>
+        <item quantity="few">%1$d mile</item>
+        <item quantity="many">%1$d mil</item>
+    </plurals>
+    <plurals name="distance_in_gf_cd">
+        <item quantity="one">%1$d grafut</item>
+        <item quantity="few">%1$d grafuty</item>
+        <item quantity="many">%1$d grafutów</item>
+    </plurals>
+    <plurals name="distance_in_3gf_12_cd">
+        <item quantity="one">%1$s trynagrafut</item>
+        <item quantity="few">%1$s trynagrafuty</item>
+        <item quantity="many">%1$s trynagrafutów</item>
+        <item quantity="other">%1$s trynagrafutów</item>
+    </plurals>
+    <plurals name="distance_in_gf_12_cd">
+        <item quantity="one">%1$s grafut</item>
+        <item quantity="few">%1$s grafuty</item>
+        <item quantity="many">%1$s grafutów</item>
+        <item quantity="other">%1$s grafutów</item>
+    </plurals>
+    <plurals name="time_in_s_cd">
+        <item quantity="one">%1$d sekunda</item>
+        <item quantity="few">%1$d sekundy</item>
+        <item quantity="many">%1$d sekund</item>
+    </plurals>
+    <plurals name="time_in_tm_cd">
+        <item quantity="one">%1$d tim</item>
+        <item quantity="few">%1$d timy</item>
+        <item quantity="many">%1$d timów</item>
+    </plurals>
+    <plurals name="time_in_4tm_12_cd">
+        <item quantity="one">%1$s kwedratim</item>
+        <item quantity="few">%1$s quedratimy</item>
+        <item quantity="many">%1$s kwedratimów</item>
+        <item quantity="other">%1$s kwedratimów</item>
+    </plurals>
+    <plurals name="time_in_2tm_12_cd">
+        <item quantity="one">%1$s dunatim</item>
+        <item quantity="few">%1$s dunatimy</item>
+        <item quantity="many">%1$s dunatimów</item>
+        <item quantity="other">%1$s dunatimów</item>
+    </plurals>
+    <plurals name="speed_in_m_per_s_cd">
+        <item quantity="one">%1$d metr na sekundę</item>
+        <item quantity="few">%1$d metry na sekundę</item>
+        <item quantity="many">%1$d metrów na sekundę</item>
+    </plurals>
+    <plurals name="speed_in_km_per_h_cd">
+        <item quantity="one">%1$d kilometr na godzinę</item>
+        <item quantity="few">%1$d kilometry na godzinę</item>
+        <item quantity="many">%1$d kilometrów na godzinę</item>
+    </plurals>
+    <plurals name="speed_in_mi_per_h_cd">
+        <item quantity="one">%1$d mila na godzinę</item>
+        <item quantity="few">%1$d mile na godzinę</item>
+        <item quantity="many">%1$d mil na godzinę</item>
+    </plurals>
+    <plurals name="speed_in_vl_cd">
+        <item quantity="one">%1$d wlos</item>
+        <item quantity="few">%1$d wlosy</item>
+        <item quantity="many">%1$d wlosów</item>
+        <item quantity="other">%1$d wlosów</item>
+    </plurals>
+    <plurals name="speed_in_vl_12_cd">
+        <item quantity="one">%1$s wlos</item>
+        <item quantity="few">%1$s wlosy</item>
+        <item quantity="many">%1$s wlosów</item>
+        <item quantity="other">%1$s wlosów</item>
+    </plurals>
 </resources>

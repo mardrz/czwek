@@ -16,17 +16,17 @@ plugins {
 }
 
 android {
-    compileSdk 34
+    compileSdk 34  // https://gitlab.com/fdroid/fdroiddata/-/issues/3299#note_1989808414
 
     defaultConfig {
         applicationId "xyz.apiote.bimba.czwek"
         minSdk 21
         targetSdk 35
-        versionCode 28
-        versionName "3.4.0"
+        versionCode 29
+        versionName "3.5.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-        resourceConfigurations += ["en", "pl", "it", "de", "fr"]
+        resourceConfigurations += ["en", "pl", "it", "de", "fr", "en-rUS"]
     }
 
     applicationVariants.configureEach { variant ->
@@ -49,11 +49,7 @@ android {
         viewBinding true
     }
     namespace 'xyz.apiote.bimba.czwek'
-    buildToolsVersion = '34.0.0'
-
-    sourceSets {
-        main.java.srcDirs += 'src/main/proto'
-    }
+    buildToolsVersion = '34.0.0'  // https://gitlab.com/fdroid/fdroiddata/-/issues/3299#note_1989808414
 }
 
 dependencies {
@@ -76,6 +72,11 @@ dependencies {
     implementation 'dev.bandb.graphview:graphview:0.8.1'
     implementation 'org.jetbrains.kotlinx:kotlinx-serialization-core:1.6.3'
     implementation 'com.github.jershell:kbson:0.5.0'
+    implementation 'androidx.preference:preference-ktx:1.2.1'
+    implementation 'androidx.work:work-runtime-ktx:2.9.0'
+    implementation 'com.github.doyaaaaaken:kotlin-csv-jvm:1.9.3'
+    implementation 'commons-io:commons-io:2.16.1'
+
 
     implementation project(path: ':fruchtfleisch')
 

@@ -16,6 +16,9 @@ import xyz.apiote.bimba.czwek.api.DepartureV3
 import xyz.apiote.bimba.czwek.api.DepartureV4
 import xyz.apiote.bimba.czwek.api.Time
 import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
+import xyz.apiote.bimba.czwek.units.Second
+import xyz.apiote.bimba.czwek.units.TGM
+import xyz.apiote.bimba.czwek.units.UnitSystem
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -169,12 +172,20 @@ data class Departure(
 			r = 0u
 		}
 		return when (r) {
-			0u -> DateUtils.getRelativeTimeSpanString(
-				departureTime.toEpochSecond() * 1000,
-				now.toEpochSecond() * 1000,
-				DateUtils.MINUTE_IN_MILLIS,
-				DateUtils.FORMAT_ABBREV_RELATIVE
-			).toString()
+			0u -> if (context != null && UnitSystem.getSelected(context) is TGM) {
+				val us = UnitSystem.getSelected(context)
+				us.toString(
+					context,
+					us.timeUnit(Second((departureTime.toEpochSecond() - now.toEpochSecond()).toInt()))
+				)
+			} else {
+				DateUtils.getRelativeTimeSpanString(
+					departureTime.toEpochSecond() * 1000,
+					now.toEpochSecond() * 1000,
+					DateUtils.MINUTE_IN_MILLIS,
+					DateUtils.FORMAT_ABBREV_RELATIVE
+				).toString()
+			}
 
 			1u -> context?.getString(R.string.departure_momentarily) ?: "momentarily"
 			2u -> context?.getString(R.string.departure_now) ?: "now"

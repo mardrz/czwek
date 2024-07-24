@@ -44,7 +44,6 @@ import xyz.apiote.bimba.czwek.repo.DepartureItem
 import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.Stop
-import xyz.apiote.bimba.czwek.units.Millisecond
 import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.Tim
 import java.time.Instant
@@ -73,10 +72,10 @@ class DeparturesActivity : AppCompatActivity() {
 
 	// TODO [elizabeth] millisInFuture from header Cache-Control max-age
 	private val countdown =
-		object : CountDownTimer(Millisecond(Second(30)).millis, Millisecond(Tim(1)).millis) {
+		object : CountDownTimer(Second(30).milliseconds(), Tim(1).milliseconds()) {
 			override fun onTick(millisUntilFinished: Long) {
-				val timsUntillFinished = Tim(Millisecond(millisUntilFinished))
-				binding.departuresUpdatesProgress.progress = timsUntillFinished.tims
+				val timsUntillFinished = Tim(Second(millisUntilFinished.toDouble()/1000))
+				binding.departuresUpdatesProgress.progress = timsUntillFinished.tims.toInt()
 			}
 
 			override fun onFinish() {
@@ -233,7 +232,7 @@ class DeparturesActivity : AppCompatActivity() {
 							)
 						)
 							.setTitle("Filtered departures")
-							.setMessage("Do you want to save a favourite filtered with selected lines?")
+							.setMessage(R.string.filtered_stop_question)
 							.setPositiveButton(R.string.filtered) { _, _ ->
 								saveFavourite(viewModel.linesFilter.value!!.keys)
 							}
@@ -405,7 +404,7 @@ class DeparturesActivity : AppCompatActivity() {
 		if (lastUpdateAgo > 59 && adapter.lastUpdate.year != 0) {
 			snackbar.setText(
 				getString(
-					R.string.departures_snackbar,
+					R.string.last_update,
 					DateUtils.getRelativeTimeSpanString(
 						adapter.lastUpdate.toEpochSecond() * 1000,
 						ZonedDateTime.now().toEpochSecond() * 1000,
@@ -454,8 +453,8 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.departuresUpdatesProgress.apply {
 			visibility = View.VISIBLE
 			isIndeterminate = false
-			max = Tim(Second(30)).tims
-			progress = Tim(Second(30)).tims
+			max = Tim(Second(30)).tims.toInt()
+			progress = Tim(Second(30)).tims.toInt()
 		}
 		countdown.cancel()
 		countdown.start()

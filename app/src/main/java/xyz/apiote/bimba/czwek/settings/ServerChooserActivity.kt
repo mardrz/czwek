@@ -134,7 +134,7 @@ class ServerChooserActivity : AppCompatActivity() {
 			.setTitle(getString(title)).setMessage(getString(description))
 			.setNegativeButton(R.string.cancel) { _, _ -> }.apply {
 				if (onPositive != null) {
-					setPositiveButton(R.string.cont) { _, _ ->
+					setPositiveButton(R.string.continue_) { _, _ ->
 						onPositive()
 					}
 				}
