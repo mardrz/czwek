@@ -5,10 +5,9 @@
 plugins {
 	id("com.android.application")
 	kotlin("android")
-	id("org.jetbrains.kotlin.plugin.parcelize")
-	id("org.jetbrains.kotlin.plugin.serialization") version "1.9.22"
-	id("com.mermake.locale-resource-generator") version "0.1"
-	id("com.google.protobuf") version "0.9.4"
+	kotlin("plugin.parcelize")
+	kotlin("plugin.serialization")
+	// id("com.mermake.locale-resource-generator") version "0.1.1"
 }
 
 android {
@@ -66,14 +65,13 @@ dependencies {
 	implementation("org.osmdroid:osmdroid-android:6.1.18")
 	implementation("org.yaml:snakeyaml:2.2")
 	implementation("androidx.activity:activity-ktx:1.9.1")
-	implementation("com.google.openlocationcode:openlocationcode:1.0.4")
 	implementation("com.otaliastudios:zoomlayout:1.9.0")
 	implementation("dev.bandb.graphview:graphview:0.8.1")
-	implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.6.3")
+	implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.1")
 	implementation("com.github.jershell:kbson:0.5.0")
 	implementation("androidx.preference:preference-ktx:1.2.1")
-	implementation("androidx.work:work-runtime-ktx:2.9.0")
-	implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.9.3")
+	implementation("androidx.work:work-runtime-ktx:2.9.1")
+	implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.10.0")
 	implementation("commons-io:commons-io:2.16.1")
 	implementation(project(":fruchtfleisch"))
 
