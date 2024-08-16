@@ -7,7 +7,6 @@ plugins {
 	kotlin("android")
 	kotlin("plugin.parcelize")
 	kotlin("plugin.serialization")
-	// id("com.mermake.locale-resource-generator") version "0.1.1"
 }
 
 android {

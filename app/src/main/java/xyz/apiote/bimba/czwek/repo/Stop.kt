@@ -12,13 +12,14 @@ import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.SpannedString
-import android.text.style.BackgroundColorSpan
 import android.text.style.StyleSpan
 import androidx.preference.PreferenceManager
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.RoundedBackgroundSpan
 import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.api.StopV2
 import xyz.apiote.bimba.czwek.api.StopV3
+
 
 data class Stop(
 	val code: String,
@@ -121,8 +122,8 @@ data class Stop(
 					if (args.isNotEmpty()) {
 						return@forEach
 					}
-					val background = BackgroundColorSpan(line.colour.toInt())
-					val foreground = line.textColour(line.colour)
+					// TODO rounded corners/padding
+					val background = RoundedBackgroundSpan(line.colour.toInt(), line.textColour(line.colour))
 					val ital = StyleSpan(Typeface.ITALIC)
 					when (decoration) {
 						LineDecoration.ITALICS -> str.setSpan(
@@ -134,7 +135,7 @@ data class Stop(
 
 						LineDecoration.COLOUR -> {
 							str.setSpan(background, str.getSpanStart(it), str.getSpanEnd(it), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-							str.setSpan(foreground, str.getSpanStart(it), str.getSpanEnd(it), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+							// str.setSpan(foreground, str.getSpanStart(it), str.getSpanEnd(it), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 						}
 
 						LineDecoration.NONE -> {}
@@ -171,3 +172,4 @@ data class Stop(
 		}
 	}
 }
+
