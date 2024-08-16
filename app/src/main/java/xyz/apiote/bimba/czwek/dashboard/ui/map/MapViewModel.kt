@@ -81,7 +81,6 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 			// TODO vehicle accessible
 			content.findViewById<ImageView>(R.id.wheelchair_icon).visibility = View.GONE
 
-			Log.i("unit", "${vehicle.Speed.mps}")
 			UnitSystem.getSelected(requireContext()).let { us ->
 				content.findViewById<TextView>(R.id.speed_text).apply {
 					text =
