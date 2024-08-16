@@ -46,4 +46,16 @@
 		<item>@string/dex</item>
 		<item>@string/lef</item>
 	</string-array>
+
+	<string-array name="line_decorations">
+		<item>@string/italics</item>
+		<item>@string/colour</item>
+		<item>@string/none</item>
+	</string-array>
+
+	<string-array name="line_decorations_values">
+		<item>italics</item>
+		<item>colour</item>
+		<item>none</item>
+	</string-array>
 </resources>

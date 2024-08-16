@@ -21,4 +21,16 @@
 			app:key="download_cities_list"
 			app:title="Update cities list now" />
 	</PreferenceCategory>
+
+	<PreferenceCategory app:title="Appearance">
+		<ListPreference
+			app:defaultValue="italics"
+			app:entries="@array/line_decorations"
+			app:entryValues="@array/line_decorations_values"
+			app:icon="@drawable/vehicle"
+			app:key="line_decoration"
+			app:title="@string/line_decorations"
+			app:useSimpleSummaryProvider="true"
+			/>
+	</PreferenceCategory>
 </PreferenceScreen>

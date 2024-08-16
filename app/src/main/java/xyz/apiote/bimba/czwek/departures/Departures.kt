@@ -51,6 +51,7 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 	val departureTime: TextView = itemView.findViewById(R.id.departure_time)
 	val lineName: TextView = itemView.findViewById(R.id.departure_line)
 	val headsign: TextView = itemView.findViewById(R.id.departure_headsign)
+	val timeStatus: ImageView = itemView.findViewById(R.id.time_status)
 
 	companion object {
 		fun bind(
@@ -73,8 +74,31 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 					R.string.departure_headsign_content_description,
 					departure.vehicle.Headsign
 				)
+			when {
+				departure.isRealtime -> {
+					holder?.timeStatus?.setImageResource(R.drawable.radar)
+					holder?.timeStatus?.contentDescription = context?.getString(R.string.realtime_content_description)
+					holder?.timeStatus?.let { TooltipCompat.setTooltipText(it, context?.getString(R.string.realtime_content_description)) }
+				}
+				departure.exact -> {
+					holder?.timeStatus?.setImageResource(R.drawable.calendar)
+					holder?.timeStatus?.contentDescription = context?.getString(R.string.exact_content_description)
+					holder?.timeStatus?.let { TooltipCompat.setTooltipText(it, context?.getString(R.string.exact_content_description)) }
+				}
+				else -> {
+					holder?.timeStatus?.setImageResource(R.drawable.inexact)
+					holder?.timeStatus?.contentDescription = context?.getString(R.string.inexact_content_description)
+					holder?.timeStatus?.let { TooltipCompat.setTooltipText(it, context?.getString(R.string.inexact_content_description)) }
+				}
+			}
 
 			holder?.departureTime?.text = departure.statusText(context, showAsTime)
+			if (departure.terminusArrival) {
+				holder?.departureTime?.alpha = .5f
+				holder?.lineIcon?.alpha = .5f
+				holder?.lineName?.alpha = .5f
+				holder?.headsign?.alpha = .5f
+			}
 		}
 	}
 }
@@ -138,7 +162,9 @@ class BimbaDeparturesAdapter(
 			val oldDeparture = oldDepartures[oldItemPosition]
 			val newDeparture = newDepartures[newItemPosition]
 			return if (oldDeparture.departure != null && newDeparture.departure != null) {
-				oldDeparture.departure.vehicle.Line == newDeparture.departure.vehicle.Line &&
+				oldDeparture.departure.terminusArrival == newDeparture.departure.terminusArrival &&
+					oldDeparture.departure.exact == newDeparture.departure.exact &&
+					oldDeparture.departure.vehicle.Line == newDeparture.departure.vehicle.Line &&
 					oldDeparture.departure.vehicle.Headsign == newDeparture.departure.vehicle.Headsign &&
 					oldDeparture.departure.statusText(
 						context,

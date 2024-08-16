@@ -447,7 +447,9 @@ class DeparturesActivity : AppCompatActivity() {
 		leaveAlert: Boolean = false
 	) {
 		setupSnackbar()
-		binding.departuresRecycler.scrollToPosition(0)
+		if (adapter.itemCount == 0) {
+			binding.departuresRecycler.scrollToPosition(0)
+		}
 		binding.departuresProgress.visibility = View.GONE
 		// TODO [elizabeth] max, progress from header Cache-Control max-age
 		binding.departuresUpdatesProgress.apply {

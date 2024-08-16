@@ -26,7 +26,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="error_gps">Cannot obtain current location</string>
     <string name="no_departures">No departures</string>
     <string name="waiting_position">waiting for position</string>
-    <string name="vehicle_headsign">%1$s » %2$s</string>
+    <string name="vehicle_headsign"><annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation> » <annotation arg="1">%2$s</annotation></string>
     <string name="distance_in_m">%1$s m</string>
     <plurals name="distance_in_m_cd">
         <item quantity="one">%1$d meter</item>

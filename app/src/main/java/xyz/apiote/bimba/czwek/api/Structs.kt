@@ -198,7 +198,8 @@ data class Time(
 	}
 }
 
-data class ColourV1(val R: UByte, val G: UByte, val B: UByte) {
+@Parcelize
+data class ColourV1(val R: UByte, val G: UByte, val B: UByte): Parcelable {
 	companion object {
 		fun unmarshal(stream: InputStream): ColourV1 {
 			val reader = Reader(stream)
@@ -309,7 +310,7 @@ data class VehicleV3(
 	val Headsign: String,
 	val CongestionLevel: CongestionLevelV1,
 	val OccupancyStatus: OccupancyStatusV1
-) : LocatableV3 {
+) : LocatableV3, LocatableV4 {
 	companion object {
 		fun unmarshal(stream: InputStream): VehicleV3 {
 			val reader = Reader(stream)
@@ -327,9 +328,10 @@ data class VehicleV3(
 	}
 }
 
+@Parcelize
 data class LineStubV1(
 	val name: String, val kind: LineTypeV1, val colour: ColourV1
-) {
+):Parcelable {
 	companion object {
 		fun unmarshal(stream: InputStream): LineStubV1 {
 			val reader = Reader(stream)
@@ -466,6 +468,76 @@ data class DepartureV4(
 				alerts.add(AlertV1.unmarshal(stream))
 			}
 			return DepartureV4(id, time, status, isRealtime, vehicle, boarding, alerts)
+		}
+	}
+}
+
+data class DepartureV5(
+	val ID: String,
+	val time: Time,
+	val status: VehicleStatusV1,
+	val isRealtime: Boolean,
+	val vehicle: VehicleV3,
+	val boarding: UByte,
+	val alerts: List<AlertV1>,
+	val exact: Boolean,
+	val terminusArrival: Boolean
+) {
+
+	companion object {
+		fun unmarshal(stream: InputStream): DepartureV5 {
+			val reader = Reader(stream)
+			val id = reader.readString()
+			val time = Time.unmarshal(stream)
+			val status = VehicleStatusV1.of(reader.readUInt().toULong().toUInt())
+			val isRealtime = reader.readBoolean()
+			val vehicle = VehicleV3.unmarshal(stream)
+			val boarding = reader.readU8()
+			val alertsNum = reader.readUInt().toULong()
+			val alerts = mutableListOf<AlertV1>()
+			for (i in 0UL until alertsNum) {
+				alerts.add(AlertV1.unmarshal(stream))
+			}
+			val exact = reader.readBoolean()
+			val terminusArrival = reader.readBoolean()
+			return DepartureV5(id, time, status, isRealtime, vehicle, boarding, alerts, exact, terminusArrival)
+		}
+	}
+}
+
+@Parcelize
+data class StopV3(
+	val code: String,
+	val name: String,
+	val nodeName: String,
+	val zone: String,
+	val feedID: String,
+	val position: PositionV1,
+	val changeOptions: List<ChangeOptionV2>
+) : Parcelable, LocatableV4, QueryableV5 {
+	companion object {
+		fun unmarshal(stream: InputStream): StopV3 {
+			val reader = Reader(stream)
+			val code = reader.readString()
+			val name = reader.readString()
+			val nodeName = reader.readString()
+			val zone = reader.readString()
+			val feedID = reader.readString()
+			val position = PositionV1.unmarshal(stream)
+			val chOptionsNum = reader.readUInt().toULong()
+			val changeOptions = mutableListOf<ChangeOptionV2>()
+			for (i in 0UL until chOptionsNum) {
+				changeOptions.add(ChangeOptionV2.unmarshal(stream))
+			}
+			return StopV3(
+				name = name,
+				nodeName = nodeName,
+				code = code,
+				zone = zone,
+				position = position,
+				feedID = feedID,
+				changeOptions = changeOptions
+			)
 		}
 	}
 }
@@ -632,7 +704,7 @@ data class LineV3(
 	val feedID: String,
 	val headsigns: List<List<String>>,
 	val graphs: List<LineGraph>,
-) : QueryableV4 {
+) : QueryableV4, QueryableV5 {
 	override fun toString(): String {
 		return "$name ($type) [$colour]\n${headsigns.map { "-> ${it.joinToString()}" }}"
 	}
@@ -722,6 +794,21 @@ enum class LineTypeV3 {
 				10u -> valueOf("MONORAIL")
 				else -> throw UnknownResourceVersionException("LineType/$type", 3u)
 			}
+		}
+	}
+}
+
+@Parcelize
+data class ChangeOptionV2(val line: LineStubV1, val headsigns: List<String>) : Parcelable {
+	companion object {
+		fun unmarshal(stream: InputStream): ChangeOptionV2 {
+			val reader = Reader(stream)
+			val line = LineStubV1.unmarshal(stream)
+			val headsignsNum = reader.readUInt().toULong().toInt()
+			val headsigns = (0 until headsignsNum).map {
+				reader.readString()
+			}
+			return ChangeOptionV2(line = line, headsigns = headsigns)
 		}
 	}
 }

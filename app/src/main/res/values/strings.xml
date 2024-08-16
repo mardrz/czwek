@@ -29,7 +29,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="error_gps">Cannot obtain current location</string>
 	<string name="no_departures">No departures</string>
 	<string name="waiting_position">waiting for position</string>
-	<string name="vehicle_headsign">%1$s » %2$s</string>
+	<string name="vehicle_headsign"><annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation> » <annotation arg="1">%2$s</annotation></string>
 	<string name="distance_in_m">%1$s m</string>
 	<plurals name="distance_in_m_cd">
 		<item quantity="one">%1$d metre</item>
@@ -131,6 +131,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="departure_departed">departed</string>
 	<string name="departure_now">now</string>
 	<string name="at_time">at %1$02d:%2$02d</string>
+	<string name="about_time">about %1$02d:%2$02d</string>
 	<string name="at_time_realtime">at %1$02d:%2$02d:%3$02d</string>
 	<string name="on_demand">on demand</string>
 	<string name="no_boarding">no boarding</string>
@@ -146,6 +147,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="bimba_server_address_hint">Server</string>
 	<string name="bimba_server_token_hint">Token</string>
 	<string name="realtime_content_description">departure is realtime</string>
+	<!-- cf timepoint field in https://gtfs.org/schedule/reference/#stop_timestxt -->
+	<string name="exact_content_description">departure time is exact from schedule</string>
+	<!-- cf timepoint field in https://gtfs.org/schedule/reference/#stop_timestxt -->
+	<string name="inexact_content_description">departure time is approximate from schedule</string>
 	<string name="wheelchair_content_description">vehicle is wheelchair accessible</string>
 	<string name="air_condition_content_description">air conditioning</string>
 	<string name="bicycles_allowed_content_description">bicycles allowed</string>
@@ -259,4 +264,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="dex">dex</string>
 	<string name="lef">lef</string>
 	<string name="filtered_stop_question">Do you want to save a favourite filtered with selected lines?</string>
+	<string name="none">none</string>
+	<string name="italics">italics</string>
+	<string name="colour">colour</string>
+	<string name="line_decorations">Line name decorations</string>
 </resources>

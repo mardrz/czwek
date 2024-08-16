@@ -14,6 +14,7 @@ import xyz.apiote.bimba.czwek.api.PositionV1
 import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.api.StopV2
+import xyz.apiote.bimba.czwek.api.StopV3
 import xyz.apiote.bimba.czwek.api.UnknownResourceException
 import xyz.apiote.bimba.czwek.api.VehicleV1
 import xyz.apiote.bimba.czwek.api.VehicleV2
@@ -171,7 +172,7 @@ class OnlineRepository : Repository {
 				withContext(Dispatchers.IO) { LocatablesResponse.unmarshal(result.stream!!) }) {
 				is LocatablesResponseDev -> response.locatables.map {
 					when (it) {
-						is StopV2 -> Stop(it)
+						is StopV3 -> Stop(it)
 						is VehicleV3 -> Vehicle(it)
 						else -> throw UnknownResourceException("locatables", it::class)
 					}
@@ -273,7 +274,7 @@ class OnlineRepository : Repository {
 				withContext(Dispatchers.IO) { QueryablesResponse.unmarshal(result.stream!!) }) {
 				is QueryablesResponseDev -> response.queryables.map {
 					when (it) {
-						is StopV2 -> Stop(it)
+						is StopV3 -> Stop(it)
 						is LineV3 -> Line(it)
 						else -> throw UnknownResourceException("queryablesV4", it::class)
 					}

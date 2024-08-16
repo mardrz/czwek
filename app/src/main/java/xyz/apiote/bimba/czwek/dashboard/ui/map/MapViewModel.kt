@@ -187,7 +187,7 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 				}
 			}
 
-			stop.changeOptions(ctx).let { changeOptions ->
+			stop.changeOptions(ctx, Stop.LineDecoration.NONE).let { changeOptions ->
 				content.findViewById<TextView>(R.id.change_options).apply {
 					text = changeOptions.first
 					contentDescription = changeOptions.second

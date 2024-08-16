@@ -14,6 +14,7 @@ import xyz.apiote.bimba.czwek.api.DepartureV1
 import xyz.apiote.bimba.czwek.api.DepartureV2
 import xyz.apiote.bimba.czwek.api.DepartureV3
 import xyz.apiote.bimba.czwek.api.DepartureV4
+import xyz.apiote.bimba.czwek.api.DepartureV5
 import xyz.apiote.bimba.czwek.api.Time
 import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
 import xyz.apiote.bimba.czwek.units.Second
@@ -115,7 +116,9 @@ data class Departure(
 	val isRealtime: Boolean,
 	val vehicle: Vehicle,
 	val boarding: UByte,
-	val alerts: List<Alert>
+	val alerts: List<Alert>,
+	val exact: Boolean,
+	val terminusArrival: Boolean
 ) {
 
 	constructor(d: DepartureV1) : this(
@@ -125,7 +128,9 @@ data class Departure(
 		d.isRealtime,
 		Vehicle(d.vehicle),
 		d.boarding,
-		emptyList()
+		emptyList(),
+		true,
+		false
 	)
 
 	constructor(d: DepartureV2) : this(
@@ -135,7 +140,9 @@ data class Departure(
 		d.isRealtime,
 		Vehicle(d.vehicle),
 		d.boarding,
-		emptyList()
+		emptyList(),
+		true,
+		false
 	)
 
 	constructor(d: DepartureV3) : this(
@@ -145,7 +152,9 @@ data class Departure(
 		d.isRealtime,
 		Vehicle(d.vehicle),
 		d.boarding,
-		emptyList()
+		emptyList(),
+		true,
+		false
 	)
 
 	constructor(d: DepartureV4) : this(
@@ -155,7 +164,21 @@ data class Departure(
 		d.isRealtime,
 		Vehicle(d.vehicle),
 		d.boarding,
-		d.alerts.map { Alert(it) }
+		d.alerts.map { Alert(it) },
+		true,
+		false
+	)
+
+	constructor(d: DepartureV5) : this(
+		d.ID,
+		d.time,
+		d.status.ordinal.toULong(), // TODO VehicleStatus
+		d.isRealtime,
+		Vehicle(d.vehicle),
+		d.boarding,
+		d.alerts.map { Alert(it) },
+		d.exact,
+		d.terminusArrival
 	)
 
 	fun statusText(context: Context?, showAsTime: Boolean, at: ZonedDateTime? = null): String {
@@ -195,12 +218,13 @@ data class Departure(
 	}
 
 	fun timeString(context: Context): String {
-		return if (isRealtime) {
-			context.getString(
+		return when {
+			isRealtime -> context.getString(
 				R.string.at_time_realtime, time.Hour.toInt(), time.Minute.toInt(), time.Second.toInt()
 			)
-		} else {
-			context.getString(R.string.at_time, time.Hour.toInt(), time.Minute.toInt())
+
+			exact -> context.getString(R.string.at_time, time.Hour.toInt(), time.Minute.toInt())
+			else -> context.getString(R.string.about_time, time.Hour.toInt(), time.Minute.toInt())
 		}
 	}
 

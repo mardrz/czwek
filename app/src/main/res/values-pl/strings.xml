@@ -25,7 +25,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="error_gps">Nie można uzyskać bierzącej pozycji</string>
     <string name="no_departures">Brak odjazdów</string>
     <string name="waiting_position">oczekiwanie na pozycję</string>
-    <string name="vehicle_headsign">%1$s » %2$s</string>
+    <string name="vehicle_headsign"><annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation> » <annotation arg="1">%2$s</annotation></string>
     <string name="vehicle_headsign_content_description">%1$s w kierunku przystanku %2$s</string>
     <string name="speed_in_km_per_h">%1$s km/h</string>
     <string name="congestion_unknown">nieznane</string>

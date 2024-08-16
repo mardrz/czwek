@@ -16,7 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="error_connecting">Erreur lors de la connection au serveur. Réessayez plus tard</string>
     <string name="error_unknown">Erreur inconnue</string>
     <string name="waiting_position">En attente de la position</string>
-    <string name="vehicle_headsign">%1$s » %2$s</string>
+    <string name="vehicle_headsign"><annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation> » <annotation arg="1">%2$s</annotation></string>
     <string name="congestion_unknown">Inconnu</string>
     <string name="congestion_smooth">Fluide</string>
     <string name="occupancy_standing_only">Uniquement debout</string>
