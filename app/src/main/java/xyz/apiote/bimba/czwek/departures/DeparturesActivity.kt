@@ -418,8 +418,6 @@ class DeparturesActivity : AppCompatActivity() {
 				.addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build()
 			connectivityManager.registerNetworkCallback(request, networkCallback)
 		}
-
-		// throw Exception("test exception")
 	}
 
 	override fun onResume() {

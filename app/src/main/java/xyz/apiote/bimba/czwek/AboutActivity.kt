@@ -4,9 +4,11 @@
 
 package xyz.apiote.bimba.czwek
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -38,10 +40,20 @@ class AboutActivity : AppCompatActivity() {
 			startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://floss.social/@bimba")))
 		}
 		binding.website.setOnClickListener {
-			startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://bimba.apiote.xyz")))
+			startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://bimba.app")))
 		}
 		binding.code.setOnClickListener {
 			startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://git.apiote.xyz/Bimba.git")))
+		}
+		binding.email.setOnClickListener {
+			val intent = Intent(Intent.ACTION_SENDTO).apply {
+				setData(Uri.parse("mailto:questions@bimba.app"))
+			}
+			try {
+				startActivity(intent)
+			} catch (_: ActivityNotFoundException) {
+				Toast.makeText(this, getString(R.string.no_email_app), Toast.LENGTH_SHORT).show()
+			}
 		}
 		binding.translate.setOnClickListener {
 			startActivity(
@@ -50,6 +62,9 @@ class AboutActivity : AppCompatActivity() {
 					Uri.parse("https://hosted.weblate.org/projects/bimba/")
 				)
 			)
+		}
+		binding.matrix.setOnClickListener {
+			startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://matrix.to/#/#marblearch:apiote.xyz")))
 		}
 	}
 }

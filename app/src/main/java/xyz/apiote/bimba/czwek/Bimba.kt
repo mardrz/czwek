@@ -39,7 +39,7 @@ class Bimba : android.app.Application() {
 			reportFormat = StringFormat.JSON
 
 			httpSender {
-				uri = "https://acra-bimba.apiote.xyz/report"
+				uri = "https://bimba.apiote.xyz/acra/send"
 				httpMethod = HttpSender.Method.POST
 				tlsProtocols = listOf(TLS.V1_3, TLS.V1_2)
 			}
