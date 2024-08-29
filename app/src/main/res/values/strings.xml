@@ -278,4 +278,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="acra_notification_comment">Comment added to crash report</string>
 	<string name="filtered_departures">Filtered departures</string>
 	<string name="alerts">Alerts</string>
+	<string name="grey_out">grey out</string>
+	<string name="hide">hide</string>
+	<string name="show">show</string>
+	<string name="terminus_arrival_showing">Terminus arrivals</string>
 </resources>

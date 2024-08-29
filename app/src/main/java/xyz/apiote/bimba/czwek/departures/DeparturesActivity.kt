@@ -27,6 +27,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.datepicker.MaterialDatePicker
@@ -41,6 +42,9 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
+import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_GREY_OUT
+import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_HIDE
+import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_SHOWING_KEY
 import xyz.apiote.bimba.czwek.repo.DepartureItem
 import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
@@ -68,6 +72,7 @@ class DeparturesActivity : AppCompatActivity() {
 			putExtra(NAME_PARAM, name)
 			putExtra(FEED_PARAM, feedID)
 		}
+
 		fun getIntent(
 			context: Context,
 			code: String,
@@ -104,7 +109,7 @@ class DeparturesActivity : AppCompatActivity() {
 	private val countdown =
 		object : CountDownTimer(Second(30).milliseconds(), Tim(1).milliseconds()) {
 			override fun onTick(millisUntilFinished: Long) {
-				val timsUntillFinished = Tim(Second(millisUntilFinished.toDouble()/1000))
+				val timsUntillFinished = Tim(Second(millisUntilFinished.toDouble() / 1000))
 				binding.departuresUpdatesProgress.progress = timsUntillFinished.tims.toInt()
 			}
 
@@ -133,6 +138,9 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 
 		viewModel = ViewModelProvider(this)[DeparturesViewModel::class.java]
+		viewModel.showingTerminusArrivals = PreferenceManager.getDefaultSharedPreferences(this)
+			.getString(TERMINUS_ARRIVAL_SHOWING_KEY, TERMINUS_ARRIVAL_GREY_OUT)
+			?: TERMINUS_ARRIVAL_GREY_OUT
 
 		getLine()?.let {
 			viewModel.mutableLinesFilter.value = mapOf(Pair(it, true))
@@ -164,6 +172,9 @@ class DeparturesActivity : AppCompatActivity() {
 					it.values.all { !it } or (it[d.vehicle.Line.name] ?: false)
 				}
 				.filter { d ->
+					viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
+				}
+				.filter { d ->
 					val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
 					t >= viewModel.startTime && t <= viewModel.endTime
 				}.map { DepartureItem(it) },
@@ -182,6 +193,9 @@ class DeparturesActivity : AppCompatActivity() {
 					viewModel.linesFilter.value?.let { filter ->
 						filter.values.all { !it } or (filter[d.vehicle.Line.name] ?: false)
 					} ?: true
+				}
+				.filter { d ->
+					viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
 				}
 				.filter { d ->
 					val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
@@ -325,11 +339,39 @@ class DeparturesActivity : AppCompatActivity() {
 					true
 				}
 
+				/* TODO elizabeth
+				R.id.terminus_arrival_showing -> {
+					val options = arrayOf(
+						TERMINUS_ARRIVAL_GREY_OUT,
+						TERMINUS_ARRIVAL_HIDE,
+						BimbaDeparturesAdapter.TERMINUS_ARRIVAL_SHOW
+					)
+					var selected = viewModel.showingTerminusArrivals!!
+					MaterialAlertDialogBuilder(this)
+						.setTitle(R.string.terminus_arrival_showing)
+						.setIcon(R.drawable.terminus)
+						.setSingleChoiceItems(
+							options,
+							options.indexOf(viewModel.showingTerminusArrivals)
+						) { _, i ->
+							selected = options[i]
+						}
+						.setPositiveButton(R.string.ok) { _, _ ->
+							viewModel.showingTerminusArrivals = selected
+							adapter.showingTerminusArrivals = selected
+							getDepartures()
+						}
+						.setNegativeButton(R.string.cancel) { _, _ -> }
+						.show()
+					true
+				}*/
+
 				else -> super.onOptionsItemSelected(it)
 			}
 		}
 
 		binding.departuresRecycler.layoutManager = LinearLayoutManager(this)
+		binding.departuresRecycler.itemAnimator = null
 		binding.departuresRecycler.addOnScrollListener(
 			object : RecyclerView.OnScrollListener() {
 				override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
@@ -352,6 +394,7 @@ class DeparturesActivity : AppCompatActivity() {
 				setOnCancel { viewModel.openBottomSheet = null }
 			}
 		}
+		adapter.showingTerminusArrivals = viewModel.showingTerminusArrivals!!
 		binding.departuresRecycler.adapter = adapter
 		WindowCompat.setDecorFitsSystemWindows(window, false)
 

@@ -37,6 +37,7 @@ class DeparturesViewModel : ViewModel() {
 	private lateinit var code: String
 	val mutableLinesFilter = MutableLiveData<Map<String, Boolean>>()
 	val linesFilter: LiveData<Map<String, Boolean>> = mutableLinesFilter
+	var showingTerminusArrivals: String? = null
 
 	// TODO observe in activity, maybe refreshing and not getting departures is enough
 	var startTime: LocalTime = LocalTime.MIN

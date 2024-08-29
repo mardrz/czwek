@@ -19,6 +19,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.TooltipCompat
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
@@ -59,7 +60,8 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 			holder: BimbaDepartureViewHolder?,
 			context: Context?,
 			showAsTime: Boolean,
-			onClickListener: (Departure) -> Unit
+			onClickListener: (Departure) -> Unit,
+			showingTerminusArrivals: String
 		) {
 			holder?.root?.setOnClickListener {
 				onClickListener(departure)
@@ -74,31 +76,52 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 					R.string.departure_headsign_content_description,
 					departure.vehicle.Headsign
 				)
+
 			when {
 				departure.isRealtime -> {
 					holder?.timeStatus?.setImageResource(R.drawable.radar)
-					holder?.timeStatus?.contentDescription = context?.getString(R.string.realtime_content_description)
-					holder?.timeStatus?.let { TooltipCompat.setTooltipText(it, context?.getString(R.string.realtime_content_description)) }
+					holder?.timeStatus?.contentDescription =
+						context?.getString(R.string.realtime_content_description)
+					holder?.timeStatus?.let {
+						TooltipCompat.setTooltipText(
+							it,
+							context?.getString(R.string.realtime_content_description)
+						)
+					}
 				}
+
 				departure.exact -> {
 					holder?.timeStatus?.setImageResource(R.drawable.calendar)
-					holder?.timeStatus?.contentDescription = context?.getString(R.string.exact_content_description)
-					holder?.timeStatus?.let { TooltipCompat.setTooltipText(it, context?.getString(R.string.exact_content_description)) }
+					holder?.timeStatus?.contentDescription =
+						context?.getString(R.string.exact_content_description)
+					holder?.timeStatus?.let {
+						TooltipCompat.setTooltipText(
+							it,
+							context?.getString(R.string.exact_content_description)
+						)
+					}
 				}
+
 				else -> {
 					holder?.timeStatus?.setImageResource(R.drawable.inexact)
-					holder?.timeStatus?.contentDescription = context?.getString(R.string.inexact_content_description)
-					holder?.timeStatus?.let { TooltipCompat.setTooltipText(it, context?.getString(R.string.inexact_content_description)) }
+					holder?.timeStatus?.contentDescription =
+						context?.getString(R.string.inexact_content_description)
+					holder?.timeStatus?.let {
+						TooltipCompat.setTooltipText(
+							it,
+							context?.getString(R.string.inexact_content_description)
+						)
+					}
 				}
 			}
 
 			holder?.departureTime?.text = departure.statusText(context, showAsTime)
-			if (departure.terminusArrival) {
-				holder?.departureTime?.alpha = .5f
-				holder?.lineIcon?.alpha = .5f
-				holder?.lineName?.alpha = .5f
-				holder?.headsign?.alpha = .5f
-			}
+			holder?.root?.alpha =
+				if (departure.terminusArrival && showingTerminusArrivals == BimbaDeparturesAdapter.TERMINUS_ARRIVAL_GREY_OUT) {
+					.5f
+				} else {
+					1f
+				}
 		}
 	}
 }
@@ -137,13 +160,26 @@ class BimbaDeparturesAdapter(
 	private val inflater: LayoutInflater,
 	private val context: Context?,
 	private var items: List<DepartureItem>,
-	private val onClickListener: ((Departure) -> Unit)
+	private val onClickListener: ((Departure) -> Unit),
 ) :
 	RecyclerView.Adapter<ViewHolder>() {
 
-		companion object {
-			const val ALERT_ITEM_ID = "alert"
-		}
+	companion object {
+		const val ALERT_ITEM_ID = "alert"
+
+		// TODO to enum
+		const val TERMINUS_ARRIVAL_SHOWING_KEY = "terminus_arrival_showing"
+		const val TERMINUS_ARRIVAL_GREY_OUT = "grey_out"
+		const val TERMINUS_ARRIVAL_HIDE = "hide"
+		const val TERMINUS_ARRIVAL_SHOW = "show"
+	}
+
+	var showingTerminusArrivals: String = context?.let {
+		PreferenceManager.getDefaultSharedPreferences(
+			it
+		).getString(TERMINUS_ARRIVAL_SHOWING_KEY, TERMINUS_ARRIVAL_GREY_OUT)
+	}
+	?: TERMINUS_ARRIVAL_GREY_OUT
 
 	var lastUpdate: ZonedDateTime =
 		ZonedDateTime.of(0, 1, 1, 0, 0, 0, 0, ZoneId.systemDefault())
@@ -167,6 +203,7 @@ class BimbaDeparturesAdapter(
 			val oldDeparture = oldDepartures[oldItemPosition]
 			val newDeparture = newDepartures[newItemPosition]
 			return if (oldDeparture.departure != null && newDeparture.departure != null) {
+				!oldDeparture.departure.terminusArrival &&
 				oldDeparture.departure.terminusArrival == newDeparture.departure.terminusArrival &&
 					oldDeparture.departure.exact == newDeparture.departure.exact &&
 					oldDeparture.departure.vehicle.Line == newDeparture.departure.vehicle.Line &&
@@ -217,7 +254,8 @@ class BimbaDeparturesAdapter(
 				holder,
 				context,
 				showAsTime,
-				onClickListener
+				onClickListener,
+				showingTerminusArrivals
 			)
 		} else {
 			BimbaAlertViewHolder.bind(items[position].alert, holder as BimbaAlertViewHolder, context)
