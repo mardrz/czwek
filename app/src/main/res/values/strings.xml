@@ -276,4 +276,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="discard">Discard</string>
 	<string name="send_with_comment">Send with commend</string>
 	<string name="acra_notification_comment">Comment added to crash report</string>
+	<string name="filtered_departures">Filtered departures</string>
+	<string name="alerts">Alerts</string>
 </resources>

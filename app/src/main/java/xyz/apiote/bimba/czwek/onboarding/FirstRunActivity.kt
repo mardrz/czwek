@@ -6,12 +6,13 @@ package xyz.apiote.bimba.czwek.onboarding
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.edit
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.preference.PreferenceManager
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import xyz.apiote.bimba.czwek.R
@@ -19,34 +20,22 @@ import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.repo.migrateDB
 import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
 import xyz.apiote.bimba.czwek.settings.feeds.migrateFeedsSettings
-import java.time.Instant
-import java.time.temporal.ChronoUnit
 
 class FirstRunActivity : AppCompatActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
 		installSplashScreen()
 		super.onCreate(savedInstanceState)
 
-		val preferences = getSharedPreferences("shp", MODE_PRIVATE)
-
 		migrateFeedsSettings(this)
 		migrateDB(this)
 		createNotificationChannels()
 
-		val (updatesEnabled, weekPassed) = PreferenceManager.getDefaultSharedPreferences(this).let {
-			arrayOf(
-				it.getBoolean("autoupdate_cities_list", false),
-				Instant.ofEpochSecond(it.getLong("cities_last_update", 0)).plus(7, ChronoUnit.DAYS)
-					.isBefore(Instant.now())
-			)
-		}
-
-		if (updatesEnabled && weekPassed) {
+		if (DownloadCitiesWorker.shouldUpdate(this)) {
 			WorkManager.getInstance(this)
 				.enqueue(OneTimeWorkRequest.from(DownloadCitiesWorker::class.java))
 		}
 
-		val intent = if (preferences.getBoolean("firstRun", true)) {
+		val intent = if (getFirstRun(this)) {
 			Intent(this, OnboardingActivity::class.java)
 		} else {
 			Intent(this, MainActivity::class.java)
@@ -60,12 +49,27 @@ class FirstRunActivity : AppCompatActivity() {
 			val name = getString(R.string.cities_channel_name)
 			val descriptionText = getString(R.string.cities_channel_description)
 			val importance = NotificationManager.IMPORTANCE_LOW
-			val channel = NotificationChannel("cities_channel", name, importance).apply {
+			val channel = NotificationChannel(DownloadCitiesWorker.NOTIFICATION_CHANNEL, name, importance).apply {
 				description = descriptionText
 			}
 			val notificationManager: NotificationManager =
 				getSystemService(NOTIFICATION_SERVICE) as NotificationManager
 			notificationManager.createNotificationChannel(channel)
+		}
+	}
+
+	companion object {
+		private const val PREFERENCES_NAME = "shp"
+		private const val FIRST_RUN_KEY = "firstRun"
+
+		fun setFirstRunDone(context: Context) {
+			context.getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE).edit {
+				putBoolean(FIRST_RUN_KEY, false)
+			}
+		}
+
+		fun getFirstRun(context: Context): Boolean {
+			return context.getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE).getBoolean(FIRST_RUN_KEY, true)
 		}
 	}
 }

@@ -70,7 +70,7 @@ class SettingsActivity : AppCompatActivity() {
 			}
 
 			val citiesLastUpdate = PreferenceManager.getDefaultSharedPreferences(requireContext())
-				.getLong("cities_last_update", -1)
+				.getLong(DownloadCitiesWorker.LAST_UPDATE_KEY, -1)
 			if (citiesLastUpdate > 0) {
 				val lastUpdateTime = DateUtils.getRelativeDateTimeString(
 					context,

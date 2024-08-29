@@ -104,7 +104,7 @@ class DeparturesViewModel : ViewModel() {
 			}
 
 			null -> {
-				val feedID = intent.extras?.getString("feedID")
+				val feedID = intent.extras?.getString(DeparturesActivity.FEED_PARAM)
 				feeds?.get(feedID) ?: throw TrafficResponseException(41)
 			}
 
@@ -145,7 +145,7 @@ class DeparturesViewModel : ViewModel() {
 				} ?: throw TrafficResponseException(41)
 			}
 
-			null -> intent?.extras?.getString("code") ?: throw TrafficResponseException(41)
+			null -> intent?.extras?.getString(DeparturesActivity.CODE_PARAM) ?: throw TrafficResponseException(41)
 			else -> throw TrafficResponseException(41)
 		}
 	}

@@ -118,7 +118,7 @@ class BimbaAlertViewHolder(itemView: View) : ViewHolder(itemView) {
 				.joinToString(separator = "\n")
 			holder?.moreButton?.setOnClickListener {
 				MaterialAlertDialogBuilder(context!!)
-					.setTitle("Alerts")
+					.setTitle(R.string.alerts)
 					.setPositiveButton(R.string.ok) { _, _ -> }
 					.setMessage(alertDescriptions)
 					.show()
@@ -140,6 +140,11 @@ class BimbaDeparturesAdapter(
 	private val onClickListener: ((Departure) -> Unit)
 ) :
 	RecyclerView.Adapter<ViewHolder>() {
+
+		companion object {
+			const val ALERT_ITEM_ID = "alert"
+		}
+
 	var lastUpdate: ZonedDateTime =
 		ZonedDateTime.of(0, 1, 1, 0, 0, 0, 0, ZoneId.systemDefault())
 		private set
@@ -156,7 +161,7 @@ class BimbaDeparturesAdapter(
 
 		override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
 			(oldDepartures[oldItemPosition].departure?.ID
-				?: "alert") == (newDepartures[newItemPosition].departure?.ID ?: "alert")
+				?: ALERT_ITEM_ID) == (newDepartures[newItemPosition].departure?.ID ?: ALERT_ITEM_ID)
 
 		override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
 			val oldDeparture = oldDepartures[oldItemPosition]
@@ -183,7 +188,7 @@ class BimbaDeparturesAdapter(
 
 	init {
 		items.forEachIndexed { i, departure ->
-			departuresPositions[departure.departure?.ID ?: "alert"] = i
+			departuresPositions[departure.departure?.ID ?: ALERT_ITEM_ID] = i
 		}
 	}
 
@@ -243,7 +248,7 @@ class BimbaDeparturesAdapter(
 		}
 		val newPositions: MutableMap<String, Int> = HashMap()
 		newDepartures.forEachIndexed { i, departure ->
-			newPositions[departure.departure?.ID ?: "alert"] = i
+			newPositions[departure.departure?.ID ?: ALERT_ITEM_ID] = i
 		}
 		val diff = DiffUtil.calculateDiff(
 			DiffUtilCallback(
@@ -417,7 +422,7 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 					visibility = View.VISIBLE
 					setOnClickListener {
 						MaterialAlertDialogBuilder(context)
-							.setTitle("Alerts")
+							.setTitle(R.string.alerts)
 							.setPositiveButton(R.string.ok) { _, _ -> }
 							.setMessage(departure.alerts.map { it.description }.filter { it != "" }
 								.joinToString(separator = "\n"))

@@ -4,6 +4,7 @@
 
 package xyz.apiote.bimba.czwek.departures
 
+import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.ConnectivityManager.NetworkCallback
@@ -52,6 +53,35 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 class DeparturesActivity : AppCompatActivity() {
+	companion object {
+		const val CODE_PARAM = "code"
+		const val NAME_PARAM = "name"
+		const val FEED_PARAM = "feedID"
+		const val LINES_FILTER_PARAM = "linesFilter"
+		fun getIntent(
+			context: Context,
+			code: String,
+			name: String,
+			feedID: String,
+		) = Intent(context, DeparturesActivity::class.java).apply {
+			putExtra(CODE_PARAM, code)
+			putExtra(NAME_PARAM, name)
+			putExtra(FEED_PARAM, feedID)
+		}
+		fun getIntent(
+			context: Context,
+			code: String,
+			name: String,
+			feedID: String,
+			lines: Array<String>
+		) = Intent(context, DeparturesActivity::class.java).apply {
+			putExtra(CODE_PARAM, code)
+			putExtra(NAME_PARAM, name)
+			putExtra(FEED_PARAM, feedID)
+			putExtra(LINES_FILTER_PARAM, lines)
+		}
+	}
+
 	private var _binding: ActivityDeparturesBinding? = null
 	private val binding get() = _binding!!
 
@@ -231,7 +261,7 @@ class DeparturesActivity : AppCompatActivity() {
 								R.drawable.filter
 							)
 						)
-							.setTitle("Filtered departures")
+							.setTitle(R.string.filtered_departures)
 							.setMessage(R.string.filtered_stop_question)
 							.setPositiveButton(R.string.filtered) { _, _ ->
 								saveFavourite(viewModel.linesFilter.value!!.keys)
@@ -345,6 +375,8 @@ class DeparturesActivity : AppCompatActivity() {
 				.addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build()
 			connectivityManager.registerNetworkCallback(request, networkCallback)
 		}
+
+		// throw Exception("test exception")
 	}
 
 	override fun onResume() {
@@ -367,7 +399,7 @@ class DeparturesActivity : AppCompatActivity() {
 	private fun getName(): String {
 		return when (intent?.action) {
 			Intent.ACTION_VIEW -> getString(R.string.stop_from_qr_code)
-			null -> intent?.extras?.getString("name") ?: ""
+			null -> intent?.extras?.getString(NAME_PARAM) ?: ""
 			else -> ""
 		}
 	}
@@ -381,12 +413,12 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private fun getLines(): List<String>? {
 		return when (intent?.action) {
-			null -> intent?.extras?.getStringArray("linesFilter")?.toList()
+			null -> intent?.extras?.getStringArray(LINES_FILTER_PARAM)?.toList()
 			else -> null
 		}
 	}
 
-	private fun getCode() = intent?.extras?.getString("code")
+	private fun getCode() = intent?.extras?.getString(CODE_PARAM)
 
 	fun getDepartures(force: Boolean = false) {
 		binding.departuresUpdatesProgress.isIndeterminate = true
@@ -489,8 +521,8 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private fun saveFavourite(linesFilter: Set<String>) {
 		val context = this
-		val feedID = intent.extras?.getString("feedID")
-		val code = intent?.extras?.getString("code")
+		val feedID = intent.extras?.getString(FEED_PARAM)
+		val code = intent?.extras?.getString(CODE_PARAM)
 		if (feedID == null || code == null) {
 			Toast.makeText(this, R.string.cannot_save_favourite, Toast.LENGTH_LONG).show()
 			return

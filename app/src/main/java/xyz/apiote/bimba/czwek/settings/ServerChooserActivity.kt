@@ -4,6 +4,7 @@
 
 package xyz.apiote.bimba.czwek.settings
 
+import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.graphics.Color
@@ -30,15 +31,25 @@ import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.api.TrafficFormatException
 import xyz.apiote.bimba.czwek.api.getBimba
 import xyz.apiote.bimba.czwek.databinding.ActivityServerChooserBinding
+import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
 import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity
 
 class ServerChooserActivity : AppCompatActivity() {
+	companion object {
+		const val PARAM_SIMPLE = "simple"
+		const val IN_FEEDS_TRANSACTION = "inFeedsTransaction"
+		const val PREFERENCES_NAME = "shp"
+		fun getIntent(context: Context, simple: Boolean) = Intent(context, ServerChooserActivity::class.java).apply {
+				putExtra(PARAM_SIMPLE, simple)
+		}
+	}
+
 	private var _binding: ActivityServerChooserBinding? = null
 	private val binding get() = _binding!!
 
 	private val activityLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-			if (!preferences.getBoolean("inFeedsTransaction", true)) {
+			if (!preferences.getBoolean(IN_FEEDS_TRANSACTION, true)) {
 				finish()
 			}
 		}
@@ -49,10 +60,10 @@ class ServerChooserActivity : AppCompatActivity() {
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 
-		preferences = getSharedPreferences("shp", MODE_PRIVATE)
+		preferences = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
 
-		if (intent.getBooleanExtra("simple", false)) {
-			setServer("bimba.apiote.xyz", "")
+		if (intent.getBooleanExtra(PARAM_SIMPLE, false)) {
+			setServer(Server.DEFAULT, "")
 			checkServer(true)
 		} else {
 			_binding = ActivityServerChooserBinding.inflate(layoutInflater)
@@ -65,7 +76,7 @@ class ServerChooserActivity : AppCompatActivity() {
 			}
 
 			preferences.edit(true) {
-				putBoolean("inFeedsTransaction", true)
+				putBoolean(IN_FEEDS_TRANSACTION, true)
 			}
 
 			if (preferences.getBoolean("shibboleet", false)) {
@@ -78,7 +89,7 @@ class ServerChooserActivity : AppCompatActivity() {
 				binding.button.isEnabled = !editable.isNullOrBlank()
 			}
 
-			if (!preferences.getBoolean("firstRun", true)) {
+			if (!FirstRunActivity.getFirstRun(this)) {
 				Server.get(this).let { server ->
 					binding.serverField.editText!!.setText(server.host)
 					binding.tokenField.editText!!.setText(server.token)
@@ -93,7 +104,7 @@ class ServerChooserActivity : AppCompatActivity() {
 						preferences.edit(true) {
 							putBoolean("shibboleet", true)
 						}
-						if (!preferences.getBoolean("firstRun", true)) {
+						if (!FirstRunActivity.getFirstRun(this)) {
 							Server.get(this).let { server ->
 								binding.serverField.editText!!.setText(server.host)
 								binding.tokenField.editText!!.setText(server.token)
@@ -107,7 +118,7 @@ class ServerChooserActivity : AppCompatActivity() {
 						preferences.edit(true) {
 							putBoolean("shibboleet", false)
 						}
-						if (!preferences.getBoolean("firstRun", true)) {
+						if (!FirstRunActivity.getFirstRun(this)) {
 							Server.get(this).let { server ->
 								binding.serverField.editText!!.setText(server.host)
 								binding.tokenField.editText!!.setText(server.token)
@@ -185,7 +196,7 @@ class ServerChooserActivity : AppCompatActivity() {
 	}
 
 	private fun moveOn(bimba: Bimba, isSimple: Boolean) {
-		val token = preferences.getString("token", "")
+		val token = preferences.getString(Server.TOKEN_KEY, "")
 
 		if (bimba.isPrivate() && token == "") {
 			showDialog(R.string.error, R.string.server_private_question, R.drawable.error_sec, null)
@@ -204,20 +215,20 @@ class ServerChooserActivity : AppCompatActivity() {
 
 	private fun setServer(hostname: String, token: String) {
 		preferences.edit(true) {
-			putString("host", hostname)
-			putString("token", token)
+			putString(Server.HOST_KEY, hostname)
+			putString(Server.TOKEN_KEY, token)
 		}
 	}
 
 	private fun updateServer(apiPath: String) {
 		preferences.edit(true) {
-			putString("apiPath", apiPath)
+			putString(Server.API_PATH_KEY, apiPath)
 		}
 	}
 
 	private fun runFeedsActivity() {
 		activityLauncher.launch(Intent(this, FeedChooserActivity::class.java))
-		if (intent.getBooleanExtra("simple", false)) {
+		if (intent.getBooleanExtra(PARAM_SIMPLE, false)) {
 			finish()
 		}
 	}

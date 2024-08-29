@@ -57,6 +57,13 @@ import xyz.apiote.bimba.czwek.repo.Vehicle
 
 class MapFragment : Fragment() {
 
+	companion object {
+		const val PREFERENCES_NAME = "shp"
+		const val ZOOM_KEY = "mapZoom"
+		const val CENTRE_LATITUDE_KEY = "mapCentreLat"
+		const val CENTRE_LONGITUDE_KEY = "mapCentreLon"
+	}
+
 	private var maybeBinding: FragmentMapBinding? = null
 	private val binding get() = maybeBinding!!
 
@@ -96,7 +103,7 @@ class MapFragment : Fragment() {
 
 		locationOverlay = MyLocationNewOverlay(GpsMyLocationProvider(context), binding.map)
 		context?.let {
-			centreMap(it.getSharedPreferences("shp", MODE_PRIVATE))
+			centreMap(it.getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE))
 
 			locationOverlay.setDirectionIcon(
 				AppCompatResources.getDrawable(it, R.drawable.navigation_arrow)?.mutate()
@@ -250,10 +257,10 @@ class MapFragment : Fragment() {
 
 	private fun centreMap(preferences: SharedPreferences) {
 		maybeBinding?.map?.controller?.apply {
-			setZoom(preferences.getFloat("mapZoom", 17.0f).toDouble())
+			setZoom(preferences.getFloat(ZOOM_KEY, 17.0f).toDouble())
 			val startPoint = GeoPoint(
-				preferences.getFloat("mapCentreLat", 52.39511f).toDouble(),
-				preferences.getFloat("mapCentreLon", 16.89506f).toDouble()
+				preferences.getFloat(CENTRE_LATITUDE_KEY, 52.39511f).toDouble(),
+				preferences.getFloat(CENTRE_LONGITUDE_KEY, 16.89506f).toDouble()
 			)
 			setCenter(startPoint)
 		}
@@ -264,7 +271,7 @@ class MapFragment : Fragment() {
 		binding.map.onResume()
 		locationOverlay.enableMyLocation()
 		context?.let { ctx ->
-			ctx.getSharedPreferences("shp", MODE_PRIVATE).let {
+			ctx.getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE).let {
 				Configuration.getInstance()
 					.load(ctx, it)
 				centreMap(it)
@@ -278,10 +285,10 @@ class MapFragment : Fragment() {
 		locationOverlay.disableMyLocation()
 		val centre = binding.map.mapCenter
 		context?.let { ctx ->
-			ctx.getSharedPreferences("shp", MODE_PRIVATE).edit(true) {
-				putFloat("mapCentreLat", centre.latitude.toFloat())
-				putFloat("mapCentreLon", centre.longitude.toFloat())
-				putFloat("mapZoom", binding.map.zoomLevelDouble.toFloat())
+			ctx.getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE).edit(true) {
+				putFloat(CENTRE_LATITUDE_KEY, centre.latitude.toFloat())
+				putFloat(CENTRE_LONGITUDE_KEY, centre.longitude.toFloat())
+				putFloat(ZOOM_KEY, binding.map.zoomLevelDouble.toFloat())
 			}
 		}
 		handler.removeCallbacks(workRunnable)

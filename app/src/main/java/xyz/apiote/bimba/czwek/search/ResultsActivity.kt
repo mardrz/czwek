@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.search
 
 import android.content.Context
+import android.content.Intent
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -44,6 +45,33 @@ import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
 class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListener {
 	enum class Mode {
 		MODE_LOCATION, MODE_SEARCH, MODE_POSITION, MODE_SHORT_CODE_LOCATION, MODE_SHORT_CODE
+	}
+
+	companion object {
+		const val MODE_KEY = "mode"
+		const val QUERY_KEY = "query"
+		const val LATITUDE_KEY = "lat"
+		const val LONGITUDE_KEY = "lon"
+		fun getIntent(
+			context: Context,
+			mode: Mode,
+			query: String,
+			latitude: Double,
+			longitude: Double
+		) =
+			Intent(context, ResultsActivity::class.java).apply {
+				putExtra(MODE_KEY, mode)
+				putExtra(QUERY_KEY, query)
+				putExtra(LATITUDE_KEY, latitude)
+				putExtra(LONGITUDE_KEY, longitude)
+			}
+
+		fun getIntent(context: Context, mode: Mode, query: String) =
+			Intent(context, ResultsActivity::class.java).apply {
+				putExtra(MODE_KEY, mode)
+				putExtra(QUERY_KEY, query)
+			}
+
 	}
 
 	private var _binding: ActivityResultsBinding? = null
@@ -91,14 +119,15 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			}
 
 			Mode.MODE_SHORT_CODE_LOCATION -> {
-				val query = intent.extras?.getString("query")
-				getString(R.string.stops_near_code, query)
+				val query = intent.extras?.getString(QUERY_KEY)
+				supportActionBar?.title = getString(R.string.stops_near_code, query)
 				shortOLC = OpenLocationCode(query)
 				locate()
 			}
 
 			Mode.MODE_SHORT_CODE -> {
-				val query = intent.extras?.getString("query")
+				val query = intent.extras?.getString(QUERY_KEY)
+				supportActionBar?.title = getString(R.string.stops_near_code, query)
 				val split = query!!.trim().split(" ")
 				val code = split.first().trim(',').trim()
 				val freePart = split.drop(1).joinToString(" ")
@@ -115,9 +144,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			}
 
 			Mode.MODE_POSITION -> {
-				val query = intent.extras?.getString("query")
-				val lat = intent.extras?.getDouble("lat")
-				val lon = intent.extras?.getDouble("lon")
+				val query = intent.extras?.getString(QUERY_KEY)
+				val lat = intent.extras?.getDouble(LATITUDE_KEY)
+				val lon = intent.extras?.getDouble(LONGITUDE_KEY)
 				supportActionBar?.title = getString(R.string.stops_near_code, query)
 				getQueryablesByLocation(Location(null).apply {
 					latitude = lat!!
@@ -126,7 +155,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			}
 
 			Mode.MODE_SEARCH -> {
-				val query = intent.extras?.getString("query")!!
+				val query = intent.extras?.getString(QUERY_KEY)!!
 				supportActionBar?.title = getString(R.string.results_for, query)
 				getQueryablesByQuery(query, this)
 			}
@@ -135,10 +164,10 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 
 	private fun getMode(): Mode {
 		return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-			intent.extras!!.getSerializable("mode", Mode::class.java)!!
+			intent.extras!!.getSerializable(MODE_KEY, Mode::class.java)!!
 		} else {
 			@Suppress("DEPRECATION")
-			intent.extras!!.get("mode") as Mode
+			intent.extras!!.get(MODE_KEY) as Mode
 		}
 	}
 
@@ -162,7 +191,10 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
 				?.let { onLocationChanged(it) }
 		} catch (_: SecurityException) {
-			// this won’t happen because we don’t start this activity without location permission
+			Log.wtf(
+				"locate",
+				"this shouldn’t happen because we don’t start this activity without location permission"
+			)
 		}
 	}
 

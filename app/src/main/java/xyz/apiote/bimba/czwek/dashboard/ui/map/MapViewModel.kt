@@ -167,12 +167,7 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 		context?.let { ctx ->
 			content.findViewById<TextView>(R.id.stop_name).text = stop.name
 			content.findViewById<Button>(R.id.departures_button).setOnClickListener {
-				val intent = Intent(ctx, DeparturesActivity::class.java).apply {
-					putExtra("code", stop.code)
-					putExtra("name", stop.name)
-					putExtra("feedID", stop.feedID)
-				}
-				startActivity(intent)
+				startActivity(DeparturesActivity.getIntent(requireContext(), stop.code, stop.name, stop.feedID!!))
 			}
 			content.findViewById<Button>(R.id.navigation_button).setOnClickListener {
 				try {
