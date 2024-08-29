@@ -3,6 +3,7 @@ package xyz.apiote.bimba.czwek.settings
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
+import android.database.sqlite.SQLiteConstraintException
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import androidx.core.app.ActivityCompat
@@ -27,6 +28,7 @@ import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 
+// FIXME doesn't work on older versions of Android
 class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) :
 	Worker(appContext, workerParams) {
 
@@ -183,14 +185,28 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 							val id = UUID.randomUUID()
 							db.execSQL("insert into places2 values(?, ?, ?)", arrayOf(id, row[4], row[5]))
 							names.split(",").toSet().forEach { name ->
-								db.execSQL(
-									"insert into place_names2 values(?, ?) on conflict(name) do nothing",
-									arrayOf(id, name)
-								)
-								db.execSQL(
-									"insert into place_names2 values(?, ?) on conflict(name) do nothing",
-									arrayOf(id, "$name, ${row[8]}")
-								)
+								try {
+									db.execSQL(
+										"insert into place_names2 values(?, ?)",
+										arrayOf(id, name)
+									)
+								} catch (e: SQLiteConstraintException) {
+									// XXX `on conflict` doesn't work on older versions of Android
+									if (e.message?.contains("UNIQUE constraint failed: place_names2.name") != true) {
+										throw e
+									}
+								}
+								try {
+									db.execSQL(
+										"insert into place_names2 values(?, ?)",
+										arrayOf(id, "$name, ${row[8]}")
+									)
+								} catch (e: SQLiteConstraintException) {
+									// XXX `on conflict` doesn't work on older versions of Android
+									if (e.message?.contains("UNIQUE constraint failed: place_names2.name") != true) {
+										throw e
+									}
+								}
 							}
 						}
 					}
