@@ -72,7 +72,10 @@ dependencies {
 	implementation("androidx.work:work-runtime-ktx:2.9.1")
 	implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.10.0")
 	implementation("commons-io:commons-io:2.16.1")
+	implementation("com.google.guava:guava:31.0.1-android")
 	implementation(project(":fruchtfleisch"))
+	implementation("ch.acra:acra-http:5.11.3")
+	implementation("ch.acra:acra-notification:5.11.3")
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")
 

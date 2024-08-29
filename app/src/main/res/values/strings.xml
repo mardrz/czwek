@@ -268,4 +268,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="italics">italics</string>
 	<string name="colour">colour</string>
 	<string name="line_decorations">Line name decorations</string>
+	<string name="acra_notification_channel">Crash reports channel</string>
+	<string name="acra_notification_channel_description">Notifications showing crashes and allowing sending crash reports</string>
+	<string name="acra_notification_title">Bimba has crashed</string>
+	<string name="acra_notification_text">An unexpected obstruction has shown up on Bimba’s way. Do you want to send a report?</string>
+	<string name="send">Send</string>
+	<string name="discard">Discard</string>
+	<string name="send_with_comment">Send with commend</string>
+	<string name="acra_notification_comment">Comment added to crash report</string>
 </resources>
