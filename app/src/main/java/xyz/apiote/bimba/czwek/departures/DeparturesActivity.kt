@@ -62,6 +62,8 @@ class DeparturesActivity : AppCompatActivity() {
 		const val NAME_PARAM = "name"
 		const val FEED_PARAM = "feedID"
 		const val LINES_FILTER_PARAM = "linesFilter"
+		const val LINE_PARAM = "line"
+
 		fun getIntent(
 			context: Context,
 			code: String,
@@ -341,6 +343,7 @@ class DeparturesActivity : AppCompatActivity() {
 
 				/* TODO elizabeth
 				R.id.terminus_arrival_showing -> {
+					// TODO get array from R.arrays
 					val options = arrayOf(
 						TERMINUS_ARRIVAL_GREY_OUT,
 						TERMINUS_ARRIVAL_HIDE,
@@ -447,7 +450,7 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private fun getLine(): String? {
 		return when (intent?.action) {
-			null -> intent?.extras?.getString("line")
+			null -> intent?.extras?.getString(LINE_PARAM)
 			else -> null
 		}
 	}

@@ -87,11 +87,7 @@ suspend fun queryQueryables(
 		null,
 		params,
 		context,
-		if (server.apiPath == "https://bimba.apiote.xyz/next") {
-			arrayOf(1u, 2u, 3u, 4u, 0u)
-		} else {
-			arrayOf(1u, 2u, 3u, 4u)
-		},
+		arrayOf(1u, 2u, 3u, 4u),
 		null
 	)
 }
@@ -103,11 +99,7 @@ suspend fun locateQueryables(context: Context, server: Server, near: PositionV1)
 		null,
 		mapOf("near" to near.toString()),
 		context,
-		if (server.apiPath == "https://bimba.apiote.xyz/next") {
-			arrayOf(1u, 2u, 3u, 4u, 0u)
-		} else {
-			arrayOf(1u, 2u, 3u, 4u)
-		},
+		arrayOf(1u, 2u, 3u, 4u),
 		null
 	)
 }
@@ -165,11 +157,7 @@ suspend fun getDepartures(
 		null,
 		params,
 		context,
-		if (server.apiPath == "https://bimba.apiote.xyz/next") {
-			arrayOf(1u, 2u, 3u, 4u, 0u)
-		} else {
-			arrayOf(1u, 2u, 3u, 4u)
-		},
+		arrayOf(1u, 2u, 3u, 4u),
 		feedID
 	)
 }
