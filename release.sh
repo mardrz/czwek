@@ -71,11 +71,11 @@ then
 		fi
 	done
 
-	currentVersionName=$(grep -E 'versionName "[0-9\.]+"' app/build.gradle | tr -s ' ' | cut -d ' ' -f3 | tr -d '"')
+	currentVersionName=$(grep -Eo 'versionName = "[0-9\.]+"' app/build.gradle.kts | cut -d '=' -f2 | tr -d ' "')
 	major=$(echo "$currentVersionName" | cut -d '.' -f1)
 	minor=$(echo "$currentVersionName" | cut -d '.' -f2)
 	patch=$(echo "$currentVersionName" | cut -d '.' -f3)
-	currentVersionCode=$(grep 'versionCode' app/build.gradle | tr -s ' ' | cut -d ' ' -f3)
+	currentVersionCode=$(grep 'versionCode' app/build.gradle.kts | cut -d '=' -f2 | tr -d ' ')
 
 	case $releaseType in
 		major) newVersionName="$((major + 1)).0.0" ;;
@@ -85,16 +85,16 @@ then
 	esac
 	newVersionCode=$((currentVersionCode + 1))
 
-	sed -i "s/versionName \"$currentVersionName\"/versionName \"$newVersionName\"/" app/build.gradle
-	sed -i "s/versionCode $currentVersionCode/versionCode $newVersionCode/" app/build.gradle
+	sed -i "s/versionName = \"$currentVersionName\"/versionName = \"$newVersionName\"/" app/build.gradle.kts
+	sed -i "s/versionCode = $currentVersionCode/versionCode = $newVersionCode/" app/build.gradle.kts
 
 	git shortlog "v${currentVersionName}..HEAD" >> "metadata/en-US/changelogs/$newVersionCode.txt"
 
 	echo "time to update changelogs"
 elif [ $phase -eq 1 ]
 then
-	newVersionName=$(grep -E 'versionName "[0-9\.]+"' app/build.gradle | tr -s ' ' | cut -d ' ' -f3 | tr -d '"')
-	newVersionCode=$(grep 'versionCode' app/build.gradle | tr -s ' ' | cut -d ' ' -f3)
+	newVersionName=$(grep -Eo 'versionName = "[0-9\.]+"' app/build.gradle.kts | cut -d '=' -f2 | tr -d ' "')
+	newVersionCode=$(grep 'versionCode' app/build.gradle.kts | cut -d '=' -f2 | tr -d ' ')
 	if ! find metadata -type d -name changelogs -print0 | xargs -0 -I{} [ -f "{}/$newVersionCode.txt" ]
 	then
 		echo "not all languages have changelog"
@@ -104,7 +104,7 @@ then
 			exit 1
 		fi
 	fi
-	git add app/build.gradle
+	git add app/build.gradle.kts
 	git add metadata/
 	git commit -S -m "release version $newVersionName ($newVersionCode)" || true
 	echo 'pushing …'
@@ -129,7 +129,7 @@ then
 	git merge master
 elif [ $phase -eq 2 ]
 then
-	newVersionName=$(grep -E 'versionName "[0-9\.]+"' app/build.gradle | tr -s ' ' | cut -d ' ' -f3 | tr -d '"')
+	newVersionName=$(grep -Eo 'versionName = "[0-9\.]+"' app/build.gradle.kts | cut -d '=' -f2 | tr -d ' "')
 	git tag -s -m "v${newVersionName}" "v${newVersionName}"
 	git push origin --tags
 	git switch develop
