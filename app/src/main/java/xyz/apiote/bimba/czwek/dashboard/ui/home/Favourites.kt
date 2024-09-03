@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.dashboard.ui.home
 
 import android.content.Context
-import android.content.Intent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -200,13 +199,7 @@ class FavouriteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			}
 
 			holder.root.setOnClickListener {
-				val intent = Intent(context, DeparturesActivity::class.java).apply {
-					putExtra("code", favourite.stopCode)
-					putExtra("name", favourite.stopName)
-					putExtra("feedID", favourite.feedID)
-					putExtra("linesFilter", favourite.lines.toTypedArray())
-				}
-				context.startActivity(intent)
+				context.startActivity(DeparturesActivity.getIntent(context, favourite.stopCode, favourite.stopName, favourite.feedID, favourite.lines.toTypedArray()))
 			}
 		}
 	}

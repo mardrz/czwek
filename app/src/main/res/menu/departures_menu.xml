@@ -39,4 +39,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:showAsAction="ifRoom"
 		android:contentDescription="@string/title_select_date"
 		android:title="@string/title_select_date"/>
+	<!-- TODO elizabeth
+	<item
+		android:id="@+id/terminus_arrival_showing"
+		android:icon="@drawable/terminus"
+		app:showAsAction="ifRoom"
+		android:contentDescription="@string/terminus_arrival_showing"
+		android:title="@string/terminus_arrival_showing"
+		/>-->
 </menu>

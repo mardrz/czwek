@@ -25,7 +25,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="error_gps">Nie można uzyskać bierzącej pozycji</string>
     <string name="no_departures">Brak odjazdów</string>
     <string name="waiting_position">oczekiwanie na pozycję</string>
-    <string name="vehicle_headsign">%1$s » %2$s</string>
+    <string name="vehicle_headsign"><annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation> » <annotation arg="1">%2$s</annotation></string>
     <string name="vehicle_headsign_content_description">%1$s w kierunku przystanku %2$s</string>
     <string name="speed_in_km_per_h">%1$s km/h</string>
     <string name="congestion_unknown">nieznane</string>
@@ -48,6 +48,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="departure_departed">odjechał</string>
     <string name="departure_now">teraz</string>
     <string name="at_time">o %1$02d:%2$02d</string>
+    <string name="about_time">about %1$02d:%2$02d</string>
     <string name="at_time_realtime">o %1$02d:%2$02d:%3$02d</string>
     <string name="on_demand">na żądanie</string>
     <string name="no_boarding">brak</string>
@@ -63,6 +64,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="bimba_server_address_hint">Serwer</string>
     <string name="bimba_server_token_hint">Żeton</string>
     <string name="realtime_content_description">odjazd w czasie rzeczywistym</string>
+    <string name="exact_content_description">czas odjazdu jest dokładny z rozkładu</string>
+    <string name="inexact_content_description">czas odjazdu jest przybliżony</string>
     <string name="wheelchair_content_description">pojazd ma niską podłogę</string>
     <string name="air_condition_content_description">klimatyzacja</string>
     <string name="bicycles_allowed_content_description">przewóz rowerów dozwolony</string>
@@ -287,4 +290,25 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <item quantity="many">%1$s wlosów</item>
         <item quantity="other">%1$s wlosów</item>
     </plurals>
+	<string name="none">brak</string>
+    <string name="italics">kursywa</string>
+    <string name="colour">kolor</string>
+    <string name="line_decorations">Dekoracje nazw linii</string>
+    <string name="acra_notification_channel">Kanał raportowania błędów</string>
+    <string name="acra_notification_channel_description">Powiadomienia pokazujące błędy i pozwalające na wysłanie raportów</string>
+    <string name="acra_notification_title">Bimba się wykoleiła</string>
+    <string name="acra_notification_text">Nieoczekiwana przeszkoda pojawiła się na drodze Bimby. Czy wysłać raport?</string>
+    <string name="send">Wyślij</string>
+    <string name="discard">Pomiń</string>
+    <string name="send_with_comment">Wyślij z komentarzem</string>
+    <string name="acra_notification_comment">Komentarz dodany do raportu</string>
+    <string name="filtered_departures">Filtrowane odjazdy</string>
+    <string name="alerts">Alerty</string>
+    <string name="grey_out">wyszarzone</string>
+    <string name="hide">ukryte</string>
+    <string name="show">widoczne</string>
+    <string name="terminus_arrival_showing">Przyjazdy na pętle</string>
+    <string name="matrix_button_description">link do kanału na Matrixie</string>
+    <string name="email_button_description">link do e-maila</string>
+    <string name="no_email_app">Brak aplikacji e-mail</string>
 </resources>

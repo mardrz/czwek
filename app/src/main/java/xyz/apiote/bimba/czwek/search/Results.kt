@@ -144,7 +144,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				holder?.feedName?.text = feeds?.get(stop.feedID)?.name ?: ""
 			}
 			context?.let {
-				stop.changeOptions(it).let { changeOptions ->
+				stop.changeOptions(it, Stop.LineDecoration.fromPreferences(context)).let { changeOptions ->
 					holder?.description?.apply {
 						text = changeOptions.first
 						contentDescription = changeOptions.second
@@ -257,10 +257,8 @@ class BimbaResultsAdapter(
 
 				is Stop -> {
 					assert(newQueryable is Stop)
-					val oldChangeOptions =
-						oldQueryable.changeOptions.joinToString { "${it.line}->${it.headsign}" }
-					val newChangeOptions =
-						(newQueryable as Stop).changeOptions.joinToString { "${it.line}->${it.headsign}" }
+					val oldChangeOptions = oldQueryable.changeOptionsString()
+					val newChangeOptions = (newQueryable as Stop).changeOptionsString()
 					oldQueryable.name == newQueryable.name && oldChangeOptions == newChangeOptions &&
 						oldPosition?.latitude == newPosition?.latitude &&
 						oldPosition?.longitude == newPosition?.longitude &&

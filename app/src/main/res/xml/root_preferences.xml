@@ -21,4 +21,26 @@
 			app:key="download_cities_list"
 			app:title="Update cities list now" />
 	</PreferenceCategory>
+
+	<PreferenceCategory app:title="Appearance">
+		<ListPreference
+			app:defaultValue="italics"
+			app:entries="@array/line_decorations"
+			app:entryValues="@array/line_decorations_values"
+			app:icon="@drawable/vehicle"
+			app:key="line_decoration"
+			app:title="@string/line_decorations"
+			app:useSimpleSummaryProvider="true"
+			/>
+		<!-- TODO elizabeth
+		<ListPreference
+			app:defaultValue="grey_out"
+			app:entries="@array/terminus_arrival_showing"
+			app:entryValues="@array/terminus_arrival_showing_values"
+			app:icon="@drawable/terminus"
+			app:key="terminus_arrival_showing"
+			app:title="@string/terminus_arrival_showing"
+			app:useSimpleSummaryProvider="true"
+			/>-->
+	</PreferenceCategory>
 </PreferenceScreen>

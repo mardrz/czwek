@@ -23,12 +23,17 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.ActivityFeedChooserBinding
+import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
 import xyz.apiote.bimba.czwek.repo.FeedInfo
+import xyz.apiote.bimba.czwek.settings.ServerChooserActivity
 
 // TODO on internet connection -> getServer
 // TODO swipe to refresh?
 
 class FeedChooserActivity : AppCompatActivity() {
+	companion object {
+		const val PREFERENCES_NAME = "shp"
+	}
 	private lateinit var viewModel: FeedsViewModel
 	private var _binding: ActivityFeedChooserBinding? = null
 	private val binding get() = _binding!!
@@ -124,11 +129,11 @@ class FeedChooserActivity : AppCompatActivity() {
 
 	private fun moveOn() {
 		viewModel.settings.value?.save(this, Server.get(this))
-		val preferences = getSharedPreferences("shp", MODE_PRIVATE)
+		val preferences = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
 		preferences.edit(true) {
-			putBoolean("inFeedsTransaction", false)
+			putBoolean(ServerChooserActivity.IN_FEEDS_TRANSACTION, false)
 		}
-		if (preferences.getBoolean("firstRun", true)) {
+		if (FirstRunActivity.getFirstRun(this)) {
 			val intent = Intent(this, MainActivity::class.java)
 			startActivity(intent)
 		}

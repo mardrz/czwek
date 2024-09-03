@@ -101,20 +101,25 @@ class OfflineRepository(context: Context) : Repository {
 			cursor.close()
 			s
 		}
-		db.execSQL(
-			"insert into favourites(sequence, feed_id, feed_name, stop_code, stop_name, lines) values (?, ?,?,?,?,?) on conflict(feed_id, stop_code) do update set stop_name = ?, lines = ?, sequence = ?",
-			arrayOf(
-				sequence,
-				favourite.feedID,
-				favourite.feedName,
-				favourite.stopCode,
-				favourite.stopName,
-				favourite.lines.joinToString(separator = "||"),
-				favourite.stopName,
-				favourite.lines.joinToString(separator = "||"),
-				favourite.sequence
+
+		// XXX `on conflict` is not supported on older versions of Android
+		val cursor = db.rawQuery("select * from favourites where feed_id = ? and stop_code = ?", arrayOf(favourite.feedID, favourite.stopCode))
+		if (cursor.count > 0) {
+			db.execSQL("update favourites set stop_name = ?, lines = ?, sequence = ? where feed_id = ? and stop_code = ?", arrayOf(favourite.stopName, favourite.lines.joinToString(separator = "||"), favourite.sequence, favourite.feedID, favourite.stopCode))
+		} else {
+			db.execSQL(
+				"insert into favourites(sequence, feed_id, feed_name, stop_code, stop_name, lines) values (?, ?,?,?,?,?)",
+				arrayOf(
+					sequence,
+					favourite.feedID,
+					favourite.feedName,
+					favourite.stopCode,
+					favourite.stopName,
+					favourite.lines.joinToString(separator = "||"),
+				)
 			)
-		)
+		}
+		cursor.close()
 	}
 
 	override suspend fun saveFavourites(favourites: Set<Favourite>) {

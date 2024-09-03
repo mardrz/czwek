@@ -14,7 +14,21 @@ and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Version
 * Travel planning
 * Offline timetable
 
-== [3.4] – 2024-07-03
+== [3.6] – 2024-08-30
+
+=== Added
+
+* reporting crashes with ACRA
+* use kotlin build scripts and cache
+* use elizabeth dev responses to show inexact times
+* use elizabeth dev responses to show coloured/italics lines in change options
+* use elizabeth dev responses to grey-out or hide terminus arrivals
+
+=== Fixed
+
+* fixed updating conflicting rows for favourites and geonames on older Android versions
+
+== [3.5] – 2024-07-24
 
 === Added
 

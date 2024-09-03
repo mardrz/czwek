@@ -34,7 +34,7 @@ interface LocatablesResponse {
 
 data class LocatablesResponseV3(val locatables: List<LocatableV3>) : LocatablesResponse {
 	companion object {
-		fun unmarshal(stream: InputStream): LocatablesResponseDev {
+		fun unmarshal(stream: InputStream): LocatablesResponseV3 {
 			val locatables = mutableListOf<LocatableV3>()
 			val reader = Reader(stream)
 			val n = reader.readUInt().toULong()
@@ -53,7 +53,7 @@ data class LocatablesResponseV3(val locatables: List<LocatableV3>) : LocatablesR
 					}
 				}
 			}
-			return LocatablesResponseDev(locatables)
+			return LocatablesResponseV3(locatables)
 		}
 	}
 }

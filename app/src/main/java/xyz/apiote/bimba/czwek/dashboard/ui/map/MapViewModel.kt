@@ -81,7 +81,6 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 			// TODO vehicle accessible
 			content.findViewById<ImageView>(R.id.wheelchair_icon).visibility = View.GONE
 
-			Log.i("unit", "${vehicle.Speed.mps}")
 			UnitSystem.getSelected(requireContext()).let { us ->
 				content.findViewById<TextView>(R.id.speed_text).apply {
 					text =
@@ -168,12 +167,7 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 		context?.let { ctx ->
 			content.findViewById<TextView>(R.id.stop_name).text = stop.name
 			content.findViewById<Button>(R.id.departures_button).setOnClickListener {
-				val intent = Intent(ctx, DeparturesActivity::class.java).apply {
-					putExtra("code", stop.code)
-					putExtra("name", stop.name)
-					putExtra("feedID", stop.feedID)
-				}
-				startActivity(intent)
+				startActivity(DeparturesActivity.getIntent(requireContext(), stop.code, stop.name, stop.feedID!!))
 			}
 			content.findViewById<Button>(R.id.navigation_button).setOnClickListener {
 				try {
@@ -188,7 +182,7 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 				}
 			}
 
-			stop.changeOptions(ctx).let { changeOptions ->
+			stop.changeOptions(ctx, Stop.LineDecoration.NONE).let { changeOptions ->
 				content.findViewById<TextView>(R.id.change_options).apply {
 					text = changeOptions.first
 					contentDescription = changeOptions.second

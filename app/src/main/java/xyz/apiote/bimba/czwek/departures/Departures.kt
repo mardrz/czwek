@@ -19,6 +19,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.TooltipCompat
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
@@ -51,6 +52,7 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 	val departureTime: TextView = itemView.findViewById(R.id.departure_time)
 	val lineName: TextView = itemView.findViewById(R.id.departure_line)
 	val headsign: TextView = itemView.findViewById(R.id.departure_headsign)
+	val timeStatus: ImageView = itemView.findViewById(R.id.time_status)
 
 	companion object {
 		fun bind(
@@ -58,7 +60,8 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 			holder: BimbaDepartureViewHolder?,
 			context: Context?,
 			showAsTime: Boolean,
-			onClickListener: (Departure) -> Unit
+			onClickListener: (Departure) -> Unit,
+			showingTerminusArrivals: String
 		) {
 			holder?.root?.setOnClickListener {
 				onClickListener(departure)
@@ -74,7 +77,51 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 					departure.vehicle.Headsign
 				)
 
+			when {
+				departure.isRealtime -> {
+					holder?.timeStatus?.setImageResource(R.drawable.radar)
+					holder?.timeStatus?.contentDescription =
+						context?.getString(R.string.realtime_content_description)
+					holder?.timeStatus?.let {
+						TooltipCompat.setTooltipText(
+							it,
+							context?.getString(R.string.realtime_content_description)
+						)
+					}
+				}
+
+				departure.exact -> {
+					holder?.timeStatus?.setImageResource(R.drawable.calendar)
+					holder?.timeStatus?.contentDescription =
+						context?.getString(R.string.exact_content_description)
+					holder?.timeStatus?.let {
+						TooltipCompat.setTooltipText(
+							it,
+							context?.getString(R.string.exact_content_description)
+						)
+					}
+				}
+
+				else -> {
+					holder?.timeStatus?.setImageResource(R.drawable.inexact)
+					holder?.timeStatus?.contentDescription =
+						context?.getString(R.string.inexact_content_description)
+					holder?.timeStatus?.let {
+						TooltipCompat.setTooltipText(
+							it,
+							context?.getString(R.string.inexact_content_description)
+						)
+					}
+				}
+			}
+
 			holder?.departureTime?.text = departure.statusText(context, showAsTime)
+			holder?.root?.alpha =
+				if (departure.terminusArrival && showingTerminusArrivals == BimbaDeparturesAdapter.TERMINUS_ARRIVAL_GREY_OUT) {
+					.5f
+				} else {
+					1f
+				}
 		}
 	}
 }
@@ -94,7 +141,7 @@ class BimbaAlertViewHolder(itemView: View) : ViewHolder(itemView) {
 				.joinToString(separator = "\n")
 			holder?.moreButton?.setOnClickListener {
 				MaterialAlertDialogBuilder(context!!)
-					.setTitle("Alerts")
+					.setTitle(R.string.alerts)
 					.setPositiveButton(R.string.ok) { _, _ -> }
 					.setMessage(alertDescriptions)
 					.show()
@@ -113,9 +160,27 @@ class BimbaDeparturesAdapter(
 	private val inflater: LayoutInflater,
 	private val context: Context?,
 	private var items: List<DepartureItem>,
-	private val onClickListener: ((Departure) -> Unit)
+	private val onClickListener: ((Departure) -> Unit),
 ) :
 	RecyclerView.Adapter<ViewHolder>() {
+
+	companion object {
+		const val ALERT_ITEM_ID = "alert"
+
+		// TODO to enum
+		const val TERMINUS_ARRIVAL_SHOWING_KEY = "terminus_arrival_showing"
+		const val TERMINUS_ARRIVAL_GREY_OUT = "grey_out"
+		const val TERMINUS_ARRIVAL_HIDE = "hide"
+		const val TERMINUS_ARRIVAL_SHOW = "show"
+	}
+
+	var showingTerminusArrivals: String = context?.let {
+		PreferenceManager.getDefaultSharedPreferences(
+			it
+		).getString(TERMINUS_ARRIVAL_SHOWING_KEY, TERMINUS_ARRIVAL_GREY_OUT)
+	}
+	?: TERMINUS_ARRIVAL_GREY_OUT
+
 	var lastUpdate: ZonedDateTime =
 		ZonedDateTime.of(0, 1, 1, 0, 0, 0, 0, ZoneId.systemDefault())
 		private set
@@ -132,13 +197,16 @@ class BimbaDeparturesAdapter(
 
 		override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
 			(oldDepartures[oldItemPosition].departure?.ID
-				?: "alert") == (newDepartures[newItemPosition].departure?.ID ?: "alert")
+				?: ALERT_ITEM_ID) == (newDepartures[newItemPosition].departure?.ID ?: ALERT_ITEM_ID)
 
 		override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
 			val oldDeparture = oldDepartures[oldItemPosition]
 			val newDeparture = newDepartures[newItemPosition]
 			return if (oldDeparture.departure != null && newDeparture.departure != null) {
-				oldDeparture.departure.vehicle.Line == newDeparture.departure.vehicle.Line &&
+				!oldDeparture.departure.terminusArrival &&
+				oldDeparture.departure.terminusArrival == newDeparture.departure.terminusArrival &&
+					oldDeparture.departure.exact == newDeparture.departure.exact &&
+					oldDeparture.departure.vehicle.Line == newDeparture.departure.vehicle.Line &&
 					oldDeparture.departure.vehicle.Headsign == newDeparture.departure.vehicle.Headsign &&
 					oldDeparture.departure.statusText(
 						context,
@@ -157,7 +225,7 @@ class BimbaDeparturesAdapter(
 
 	init {
 		items.forEachIndexed { i, departure ->
-			departuresPositions[departure.departure?.ID ?: "alert"] = i
+			departuresPositions[departure.departure?.ID ?: ALERT_ITEM_ID] = i
 		}
 	}
 
@@ -186,7 +254,8 @@ class BimbaDeparturesAdapter(
 				holder,
 				context,
 				showAsTime,
-				onClickListener
+				onClickListener,
+				showingTerminusArrivals
 			)
 		} else {
 			BimbaAlertViewHolder.bind(items[position].alert, holder as BimbaAlertViewHolder, context)
@@ -217,7 +286,7 @@ class BimbaDeparturesAdapter(
 		}
 		val newPositions: MutableMap<String, Int> = HashMap()
 		newDepartures.forEachIndexed { i, departure ->
-			newPositions[departure.departure?.ID ?: "alert"] = i
+			newPositions[departure.departure?.ID ?: ALERT_ITEM_ID] = i
 		}
 		val diff = DiffUtil.calculateDiff(
 			DiffUtilCallback(
@@ -391,7 +460,7 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 					visibility = View.VISIBLE
 					setOnClickListener {
 						MaterialAlertDialogBuilder(context)
-							.setTitle("Alerts")
+							.setTitle(R.string.alerts)
 							.setPositiveButton(R.string.ok) { _, _ -> }
 							.setMessage(departure.alerts.map { it.description }.filter { it != "" }
 								.joinToString(separator = "\n"))

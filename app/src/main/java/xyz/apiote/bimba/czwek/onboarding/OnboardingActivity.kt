@@ -4,7 +4,6 @@
 
 package xyz.apiote.bimba.czwek.onboarding
 
-import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Spannable
@@ -28,7 +27,7 @@ class OnboardingActivity : AppCompatActivity() {
 
 	private val activityLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-			if (!getSharedPreferences("shp", MODE_PRIVATE).getBoolean("firstRun", true)) {
+			if (!FirstRunActivity.getFirstRun(this)) {
 				finish()
 			}
 		}
@@ -79,9 +78,6 @@ class OnboardingActivity : AppCompatActivity() {
 	}
 
 	private fun moveOn(simple: Boolean) {
-		val intent = Intent(this, ServerChooserActivity::class.java).apply {
-			putExtra("simple", simple)
-		}
-		activityLauncher.launch(intent)
+		activityLauncher.launch(ServerChooserActivity.getIntent(this, simple))
 	}
 }

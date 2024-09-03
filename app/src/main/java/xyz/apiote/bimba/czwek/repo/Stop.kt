@@ -5,10 +5,21 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
+import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.text.Annotation
+import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.SpannedString
+import android.text.style.StyleSpan
+import androidx.preference.PreferenceManager
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.RoundedBackgroundSpan
 import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.api.StopV2
+import xyz.apiote.bimba.czwek.api.StopV3
+
 
 data class Stop(
 	val code: String,
@@ -46,22 +57,119 @@ data class Stop(
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) })
 
-	fun changeOptions(context: Context): Pair<String, String> = Pair(changeOptions.groupBy { it.line }
-		.map { Pair(it.key, it.value.joinToString { co -> co.headsign }) }.joinToString {
-			context.getString(
-				R.string.vehicle_headsign, it.first, it.second
-			)
-		},
-		changeOptions.groupBy { it.line }
-			.map { Pair(it.key, it.value.joinToString { co -> co.headsign }) }.joinToString {
-				context.getString(
-					R.string.vehicle_headsign_content_description, it.first, it.second
+	constructor(s: StopV3) : this(
+		s.code,
+		s.name,
+		s.nodeName,
+		s.zone,
+		s.feedID,
+		Position(s.position),
+		s.changeOptions.map { ChangeOption(it) })
+
+	fun changeOptions(context: Context, decoration: LineDecoration): Pair<Spannable, String> {
+		return Pair(changeOptions.groupBy { it.line }
+			.map {
+				Pair(
+					it.key,
+					it.value.flatMap { co -> co.headsigns }.sortedBy { headsign -> headsign }.joinToString()
 				)
-			})
+			}.fold(SpannableStringBuilder("")) { acc, p ->
+				if (acc.toString() != "") {
+					acc.append("; ")
+				}
+				var str = SpannableStringBuilder(
+					context.getText(
+						R.string.vehicle_headsign
+					) as SpannedString
+				)
+				str = applyAnnotations(str, decoration, p.first, p.first.name, p.second)
+				str = applyAnnotations(str, decoration, p.first)
+				acc.append(str)
+				acc
+			},
+			changeOptions.groupBy { it.line }
+				.map {
+					Pair(
+						it.key,
+						it.value.flatMap { co -> co.headsigns }.sortedBy { headsign -> headsign }.joinToString()
+					)
+				}.joinToString {
+					context.getString(
+						R.string.vehicle_headsign_content_description, it.first, it.second
+					)
+				})
+	}
+
+	private fun applyAnnotations(
+		s: SpannableStringBuilder,
+		decoration: LineDecoration,
+		line: LineStub,
+		vararg args: Any
+	): SpannableStringBuilder {
+		val str = SpannableStringBuilder(s)
+		val annotations = str.getSpans(0, str.length, Annotation::class.java)
+		annotations.forEach {
+			when (it.key) {
+				"arg" -> {
+					if (args.isEmpty()) {
+						return@forEach
+					}
+					val argIndex = Integer.parseInt(it.value)
+					str.replace(str.getSpanStart(it), str.getSpanEnd(it), args[argIndex] as String)
+				}
+
+				"decoration" -> {
+					if (args.isNotEmpty()) {
+						return@forEach
+					}
+					// TODO rounded corners/padding
+					val background = RoundedBackgroundSpan(line.colour.toInt(), line.textColour(line.colour))
+					val ital = StyleSpan(Typeface.ITALIC)
+					when (decoration) {
+						LineDecoration.ITALICS -> str.setSpan(
+							ital,
+							str.getSpanStart(it),
+							str.getSpanEnd(it),
+							Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+						)
+
+						LineDecoration.COLOUR -> {
+							str.setSpan(background, str.getSpanStart(it), str.getSpanEnd(it), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+							// str.setSpan(foreground, str.getSpanStart(it), str.getSpanEnd(it), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+						}
+
+						LineDecoration.NONE -> {}
+					}
+				}
+			}
+		}
+		return str
+	}
+
+	fun changeOptionsString(): String = changeOptions.groupBy { it.line }
+		.map {
+			Pair(
+				it.key,
+				it.value.flatMap { co -> co.headsigns }.sortedBy { headsign -> headsign }.joinToString()
+			)
+		}.joinToString("; ")
 
 	override fun toString(): String {
-		var result = "$name ($code) [$zone] $position\n"
-		for (chOpt in changeOptions) result += "${chOpt.line} → ${chOpt.headsign}\n"
-		return result
+		return "$name ($code) [$zone] $position\n${changeOptionsString()}"
+	}
+
+	enum class LineDecoration {
+		NONE, ITALICS, COLOUR;
+		companion object {
+			fun fromPreferences(context: Context) =
+				when (PreferenceManager.getDefaultSharedPreferences(context)
+					.getString("line_decoration", "italics")) {
+					"italics" -> Stop.LineDecoration.ITALICS
+					"colour" -> Stop.LineDecoration.COLOUR
+					"none" -> Stop.LineDecoration.NONE
+					else -> Stop.LineDecoration.ITALICS
+				}
+		}
 	}
 }
+

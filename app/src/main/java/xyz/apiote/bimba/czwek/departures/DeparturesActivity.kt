@@ -4,6 +4,7 @@
 
 package xyz.apiote.bimba.czwek.departures
 
+import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.ConnectivityManager.NetworkCallback
@@ -26,6 +27,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.datepicker.MaterialDatePicker
@@ -40,6 +42,9 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
+import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_GREY_OUT
+import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_HIDE
+import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_SHOWING_KEY
 import xyz.apiote.bimba.czwek.repo.DepartureItem
 import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
@@ -52,6 +57,38 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 class DeparturesActivity : AppCompatActivity() {
+	companion object {
+		const val CODE_PARAM = "code"
+		const val NAME_PARAM = "name"
+		const val FEED_PARAM = "feedID"
+		const val LINES_FILTER_PARAM = "linesFilter"
+		const val LINE_PARAM = "line"
+
+		fun getIntent(
+			context: Context,
+			code: String,
+			name: String,
+			feedID: String,
+		) = Intent(context, DeparturesActivity::class.java).apply {
+			putExtra(CODE_PARAM, code)
+			putExtra(NAME_PARAM, name)
+			putExtra(FEED_PARAM, feedID)
+		}
+
+		fun getIntent(
+			context: Context,
+			code: String,
+			name: String,
+			feedID: String,
+			lines: Array<String>
+		) = Intent(context, DeparturesActivity::class.java).apply {
+			putExtra(CODE_PARAM, code)
+			putExtra(NAME_PARAM, name)
+			putExtra(FEED_PARAM, feedID)
+			putExtra(LINES_FILTER_PARAM, lines)
+		}
+	}
+
 	private var _binding: ActivityDeparturesBinding? = null
 	private val binding get() = _binding!!
 
@@ -74,7 +111,7 @@ class DeparturesActivity : AppCompatActivity() {
 	private val countdown =
 		object : CountDownTimer(Second(30).milliseconds(), Tim(1).milliseconds()) {
 			override fun onTick(millisUntilFinished: Long) {
-				val timsUntillFinished = Tim(Second(millisUntilFinished.toDouble()/1000))
+				val timsUntillFinished = Tim(Second(millisUntilFinished.toDouble() / 1000))
 				binding.departuresUpdatesProgress.progress = timsUntillFinished.tims.toInt()
 			}
 
@@ -103,6 +140,9 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 
 		viewModel = ViewModelProvider(this)[DeparturesViewModel::class.java]
+		viewModel.showingTerminusArrivals = PreferenceManager.getDefaultSharedPreferences(this)
+			.getString(TERMINUS_ARRIVAL_SHOWING_KEY, TERMINUS_ARRIVAL_GREY_OUT)
+			?: TERMINUS_ARRIVAL_GREY_OUT
 
 		getLine()?.let {
 			viewModel.mutableLinesFilter.value = mapOf(Pair(it, true))
@@ -134,6 +174,9 @@ class DeparturesActivity : AppCompatActivity() {
 					it.values.all { !it } or (it[d.vehicle.Line.name] ?: false)
 				}
 				.filter { d ->
+					viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
+				}
+				.filter { d ->
 					val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
 					t >= viewModel.startTime && t <= viewModel.endTime
 				}.map { DepartureItem(it) },
@@ -152,6 +195,9 @@ class DeparturesActivity : AppCompatActivity() {
 					viewModel.linesFilter.value?.let { filter ->
 						filter.values.all { !it } or (filter[d.vehicle.Line.name] ?: false)
 					} ?: true
+				}
+				.filter { d ->
+					viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
 				}
 				.filter { d ->
 					val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
@@ -231,7 +277,7 @@ class DeparturesActivity : AppCompatActivity() {
 								R.drawable.filter
 							)
 						)
-							.setTitle("Filtered departures")
+							.setTitle(R.string.filtered_departures)
 							.setMessage(R.string.filtered_stop_question)
 							.setPositiveButton(R.string.filtered) { _, _ ->
 								saveFavourite(viewModel.linesFilter.value!!.keys)
@@ -295,11 +341,40 @@ class DeparturesActivity : AppCompatActivity() {
 					true
 				}
 
+				/* TODO elizabeth
+				R.id.terminus_arrival_showing -> {
+					// TODO get array from R.arrays
+					val options = arrayOf(
+						TERMINUS_ARRIVAL_GREY_OUT,
+						TERMINUS_ARRIVAL_HIDE,
+						BimbaDeparturesAdapter.TERMINUS_ARRIVAL_SHOW
+					)
+					var selected = viewModel.showingTerminusArrivals!!
+					MaterialAlertDialogBuilder(this)
+						.setTitle(R.string.terminus_arrival_showing)
+						.setIcon(R.drawable.terminus)
+						.setSingleChoiceItems(
+							options,
+							options.indexOf(viewModel.showingTerminusArrivals)
+						) { _, i ->
+							selected = options[i]
+						}
+						.setPositiveButton(R.string.ok) { _, _ ->
+							viewModel.showingTerminusArrivals = selected
+							adapter.showingTerminusArrivals = selected
+							getDepartures()
+						}
+						.setNegativeButton(R.string.cancel) { _, _ -> }
+						.show()
+					true
+				}*/
+
 				else -> super.onOptionsItemSelected(it)
 			}
 		}
 
 		binding.departuresRecycler.layoutManager = LinearLayoutManager(this)
+		binding.departuresRecycler.itemAnimator = null
 		binding.departuresRecycler.addOnScrollListener(
 			object : RecyclerView.OnScrollListener() {
 				override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
@@ -322,6 +397,7 @@ class DeparturesActivity : AppCompatActivity() {
 				setOnCancel { viewModel.openBottomSheet = null }
 			}
 		}
+		adapter.showingTerminusArrivals = viewModel.showingTerminusArrivals!!
 		binding.departuresRecycler.adapter = adapter
 		WindowCompat.setDecorFitsSystemWindows(window, false)
 
@@ -367,26 +443,26 @@ class DeparturesActivity : AppCompatActivity() {
 	private fun getName(): String {
 		return when (intent?.action) {
 			Intent.ACTION_VIEW -> getString(R.string.stop_from_qr_code)
-			null -> intent?.extras?.getString("name") ?: ""
+			null -> intent?.extras?.getString(NAME_PARAM) ?: ""
 			else -> ""
 		}
 	}
 
 	private fun getLine(): String? {
 		return when (intent?.action) {
-			null -> intent?.extras?.getString("line")
+			null -> intent?.extras?.getString(LINE_PARAM)
 			else -> null
 		}
 	}
 
 	private fun getLines(): List<String>? {
 		return when (intent?.action) {
-			null -> intent?.extras?.getStringArray("linesFilter")?.toList()
+			null -> intent?.extras?.getStringArray(LINES_FILTER_PARAM)?.toList()
 			else -> null
 		}
 	}
 
-	private fun getCode() = intent?.extras?.getString("code")
+	private fun getCode() = intent?.extras?.getString(CODE_PARAM)
 
 	fun getDepartures(force: Boolean = false) {
 		binding.departuresUpdatesProgress.isIndeterminate = true
@@ -447,7 +523,9 @@ class DeparturesActivity : AppCompatActivity() {
 		leaveAlert: Boolean = false
 	) {
 		setupSnackbar()
-		binding.departuresRecycler.scrollToPosition(0)
+		if (adapter.itemCount == 0) {
+			binding.departuresRecycler.scrollToPosition(0)
+		}
 		binding.departuresProgress.visibility = View.GONE
 		// TODO [elizabeth] max, progress from header Cache-Control max-age
 		binding.departuresUpdatesProgress.apply {
@@ -487,8 +565,8 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private fun saveFavourite(linesFilter: Set<String>) {
 		val context = this
-		val feedID = intent.extras?.getString("feedID")
-		val code = intent?.extras?.getString("code")
+		val feedID = intent.extras?.getString(FEED_PARAM)
+		val code = intent?.extras?.getString(CODE_PARAM)
 		if (feedID == null || code == null) {
 			Toast.makeText(this, R.string.cannot_save_favourite, Toast.LENGTH_LONG).show()
 			return

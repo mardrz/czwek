@@ -66,7 +66,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_marginStart="8dp"
 		android:layout_marginTop="32dp"
 		android:layout_marginEnd="8dp"
-		app:constraint_referenced_ids="website,code,translate,mastodon"
+		app:constraint_referenced_ids="website,code,translate,mastodon,matrix,email"
 		app:flow_horizontalGap="16dp"
 		app:flow_horizontalStyle="packed"
 		app:flow_verticalGap="4dp"
@@ -110,6 +110,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		tools:ignore="MissingConstraints"
 		app:icon="@drawable/translate" />
+
+	<Button
+		android:contentDescription="@string/matrix_button_description"
+		android:id="@+id/matrix"
+		style="@style/Widget.Material3.Button.IconButton"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		tools:ignore="MissingConstraints"
+		app:icon="@drawable/matrix" />
+
+	<Button
+		android:contentDescription="@string/email_button_description"
+		android:id="@+id/email"
+		style="@style/Widget.Material3.Button.IconButton"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		tools:ignore="MissingConstraints"
+		app:icon="@drawable/email" />
 
 	<androidx.constraintlayout.widget.Guideline
 		android:id="@+id/middle"

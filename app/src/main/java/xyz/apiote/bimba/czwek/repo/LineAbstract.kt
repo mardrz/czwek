@@ -67,9 +67,9 @@ interface LineAbstract {
 			LineType.METRO -> R.drawable.metro_black
 			LineType.RAIL -> R.drawable.train_black
 			LineType.FERRY -> R.drawable.ferry_black
-			LineType.CABLE_TRAM -> TODO()
-			LineType.CABLE_CAR -> TODO()
-			LineType.FUNICULAR -> TODO()
+			LineType.CABLE_TRAM -> R.drawable.cablecar_black
+			LineType.CABLE_CAR -> R.drawable.cabletram_black
+			LineType.FUNICULAR -> R.drawable.funicular_black
 			LineType.MONORAIL -> R.drawable.monorail_black
 			LineType.UNKNOWN -> R.drawable.vehicle_black
 		}

@@ -9,14 +9,11 @@ import xyz.apiote.bimba.czwek.api.DepartureV4
 import xyz.apiote.bimba.czwek.api.LineV3
 import xyz.apiote.bimba.czwek.api.ColourV1
 import xyz.apiote.bimba.czwek.api.LineTypeV3
-import xyz.apiote.bimba.czwek.api.LocatableV3
-import xyz.apiote.bimba.czwek.api.QueryableV4
+import xyz.apiote.bimba.czwek.api.LocatableV4
 import xyz.apiote.bimba.czwek.api.StopV2
 import xyz.apiote.bimba.czwek.api.PositionV1
-import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
-import xyz.apiote.bimba.czwek.api.VehicleV3
+import xyz.apiote.bimba.czwek.api.QueryableV5
 import xyz.apiote.bimba.czwek.api.structs.FeedInfoV2
-import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
 
 data class DeparturesResponseDev(
@@ -51,7 +48,7 @@ data class LineResponseDev(
 	}
 }
 
-data class LocatablesResponseDev(val locatables: List<LocatableV3>) : LocatablesResponse {
+data class LocatablesResponseDev(val locatables: List<LocatableV4>) : LocatablesResponse {
 	companion object {
 		private fun unmarshal(stream: InputStream): LocatablesResponseDev {
 			return LocatablesResponseDev(listOf())
@@ -60,7 +57,7 @@ data class LocatablesResponseDev(val locatables: List<LocatableV3>) : Locatables
 }
 
 
-data class QueryablesResponseDev(val queryables: List<QueryableV4>) : QueryablesResponse {
+data class QueryablesResponseDev(val queryables: List<QueryableV5>) : QueryablesResponse {
 	companion object {
 		private fun unmarshal(stream: InputStream): QueryablesResponseDev {
 			return QueryablesResponseDev(listOf())

@@ -18,7 +18,7 @@ import java.util.Locale
 
 class FeedInfoPrev {
 	companion object {
-		fun unmarshal(stream: InputStream): FeedInfo {
+		fun unmarshal(@Suppress("UNUSED_PARAMETER") stream: InputStream): FeedInfo {
 			return FeedInfo(FeedInfoPrev())
 		}
 	}
@@ -100,7 +100,7 @@ data class FeedInfo(
 		cached
 	)
 
-	constructor(f: FeedInfoPrev) : this(
+	constructor(@Suppress("UNUSED_PARAMETER") f: FeedInfoPrev) : this(
 		"",
 		"",
 		"",

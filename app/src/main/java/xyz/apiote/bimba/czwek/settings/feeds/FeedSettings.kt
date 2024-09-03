@@ -22,7 +22,7 @@ data class FeedsSettings(val settings: MutableMap<String, FeedSettings>) {
 	fun save(context: Context, server: Server) {
 		val doc = KBson().dump(serializer(), this).toHexString()
 		val feedsPreferences =
-			context.getSharedPreferences("feeds_settings", AppCompatActivity.MODE_PRIVATE)
+			context.getSharedPreferences(PREFERENCES_NAME, AppCompatActivity.MODE_PRIVATE)
 		feedsPreferences.edit {
 			val key = URLEncoder.encode(server.apiPath, "utf-8")
 			putString(key, doc)
@@ -30,9 +30,10 @@ data class FeedsSettings(val settings: MutableMap<String, FeedSettings>) {
 	}
 
 	companion object {
+		const val PREFERENCES_NAME = "feeds_settings"
 		fun load(context: Context, apiPath: String = Server.get(context).apiPath): FeedsSettings {
 			val doc = context.getSharedPreferences(
-				"feeds_settings",
+				PREFERENCES_NAME,
 				Context.MODE_PRIVATE
 			).getString(URLEncoder.encode(apiPath, "utf-8"), null)
 			return doc?.let { KBson().load(serializer(), doc.hexToByteArray()) } ?: FeedsSettings(

@@ -39,7 +39,9 @@ import xyz.apiote.bimba.czwek.dashboard.ui.home.HomeFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.voyage.VoyageFragment
 import xyz.apiote.bimba.czwek.databinding.ActivityMainBinding
+import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
 import xyz.apiote.bimba.czwek.search.ResultsActivity
+import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
 import xyz.apiote.bimba.czwek.settings.ServerChooserActivity
 import xyz.apiote.bimba.czwek.settings.SettingsActivity
 import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity
@@ -58,9 +60,7 @@ class MainActivity : AppCompatActivity() {
 		binding = ActivityMainBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
-		getSharedPreferences("shp", MODE_PRIVATE).edit(true) {
-			putBoolean("firstRun", false)
-		}
+		FirstRunActivity.setFirstRunDone(this)
 
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -166,12 +166,19 @@ class MainActivity : AppCompatActivity() {
 		}
 
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			val notificationPermissionAsked =
+				PreferenceManager.getDefaultSharedPreferences(this).getBoolean(
+					NOTIFICATION_PERMISSION_ASKED, false
+				)
 			if (ActivityCompat.checkSelfPermission(
 					this,
 					Manifest.permission.POST_NOTIFICATIONS
-				) != PackageManager.PERMISSION_GRANTED && shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+				) != PackageManager.PERMISSION_GRANTED && !notificationPermissionAsked
 			) {
 				requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
+				PreferenceManager.getDefaultSharedPreferences(this).edit {
+					putBoolean(NOTIFICATION_PERMISSION_ASKED, true)
+				}
 			}
 		}
 	}
@@ -227,10 +234,10 @@ class MainActivity : AppCompatActivity() {
 			)
 		) {
 			if (PreferenceManager.getDefaultSharedPreferences(applicationContext)
-					.getLong("cities_last_update", -1) < 0
+					.getLong(DownloadCitiesWorker.LAST_UPDATE_KEY, -1) < 0
 			) {
 				if (!PreferenceManager.getDefaultSharedPreferences(applicationContext)
-						.getBoolean("no_geocoding_data_shown", false)
+						.getBoolean(NO_GEOCODING_DATA_SHOWN, false)
 				) {
 					MaterialAlertDialogBuilder(this)
 						.setIcon(R.drawable.geocoding)
@@ -243,6 +250,9 @@ class MainActivity : AppCompatActivity() {
 							)
 						}
 						.show()
+					PreferenceManager.getDefaultSharedPreferences(applicationContext).edit{
+						putBoolean(NO_GEOCODING_DATA_SHOWN, true)
+					}
 				}
 			} else {
 				showResults(ResultsActivity.Mode.MODE_SHORT_CODE, text.toString())
@@ -257,13 +267,7 @@ class MainActivity : AppCompatActivity() {
 			https://developer.android.com/guide/fragments/animate
 			https://github.com/raheemadamboev/fab-explosion-animation-app
 		*/
-		val intent = Intent(this, ResultsActivity::class.java).apply {
-			putExtra("mode", ResultsActivity.Mode.MODE_POSITION)
-			putExtra("query", query)
-			putExtra("lat", centerLatitude)
-			putExtra("lon", centerLongitude)
-		}
-		startActivity(intent)
+		startActivity(ResultsActivity.getIntent(this, ResultsActivity.Mode.MODE_POSITION, query, centerLatitude, centerLongitude))
 	}
 
 	private fun showResults(mode: ResultsActivity.Mode, query: String = "") {
@@ -271,11 +275,7 @@ class MainActivity : AppCompatActivity() {
 			https://developer.android.com/guide/fragments/animate
 			https://github.com/raheemadamboev/fab-explosion-animation-app
 		*/
-		val intent = Intent(this, ResultsActivity::class.java).apply {
-			putExtra("mode", mode)
-			putExtra("query", query)
-		}
-		startActivity(intent)
+		startActivity(ResultsActivity.getIntent(this, mode, query))
 	}
 
 	private fun setNavbarIcons(f: Fragment) {
@@ -300,5 +300,10 @@ class MainActivity : AppCompatActivity() {
 				binding.bottomNavigation.menu[1].setIcon(R.drawable.home_black)
 			}
 		}
+	}
+
+	companion object {
+		const val NOTIFICATION_PERMISSION_ASKED = "notificationPermissionAsked"
+		const val NO_GEOCODING_DATA_SHOWN = "no_geocoding_data_shown"
 	}
 }

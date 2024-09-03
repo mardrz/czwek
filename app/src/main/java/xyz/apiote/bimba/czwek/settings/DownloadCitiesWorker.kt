@@ -1,9 +1,9 @@
 package xyz.apiote.bimba.czwek.settings
 
 import android.Manifest
-import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
+import android.database.sqlite.SQLiteConstraintException
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import androidx.core.app.ActivityCompat
@@ -21,16 +21,42 @@ import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
 import java.net.URL
+import java.time.Instant
 import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 
+// FIXME doesn't work on older versions of Android
 class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) :
 	Worker(appContext, workerParams) {
 
+	companion object {
+		const val AUTOUPDATE_KEY = "autoupdate_cities_list"
+		const val LAST_UPDATE_KEY = "cities_last_update"
+		const val NOTIFICATION_CHANNEL = "cities_channel"
+		const val DATABASE_NAME = "geocoding"
+		const val ETAG_HEADER_NAME = "ETag"
+		const val ETAG_KEY = "cities_etag"
+		const val RESULT_ZIP_FILE = "cities.zip"
+		const val CITIES_URL = "https://download.geonames.org/export/dump/cities15000.zip"
+		const val CITIES_FILE = "cities15000.txt"
+		fun shouldUpdate(context: Context): Boolean {
+			val (updatesEnabled, weekPassed) = PreferenceManager.getDefaultSharedPreferences(context)
+				.let {
+					arrayOf(
+						it.getBoolean(AUTOUPDATE_KEY, false),
+						Instant.ofEpochSecond(it.getLong(LAST_UPDATE_KEY, 0)).plus(7, ChronoUnit.DAYS)
+							.isBefore(Instant.now())
+					)
+				}
+			return updatesEnabled && weekPassed
+		}
+	}
+
 	override fun doWork(): Result {
-		val notificationBuilder = NotificationCompat.Builder(applicationContext, "cities_channel")
+		val notificationBuilder = NotificationCompat.Builder(applicationContext, NOTIFICATION_CHANNEL)
 			.setSmallIcon(R.drawable.geocoding)
 			.setContentTitle(applicationContext.getString(R.string.updating_geocoding_data))
 			.setContentText(applicationContext.getString(R.string.downloading_cities_list))
@@ -46,15 +72,15 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 			}
 
 			val db = SQLiteDatabase.openOrCreateDatabase(
-				applicationContext.getDatabasePath("geocoding").path,
+				applicationContext.getDatabasePath(DATABASE_NAME).path,
 				null
 			)
-			val url = URL("https://download.geonames.org/export/dump/cities15000.zip")
+			val url = URL(CITIES_URL)
 			val connection = url.openConnection()
 			var length = connection.contentLength.toLong()
-			val connectionEtag = connection.getHeaderField("ETag")
+			val connectionEtag = connection.getHeaderField(ETAG_HEADER_NAME)
 			val savedEtag = PreferenceManager.getDefaultSharedPreferences(applicationContext)
-				.getString("cities_etag", null)
+				.getString(ETAG_KEY, null)
 			if (savedEtag != null && savedEtag == connectionEtag) {
 				if (ActivityCompat.checkSelfPermission(
 						applicationContext,
@@ -77,7 +103,7 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 			val zipFileStream = BufferedOutputStream(
 				File(
 					applicationContext.noBackupFilesDir.path,
-					"cities.zip"
+					RESULT_ZIP_FILE
 				).outputStream()
 			)
 
@@ -113,7 +139,7 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 			) {
 				NotificationManagerCompat.from(applicationContext).notify(0, notificationBuilder.build())
 			}
-			val zipFile = File(applicationContext.noBackupFilesDir.path, "cities.zip")
+			val zipFile = File(applicationContext.noBackupFilesDir.path, RESULT_ZIP_FILE)
 			length = zipFile.length()
 			countingStream =
 				BoundedInputStream.Builder().setInputStream(BufferedInputStream(zipFile.inputStream()))
@@ -121,7 +147,7 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 			val stream = ZipInputStream(countingStream)
 			var entry: ZipEntry? = stream.nextEntry
 			while (entry != null) {
-				if (entry.name != "cities15000.txt") {
+				if (entry.name != CITIES_FILE) {
 					entry = stream.nextEntry
 					continue
 				}
@@ -159,14 +185,28 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 							val id = UUID.randomUUID()
 							db.execSQL("insert into places2 values(?, ?, ?)", arrayOf(id, row[4], row[5]))
 							names.split(",").toSet().forEach { name ->
-								db.execSQL(
-									"insert into place_names2 values(?, ?) on conflict(name) do nothing",
-									arrayOf(id, name)
-								)
-								db.execSQL(
-									"insert into place_names2 values(?, ?) on conflict(name) do nothing",
-									arrayOf(id, "$name, ${row[8]}")
-								)
+								try {
+									db.execSQL(
+										"insert into place_names2 values(?, ?)",
+										arrayOf(id, name)
+									)
+								} catch (e: SQLiteConstraintException) {
+									// XXX `on conflict` doesn't work on older versions of Android
+									if (e.message?.contains("UNIQUE constraint failed: place_names2.name") != true) {
+										throw e
+									}
+								}
+								try {
+									db.execSQL(
+										"insert into place_names2 values(?, ?)",
+										arrayOf(id, "$name, ${row[8]}")
+									)
+								} catch (e: SQLiteConstraintException) {
+									// XXX `on conflict` doesn't work on older versions of Android
+									if (e.message?.contains("UNIQUE constraint failed: place_names2.name") != true) {
+										throw e
+									}
+								}
 							}
 						}
 					}
@@ -185,8 +225,8 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 			db.execSQL("create unique index place_names__name on place_names(name)")
 
 			PreferenceManager.getDefaultSharedPreferences(applicationContext).edit {
-				putLong("cities_last_update", ZonedDateTime.now().toEpochSecond())
-				putString("cities_etag", connectionEtag)
+				putLong(LAST_UPDATE_KEY, ZonedDateTime.now().toEpochSecond())
+				putString(ETAG_KEY, connectionEtag)
 			}
 
 			db.close()

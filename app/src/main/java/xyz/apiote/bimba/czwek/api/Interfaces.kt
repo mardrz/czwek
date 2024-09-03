@@ -8,6 +8,8 @@ interface QueryableV1
 interface QueryableV2
 interface QueryableV3
 interface QueryableV4
+interface QueryableV5
 interface LocatableV1
 interface LocatableV2
 interface LocatableV3
+interface LocatableV4
