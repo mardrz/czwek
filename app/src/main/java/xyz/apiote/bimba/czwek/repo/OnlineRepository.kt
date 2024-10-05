@@ -46,6 +46,7 @@ import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV1
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV2
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV3
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV4
+import xyz.apiote.bimba.czwek.api.getTransitousQueryables
 import java.time.LocalDate
 
 // todo [3.2] in Repository check if responses are BARE or HTML
@@ -234,7 +235,17 @@ class OnlineRepository : Repository {
 	override suspend fun queryQueryables(
 		query: String, context: Context
 	): List<Queryable>? {
-		return getQueryables(query, null, context, "query")
+		val transitousQueryables = //if (isTransitousEnabled(context)) {
+			getTransitousQueryables(query, context)
+		/*} else {
+			null
+		}*/
+		val bimbaQueryables = getQueryables(query, null, context, "query")
+		return if (transitousQueryables == null && bimbaQueryables == null) {
+			null
+		} else {
+			(transitousQueryables ?: listOf()) + (bimbaQueryables ?: listOf())
+		} // TODO sort
 	}
 
 	override suspend fun locateQueryables(
