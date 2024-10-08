@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: Adam Evyčędo
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
 	<PreferenceCategory app:title="Units">
 	<ListPreference

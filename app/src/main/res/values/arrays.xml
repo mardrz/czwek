@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: Adam Evyčędo
+
+SPDX-License-Identifier: AGPL-3.0-or-later
+-->
+
 <resources>
 	<string-array name="unit_entries">
 		<item>@string/units_locale_based</item>
