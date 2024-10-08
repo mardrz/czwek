@@ -16,4 +16,19 @@ data class Colour(val R: UByte, val G: UByte, val B: UByte) {
 		rgb = (rgb shl 8) + B.toInt()
 		return rgb
 	}
+
+	companion object {
+		fun fromHex(hex: String): Colour {
+			return hex.removePrefix("#").let {
+				if (it.isEmpty()) {
+					Colour(255u, 255u, 255u)
+				} else {
+					val r = it.substring(0 until 2).toUByte(16)
+					val g = it.substring(2 until 4).toUByte(16)
+					val b = it.substring(4 until 6).toUByte(16)
+					Colour(r, g, b)
+				}
+			}
+		}
+	}
 }

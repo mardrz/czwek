@@ -17,7 +17,9 @@ import java.net.URLEncoder
 data class FeedsSettings(val settings: MutableMap<String, FeedSettings>) {
 	fun activeFeedsCount() = settings.count { it.value.enabled && it.value.useOnline }
 	fun activeFeeds() = settings.filter { it.value.enabled && it.value.useOnline }.keys
-	fun getIDs() = activeFeeds().joinToString(",")
+	fun getIDs() = activeFeeds().filter { it != "transitous" }.joinToString(",")
+	fun transitousEnabled() = activeFeeds().contains("transitous")
+	fun bimbaEnabled() = activeFeeds().filter { it != "transitous" }.isNotEmpty()
 
 	fun save(context: Context, server: Server) {
 		val doc = KBson().dump(serializer(), this).toHexString()
