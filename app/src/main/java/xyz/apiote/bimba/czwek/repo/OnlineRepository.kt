@@ -265,8 +265,8 @@ class OnlineRepository : Repository {
 		return if (transitousQueryables == null && bimbaQueryables == null) {
 			null
 		} else {
-			(transitousQueryables ?: listOf()) + (bimbaQueryables ?: listOf())
-		} // TODO sort
+			(bimbaQueryables ?: listOf()) + (transitousQueryables ?: listOf())
+		}
 	}
 
 	override suspend fun locateQueryables(
