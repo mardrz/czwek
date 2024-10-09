@@ -102,15 +102,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="title_filter_bytime">Filtrer par horaire</string>
     <string name="title_select_time_end">Sélectionner l\'heure d\'arrivée</string>
     <string name="title_select_time_start">Sélectionner l\'heure de départ</string>
-    <string name="credits">Police yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) basée sur Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans
-\n
-\n Icône Mastodon (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later
-\n
-\n Logo Bimba créé par https://github.com/tebriz159
-\n
-\n Icônes Material © Google, Apache-2.0
-\n
-\n Données cartographiques © OpenStreetMap contributors, ODbL-1.0</string>
+    <string name="credits">Police yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) basée sur Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n Icône Mastodon (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later\n\n Logo Bimba créé par https://github.com/tebriz159\n\n Icônes Material © Google, Apache-2.0\n\n Données cartographiques © OpenStreetMap contributors, ODbL-1.0</string>
     <string name="error_400">L\'application a effectué une requête mal formulée</string>
     <string name="error_404">Pas trouvé</string>
     <string name="error_429">Limite dépassée. Réessayez plus tard</string>
