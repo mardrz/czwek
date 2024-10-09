@@ -14,6 +14,8 @@ import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
+import xyz.apiote.bimba.czwek.units.DistanceUnit
+import xyz.apiote.bimba.czwek.units.Metre
 
 suspend fun getTransitousQueryables(query: String, context: Context): List<Queryable> {
 	if (!isNetworkAvailable(context)) {
@@ -103,7 +105,7 @@ suspend fun getTransitousQueryables(query: String, context: Context): List<Query
 	}
 }
 
-suspend fun locateTransitousQueryables(position: Position, context: Context): List<Queryable> {
+suspend fun locateTransitousQueryables(position: Position, context: Context, radius: DistanceUnit = Metre(500.0)): List<Queryable> {
 	if (!isNetworkAvailable(context)) {
 		throw TrafficResponseException(0, "", Error(0, R.string.error_offline, R.drawable.error_net))
 	}
@@ -116,7 +118,7 @@ suspend fun locateTransitousQueryables(position: Position, context: Context): Li
 			},
 			"content_type": "LookupGeoStationRequest",
 			"content": {
-				"max_radius": 500,
+				"max_radius": ${radius.meters().toInt()},
 				"pos": {
 					"lat": ${position.latitude},
 					"lng": ${position.longitude}

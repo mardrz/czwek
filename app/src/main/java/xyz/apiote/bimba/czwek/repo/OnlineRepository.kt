@@ -50,6 +50,7 @@ import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV1
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV2
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV3
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV4
+import xyz.apiote.bimba.czwek.units.Metre
 import java.time.LocalDate
 
 // todo [3.2] in Repository check if responses are BARE or HTML
@@ -172,56 +173,81 @@ class OnlineRepository : Repository {
 		bl: Position,
 		tr: Position,
 	): List<Locatable>? {
-		val result = xyz.apiote.bimba.czwek.api.getLocatablesIn(
-			context,
-			Server.get(context),
-			PositionV1(bl.latitude, bl.longitude),
-			PositionV1(tr.latitude, tr.longitude)
-		)
-		if (result.error != null) {
-			if (result.stream != null) {
-				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
-				throw TrafficResponseException(result.error.statusCode, response.message, result.error)
+		val transitousQueryables = if (Server.get(context).feeds.transitousEnabled()) {
+			val centre = Position(
+				latitude = (bl.latitude + tr.latitude) / 2,
+				longitude = (bl.longitude + tr.longitude) / 2
+			)
+			locateTransitousQueryables(
+				centre, context, Metre(centre.distanceTo(bl).coerceAtMost(5000f).toDouble())
+			).map {
+				when (it) {
+					is Stop -> it
+					else -> null
+				}
+			}.filterNotNull()
+		} else {
+			null
+		}
+		val bimbaQueryables = if (Server.get(context).feeds.bimbaEnabled()) {
+			val result = xyz.apiote.bimba.czwek.api.getLocatablesIn(
+				context,
+				Server.get(context),
+				PositionV1(bl.latitude, bl.longitude),
+				PositionV1(tr.latitude, tr.longitude)
+			)
+			if (result.error != null) {
+				if (result.stream != null) {
+					val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
+					throw TrafficResponseException(result.error.statusCode, response.message, result.error)
+				} else {
+					throw TrafficResponseException(result.error.statusCode, "", result.error)
+				}
 			} else {
-				throw TrafficResponseException(result.error.statusCode, "", result.error)
+				when (val response =
+					withContext(Dispatchers.IO) { LocatablesResponse.unmarshal(result.stream!!) }) {
+					is LocatablesResponseDev -> response.locatables.map {
+						when (it) {
+							is StopV3 -> Stop(it)
+							is VehicleV3 -> Vehicle(it)
+							else -> throw UnknownResourceException("locatables", it::class)
+						}
+					}
+
+					is LocatablesResponseV3 -> response.locatables.map {
+						when (it) {
+							is StopV2 -> Stop(it)
+							is VehicleV3 -> Vehicle(it)
+							else -> throw UnknownResourceException("locatables", it::class)
+						}
+					}
+
+					is LocatablesResponseV2 -> response.locatables.map {
+						when (it) {
+							is StopV2 -> Stop(it)
+							is VehicleV2 -> Vehicle(it)
+							else -> throw UnknownResourceException("locatables", it::class)
+						}
+					}
+
+					is LocatablesResponseV1 -> response.locatables.map {
+						when (it) {
+							is StopV1 -> Stop(it)
+							is VehicleV1 -> Vehicle(it)
+							else -> throw UnknownResourceException("locatables", it::class)
+						}
+					}
+
+					else -> null
+				}
 			}
 		} else {
-			return when (val response =
-				withContext(Dispatchers.IO) { LocatablesResponse.unmarshal(result.stream!!) }) {
-				is LocatablesResponseDev -> response.locatables.map {
-					when (it) {
-						is StopV3 -> Stop(it)
-						is VehicleV3 -> Vehicle(it)
-						else -> throw UnknownResourceException("locatables", it::class)
-					}
-				}
-
-				is LocatablesResponseV3 -> response.locatables.map {
-					when (it) {
-						is StopV2 -> Stop(it)
-						is VehicleV3 -> Vehicle(it)
-						else -> throw UnknownResourceException("locatables", it::class)
-					}
-				}
-
-				is LocatablesResponseV2 -> response.locatables.map {
-					when (it) {
-						is StopV2 -> Stop(it)
-						is VehicleV2 -> Vehicle(it)
-						else -> throw UnknownResourceException("locatables", it::class)
-					}
-				}
-
-				is LocatablesResponseV1 -> response.locatables.map {
-					when (it) {
-						is StopV1 -> Stop(it)
-						is VehicleV1 -> Vehicle(it)
-						else -> throw UnknownResourceException("locatables", it::class)
-					}
-				}
-
-				else -> null
-			}
+			null
+		}
+		return if (transitousQueryables == null && bimbaQueryables == null) {
+			null
+		} else {
+			(bimbaQueryables ?: listOf()) + (transitousQueryables ?: listOf())
 		}
 	}
 
