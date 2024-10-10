@@ -186,4 +186,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="four">vier</string>
     <string name="five">fünf</string>
     <string name="seven">sieben</string>
+    <string name="send">Senden</string>
+    <string name="discard">Verwerfen</string>
 </resources>
