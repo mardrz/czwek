@@ -9,7 +9,7 @@ import xyz.apiote.bimba.czwek.api.LineTypeV2
 import xyz.apiote.bimba.czwek.api.LineTypeV3
 
 enum class LineType {
-	UNKNOWN, TRAM, BUS, TROLLEYBUS, METRO, RAIL, FERRY, CABLE_TRAM, CABLE_CAR, FUNICULAR, MONORAIL;
+	UNKNOWN, TRAM, BUS, TROLLEYBUS, METRO, RAIL, FERRY, CABLE_TRAM, CABLE_CAR, FUNICULAR, MONORAIL, PLANE;
 
 	companion object {
 		fun of(t: LineTypeV1): LineType {
@@ -40,6 +40,25 @@ enum class LineType {
 				LineTypeV3.CABLE_CAR -> valueOf("CABLE_CAR")
 				LineTypeV3.FUNICULAR -> valueOf("FUNICULAR")
 				LineTypeV3.MONORAIL -> valueOf("MONORAIL")
+			}
+		}
+
+		fun fromTransitous(clasz: Int): LineType {
+			return when (clasz) {
+				0 -> PLANE
+				1 -> RAIL
+				2 -> RAIL
+				3 -> BUS
+				4 -> RAIL
+				5 -> RAIL
+				6 -> RAIL
+				7 -> METRO
+				8 -> METRO
+				9 -> TRAM
+				10 -> BUS
+				11 -> FERRY
+				12 -> UNKNOWN // other
+				else -> UNKNOWN
 			}
 		}
 	}

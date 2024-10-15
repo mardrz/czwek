@@ -16,6 +16,7 @@ import xyz.apiote.fruchtfleisch.Writer
 import java.io.File
 import java.net.URLEncoder
 import java.time.LocalDate
+import xyz.apiote.bimba.czwek.R
 
 class OfflineRepository(context: Context) : Repository {
 	private val db =
@@ -103,9 +104,21 @@ class OfflineRepository(context: Context) : Repository {
 		}
 
 		// XXX `on conflict` is not supported on older versions of Android
-		val cursor = db.rawQuery("select * from favourites where feed_id = ? and stop_code = ?", arrayOf(favourite.feedID, favourite.stopCode))
+		val cursor = db.rawQuery(
+			"select * from favourites where feed_id = ? and stop_code = ?",
+			arrayOf(favourite.feedID, favourite.stopCode)
+		)
 		if (cursor.count > 0) {
-			db.execSQL("update favourites set stop_name = ?, lines = ?, sequence = ? where feed_id = ? and stop_code = ?", arrayOf(favourite.stopName, favourite.lines.joinToString(separator = "||"), favourite.sequence, favourite.feedID, favourite.stopCode))
+			db.execSQL(
+				"update favourites set stop_name = ?, lines = ?, sequence = ? where feed_id = ? and stop_code = ?",
+				arrayOf(
+					favourite.stopName,
+					favourite.lines.joinToString(separator = "||"),
+					favourite.sequence,
+					favourite.feedID,
+					favourite.stopCode
+				)
+			)
 		} else {
 			db.execSQL(
 				"insert into favourites(sequence, feed_id, feed_name, stop_code, stop_name, lines) values (?, ?,?,?,?,?)",
@@ -162,7 +175,23 @@ class OfflineRepository(context: Context) : Repository {
 				saveFeedCache(context, feeds)
 			}
 		}
-		return feeds
+		val feedsWithTransitous = feeds.toMutableMap()
+		feedsWithTransitous.put(
+			"transitous", FeedInfo(
+				"transitous",
+				"Transitous",
+				context.getString(R.string.transitous_description),
+				context.getString(R.string.transitous_attribution),
+				LocalDate.now(),
+				"",
+				QrLocation.NONE,
+				"",
+				null,
+				null,
+				false
+			)
+		)
+		return feedsWithTransitous
 	}
 
 	override suspend fun getDepartures(

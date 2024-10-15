@@ -9,7 +9,9 @@ import android.graphics.drawable.Drawable
 import xyz.apiote.bimba.czwek.api.Server
 import java.time.LocalDate
 
-interface Queryable
+interface Queryable {
+	fun location(): Position?
+}
 interface Locatable {
 	fun icon(context: Context, scale: Float = 1f): Drawable
 	fun location(): Position

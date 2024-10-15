@@ -74,6 +74,7 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 			}
 
 			content.findViewById<TextView>(R.id.time).visibility = View.GONE
+			content.findViewById<TextView>(R.id.local_time).visibility = View.GONE
 
 			content.findViewById<MapView>(R.id.map).visibility = View.GONE
 			content.findViewById<LinearLayout>(R.id.boarding).visibility = View.GONE

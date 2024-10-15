@@ -62,13 +62,21 @@ then
 	while [ "$latestCIstatus" != 'OK' ] && [ "$retry" = "1" ]
 	do
 		echo "latest CI started at $latestCIstarted result is $latestCIstatus, not OK"
-		echo "retry? [y/N]"
+		echo "retry? [y/N/s]"
 		read -r decision
-		if [ "$decision" != 'y' ]
+		if [ "$decision" = 'N' ]
 		then
 			retry="0"
 			exit 1
 		fi
+		if [ "$decision" = 's' ]
+		then
+			retry="0"
+			break
+		fi
+		latestCI=$(curl https://ci.apiote.xyz/toys/czwek-commitly/latest 2>/dev/null)
+		latestCIstatus=$(echo "$latestCI" | grep '<h2' | sed 's/<h2[^>]*>//' | sed 's|</h2>||' | grep -oE '[A-Z]+')
+		latestCIstarted=$(echo "$latestCI" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]+\+[0-9]{2}:[0-9]{2}' | head -n1)
 	done
 
 	currentVersionName=$(grep -Eo 'versionName = "[0-9\.]+"' app/build.gradle.kts | cut -d '=' -f2 | tr -d ' "')

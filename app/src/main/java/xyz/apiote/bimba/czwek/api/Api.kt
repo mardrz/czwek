@@ -208,7 +208,7 @@ suspend fun rawRequest(
 	}
 }
 
-private fun isNetworkAvailable(context: Context): Boolean {
+internal fun isNetworkAvailable(context: Context): Boolean {
 	val connectivityManager =
 		context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
 

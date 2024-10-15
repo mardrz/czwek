@@ -53,4 +53,8 @@ data class Line(
 	fun icon(context: Context, scale: Float = 1f): Drawable {
 		return BitmapDrawable(context.resources, super.icon(context, type, colour, scale))
 	}
+
+	override fun location(): Position? {
+		return null
+	}
 }

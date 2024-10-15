@@ -7,6 +7,7 @@ package xyz.apiote.bimba.czwek.repo
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.LineV1
 import xyz.apiote.bimba.czwek.api.LineV2
 import xyz.apiote.bimba.czwek.api.LineV3
@@ -19,6 +20,9 @@ import xyz.apiote.bimba.czwek.api.UnknownResourceException
 import xyz.apiote.bimba.czwek.api.VehicleV1
 import xyz.apiote.bimba.czwek.api.VehicleV2
 import xyz.apiote.bimba.czwek.api.VehicleV3
+import xyz.apiote.bimba.czwek.api.getTransitousDepartures
+import xyz.apiote.bimba.czwek.api.getTransitousQueryables
+import xyz.apiote.bimba.czwek.api.locateTransitousQueryables
 import xyz.apiote.bimba.czwek.api.responses.DeparturesResponse
 import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseDev
 import xyz.apiote.bimba.czwek.api.responses.DeparturesResponseV1
@@ -46,6 +50,7 @@ import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV1
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV2
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV3
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV4
+import xyz.apiote.bimba.czwek.units.Metre
 import java.time.LocalDate
 
 // todo [3.2] in Repository check if responses are BARE or HTML
@@ -82,7 +87,7 @@ class OnlineRepository : Repository {
 			}
 		} else {
 			val rawResponse = result.stream!!.readBytes()
-			return when (val response =
+			val feeds = when (val response =
 				withContext(Dispatchers.IO) { FeedsResponse.unmarshal(rawResponse.inputStream()) }) {
 				is FeedsResponseDev -> response.feeds.associate { Pair(it.id, FeedInfo(it)) }
 				is FeedsResponseV2 -> response.feeds.associate { Pair(it.id, FeedInfo(it)) }
@@ -90,6 +95,16 @@ class OnlineRepository : Repository {
 
 				else -> null
 			}
+			val feedsWithTransitous = feeds?.toMutableMap()
+			feedsWithTransitous?.put(
+				"transitous", FeedInfo(
+					"transitous", "Transitous",
+					context.getString(R.string.transitous_description),
+					context.getString(R.string.transitous_attribution),
+					LocalDate.now(), "", QrLocation.NONE, "", null, null, false
+				)
+			)
+			return feedsWithTransitous
 		}
 	}
 
@@ -100,8 +115,10 @@ class OnlineRepository : Repository {
 		context: Context,
 		limit: Int?
 	): StopDepartures? {
-		val result =
-			xyz.apiote.bimba.czwek.api.getDepartures(
+		return if (feedID == "transitous") {
+			getTransitousDepartures(context, stop, date, limit)
+		} else {
+			val result = xyz.apiote.bimba.czwek.api.getDepartures(
 				context,
 				Server.get(context),
 				feedID,
@@ -109,42 +126,44 @@ class OnlineRepository : Repository {
 				date,
 				limit
 			)
-		if (result.error != null) {
-			if (result.stream != null) {
-				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
-				throw TrafficResponseException(result.error.statusCode, response.message, result.error)
+
+			if (result.error != null) {
+				if (result.stream != null) {
+					val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
+					throw TrafficResponseException(result.error.statusCode, response.message, result.error)
+				} else {
+					throw TrafficResponseException(result.error.statusCode, "", result.error)
+				}
 			} else {
-				throw TrafficResponseException(result.error.statusCode, "", result.error)
-			}
-		} else {
-			return when (val response =
-				withContext(Dispatchers.IO) { DeparturesResponse.unmarshal(result.stream!!) }) {
-				is DeparturesResponseDev -> StopDepartures(
-					response.departures.map { Departure(it) },
-					Stop(response.stop),
-					response.alerts.map { Alert(it) })
+				when (val response =
+					withContext(Dispatchers.IO) { DeparturesResponse.unmarshal(result.stream!!) }) {
+					is DeparturesResponseDev -> StopDepartures(
+						response.departures.map { Departure(it) },
+						Stop(response.stop),
+						response.alerts.map { Alert(it) })
 
-				is DeparturesResponseV4 -> StopDepartures(
-					response.departures.map { Departure(it) },
-					Stop(response.stop),
-					response.alerts.map { Alert(it) })
+					is DeparturesResponseV4 -> StopDepartures(
+						response.departures.map { Departure(it) },
+						Stop(response.stop),
+						response.alerts.map { Alert(it) })
 
-				is DeparturesResponseV3 -> StopDepartures(
-					response.departures.map { Departure(it) },
-					Stop(response.stop),
-					response.alerts.map { Alert(it) })
+					is DeparturesResponseV3 -> StopDepartures(
+						response.departures.map { Departure(it) },
+						Stop(response.stop),
+						response.alerts.map { Alert(it) })
 
-				is DeparturesResponseV2 -> StopDepartures(
-					response.departures.map { Departure(it) },
-					Stop(response.stop),
-					response.alerts.map { Alert(it) })
+					is DeparturesResponseV2 -> StopDepartures(
+						response.departures.map { Departure(it) },
+						Stop(response.stop),
+						response.alerts.map { Alert(it) })
 
-				is DeparturesResponseV1 -> StopDepartures(
-					response.departures.map { Departure(it) },
-					Stop(response.stop),
-					response.alerts.map { Alert(it) })
+					is DeparturesResponseV1 -> StopDepartures(
+						response.departures.map { Departure(it) },
+						Stop(response.stop),
+						response.alerts.map { Alert(it) })
 
-				else -> null
+					else -> null
+				}
 			}
 		}
 	}
@@ -154,56 +173,81 @@ class OnlineRepository : Repository {
 		bl: Position,
 		tr: Position,
 	): List<Locatable>? {
-		val result = xyz.apiote.bimba.czwek.api.getLocatablesIn(
-			context,
-			Server.get(context),
-			PositionV1(bl.latitude, bl.longitude),
-			PositionV1(tr.latitude, tr.longitude)
-		)
-		if (result.error != null) {
-			if (result.stream != null) {
-				val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
-				throw TrafficResponseException(result.error.statusCode, response.message, result.error)
+		val transitousQueryables = if (Server.get(context).feeds.transitousEnabled()) {
+			val centre = Position(
+				latitude = (bl.latitude + tr.latitude) / 2,
+				longitude = (bl.longitude + tr.longitude) / 2
+			)
+			locateTransitousQueryables(
+				centre, context, Metre(centre.distanceTo(bl).coerceAtMost(5000f).toDouble())
+			).map {
+				when (it) {
+					is Stop -> it
+					else -> null
+				}
+			}.filterNotNull()
+		} else {
+			null
+		}
+		val bimbaQueryables = if (Server.get(context).feeds.bimbaEnabled()) {
+			val result = xyz.apiote.bimba.czwek.api.getLocatablesIn(
+				context,
+				Server.get(context),
+				PositionV1(bl.latitude, bl.longitude),
+				PositionV1(tr.latitude, tr.longitude)
+			)
+			if (result.error != null) {
+				if (result.stream != null) {
+					val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
+					throw TrafficResponseException(result.error.statusCode, response.message, result.error)
+				} else {
+					throw TrafficResponseException(result.error.statusCode, "", result.error)
+				}
 			} else {
-				throw TrafficResponseException(result.error.statusCode, "", result.error)
+				when (val response =
+					withContext(Dispatchers.IO) { LocatablesResponse.unmarshal(result.stream!!) }) {
+					is LocatablesResponseDev -> response.locatables.map {
+						when (it) {
+							is StopV3 -> Stop(it)
+							is VehicleV3 -> Vehicle(it)
+							else -> throw UnknownResourceException("locatables", it::class)
+						}
+					}
+
+					is LocatablesResponseV3 -> response.locatables.map {
+						when (it) {
+							is StopV2 -> Stop(it)
+							is VehicleV3 -> Vehicle(it)
+							else -> throw UnknownResourceException("locatables", it::class)
+						}
+					}
+
+					is LocatablesResponseV2 -> response.locatables.map {
+						when (it) {
+							is StopV2 -> Stop(it)
+							is VehicleV2 -> Vehicle(it)
+							else -> throw UnknownResourceException("locatables", it::class)
+						}
+					}
+
+					is LocatablesResponseV1 -> response.locatables.map {
+						when (it) {
+							is StopV1 -> Stop(it)
+							is VehicleV1 -> Vehicle(it)
+							else -> throw UnknownResourceException("locatables", it::class)
+						}
+					}
+
+					else -> null
+				}
 			}
 		} else {
-			return when (val response =
-				withContext(Dispatchers.IO) { LocatablesResponse.unmarshal(result.stream!!) }) {
-				is LocatablesResponseDev -> response.locatables.map {
-					when (it) {
-						is StopV3 -> Stop(it)
-						is VehicleV3 -> Vehicle(it)
-						else -> throw UnknownResourceException("locatables", it::class)
-					}
-				}
-
-				is LocatablesResponseV3 -> response.locatables.map {
-					when (it) {
-						is StopV2 -> Stop(it)
-						is VehicleV3 -> Vehicle(it)
-						else -> throw UnknownResourceException("locatables", it::class)
-					}
-				}
-
-				is LocatablesResponseV2 -> response.locatables.map {
-					when (it) {
-						is StopV2 -> Stop(it)
-						is VehicleV2 -> Vehicle(it)
-						else -> throw UnknownResourceException("locatables", it::class)
-					}
-				}
-
-				is LocatablesResponseV1 -> response.locatables.map {
-					when (it) {
-						is StopV1 -> Stop(it)
-						is VehicleV1 -> Vehicle(it)
-						else -> throw UnknownResourceException("locatables", it::class)
-					}
-				}
-
-				else -> null
-			}
+			null
+		}
+		return if (transitousQueryables == null && bimbaQueryables == null) {
+			null
+		} else {
+			(bimbaQueryables ?: listOf()) + (transitousQueryables ?: listOf())
 		}
 	}
 
@@ -234,13 +278,43 @@ class OnlineRepository : Repository {
 	override suspend fun queryQueryables(
 		query: String, context: Context
 	): List<Queryable>? {
-		return getQueryables(query, null, context, "query")
+		val transitousQueryables = if (Server.get(context).feeds.transitousEnabled()) {
+			getTransitousQueryables(query, context)
+		} else {
+			null
+		}
+		val bimbaQueryables = if (Server.get(context).feeds.bimbaEnabled()) {
+			getQueryables(query, null, context, "query")
+		} else {
+			null
+		}
+		return if (transitousQueryables == null && bimbaQueryables == null) {
+			null
+		} else {
+			(bimbaQueryables ?: listOf()) + (transitousQueryables ?: listOf())
+		}
 	}
 
 	override suspend fun locateQueryables(
 		position: Position, context: Context
 	): List<Queryable>? {
-		return getQueryables(null, position, context, "locate")
+		val transitousQueryables = if (Server.get(context).feeds.transitousEnabled()) {
+			locateTransitousQueryables(position, context)
+		} else {
+			null
+		}
+		val bimbaQueryables = if (Server.get(context).feeds.bimbaEnabled()) {
+			getQueryables(null, position, context, "locate")
+		} else {
+			null
+		}
+		return if (transitousQueryables == null && bimbaQueryables == null) {
+			null
+		} else {
+			(transitousQueryables ?: listOf()) + (bimbaQueryables ?: listOf()).sortedBy {
+				it.location()?.distanceTo(position) ?: 0f
+			}
+		}
 	}
 
 	private suspend fun getQueryables(

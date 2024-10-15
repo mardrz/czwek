@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
 package xyz.apiote.bimba.czwek.settings
 
 import android.content.Context

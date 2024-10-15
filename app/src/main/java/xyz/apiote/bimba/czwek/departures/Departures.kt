@@ -34,6 +34,7 @@ import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
+import org.w3c.dom.Text
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.Alert
@@ -179,7 +180,7 @@ class BimbaDeparturesAdapter(
 			it
 		).getString(TERMINUS_ARRIVAL_SHOWING_KEY, TERMINUS_ARRIVAL_GREY_OUT)
 	}
-	?: TERMINUS_ARRIVAL_GREY_OUT
+		?: TERMINUS_ARRIVAL_GREY_OUT
 
 	var lastUpdate: ZonedDateTime =
 		ZonedDateTime.of(0, 1, 1, 0, 0, 0, 0, ZoneId.systemDefault())
@@ -204,15 +205,15 @@ class BimbaDeparturesAdapter(
 			val newDeparture = newDepartures[newItemPosition]
 			return if (oldDeparture.departure != null && newDeparture.departure != null) {
 				!oldDeparture.departure.terminusArrival &&
-				oldDeparture.departure.terminusArrival == newDeparture.departure.terminusArrival &&
-					oldDeparture.departure.exact == newDeparture.departure.exact &&
-					oldDeparture.departure.vehicle.Line == newDeparture.departure.vehicle.Line &&
-					oldDeparture.departure.vehicle.Headsign == newDeparture.departure.vehicle.Headsign &&
-					oldDeparture.departure.statusText(
-						context,
-						false,
-						lastUpdate
-					) == newDeparture.departure.statusText(context, false) && !showAsTimeChanged
+						oldDeparture.departure.terminusArrival == newDeparture.departure.terminusArrival &&
+						oldDeparture.departure.exact == newDeparture.departure.exact &&
+						oldDeparture.departure.vehicle.Line == newDeparture.departure.vehicle.Line &&
+						oldDeparture.departure.vehicle.Headsign == newDeparture.departure.vehicle.Headsign &&
+						oldDeparture.departure.statusText(
+							context,
+							false,
+							lastUpdate
+						) == newDeparture.departure.statusText(context, false) && !showAsTimeChanged
 			} else if (oldDeparture.alert.isNotEmpty() && newDeparture.alert.isEmpty()) {
 				oldDeparture.alert == newDeparture.alert
 			} else {
@@ -339,6 +340,12 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 	private fun setContent(view: View, ctx: Context, updating: Boolean = false) {
 		view.apply {
 			findViewById<TextView>(R.id.time).text = departure.timeString(ctx)
+			findViewById<TextView>(R.id.local_time).visibility =
+				if (departure.time.Zone == ZoneId.systemDefault().id) {
+					View.GONE
+				} else {
+					View.VISIBLE
+				}
 
 			findViewById<ImageView>(R.id.rt_icon).apply {
 				visibility = if (departure.isRealtime) {
@@ -372,7 +379,15 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 				)
 			}
 
-			findViewById<TextView>(R.id.boarding_text).text = departure.boardingText(ctx)
+
+			departure.boardingText(ctx).let {
+				findViewById<TextView>(R.id.boarding_text).text = it
+					findViewById<ImageView>(R.id.boarding_icon).visibility = if (it == "") {
+						View.GONE
+					} else {
+						View.VISIBLE
+					}
+			}
 			UnitSystem.getSelected(requireContext()).let { us ->
 				findViewById<TextView>(R.id.speed_text).apply {
 					text =
@@ -522,7 +537,7 @@ class DepartureBottomSheet(private var departure: Departure) : BottomSheetDialog
 				findViewById<MapView>(R.id.map).let { map ->
 					map.setTileSource(TileSourceFactory.MAPNIK)
 					if (((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
-							and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+								and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
 					) {
 						map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 					}

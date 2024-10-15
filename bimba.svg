@@ -4,14 +4,15 @@ SPDX-FileCopyrightText: https://github.com/tebriz159
 
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
+
 <svg
-   viewBox="0 0 91.999998 92"
+   viewBox="0 0 47.999999 48"
    id="vector"
    version="1.1"
    sodipodi:docname="bimba.svg"
-   width="92"
-   height="92"
-   inkscape:version="1.3.2 (091e20ef0f, 2023-11-25)"
+   width="48"
+   height="48"
+   inkscape:version="1.1.2 (0a00cf5339, 2022-02-04)"
    inkscape:export-filename="bimba.png"
    inkscape:export-xdpi="534.26086"
    inkscape:export-ydpi="534.26086"
@@ -48,80 +49,83 @@ SPDX-License-Identifier: GPL-3.0-or-later
      inkscape:window-height="1002"
      id="namedview172"
      showgrid="false"
-     fit-margin-top="8"
-     fit-margin-left="8"
-     fit-margin-bottom="8"
-     fit-margin-right="8"
-     inkscape:zoom="8.5108696"
-     inkscape:cx="46"
-     inkscape:cy="-26.965517"
-     inkscape:window-x="0"
-     inkscape:window-y="0"
+     fit-margin-top="4"
+     fit-margin-left="4"
+     fit-margin-bottom="4"
+     fit-margin-right="4"
+     inkscape:zoom="8.05"
+     inkscape:cx="26.459627"
+     inkscape:cy="19.006211"
+     inkscape:window-x="56"
+     inkscape:window-y="50"
      inkscape:window-maximized="0"
      inkscape:current-layer="vector"
      inkscape:showpageshadow="0"
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#505050" />
-  <rect
-     id="rect178"
-     width="92"
-     height="92"
-     x="0"
-     y="0"
-     style="display:inline;fill:#3a3a3b;fill-opacity:1;stroke-width:0.436372"
-     ry="0" />
   <g
-     id="group_1"
-     transform="matrix(0.16904335,0,0,0.16904335,-7.9999769,-8)"
-     style="display:inline">
+     id="g1252"
+     transform="matrix(0.43478261,0,0,0.43478261,4,4)">
+    <path
+       fill="none"
+       stroke="#000000"
+       stroke-width="0.645279"
+       d="M 46,92 C 66.156946,92 77.36246,92 84.681245,84.681247 92,77.362462 92,66.15695 92,46.000001 92,25.843058 92,14.637536 84.681245,7.3187613 77.36246,0 66.156946,0 46,0 25.843059,0 14.637536,0 7.3187622,7.3187613 0,14.637536 0,25.843058 0,46.000001 0,66.15695 0,77.362462 7.3187622,84.681247 14.637536,92 25.843059,92 46,92 Z"
+       id="path922"
+       style="fill:#3a3a3b;fill-opacity:1;stroke:none" />
     <g
-       id="group"
-       transform="translate(173.03255,173.03255)">
-      <path
-         id="path"
-         d="m 62.962,292.5 v 0 c -3.7,-0.9 -5.7,-3.8 -4.3,-6.5 l 32.3,-62.9 c 1.3,-2.6 5.5,-4 9.2,-3 v 0 c 3.7,0.9 5.7,3.8 4.3,6.5 l -32.3,62.9 c -1.3,2.6 -5.4,4 -9.2,3 z"
-         inkscape:connector-curvature="0"
-         style="fill:#54af39" />
-      <path
-         id="path_1"
-         d="m 229.662,292.5 v 0 c 3.7,-0.9 5.7,-3.8 4.3,-6.5 l -32.3,-62.9 c -1.3,-2.6 -5.5,-4 -9.2,-3 v 0 c -3.7,0.9 -5.7,3.8 -4.3,6.5 l 32.3,62.9 c 1.3,2.6 5.5,4 9.2,3 z"
-         inkscape:connector-curvature="0"
-         style="fill:#54af39" />
-      <path
-         id="path_2"
-         d="m 151.362,36.9 -0.6,0.2 c -1.8,0.7 -3.8,-0.3 -4.5,-2.1 l -9.6,-26.7 c -0.7,-1.8 0.3,-3.8 2.1,-4.5 l 0.6,-0.2 c 1.8,-0.7 3.8,0.3 4.5,2.1 l 9.6,26.7 c 0.7,1.9 -0.3,3.9 -2.1,4.5 z"
-         inkscape:connector-curvature="0"
-         style="fill:#54af39" />
-      <path
-         id="path_3"
-         d="m 180.662,3.8 v 0 c 0,2.1 -1.7,3.8 -3.8,3.8 h -61 c -2.1,0 -3.8,-1.7 -3.8,-3.8 v 0 c 0,-2.1 1.7,-3.8 3.8,-3.8 h 61 c 2.1,0 3.8,1.7 3.8,3.8 z"
-         inkscape:connector-curvature="0"
-         style="fill:#54af39" />
-      <path
-         id="path_4"
-         d="m 218.762,236.7 h -144.9 c -13.3,0 -24,-10.8 -24,-24 v -108 c 0,-41.3 33.5,-74.9 74.9,-74.9 h 43.3 c 41.3,0 74.9,33.5 74.9,74.9 v 108 c -0.1,13.2 -10.9,24 -24.2,24 z"
-         inkscape:connector-curvature="0"
-         style="fill:#54af39" />
-      <path
-         id="path_5"
-         d="m 212.562,146.2 h -132.5 c -5.6,0 -10.2,-4.5 -10.2,-10.2 v -34.9 c 0,-16.9 13.7,-30.6 30.6,-30.6 h 91.7 c 16.9,0 30.6,13.7 30.6,30.6 V 136 c -0.1,5.7 -4.6,10.2 -10.2,10.2 z"
-         inkscape:connector-curvature="0"
-         style="fill:#ffffff" />
-      <path
-         id="path_6"
-         d="m 161.462,55.5 h -30.3 c -3.2,0 -5.7,-2.6 -5.7,-5.7 v 0 c 0,-3.2 2.6,-5.7 5.7,-5.7 h 30.3 c 3.2,0 5.7,2.6 5.7,5.7 v 0 c 0,3.1 -2.6,5.7 -5.7,5.7 z"
-         inkscape:connector-curvature="0"
-         style="fill:#ffffff" />
-      <path
-         id="path_7"
-         d="m 87.062,191.9 m -14.8,0 c 0,-3.924 1.56,-7.691 4.335,-10.465 2.774,-2.775 6.541,-4.335 10.465,-4.335 3.924,0 7.691,1.56 10.465,4.335 2.775,2.774 4.335,6.541 4.335,10.465 0,3.924 -1.56,7.691 -4.335,10.465 -2.774,2.775 -6.541,4.335 -10.465,4.335 -3.924,0 -7.691,-1.56 -10.465,-4.335 -2.775,-2.774 -4.335,-6.541 -4.335,-10.465"
-         inkscape:connector-curvature="0"
-         style="fill:#ffffff" />
-      <path
-         id="path_8"
-         d="m 205.662,191.9 m -14.8,0 c 0,-3.924 1.56,-7.691 4.335,-10.465 2.774,-2.775 6.541,-4.335 10.465,-4.335 3.924,0 7.691,1.56 10.465,4.335 2.775,2.774 4.335,6.541 4.335,10.465 0,3.924 -1.56,7.691 -4.335,10.465 -2.774,2.775 -6.541,4.335 -10.465,4.335 -3.924,0 -7.691,-1.56 -10.465,-4.335 -2.775,-2.774 -4.335,-6.541 -4.335,-10.465"
-         inkscape:connector-curvature="0"
-         style="fill:#ffffff" />
+       id="group_1"
+       transform="matrix(0.16904335,0,0,0.16904335,-7.9999769,-8)"
+       style="display:inline">
+      <g
+         id="group"
+         transform="translate(173.03255,173.03255)">
+        <path
+           id="path"
+           d="m 62.962,292.5 v 0 c -3.7,-0.9 -5.7,-3.8 -4.3,-6.5 l 32.3,-62.9 c 1.3,-2.6 5.5,-4 9.2,-3 v 0 c 3.7,0.9 5.7,3.8 4.3,6.5 l -32.3,62.9 c -1.3,2.6 -5.4,4 -9.2,3 z"
+           inkscape:connector-curvature="0"
+           style="fill:#54af39" />
+        <path
+           id="path_1"
+           d="m 229.662,292.5 v 0 c 3.7,-0.9 5.7,-3.8 4.3,-6.5 l -32.3,-62.9 c -1.3,-2.6 -5.5,-4 -9.2,-3 v 0 c -3.7,0.9 -5.7,3.8 -4.3,6.5 l 32.3,62.9 c 1.3,2.6 5.5,4 9.2,3 z"
+           inkscape:connector-curvature="0"
+           style="fill:#54af39" />
+        <path
+           id="path_2"
+           d="m 151.362,36.9 -0.6,0.2 c -1.8,0.7 -3.8,-0.3 -4.5,-2.1 l -9.6,-26.7 c -0.7,-1.8 0.3,-3.8 2.1,-4.5 l 0.6,-0.2 c 1.8,-0.7 3.8,0.3 4.5,2.1 l 9.6,26.7 c 0.7,1.9 -0.3,3.9 -2.1,4.5 z"
+           inkscape:connector-curvature="0"
+           style="fill:#54af39" />
+        <path
+           id="path_3"
+           d="m 180.662,3.8 v 0 c 0,2.1 -1.7,3.8 -3.8,3.8 h -61 c -2.1,0 -3.8,-1.7 -3.8,-3.8 v 0 c 0,-2.1 1.7,-3.8 3.8,-3.8 h 61 c 2.1,0 3.8,1.7 3.8,3.8 z"
+           inkscape:connector-curvature="0"
+           style="fill:#54af39" />
+        <path
+           id="path_4"
+           d="m 218.762,236.7 h -144.9 c -13.3,0 -24,-10.8 -24,-24 v -108 c 0,-41.3 33.5,-74.9 74.9,-74.9 h 43.3 c 41.3,0 74.9,33.5 74.9,74.9 v 108 c -0.1,13.2 -10.9,24 -24.2,24 z"
+           inkscape:connector-curvature="0"
+           style="fill:#54af39" />
+        <path
+           id="path_5"
+           d="m 212.562,146.2 h -132.5 c -5.6,0 -10.2,-4.5 -10.2,-10.2 v -34.9 c 0,-16.9 13.7,-30.6 30.6,-30.6 h 91.7 c 16.9,0 30.6,13.7 30.6,30.6 V 136 c -0.1,5.7 -4.6,10.2 -10.2,10.2 z"
+           inkscape:connector-curvature="0"
+           style="fill:#ffffff" />
+        <path
+           id="path_6"
+           d="m 161.462,55.5 h -30.3 c -3.2,0 -5.7,-2.6 -5.7,-5.7 v 0 c 0,-3.2 2.6,-5.7 5.7,-5.7 h 30.3 c 3.2,0 5.7,2.6 5.7,5.7 v 0 c 0,3.1 -2.6,5.7 -5.7,5.7 z"
+           inkscape:connector-curvature="0"
+           style="fill:#ffffff" />
+        <path
+           id="path_7"
+           d="m 87.062,191.9 m -14.8,0 c 0,-3.924 1.56,-7.691 4.335,-10.465 2.774,-2.775 6.541,-4.335 10.465,-4.335 3.924,0 7.691,1.56 10.465,4.335 2.775,2.774 4.335,6.541 4.335,10.465 0,3.924 -1.56,7.691 -4.335,10.465 -2.774,2.775 -6.541,4.335 -10.465,4.335 -3.924,0 -7.691,-1.56 -10.465,-4.335 -2.775,-2.774 -4.335,-6.541 -4.335,-10.465"
+           inkscape:connector-curvature="0"
+           style="fill:#ffffff" />
+        <path
+           id="path_8"
+           d="m 205.662,191.9 m -14.8,0 c 0,-3.924 1.56,-7.691 4.335,-10.465 2.774,-2.775 6.541,-4.335 10.465,-4.335 3.924,0 7.691,1.56 10.465,4.335 2.775,2.774 4.335,6.541 4.335,10.465 0,3.924 -1.56,7.691 -4.335,10.465 -2.774,2.775 -6.541,4.335 -10.465,4.335 -3.924,0 -7.691,-1.56 -10.465,-4.335 -2.775,-2.774 -4.335,-6.541 -4.335,-10.465"
+           inkscape:connector-curvature="0"
+           style="fill:#ffffff" />
+      </g>
     </g>
   </g>
   <g

@@ -18,6 +18,16 @@ and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Version
 
 === Fixed
 
+* phantom feed names in search results
+
+=== Added
+
+* stops and departures from Transitous
+
+== [3.6.1] – 2024-09-04
+
+=== Fixed
+
 * add empty default cache credentials
 
 == [3.6] – 2024-08-30
