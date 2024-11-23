@@ -45,10 +45,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:layout_marginStart="8dp"
 			app:layout_constraintBottom_toTopOf="@+id/departure_headsign"
 			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toTopOf="@+id/arrival_time"
+			app:layout_constraintTop_toTopOf="@+id/departure_line"
 			tool:ignore="ContentDescription"
 			tool:srcCompat="@drawable/bus_black" />
 
+		<com.google.android.material.textview.MaterialTextView
+			android:id="@+id/arrival_status"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginEnd="8dp"
+			android:layout_marginTop="8dp"
+			android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+			app:layout_constraintEnd_toEndOf="parent"
+			app:layout_constraintTop_toTopOf="parent"
+			tool:text="approx. arr." />
 		<com.google.android.material.textview.MaterialTextView
 			android:id="@+id/arrival_time"
 			android:layout_width="wrap_content"
@@ -56,7 +66,37 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:layout_marginEnd="8dp"
 			android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
 			app:layout_constraintEnd_toEndOf="parent"
+			app:layout_constraintTop_toBottomOf="@+id/arrival_status"
+			tool:text="1hr" />
+
+		<com.google.android.material.textview.MaterialTextView
+			android:id="@+id/arrival_full_time"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="4dp"
+			android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+			app:layout_constraintEnd_toEndOf="@+id/arrival_time"
+			app:layout_constraintTop_toBottomOf="@+id/arrival_time"
+			tool:text="18:55" />
+
+		<com.google.android.material.textview.MaterialTextView
+			android:id="@+id/departure_status"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginEnd="8dp"
+			android:layout_marginTop="8dp"
+			android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+			app:layout_constraintEnd_toEndOf="parent"
 			app:layout_constraintTop_toTopOf="@+id/departure_line"
+			tool:text="approx. dep." />
+		<com.google.android.material.textview.MaterialTextView
+			android:id="@+id/departure_time"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginEnd="8dp"
+			android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
+			app:layout_constraintEnd_toEndOf="parent"
+			app:layout_constraintTop_toBottomOf="@+id/departure_status"
 			tool:text="1hr" />
 
 		<com.google.android.material.textview.MaterialTextView
@@ -65,8 +105,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:layout_height="wrap_content"
 			android:layout_marginTop="4dp"
 			android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-			app:layout_constraintEnd_toEndOf="@+id/arrival_time"
-			app:layout_constraintTop_toBottomOf="@+id/arrival_time"
+			app:layout_constraintEnd_toEndOf="@+id/departure_time"
+			app:layout_constraintTop_toBottomOf="@+id/departure_time"
 			tool:text="18:55" />
 
 		<com.google.android.material.textview.MaterialTextView

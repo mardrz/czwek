@@ -123,10 +123,12 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 						text = context?.getString(R.string.approximately)
 					}
 				} else {
-					holder?.arrivalStatus?.visibility = View.GONE
+					holder?.arrivalStatus?.visibility = View.INVISIBLE
 				}
-				holder?.arrivalStatus?.visibility = View.GONE
-				holder?.arrivalTime?.text = statusTexts.first
+				holder?.arrivalTime?.apply{
+					text = statusTexts.first
+					visibility = View.VISIBLE
+				}
 				holder?.departureStatus?.visibility = View.GONE
 				holder?.departureTime?.visibility = View.GONE
 			} else {
@@ -388,7 +390,10 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 				} else {
 					findViewById<TextView>(R.id.arrival_status).visibility = View.GONE
 				}
-				findViewById<TextView>(R.id.arrival_time).text = event.arrivalTimeString(ctx)
+				findViewById<TextView>(R.id.arrival_time).apply {
+					text = event.arrivalTimeString(ctx)
+					visibility = View.VISIBLE
+				}
 				findViewById<TextView>(R.id.departure_status).visibility = View.GONE
 				findViewById<TextView>(R.id.departure_time).visibility = View.GONE
 			} else {
