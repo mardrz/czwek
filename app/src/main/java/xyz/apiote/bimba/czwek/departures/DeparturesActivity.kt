@@ -45,7 +45,7 @@ import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_GREY_OUT
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_HIDE
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_SHOWING_KEY
-import xyz.apiote.bimba.czwek.repo.DepartureItem
+import xyz.apiote.bimba.czwek.repo.EventItem
 import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.Stop
@@ -168,7 +168,7 @@ class DeparturesActivity : AppCompatActivity() {
 
 		viewModel.linesFilter.observe(this) {
 			// TODO if is before we got departures, do nothing
-			val departures = viewModel.departures.value?.departures ?: emptyList()
+			val departures = viewModel.departures.value?.events ?: emptyList()
 			updateItems(departures
 				.filter { d ->
 					it.values.all { !it } or (it[d.vehicle.Line.name] ?: false)
@@ -177,20 +177,20 @@ class DeparturesActivity : AppCompatActivity() {
 					viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
 				}
 				.filter { d ->
-					val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
+					val t = LocalTime.of(d.filterTime().Hour.toInt(), d.filterTime().Minute.toInt())
 					t >= viewModel.startTime && t <= viewModel.endTime
-				}.map { DepartureItem(it) },
+				}.map { EventItem(it) },
 				null,
 				true
 			)
 		}
 
 		viewModel.departures.observe(this) { stopDepartures ->
-			val items = mutableListOf<DepartureItem>()
+			val items = mutableListOf<EventItem>()
 			if (stopDepartures.alerts.isNotEmpty()) {
-				items.add(DepartureItem(stopDepartures.alerts))
+				items.add(EventItem(stopDepartures.alerts))
 			}
-			items.addAll(stopDepartures.departures
+			items.addAll(stopDepartures.events
 				.filter { d ->
 					viewModel.linesFilter.value?.let { filter ->
 						filter.values.all { !it } or (filter[d.vehicle.Line.name] ?: false)
@@ -200,15 +200,15 @@ class DeparturesActivity : AppCompatActivity() {
 					viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
 				}
 				.filter { d ->
-					val t = LocalTime.of(d.time.Hour.toInt(), d.time.Minute.toInt())
+					val t = LocalTime.of(d.filterTime().Hour.toInt(), d.filterTime().Minute.toInt())
 					t >= viewModel.startTime && t <= viewModel.endTime
-				}.map { DepartureItem(it) })
+				}.map { EventItem(it) })
 			updateItems(items, stopDepartures.stop)
 			viewModel.openBottomSheet?.departureID()?.let { adapter.get(it) }
-				?.let { it.departure?.let { departure -> viewModel.openBottomSheet?.update(departure) } }
+				?.let { it.event?.let { departure -> viewModel.openBottomSheet?.update(departure) } }
 
 
-			val lines = stopDepartures.departures.map { it.vehicle.Line.name }.sortedWith { s1, s2 ->
+			val lines = stopDepartures.events.map { it.vehicle.Line.name }.sortedWith { s1, s2 ->
 				val s1n = s1.toIntOrNull()
 				val s2n = s2.toIntOrNull()
 				if (s1n != null && s2n != null) {
@@ -518,7 +518,7 @@ class DeparturesActivity : AppCompatActivity() {
 	}
 
 	private fun updateItems(
-		departures: List<DepartureItem>,
+		departures: List<EventItem>,
 		stop: Stop?,
 		leaveAlert: Boolean = false
 	) {

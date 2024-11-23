@@ -20,14 +20,14 @@ import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.QrLocation
-import xyz.apiote.bimba.czwek.repo.StopDepartures
+import xyz.apiote.bimba.czwek.repo.StopEvents
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import java.time.LocalDate
 import java.time.LocalTime
 
 class DeparturesViewModel : ViewModel() {
-	private val _departures = MutableLiveData<StopDepartures>()
-	val departures: LiveData<StopDepartures> = _departures
+	private val _departures = MutableLiveData<StopEvents>()
+	val departures: LiveData<StopEvents> = _departures
 	private val _error = MutableLiveData<Error>()
 	val error: LiveData<Error> = _error
 	var requestedItemsNumber = 12
@@ -64,7 +64,7 @@ class DeparturesViewModel : ViewModel() {
 						requestedItemsNumber
 					)
 				stopDepartures?.let {
-					if (stopDepartures.departures.isEmpty()) {
+					if (stopDepartures.events.isEmpty()) {
 						val (string, image) = mapHttpError(44)
 						throw TrafficResponseException(44, "", Error(44, string, image))
 					}

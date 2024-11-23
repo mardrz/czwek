@@ -114,7 +114,7 @@ class OnlineRepository : Repository {
 		date: LocalDate?,
 		context: Context,
 		limit: Int?
-	): StopDepartures? {
+	): StopEvents? {
 		return if (feedID == "transitous") {
 			getTransitousDepartures(context, stop, date, limit)
 		} else {
@@ -137,28 +137,28 @@ class OnlineRepository : Repository {
 			} else {
 				when (val response =
 					withContext(Dispatchers.IO) { DeparturesResponse.unmarshal(result.stream!!) }) {
-					is DeparturesResponseDev -> StopDepartures(
-						response.departures.map { Departure(it) },
+					is DeparturesResponseDev -> StopEvents(
+						response.departures.map { Event(it) },
 						Stop(response.stop),
 						response.alerts.map { Alert(it) })
 
-					is DeparturesResponseV4 -> StopDepartures(
-						response.departures.map { Departure(it) },
+					is DeparturesResponseV4 -> StopEvents(
+						response.departures.map { Event(it) },
 						Stop(response.stop),
 						response.alerts.map { Alert(it) })
 
-					is DeparturesResponseV3 -> StopDepartures(
-						response.departures.map { Departure(it) },
+					is DeparturesResponseV3 -> StopEvents(
+						response.departures.map { Event(it) },
 						Stop(response.stop),
 						response.alerts.map { Alert(it) })
 
-					is DeparturesResponseV2 -> StopDepartures(
-						response.departures.map { Departure(it) },
+					is DeparturesResponseV2 -> StopEvents(
+						response.departures.map { Event(it) },
 						Stop(response.stop),
 						response.alerts.map { Alert(it) })
 
-					is DeparturesResponseV1 -> StopDepartures(
-						response.departures.map { Departure(it) },
+					is DeparturesResponseV1 -> StopEvents(
+						response.departures.map { Event(it) },
 						Stop(response.stop),
 						response.alerts.map { Alert(it) })
 

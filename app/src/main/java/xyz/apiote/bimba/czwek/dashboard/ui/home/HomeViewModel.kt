@@ -18,7 +18,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
-import xyz.apiote.bimba.czwek.repo.Departure
+import xyz.apiote.bimba.czwek.repo.Event
 import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
@@ -36,8 +36,8 @@ class HomeViewModel : ViewModel() {
 	var feedsSettings: FeedsSettings? = null
 	private val mutableFavourites = MutableLiveData<List<Favourite>>()
 	val favourites: LiveData<List<Favourite>> = mutableFavourites
-	private val mutableDepartures = MutableLiveData<Map<String, Optional<Departure>>>()
-	val departures: LiveData<Map<String, Optional<Departure>>> = mutableDepartures
+	private val mutableDepartures = MutableLiveData<Map<String, Optional<Event>>>()
+	val departures: LiveData<Map<String, Optional<Event>>> = mutableDepartures
 
 	fun getQueryables(query: String, context: Context) {
 		viewModelScope.launch {
@@ -89,10 +89,10 @@ class HomeViewModel : ViewModel() {
 								12  // XXX heuristics
 							)
 							stopDepartures?.let { sDs ->
-								if (sDs.departures.isEmpty()) {
+								if (sDs.events.isEmpty()) {
 									Pair(favourite.feedID+favourite.stopCode, Optional.empty())
 								} else {
-									Pair(favourite.feedID+favourite.stopCode, Optional.ofNullable(sDs.departures.find { departure ->
+									Pair(favourite.feedID+favourite.stopCode, Optional.ofNullable(sDs.events.find { departure ->
 											favourite.lines.isEmpty() or favourite.lines.contains(
 												departure.vehicle.Line.name
 											)

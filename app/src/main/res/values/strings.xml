@@ -149,9 +149,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="bimba_server_token_hint">Token</string>
 	<string name="realtime_content_description">departure is realtime</string>
 	<!-- cf timepoint field in https://gtfs.org/schedule/reference/#stop_timestxt -->
-	<string name="exact_content_description">departure time is exact from schedule</string>
-	<!-- cf timepoint field in https://gtfs.org/schedule/reference/#stop_timestxt -->
-	<string name="inexact_content_description">departure time is approximate from schedule</string>
+	<string name="schedule_content_description">departure time is from schedule</string>
 	<string name="wheelchair_content_description">vehicle is wheelchair accessible</string>
 	<string name="air_condition_content_description">air conditioning</string>
 	<string name="bicycles_allowed_content_description">bicycles allowed</string>
@@ -288,4 +286,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="transitous_description">A community-run provider-neutral international public transport routing service. Coverage is available at https://transitous.org/sources/</string>
 	<string name="transitous_attribution">Transitous (https://transitous.org) API provided by Spline (https://routing.spline.de). Localities (https://github.com/public-transport/transitous/tree/main/feeds) maintained by the community.</string>
 	<string name="local_time">local time</string>
+    <string name="departure_arrived">arrived</string>
+	<string name="arrival_approximate">approx. arr.</string>
+	<string name="arrival">arrival</string>
+	<string name="departure_approximate">approx. dep.</string>
+	<string name="departure">departure</string>
 </resources>

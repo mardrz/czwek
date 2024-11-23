@@ -64,8 +64,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="bimba_server_address_hint">Serwer</string>
     <string name="bimba_server_token_hint">Żeton</string>
     <string name="realtime_content_description">odjazd w czasie rzeczywistym</string>
-    <string name="exact_content_description">czas odjazdu jest dokładny z rozkładu</string>
-    <string name="inexact_content_description">czas odjazdu jest przybliżony</string>
+    <string name="schedule_content_description">czas odjazdu jest z rozkładu</string>
     <string name="wheelchair_content_description">pojazd ma niską podłogę</string>
     <string name="air_condition_content_description">klimatyzacja</string>
     <string name="bicycles_allowed_content_description">przewóz rowerów dozwolony</string>

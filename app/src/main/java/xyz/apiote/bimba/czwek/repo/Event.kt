@@ -27,16 +27,16 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 
-class DepartureItem {
-	private constructor(d: Departure?, a: List<Alert>) {
-		departure = d
+class EventItem {
+	private constructor(d: Event?, a: List<Alert>) {
+		event = d
 		alert = a
 	}
 
-	constructor(d: Departure) : this(d, emptyList())
+	constructor(d: Event) : this(d, emptyList())
 	constructor(a: List<Alert>) : this(null, a)
 
-	val departure: Departure?
+	val event: Event?
 	val alert: List<Alert>
 }
 
@@ -103,15 +103,16 @@ data class Alert(
 	)
 }
 
-data class StopDepartures(
-	val departures: List<Departure>,
+data class StopEvents(
+	val events: List<Event>,
 	val stop: Stop,
 	val alerts: List<Alert>
 )
 
-data class Departure(
-	val ID: String,
-	val time: Time,
+data class Event(
+	val id: String,
+	val arrivalTime: Time?,
+	val departureTime: Time?,
 	val status: ULong,
 	val isRealtime: Boolean,
 	val vehicle: Vehicle,
@@ -123,6 +124,7 @@ data class Departure(
 
 	constructor(d: DepartureV1) : this(
 		d.ID,
+		d.time,
 		d.time,
 		d.status,
 		d.isRealtime,
@@ -136,6 +138,7 @@ data class Departure(
 	constructor(d: DepartureV2) : this(
 		d.ID,
 		d.time,
+		d.time,
 		d.status,
 		d.isRealtime,
 		Vehicle(d.vehicle),
@@ -147,6 +150,7 @@ data class Departure(
 
 	constructor(d: DepartureV3) : this(
 		d.ID,
+		d.time,
 		d.time,
 		d.status.ordinal.toULong(), // TODO VehicleStatus
 		d.isRealtime,
@@ -160,6 +164,7 @@ data class Departure(
 	constructor(d: DepartureV4) : this(
 		d.ID,
 		d.time,
+		d.time,
 		d.status.ordinal.toULong(), // TODO VehicleStatus
 		d.isRealtime,
 		Vehicle(d.vehicle),
@@ -172,6 +177,7 @@ data class Departure(
 	constructor(d: DepartureV5) : this(
 		d.ID,
 		d.time,
+		d.time,
 		d.status.ordinal.toULong(), // TODO VehicleStatus
 		d.isRealtime,
 		Vehicle(d.vehicle),
@@ -181,51 +187,97 @@ data class Departure(
 		d.terminusArrival
 	)
 
-	fun statusText(context: Context?, showAsTime: Boolean, at: ZonedDateTime? = null): String {
-		val now = at ?: Instant.now().atZone(ZoneId.systemDefault())
-		val departureTime = ZonedDateTime.of(
-			now.year, now.monthValue, now.dayOfMonth,
-			time.Hour.toInt(), time.Minute.toInt(), time.Second.toInt(), 0, ZoneId.of(time.Zone)
-		).plus(time.DayOffset.toLong(), ChronoUnit.DAYS)
-		if (showAsTime) {
-			return departureTime.format(DateTimeFormatter.ofPattern("HH:mm"))
-		}
-		var r = status.toUInt()
-		if (departureTime.isBefore(now) && r < 3u) {
-			r = 0u
-		}
-		return when (r) {
-			0u -> if (context != null && UnitSystem.getSelected(context) is TGM) {
-				val us = UnitSystem.getSelected(context)
-				us.toString(
-					context,
-					us.timeUnit(Second((departureTime.toEpochSecond() - now.toEpochSecond()).toInt()))
-				)
-			} else {
-				DateUtils.getRelativeTimeSpanString(
-					departureTime.toEpochSecond() * 1000,
-					now.toEpochSecond() * 1000,
-					DateUtils.MINUTE_IN_MILLIS,
-					DateUtils.FORMAT_ABBREV_RELATIVE
-				).toString()
-			}
+	fun timeZone() = (arrivalTime?:departureTime)!!.Zone
 
-			1u -> context?.getString(R.string.departure_momentarily) ?: "momentarily"
-			2u -> context?.getString(R.string.departure_now) ?: "now"
-			3u -> context?.getString(R.string.departure_departed) ?: "departed"
-			else -> throw UnknownResourceVersionException("VehicleStatus/$r", 1u)
-		}
+	fun filterTime() = (arrivalTime?:departureTime)!!
+
+	fun statusText(
+		context: Context?,
+		showAsTime: Boolean,
+		at: ZonedDateTime? = null
+	): Pair<String?, String?> {
+		val now = at ?: Instant.now().atZone(ZoneId.systemDefault())
+		return Pair(statusText(context, showAsTime, now, arrivalTime, R.string.departure_arrived), statusText(context, showAsTime, now, departureTime, R.string.departure_departed))
 	}
 
-	fun timeString(context: Context): String {
+	private fun statusText(context: Context?, showAsTime: Boolean, now: ZonedDateTime, time: Time?, pastString: Int): String? {
+		val r = status.toUInt()
+		return time?.let {
+			ZonedDateTime.of(
+				now.year,
+				now.monthValue,
+				now.dayOfMonth,
+				it.Hour.toInt(),
+				it.Minute.toInt(),
+				it.Second.toInt(),
+				0,
+				ZoneId.of(
+					it.Zone
+				)
+			)
+				.plus(it.DayOffset.toLong(), ChronoUnit.DAYS)
+				.apply {
+					if (showAsTime) {
+						format(DateTimeFormatter.ofPattern("HH:mm"))
+					}
+				}.let {
+					when {
+						// TODO why this condition
+						r == 0u || (it.isBefore(now) && r < 3u) -> if (context != null && UnitSystem.getSelected(
+								context
+							) is TGM
+						) {
+							val us = UnitSystem.getSelected(context)
+							us.toString(
+								context,
+								us.timeUnit(Second((it.toEpochSecond() - now.toEpochSecond()).toInt()))
+							)
+						} else {
+							DateUtils.getRelativeTimeSpanString(
+								it.toEpochSecond() * 1000,
+								now.toEpochSecond() * 1000,
+								DateUtils.MINUTE_IN_MILLIS,
+								DateUtils.FORMAT_ABBREV_RELATIVE
+							).toString()
+						}
+
+						r == 1u -> context?.getString(R.string.departure_momentarily) ?: "momentarily"
+						r == 2u -> context?.getString(R.string.departure_now) ?: "now"
+						r == 3u -> context?.getString(pastString) ?: "passed"
+						else -> throw UnknownResourceVersionException("VehicleStatus/$r", 1u)
+					}
+				}
+		}
+
+	}
+
+	fun departureTimeString(context: Context): String? = timeString(context, departureTime)
+
+	fun arrivalTimeString(context: Context): String? = timeString(context, arrivalTime)
+
+	private fun timeString(context: Context, time: Time?): String? {
 		return when {
+			time == null -> null
 			isRealtime -> context.getString(
-				R.string.at_time_realtime, time.Hour.toInt(), time.Minute.toInt(), time.Second.toInt()
+				R.string.at_time_realtime,
+				time.Hour.toInt(),
+				time.Minute.toInt(),
+				time.Second.toInt()
 			)
 
-			exact -> context.getString(R.string.at_time, time.Hour.toInt(), time.Minute.toInt())
-			else -> context.getString(R.string.about_time, time.Hour.toInt(), time.Minute.toInt())
+			exact -> context.getString(
+				R.string.at_time,
+				time.Hour.toInt(),
+				time.Minute.toInt()
+			)
+
+			else -> context.getString(
+				R.string.about_time,
+				time.Hour.toInt(),
+				time.Minute.toInt()
+			)
 		}
+
 	}
 
 	fun boardingText(context: Context): String {

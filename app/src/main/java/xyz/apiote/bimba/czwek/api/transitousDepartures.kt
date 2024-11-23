@@ -12,16 +12,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.responses.ErrorResponse
-import xyz.apiote.bimba.czwek.repo.Alert
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
-import xyz.apiote.bimba.czwek.repo.Departure
+import xyz.apiote.bimba.czwek.repo.Event
 import xyz.apiote.bimba.czwek.repo.LineStub
 import xyz.apiote.bimba.czwek.repo.LineType
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
-import xyz.apiote.bimba.czwek.repo.StopDepartures
+import xyz.apiote.bimba.czwek.repo.StopEvents
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.Vehicle
 import xyz.apiote.bimba.czwek.units.Mps
@@ -37,7 +36,7 @@ suspend fun getTransitousDepartures(
 	stop: String,
 	date: LocalDate?,
 	limit: Int?
-): StopDepartures {
+): StopEvents {
 	if (!isNetworkAvailable(context)) {
 		throw TrafficResponseException(0, "", Error(0, R.string.error_offline, R.drawable.error_net))
 	}
@@ -75,7 +74,7 @@ suspend fun getTransitousDepartures(
 		}
 	} else {
 		return withContext(Dispatchers.IO) {
-			val departures = mutableListOf<Departure>()
+			val events = mutableListOf<Event>()
 			var stopID = ""
 			var stopName = ""
 			var latitude = 0.0
@@ -190,10 +189,17 @@ suspend fun getTransitousDepartures(
 											Instant.ofEpochSecond(eventTimestamp),
 											ZoneId.systemDefault()
 										)
-									departures.add(
-										Departure(
-											ID = hash,
-											time = Time(
+									events.add(
+										Event(
+											id = hash,
+											arrivalTime = Time(
+												t.hour.toUInt(),
+												t.minute.toUInt(),
+												t.second.toUInt(),
+												(t.dayOfYear - ZonedDateTime.now().dayOfYear).toByte(),
+												ZoneId.systemDefault().id
+											),
+											departureTime = Time(
 												t.hour.toUInt(),
 												t.minute.toUInt(),
 												t.second.toUInt(),
@@ -247,8 +253,8 @@ suspend fun getTransitousDepartures(
 				}
 			}
 
-			return@withContext StopDepartures(
-				departures,
+			return@withContext StopEvents(
+				events,
 				Stop(stopID, stopName, stopName, "", "transitous", Position(latitude, longitude), listOf()),
 				listOf()
 			)
