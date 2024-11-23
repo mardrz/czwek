@@ -367,7 +367,29 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 
 	private fun setContent(view: View, ctx: Context, updating: Boolean = false) {
 		view.apply {
-			findViewById<TextView>(R.id.time).text = event.arrivalTimeString(ctx)
+			if (event.arrivalTime == event.departureTime) {
+				findViewById<TextView>(R.id.arrival_status).visibility = View.GONE
+				findViewById<TextView>(R.id.arrival_time).text = event.arrivalTimeString(ctx)
+				findViewById<TextView>(R.id.departure_status).visibility = View.GONE
+				findViewById<TextView>(R.id.departure_time).visibility = View.GONE
+			} else {
+				if (event.arrivalTime != null) {
+					findViewById<TextView>(R.id.arrival_time).text = event.arrivalTimeString(ctx)
+					findViewById<TextView>(R.id.arrival_status).text = if (!event.exact) {
+						context?.getString(R.string.arrival_approximate)
+					} else {
+						context?.getString(R.string.arrival)
+					}
+				}
+				if (event.departureTime != null) {
+					findViewById<TextView>(R.id.departure_time).text = event.departureTimeString(ctx)
+					findViewById<TextView>(R.id.departure_status).text = if (!event.exact) {
+						context?.getString(R.string.departure_approximate)
+					} else {
+						context?.getString(R.string.departure)
+					}
+				}
+			}
 			findViewById<TextView>(R.id.local_time).visibility =
 				if (event.timeZone() == ZoneId.systemDefault().id) {
 					View.GONE
