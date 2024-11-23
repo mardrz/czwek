@@ -117,13 +117,23 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 
 			val statusTexts = event.statusText(context, showAsTime)
 			if (event.arrivalTime == event.departureTime) {
+				if (!event.exact) {
+					holder?.arrivalStatus?.apply{
+						visibility = View.VISIBLE
+						text = context?.getString(R.string.approximately)
+					}
+				} else {
+					holder?.arrivalStatus?.visibility = View.GONE
+				}
 				holder?.arrivalStatus?.visibility = View.GONE
 				holder?.arrivalTime?.text = statusTexts.first
 				holder?.departureStatus?.visibility = View.GONE
 				holder?.departureTime?.visibility = View.GONE
 			} else {
 				if (statusTexts.first != null) {
+					holder?.arrivalTime?.visibility = View.VISIBLE
 					holder?.arrivalTime?.text = statusTexts.first
+					holder?.arrivalStatus?.visibility = View.VISIBLE
 					holder?.arrivalStatus?.text = if (!event.exact) {
 						context?.getString(R.string.arrival_approximate)
 					} else {
@@ -134,7 +144,9 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 					holder?.arrivalStatus?.visibility = View.GONE
 				}
 				if (statusTexts.second != null) {
+					holder?.departureTime?.visibility = View.VISIBLE
 					holder?.departureTime?.text = statusTexts.second
+					holder?.departureStatus?.visibility = View.VISIBLE
 					holder?.departureStatus?.text = if (!event.exact) {
 						context?.getString(R.string.departure_approximate)
 					} else {
@@ -368,13 +380,22 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 	private fun setContent(view: View, ctx: Context, updating: Boolean = false) {
 		view.apply {
 			if (event.arrivalTime == event.departureTime) {
-				findViewById<TextView>(R.id.arrival_status).visibility = View.GONE
+				if (!event.exact) {
+					findViewById<TextView>(R.id.arrival_status).apply {
+						visibility = View.VISIBLE
+						text = context.getString(R.string.approximately)
+					}
+				} else {
+					findViewById<TextView>(R.id.arrival_status).visibility = View.GONE
+				}
 				findViewById<TextView>(R.id.arrival_time).text = event.arrivalTimeString(ctx)
 				findViewById<TextView>(R.id.departure_status).visibility = View.GONE
 				findViewById<TextView>(R.id.departure_time).visibility = View.GONE
 			} else {
 				if (event.arrivalTime != null) {
+					findViewById<TextView>(R.id.arrival_time).visibility = View.VISIBLE
 					findViewById<TextView>(R.id.arrival_time).text = event.arrivalTimeString(ctx)
+					findViewById<TextView>(R.id.arrival_status).visibility = View.VISIBLE
 					findViewById<TextView>(R.id.arrival_status).text = if (!event.exact) {
 						context?.getString(R.string.arrival_approximate)
 					} else {
@@ -382,7 +403,9 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 					}
 				}
 				if (event.departureTime != null) {
+					findViewById<TextView>(R.id.departure_time).visibility = View.VISIBLE
 					findViewById<TextView>(R.id.departure_time).text = event.departureTimeString(ctx)
+					findViewById<TextView>(R.id.departure_status).visibility = View.VISIBLE
 					findViewById<TextView>(R.id.departure_status).text = if (!event.exact) {
 						context?.getString(R.string.departure_approximate)
 					} else {

@@ -119,7 +119,7 @@ data class Event(
 	val boarding: UByte,
 	val alerts: List<Alert>,
 	val exact: Boolean,
-	val terminusArrival: Boolean
+	val terminusArrival: Boolean  // TODO origin, middle, terminus; if origin -> only departure, if terminus -> only arrival
 ) {
 
 	constructor(d: DepartureV1) : this(

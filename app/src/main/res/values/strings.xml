@@ -291,4 +291,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="arrival">arrival</string>
 	<string name="departure_approximate">approx. dep.</string>
 	<string name="departure">departure</string>
+	<string name="approximately">approximately</string>
 </resources>
