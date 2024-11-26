@@ -126,7 +126,7 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 					holder?.arrivalStatus?.visibility = View.INVISIBLE
 				}
 				holder?.arrivalTime?.apply{
-					text = statusTexts.first
+					text = statusTexts.second
 					visibility = View.VISIBLE
 				}
 				holder?.departureStatus?.visibility = View.GONE
