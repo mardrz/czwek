@@ -1,0 +1,8 @@
+Changements en version 3.4
+* Ajout d’un compte à rebours pour montrer la prochaine mise à jour des départs
+* Correction des filtres et feuilles de fond persistants lors de changements d’écran
+* Changement de la disposition des alertes au-dessus des départs
+* Correction des résultats de recherche fantômes
+* Correction de la mise en page des paysages et du bord à bord
+* Ajout simple des favoris
+* Ajout de la traduction française (par ArnaudDvs)
