@@ -57,3 +57,4 @@ converter/local/*.db
 converter/local/metadata.yml
 converter/local/__pycache__
 converter/local/config.py
+.kotlin

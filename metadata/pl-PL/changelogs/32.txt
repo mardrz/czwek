@@ -1,0 +1,2 @@
+* Dodano podstawową obsługę Transitous
+* Naprawiono fantomowe nazwy lokalizacji w wynikach wyszukiwania

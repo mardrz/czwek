@@ -14,7 +14,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
-import xyz.apiote.bimba.czwek.repo.Departure
+import xyz.apiote.bimba.czwek.repo.Event
 import xyz.apiote.bimba.czwek.repo.Favourite
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -23,7 +23,7 @@ import java.util.Optional
 
 class BimbaFavouritesAdapter(
 	private var favourites: List<Favourite>,
-	private var departures: Map<String, Optional<Departure>>,
+	private var departures: Map<String, Optional<Event>>,
 	private val inflater: LayoutInflater,
 	private val context: Context
 ) :
@@ -34,9 +34,9 @@ class BimbaFavouritesAdapter(
 
 	inner class DiffUtilCallback(
 		private val oldFavourites: List<Favourite>,
-		private val oldDepartures: Map<String, Optional<Departure>?>,
+		private val oldDepartures: Map<String, Optional<Event>?>,
 		private val newFavourites: List<Favourite>,
-		private val newDepartures: Map<String, Optional<Departure>?>
+		private val newDepartures: Map<String, Optional<Event>?>
 	) : DiffUtil.Callback() {
 		override fun getOldListSize() = oldFavourites.size
 
@@ -57,9 +57,9 @@ class BimbaFavouritesAdapter(
 			}
 
 			val favouritesSame = oldFav.feedName == newFav.feedName &&
-				oldFav.stopName == newFav.stopName &&
-				oldFav.sequence == newFav.sequence &&
-				oldFav.lines == newFav.lines
+					oldFav.stopName == newFav.stopName &&
+					oldFav.sequence == newFav.sequence &&
+					oldFav.lines == newFav.lines
 
 			if (!favouritesSame) {
 				return false
@@ -73,14 +73,14 @@ class BimbaFavouritesAdapter(
 				return false
 			}
 
-			return oldDeparture!!.get().ID == newDeparture!!.get().ID &&
-				oldDeparture!!.get().vehicle.Line == newDeparture!!.get().vehicle.Line &&
-				oldDeparture!!.get().vehicle.Headsign == newDeparture!!.get().vehicle.Headsign &&
-				oldDeparture!!.get().statusText(
-					context,
-					false,
-					lastUpdate
-				) == newDeparture!!.get().statusText(context, false)
+			return oldDeparture!!.get().id == newDeparture!!.get().id &&
+					oldDeparture!!.get().vehicle.Line == newDeparture!!.get().vehicle.Line &&
+					oldDeparture!!.get().vehicle.Headsign == newDeparture!!.get().vehicle.Headsign &&
+					oldDeparture!!.get().statusText(
+						context,
+						false,
+						lastUpdate
+					) == newDeparture!!.get().statusText(context, false)
 		}
 	}
 
@@ -111,7 +111,7 @@ class BimbaFavouritesAdapter(
 		diff.dispatchUpdatesTo(this)
 	}
 
-	fun updateDepartures(departures: Map<String, Optional<Departure>>) {
+	fun updateDepartures(departures: Map<String, Optional<Event>>) {
 		this.departures = departures
 		notifyDataSetChanged()
 		lastUpdate = ZonedDateTime.now()
@@ -151,6 +151,10 @@ class FavouriteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 	val root: View = itemView.findViewById(R.id.favourite)
 	val feedName: TextView = itemView.findViewById(R.id.feed_name)
 	val lineIcon: ImageView = itemView.findViewById(R.id.line_icon)
+	val arrivalStatus: TextView = itemView.findViewById(R.id.arrival_status)
+	val arrivalTime: TextView = itemView.findViewById(R.id.arrival_time)
+	val arrivalTimeFull: TextView = itemView.findViewById(R.id.arrival_full_time)
+	val departureStatus: TextView = itemView.findViewById(R.id.departure_status)
 	val departureTime: TextView = itemView.findViewById(R.id.departure_time)
 	val departureTimeFull: TextView = itemView.findViewById(R.id.departure_full_time)
 	val lineName: TextView = itemView.findViewById(R.id.departure_line)
@@ -162,33 +166,32 @@ class FavouriteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			favourite: Favourite,
 			holder: FavouriteViewHolder,
 			context: Context,
-			departure: Optional<Departure>?
+			event: Optional<Event>?
 		) {
-			if (departure == null) {
+			if (event == null) {
 				holder.feedName.text = favourite.feedName
 				holder.stopHeadline.text = favourite.stopName
 				holder.lineIcon.setImageDrawable(null)
 				holder.lineName.text = context.getString(R.string.loading)
-				holder.departureTime.text = ""
-				holder.departureTimeFull.text = ""
+				holder.arrivalTime.text = ""
+				holder.arrivalTimeFull.text = ""
 				holder.headsign.text = ""
-			} else if (departure.isEmpty) {
+			} else if (event.isEmpty) {
 				holder.feedName.text = favourite.feedName
 				holder.stopHeadline.text = favourite.stopName
 				holder.lineIcon.setImageDrawable(null)
 				holder.lineName.text = context.getString(R.string.no_departures).lowercase()
-				holder.departureTime.text = ""
-				holder.departureTimeFull.text = ""
+				holder.arrivalTime.text = ""
+				holder.arrivalTimeFull.text = ""
 				holder.headsign.text = ""
 			} else {
-				val vehicle = departure.get().vehicle
+				val statusTexts = event.get().statusText(context, false)
+				val vehicle = event.get().vehicle
 				holder.feedName.text = favourite.feedName
 				holder.stopHeadline.text = favourite.stopName
 				holder.lineIcon.setImageDrawable(vehicle.Line.icon(context))
 				holder.lineIcon.contentDescription = vehicle.Line.kind.name
 				holder.lineName.text = vehicle.Line.name
-				holder.departureTime.text = departure.get().statusText(context, false)
-				holder.departureTimeFull.text = departure.get().timeString(context)
 				holder.headsign.text =
 					context.getString(R.string.departure_headsign, vehicle.Headsign)
 				holder.headsign.contentDescription =
@@ -196,10 +199,87 @@ class FavouriteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 						R.string.departure_headsign_content_description,
 						vehicle.Headsign
 					)
+
+				with(event.get()) {
+					if (arrivalTime == departureTime) {
+						holder.arrivalStatus.visibility = View.GONE
+						holder.arrivalTime.visibility = View.GONE
+						holder.arrivalTimeFull.visibility = View.GONE
+						holder.departureTime.apply {
+							text = statusTexts.second
+							visibility = View.VISIBLE
+						}
+						holder.departureTimeFull.apply {
+							text = departureTimeString(context)
+							visibility = View.VISIBLE
+						}
+						if (!exact) {
+							holder.departureStatus.apply {
+								text = context.getString(R.string.approximately)
+								visibility = View.VISIBLE
+							}
+						} else {
+							holder.departureStatus.visibility = View.GONE
+						}
+					} else {
+						if (arrivalTime != null) {
+							holder.arrivalTimeFull.apply {
+								visibility = View.VISIBLE
+								text = arrivalTimeString(context)
+							}
+							holder.arrivalTime.apply {
+								visibility = View.VISIBLE
+								text = statusTexts.first
+							}
+							holder.arrivalStatus.apply {
+								visibility = View.VISIBLE
+								text = if (!exact) {
+									context.getString(R.string.arrival_approximate)
+								} else {
+									context.getString(R.string.arrival)
+								}
+							}
+						} else {
+							holder.arrivalStatus.visibility = View.GONE
+							holder.arrivalTime.visibility = View.GONE
+							holder.arrivalTimeFull.visibility = View.GONE
+						}
+						if (departureTime != null) {
+							holder.departureTimeFull.apply {
+								visibility = View.VISIBLE
+								text = departureTimeString(context)
+							}
+							holder.departureTime.apply {
+								visibility = View.VISIBLE
+								text = statusTexts.second
+							}
+							holder.departureStatus.apply {
+								visibility = View.VISIBLE
+								text = if (!exact) {
+									context.getString(R.string.departure_approximate)
+								} else {
+									context.getString(R.string.departure)
+								}
+							}
+						} else {
+							holder.departureStatus.visibility = View.GONE
+							holder.departureTime.visibility = View.GONE
+							holder.departureTimeFull.visibility = View.GONE
+						}
+					}
+				}
 			}
 
 			holder.root.setOnClickListener {
-				context.startActivity(DeparturesActivity.getIntent(context, favourite.stopCode, favourite.stopName, favourite.feedID, favourite.lines.toTypedArray()))
+				context.startActivity(
+					DeparturesActivity.getIntent(
+						context,
+						favourite.stopCode,
+						favourite.stopName,
+						favourite.feedID,
+						favourite.lines.toTypedArray()
+					)
+				)
 			}
 		}
 	}

@@ -48,7 +48,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="departure_departed">odjechał</string>
     <string name="departure_now">teraz</string>
     <string name="at_time">o %1$02d:%2$02d</string>
-    <string name="about_time">about %1$02d:%2$02d</string>
+    <string name="about_time">około %1$02d:%2$02d</string>
     <string name="at_time_realtime">o %1$02d:%2$02d:%3$02d</string>
     <string name="on_demand">na żądanie</string>
     <string name="no_boarding">brak</string>
@@ -64,8 +64,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="bimba_server_address_hint">Serwer</string>
     <string name="bimba_server_token_hint">Żeton</string>
     <string name="realtime_content_description">odjazd w czasie rzeczywistym</string>
-    <string name="exact_content_description">czas odjazdu jest dokładny z rozkładu</string>
-    <string name="inexact_content_description">czas odjazdu jest przybliżony</string>
+    <string name="schedule_content_description">czas odjazdu jest z rozkładu</string>
     <string name="wheelchair_content_description">pojazd ma niską podłogę</string>
     <string name="air_condition_content_description">klimatyzacja</string>
     <string name="bicycles_allowed_content_description">przewóz rowerów dozwolony</string>
@@ -301,4 +300,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="matrix_button_description">link do kanału na Matrixie</string>
     <string name="email_button_description">link do e-maila</string>
     <string name="no_email_app">Brak aplikacji e-mail</string>
+    <string name="transitous_attribution">API Transitous (https://transitous.org) dostarczane przez Spline (https://routing.spline.de). Lokalizacje (https://github.com/public-transport/transitous/tree/main/feeds) utrzymywane przez społeczność.</string>
+    <string name="local_time">czas lokalny</string>
+    <string name="departure_arrived">przyjechał</string>
+    <string name="arrival_approximate">przyb. przyj.</string>
+    <string name="arrival">przyjazd</string>
+    <string name="departure_approximate">przyb. odj.</string>
+    <string name="departure">odjazd</string>
+    <string name="approximately">w przybliżeniu</string>
 </resources>
