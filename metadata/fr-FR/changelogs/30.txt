@@ -1,0 +1,5 @@
+Changements en version 3.6:
+* Changements dans les paramètres pour pouvoir montrer les lignes en italique
+* Les problèmes/crashs peuvent être signalés
+* La page « à propos » affiche plus de points de contact
+* Correction de la mise à jour des favoris et des noms géographiques sur les anciennes versions d’Android

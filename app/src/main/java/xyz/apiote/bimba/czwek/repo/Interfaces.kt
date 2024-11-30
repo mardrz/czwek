@@ -36,7 +36,7 @@ interface Repository {
 		date: LocalDate?,
 		context: Context,
 		limit: Int?
-	): StopDepartures?
+	): StopEvents?
 
 	suspend fun getLocatablesIn(
 		context: Context,

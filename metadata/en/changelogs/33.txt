@@ -1,0 +1,5 @@
+* updated dependencies
+* prepared for separate arrival and departure times
+* improve styling
+* added Estonian language (Priit Jõerüüt)
+* improve translations (Lars K, Nicolas DERIVE, stormax181iq)

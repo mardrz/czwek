@@ -98,7 +98,7 @@ then
 
 	git shortlog "v${currentVersionName}..HEAD" >> "metadata/en-US/changelogs/$newVersionCode.txt"
 
-	echo "time to update changelogs"
+	echo "time to update changelogs and README"
 elif [ $phase -eq 1 ]
 then
 	newVersionName=$(grep -Eo 'versionName = "[0-9\.]+"' app/build.gradle.kts | cut -d '=' -f2 | tr -d ' "')
@@ -114,6 +114,7 @@ then
 	fi
 	git add app/build.gradle.kts
 	git add metadata/
+	git add README.adoc
 	git commit -S -m "release version $newVersionName ($newVersionCode)" || true
 	echo 'pushing …'
 	git push

@@ -1,0 +1,11 @@
+Changements en version 3.3
+* Ajout de la sélection de la date et du filtrage par heure
+* Ajout du filtrage des départs par ligne
+* Ajout d’alertes affichées sur les arrêts et les départs
+* Correction de la version paysage de l’écran "à propos"
+* Correction des capacités des véhicules sur la carte
+* Changement des localités cachées vers un plus faible contraste
+* Correction de l’affichage des lignes autres que 2
+* Correction de l’enregistrement du cache des localités
+* Mise à jour des dépendances
+* Mise à jour des méthodes obsolètes dans le code
