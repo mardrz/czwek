@@ -33,7 +33,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="line_headsigns_content_description">entre %1$s et %2$s</string>
     <string name="line_headsign_content_description">vers %1$s</string>
     <string name="line_headsigns">%1$s «» %2$s</string>
-    <string name="bimba_server_token_hint">Jeton</string>
+    <string name="bimba_server_token_hint">Jeton d\'identification</string>
     <string name="tickets_sold_content_description">Tickets vendus à bord</string>
     <string name="usb_charging_content_description">Charge USB</string>
     <string name="voice_announcements_content_description">Annonces vocales</string>
@@ -102,7 +102,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="title_filter_bytime">Filtrer par horaire</string>
     <string name="title_select_time_end">Sélectionner l\'heure d\'arrivée</string>
     <string name="title_select_time_start">Sélectionner l\'heure de départ</string>
-    <string name="credits">Police yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) basée sur Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n Icône Mastodon (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later\n\n Logo Bimba créé par https://github.com/tebriz159\n\n Icônes Material © Google, Apache-2.0\n\n Données cartographiques © contributeurs d’OpenStreetMap, ODbL-1.0\n\n Logo Matrix™/® Matrix.org</string>
+    <string name="credits">Police yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) basée sur Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n Icône Mastodon (https://github.com/mastodon/joinmastodon) © contributeurs de Mastodon, AGPL-3.0-or-later\n\n Logo Bimba créé par https://github.com/tebriz159\n\n Icônes Material © Google, Apache-2.0\n\n Données cartographiques © contributeurs d’OpenStreetMap, ODbL-1.0\n\n Liste des villes utilisées pour le géocodage des codes short plus © Geonames (https://geonames.org), CC BY\n\n Logo Matrix™/® Matrix.org</string>
     <string name="error_400">L\'application a effectué une requête mal formulée</string>
     <string name="error_404">Pas trouvé</string>
     <string name="error_429">Limite dépassée. Réessayez plus tard</string>
@@ -190,7 +190,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <item quantity="other">%1$d milles par heure</item>
     </plurals>
     <string name="congestion_stop_and_go">en accordéon</string>
-    <string name="onboarding_question">Comment souhaitez-vous commencer?</string>
+    <string name="onboarding_question">Comment souhaitez-vous commencer ?</string>
     <string name="rate_limit">Taux limite</string>
     <string name="error_traffic_spec">Impossible de vérifier le serveur</string>
     <string name="error_url">URL non conforme fournie</string>
@@ -234,8 +234,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="acra_notification_comment">Commentaire ajouté au rapport de problème</string>
     <string name="alerts">Alertes</string>
     <string name="terminus_arrival_showing">Arrivées au terminus</string>
-    <string name="matrix_button_description">lien vers le fil Matrix</string>
-    <string name="email_button_description">lien vers l’e-mail</string>
+    <string name="matrix_button_description">lien vers le salon Matrix</string>
+    <string name="email_button_description">lien vers le courriel</string>
     <string name="transitous_description">Un service de transport public international, neutre sur le plan des fournisseurs et géré par la communauté. La couverture est disponible à l\'adresse suivante : https://transitous.org/sources/</string>
     <string name="transitous_attribution">API Transitous (https://transitous.org) fournie par Spline (https://routing.spline.de). Localités (https://github.com/public-transport/transitous/tree/main/feeds) maintenues par la communauté.</string>
+    <string name="no_geocoding_data_description">La requête contient un code short plus mais il n\'y a pas de données de géocodage présentes. Téléchargez les données de géocodage ou activez leur mise à jour automatique dans les paramètres.</string>
+    <string name="congestion_congestion">ralentissements</string>
+    <string name="about_time">environ %1$02d:%2$02d</string>
+    <string name="italics">italique</string>
 </resources>
