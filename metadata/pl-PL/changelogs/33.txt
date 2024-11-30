@@ -1,0 +1,5 @@
+* zaktualizowano zależności
+* przygotowano pod oddzielne czasy przyjazdu i odjazdu
+* poprawiono ostylowanie
+* dodano język estoński (Priit Jõerüüt)
+* poprawiono tłumaczenia (Lars K, Nicolas DERIVE, stormax181iq)
