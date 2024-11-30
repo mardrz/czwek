@@ -11,7 +11,7 @@ plugins {
 
 android {
 	namespace = "xyz.apiote.bimba.czwek"
-	// TODO apksigner with `--alignment-preserved` https://gitlab.com/fdroid/fdroiddata/-/issues/3299#note_1989808414
+	// NOTE apksigner with `--alignment-preserved` https://gitlab.com/fdroid/fdroiddata/-/issues/3299#note_1989808414
 	compileSdk = 35
 	buildToolsVersion = "35.0.0"
 
@@ -23,7 +23,7 @@ android {
 		versionName = "3.7.0"
 
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-		resourceConfigurations += listOf("en", "pl", "it", "de", "fr", "en-rUS")
+		resourceConfigurations += listOf("en", "de", "en-rGB", "en-rUS", "et", "fr", "it", "pl")
 	}
 
 	buildTypes {
@@ -56,8 +56,8 @@ dependencies {
 	implementation("androidx.constraintlayout:constraintlayout:2.2.0")
 	implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.7")
 	implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
-	implementation("androidx.navigation:navigation-fragment-ktx:2.8.3")
-	implementation("androidx.navigation:navigation-ui-ktx:2.8.3")
+	implementation("androidx.navigation:navigation-fragment-ktx:2.8.4")
+	implementation("androidx.navigation:navigation-ui-ktx:2.8.4")
 	implementation("androidx.legacy:legacy-support-v4:1.0.0")
 	implementation("androidx.core:core-splashscreen:1.0.1")
 	implementation("com.google.openlocationcode:openlocationcode:1.0.4")

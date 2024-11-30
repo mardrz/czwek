@@ -203,8 +203,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="time_in_s">%1$s s</string>
     <string name="map_attribution">© contributeurs d’&lt;a href=https://www.openstreetmap.org/copyright&gt;OpenStreetMap&lt;/a&gt;</string>
     <string name="no_email_app">Aucune application d’e-mail installée</string>
-    <string name="exact_content_description">à l’heure</string>
-    <string name="inexact_content_description">presque à l’heure</string>
     <string name="favourite_content_description">Enregistrer comme favori</string>
     <string name="unfiltered">Non filtré</string>
     <string name="cannot_save_favourite">Impossible d’enregistrer le favori</string>

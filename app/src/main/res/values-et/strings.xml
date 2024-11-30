@@ -31,7 +31,7 @@
         <item quantity="other">%1$s dunatimmi</item>
     </plurals>
     <string name="speed_in_m_per_s">%1$s m/s</string>
-    <string name="time_in_tm">%1$s %2$s tm</string>
+    <string name="time_in_tm">%1$s %2$sTm</string>
     <string name="speed_in_km_per_h">%1$s km/h</string>
     <plurals name="speed_in_vl_cd">
         <item quantity="one">%1$d vlos</item>
@@ -70,10 +70,8 @@
     <string name="results_for">Otsingutulemused: „%1$s“</string>
     <string name="bimba_server_address_hint">Server</string>
     <string name="server_rate_limited_question">See server kasutab päringumahu piiranguid ning ligipääsutunnus on sisestamata. Kas sa soovid jätkata?</string>
-    <string name="inexact_content_description">umbkaudne väljumise aeg sõiduplaani järgi</string>
-    <string name="server_private_question">See on privaatne server ning ligipääsutunnus on sisestamata</string>
+	<string name="server_private_question">See on privaatne server ning ligipääsutunnus on sisestamata</string>
     <string name="realtime_content_description">väljumine on reaalajas</string>
-    <string name="exact_content_description">väljumise aeg on sõiduplaani järgi</string>
     <string name="voice_announcements_content_description">kasutusel on häälteated</string>
     <string name="tickets_sold_content_description">transpordivahendis müüakse sõidupileteid</string>
     <string name="usb_charging_content_description">USB-põhised laadimispordid on olemas</string>
@@ -109,7 +107,7 @@
         <item quantity="one">%1$d miil</item>
         <item quantity="other">%1$d miili</item>
     </plurals>
-    <string name="distance_in_gf">%1$s %2$s gf</string>
+    <string name="distance_in_gf">%1$s %2$sGf</string>
     <plurals name="distance_in_gf_cd">
         <item quantity="one">%1$d grafut</item>
         <item quantity="other">%1$d grafutit</item>
@@ -123,7 +121,7 @@
         <item quantity="other">%1$s grafutit</item>
     </plurals>
     <string name="time_in_s">%1$s sek</string>
-    <string name="time_in_tm_past">%1$s %2$s tm tagasi</string>
+    <string name="time_in_tm_past">%1$s %2$sTm tagasi</string>
     <plurals name="time_in_tm_cd">
         <item quantity="one">%1$d tim</item>
         <item quantity="other">%1$d timmi</item>
