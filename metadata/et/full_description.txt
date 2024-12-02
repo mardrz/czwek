@@ -1,0 +1,9 @@
+Bimba abil saad vaadata ühistranspordi sõiduplaane, sealhulgas mitmetes linnades väljumiste ja muid olulisi andmed reaalajas.
+
+Praegune funktsionaalsus:
+* väljumised peatuste kaupa,
+* lähimate peatuste otsing,
+* peatuste otsing QR-koodi alusel (valitud sõiduplaanide puhul),
+* peatuste otsing liini kaupa,
+* väljuva sõiduki andmed (kui see teave on olemas),
+* sõidukid ja peatused reaalajas (kui see teave on olemas)

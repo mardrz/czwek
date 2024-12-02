@@ -1,0 +1,5 @@
+Muudatused versioonis 3.6:
+* seadistustes saab nüüd määrata, et liinid kuvatakse kaldkirjas
+* rakenduse kokkujooksmisest on nüüd võimalik teada anda
+* rakenduse teabe lehel on täiendavad kontaktandmed
+* parandasime lemmikute ja geonimede uuendamise vanemates Androidi versioonides
