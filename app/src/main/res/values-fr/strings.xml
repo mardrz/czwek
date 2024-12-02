@@ -242,4 +242,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="congestion_congestion">ralentissements</string>
     <string name="about_time">environ %1$02d:%2$02d</string>
     <string name="italics">italique</string>
+    <string name="arrival_approximate">Arrivée approximative</string>
+    <string name="arrival">Arrivée</string>
+    <string name="departure">Départ</string>
+    <string name="departure_arrived">Arrivé</string>
+    <string name="departure_approximate">Départ approximatif</string>
+    <string name="approximately">Approximativement</string>
 </resources>
