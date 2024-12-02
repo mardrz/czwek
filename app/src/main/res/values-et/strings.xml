@@ -70,7 +70,7 @@
     <string name="results_for">Otsingutulemused: „%1$s“</string>
     <string name="bimba_server_address_hint">Server</string>
     <string name="server_rate_limited_question">See server kasutab päringumahu piiranguid ning ligipääsutunnus on sisestamata. Kas sa soovid jätkata?</string>
-	<string name="server_private_question">See on privaatne server ning ligipääsutunnus on sisestamata</string>
+    <string name="server_private_question">See on privaatne server ning ligipääsutunnus on sisestamata</string>
     <string name="realtime_content_description">väljumine on reaalajas</string>
     <string name="voice_announcements_content_description">kasutusel on häälteated</string>
     <string name="tickets_sold_content_description">transpordivahendis müüakse sõidupileteid</string>
@@ -275,4 +275,11 @@
     <string name="filtered_departures">Filtreeritud väljumised</string>
     <string name="grey_out">märgitud halliks</string>
     <string name="terminus_arrival_showing">Saabumised lõpp-punkti</string>
+    <string name="schedule_content_description">väljumine on sõiduplaani alusel</string>
+    <string name="departure_arrived">saabunud</string>
+    <string name="arrival">saabumine</string>
+    <string name="departure_approximate">umbk. väljum.</string>
+    <string name="arrival_approximate">umbk. saabum.</string>
+    <string name="departure">väljumine</string>
+    <string name="approximately">hinnanguliselt</string>
 </resources>
