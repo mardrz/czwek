@@ -1,0 +1,5 @@
+Änderungen in Version 3.6:
+* Änderungsoptionen können nun Zeilen in kursiver Schrift anzeigen
+* Abstürze können gemeldet werden
+* Über-Seite zeigt mehr Kontaktpunkte an
+* Aktualisierung von Favoriten und Geonames auf älteren Android-Versionen behoben

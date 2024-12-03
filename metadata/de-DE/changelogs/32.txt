@@ -1,0 +1,2 @@
+* Grundlegende Unterstützung für Transitous hinzugefügt
+* Phantom-Ortsnamen in den Suchergebnissen behoben

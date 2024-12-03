@@ -1,0 +1,9 @@
+Mit Bimba können Sie den Fahrplan der öffentlichen Verkehrsmittel mit Echtzeit-Abfahrten in mehreren Städten ansehen.
+
+Aktuelle Funktionen:
+* Überprüfung der Abfahrtszeiten nach Haltestelle,
+* Suche nach Haltestellen in der Nähe,
+* Suche nach Haltestellen über QR-Code (in ausgewählten Fahrplänen),
+* Suche nach Haltestellen auf der Linie,
+* Fahrzeugattribute für Abfahrten (je nach verfügbaren Informationen),
+* Fahrzeuge und Haltestellen auf der Karte in Echtzeit,
