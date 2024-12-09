@@ -1,0 +1,8 @@
+Muudatused versioonis 3.4
+* Lisasime lähteloenduri, mis näitab aega järgmise väljumiseni
+* Parandasime vead ekraanivaatete muutumisel (püsifiltrid ja alumised lehed)
+* Muutsime hoiatuste küljendust väljumise kohal
+* Parandasime otsingute fantoomtulemused
+* Parandasime äärest-ääreni vaate ja rõhtvaate vead
+* Lisasime lihtsad lemmikud
+* Lisasime prantsuse keele tõlke (tänud: ArnaudDvs)
