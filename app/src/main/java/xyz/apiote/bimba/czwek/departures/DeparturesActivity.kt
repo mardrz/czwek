@@ -592,7 +592,8 @@ class DeparturesActivity : AppCompatActivity() {
 				feedName,
 				code,
 				getName(),
-				linesFilter.toList()
+				linesFilter.toList(),
+				getExact()
 			)).copy(lines = linesFilter.toList())
 			repo.saveFavourite(favourite)
 			repo.close()
