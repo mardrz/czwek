@@ -32,6 +32,7 @@ import com.google.openlocationcode.OpenLocationCode
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.launch
+import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.databinding.ActivityResultsBinding
@@ -270,6 +271,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			} catch (e: TrafficResponseException) {
 				Log.w("Suggestion", "$e")
 				showError(e.error)
+			} catch (e: ServerException) {
+				Log.w("Suggestion", "Transitous returned: ${e.statusCode}, ${e.message}")
+				showError(Error.fromTransitous(e))
 			}
 		}
 	}
@@ -289,6 +293,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			} catch (e: TrafficResponseException) {
 				Log.w("Suggestion", "$e")
 				showError(e.error)
+			} catch (e: ServerException) {
+				Log.w("Suggestion", "Transitous returned: ${e.statusCode}, ${e.message}")
+				showError(Error.fromTransitous(e))
 			}
 		}
 	}
