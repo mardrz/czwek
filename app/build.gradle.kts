@@ -1,3 +1,7 @@
+import com.android.build.gradle.tasks.ExtractDeepLinksTask
+import com.android.build.gradle.tasks.MergeResources
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 // SPDX-FileCopyrightText: Adam Evyčędo
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -7,6 +11,7 @@ plugins {
 	kotlin("android")
 	kotlin("plugin.parcelize")
 	kotlin("plugin.serialization")
+	id("org.openapi.generator")
 }
 
 android {
@@ -49,6 +54,27 @@ android {
 	}
 }
 
+openApiGenerate {
+	generatorName.set("kotlin")
+	inputSpec.set("$rootDir/specs/motis2.yml")
+	outputDir.set("${layout.buildDirectory.get()}/generated")
+	apiPackage.set("xyz.apiote.bimba.czwek.api.transitous.api")
+	invokerPackage.set("xyz.apiote.bimba.czwek.api.transitous.invoker")
+	modelPackage.set("xyz.apiote.bimba.czwek.api.transitous.model")
+}
+
+kotlin.sourceSets["main"].kotlin.srcDir("${layout.buildDirectory.get()}/generated/src/main/kotlin")
+
+tasks.withType<KotlinCompile> {
+	dependsOn("openApiGenerate")
+}
+tasks.withType<MergeResources> {
+	dependsOn("openApiGenerate")
+}
+tasks.withType<ExtractDeepLinksTask> {
+	dependsOn("openApiGenerate")
+}
+
 dependencies {
 	implementation("androidx.core:core-ktx:1.15.0")
 	implementation("androidx.appcompat:appcompat:1.7.0")
@@ -76,10 +102,11 @@ dependencies {
 	implementation(project(":fruchtfleisch"))
 	implementation("ch.acra:acra-http:5.11.4")
 	implementation("ch.acra:acra-notification:5.11.4")
+	implementation("com.squareup.okhttp3:okhttp:4.12.0")
+	implementation("com.squareup.moshi:moshi-kotlin:1.15.1")
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
 
-	testImplementation("junit:junit:4.13.2")
 	androidTestImplementation("androidx.test.ext:junit:1.2.1")
 	androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
 }
