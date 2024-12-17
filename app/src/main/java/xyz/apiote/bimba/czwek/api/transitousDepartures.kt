@@ -58,8 +58,9 @@ suspend fun getTransitousDepartures(
 				latitude = it.place.lat
 				longitude = it.place.lon
 				stopName = it.place.name
-				Departure(
+				Event(
 					it.tripId + it.source,
+					Time.fromOffsetTime(it.place.departure ?: it.place.arrival!!, ZoneId.systemDefault()),
 					Time.fromOffsetTime(it.place.departure ?: it.place.arrival!!, ZoneId.systemDefault()),
 					0u,
 					it.realTime,
@@ -85,7 +86,7 @@ suspend fun getTransitousDepartures(
 			}
 		}.filterNotNull()
 		Log.i("stop", "stopID asked: $stop")
-		StopDepartures(
+		StopEvents(
 			departures,
 			Stop(
 				stop,

@@ -44,25 +44,6 @@ enum class LineType {
 			}
 		}
 
-		fun fromTransitous(clasz: Int): LineType {
-			return when (clasz) {
-				0 -> PLANE
-				1 -> RAIL
-				2 -> RAIL
-				3 -> BUS
-				4 -> RAIL
-				5 -> RAIL
-				6 -> RAIL
-				7 -> METRO
-				8 -> METRO
-				9 -> TRAM
-				10 -> BUS
-				11 -> FERRY
-				12 -> UNKNOWN // other
-				else -> UNKNOWN
-			}
-		}
-
 		fun fromTransitous2(mode: Mode): LineType {
 			return when(mode) {
 				Mode.AIRPLANE -> PLANE
@@ -70,14 +51,6 @@ enum class LineType {
 				Mode.BIKE -> UNKNOWN
 				Mode.CAR -> UNKNOWN
 				Mode.BIKE_RENTAL -> UNKNOWN
-				Mode.BIKE_TO_PARK -> UNKNOWN
-				Mode.CAR_TO_PARK -> UNKNOWN
-				Mode.CAR_HAILING -> UNKNOWN
-				Mode.CAR_SHARING -> UNKNOWN
-				Mode.CAR_PICKUP -> UNKNOWN
-				Mode.CAR_RENTAL -> UNKNOWN
-				Mode.FLEXIBLE -> UNKNOWN
-				Mode.SCOOTER_RENTAL -> UNKNOWN
 				Mode.TRANSIT -> UNKNOWN
 				Mode.TRAM -> TRAM
 				Mode.SUBWAY -> METRO
@@ -92,6 +65,7 @@ enum class LineType {
 				Mode.REGIONAL_FAST_RAIL -> RAIL
 				Mode.REGIONAL_RAIL -> RAIL
 				Mode.OTHER -> UNKNOWN
+				Mode.CAR_PARKING -> UNKNOWN
 			}
 		}
 	}
