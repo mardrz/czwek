@@ -46,7 +46,7 @@ class DeparturesViewModel : ViewModel() {
 	// TODO observe in activity, refreshing is not enough
 	var date: LocalDate? = null
 
-	fun getDepartures(context: Context, date: LocalDate?, force: Boolean) {
+	fun getDepartures(context: Context, date: LocalDate?, force: Boolean, exact: Boolean) {
 		MainScope().launch {
 			try {
 				if (feed == null) {
@@ -61,7 +61,8 @@ class DeparturesViewModel : ViewModel() {
 						code,
 						date,
 						context,
-						requestedItemsNumber
+						requestedItemsNumber,
+						exact
 					)
 				stopDepartures?.let {
 					if (stopDepartures.events.isEmpty()) {

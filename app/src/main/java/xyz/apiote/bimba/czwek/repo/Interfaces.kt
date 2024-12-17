@@ -35,7 +35,8 @@ interface Repository {
 		stop: String,
 		date: LocalDate?,
 		context: Context,
-		limit: Int?
+		limit: Int?,
+		exact: Boolean
 	): StopEvents?
 
 	suspend fun getLocatablesIn(

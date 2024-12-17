@@ -32,7 +32,8 @@ suspend fun getTransitousDepartures(
 	context: Context,
 	stop: String,
 	date: LocalDate?,
-	limit: Int?
+	limit: Int?,
+	exact: Boolean
 ): StopEvents {
 	if (!isNetworkAvailable(context)) {
 		throw TrafficResponseException(0, "", Error(0, R.string.error_offline, R.drawable.error_net))
@@ -47,9 +48,11 @@ suspend fun getTransitousDepartures(
 		var stopName = ""
 		var latitude: BigDecimal = BigDecimal(0)
 		var longitude: BigDecimal = BigDecimal(0)
-		val departures = times.stopTimes.map {
+		val departures = times.stopTimes.filter {
+			!exact || stop == it.place.stopId
+		}.map {
 			Log.i("stop", "stopID recvd: ${it.place.stopId}")
-			if (it.place.arrival == null) {
+			if ((it.place.departure ?: it.place.arrival) == null) {
 				null
 			} else {
 				latitude = it.place.lat
@@ -57,7 +60,7 @@ suspend fun getTransitousDepartures(
 				stopName = it.place.name
 				Departure(
 					it.tripId + it.source,
-					Time.fromOffsetTime(it.place.arrival, ZoneId.systemDefault()),
+					Time.fromOffsetTime(it.place.departure ?: it.place.arrival!!, ZoneId.systemDefault()),
 					0u,
 					it.realTime,
 					Vehicle(
@@ -65,7 +68,11 @@ suspend fun getTransitousDepartures(
 						Position(0.0, 0.0),
 						0u,
 						Mps(0),
-						LineStub(it.routeShortName, LineType.fromTransitous2(it.mode), Colour.fromHex(it.routeColor)),
+						LineStub(
+							it.routeShortName,
+							LineType.fromTransitous2(it.mode),
+							Colour.fromHex(it.routeColor)
+						),
 						it.headsign,
 						CongestionLevel.UNKNOWN,
 						OccupancyStatus.UNKNOWN

@@ -86,7 +86,8 @@ class HomeViewModel : ViewModel() {
 								favourite.stopCode,
 								null,
 								context,
-								12  // XXX heuristics
+								12,  // XXX heuristics
+								false  // TODO save exact in favourite
 							)
 							stopDepartures?.let { sDs ->
 								if (sDs.events.isEmpty()) {

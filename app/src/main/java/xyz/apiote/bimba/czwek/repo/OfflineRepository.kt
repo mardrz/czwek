@@ -199,7 +199,8 @@ class OfflineRepository(context: Context) : Repository {
 		stop: String,
 		date: LocalDate?,
 		context: Context,
-		limit: Int?
+		limit: Int?,
+		exact: Boolean
 	): StopEvents? {
 		TODO("Not yet implemented")
 	}
