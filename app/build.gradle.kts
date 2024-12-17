@@ -1,5 +1,8 @@
+
+import com.android.build.gradle.internal.tasks.factory.dependsOn
 import com.android.build.gradle.tasks.ExtractDeepLinksTask
 import com.android.build.gradle.tasks.MergeResources
+import de.undercouch.gradle.tasks.download.Download
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 // SPDX-FileCopyrightText: Adam Evyčędo
@@ -12,6 +15,7 @@ plugins {
 	kotlin("plugin.parcelize")
 	kotlin("plugin.serialization")
 	id("org.openapi.generator")
+	id("de.undercouch.download")
 }
 
 android {
@@ -54,9 +58,17 @@ android {
 	}
 }
 
+tasks.register<Download>("downloadFile") {
+	src("https://raw.githubusercontent.com/motis-project/motis/refs/heads/master/openapi.yaml")
+	dest("${layout.buildDirectory.get()}/motis2.yml")
+	overwrite(false)
+}
+
+tasks.named("openApiGenerate").dependsOn("downloadFile")
+
 openApiGenerate {
 	generatorName.set("kotlin")
-	inputSpec.set("$rootDir/specs/motis2.yml")
+	inputSpec.set("${layout.buildDirectory.get()}/motis2.yml")
 	outputDir.set("${layout.buildDirectory.get()}/generated")
 	apiPackage.set("xyz.apiote.bimba.czwek.api.transitous.api")
 	invokerPackage.set("xyz.apiote.bimba.czwek.api.transitous.invoker")
