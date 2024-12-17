@@ -50,7 +50,7 @@ enum class LineType {
 				Mode.WALK -> UNKNOWN
 				Mode.BIKE -> UNKNOWN
 				Mode.CAR -> UNKNOWN
-				Mode.BIKE_RENTAL -> UNKNOWN
+				Mode.RENTAL -> UNKNOWN
 				Mode.TRANSIT -> UNKNOWN
 				Mode.TRAM -> TRAM
 				Mode.SUBWAY -> METRO
