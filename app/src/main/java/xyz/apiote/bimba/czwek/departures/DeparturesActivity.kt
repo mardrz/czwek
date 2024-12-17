@@ -345,9 +345,7 @@ class DeparturesActivity : AppCompatActivity() {
 					true
 				}
 
-				/* TODO elizabeth
 				R.id.terminus_arrival_showing -> {
-					// TODO get array from R.arrays
 					val options = arrayOf(
 						TERMINUS_ARRIVAL_GREY_OUT,
 						TERMINUS_ARRIVAL_HIDE,
@@ -371,7 +369,7 @@ class DeparturesActivity : AppCompatActivity() {
 						.setNegativeButton(R.string.cancel) { _, _ -> }
 						.show()
 					true
-				}*/
+				}
 
 				else -> super.onOptionsItemSelected(it)
 			}
