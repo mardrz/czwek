@@ -9,6 +9,7 @@ import xyz.apiote.bimba.czwek.api.PositionV1
 
 data class Position(val latitude: Double, val longitude: Double) {
 	constructor(p: PositionV1) : this(p.latitude, p.longitude)
+
 	fun isZero(): Boolean {
 		return latitude == 0.0 && longitude == 0.0
 	}
@@ -21,5 +22,24 @@ data class Position(val latitude: Double, val longitude: Double) {
 			latitude = other.latitude
 			longitude = other.longitude
 		})
+	}
+
+	override fun toString(): String {
+		return "$latitude,$longitude"
+	}
+
+	companion object {
+		fun comparator(centre: Position) = object : Comparator<Position> {
+			override fun compare(
+				o1: Position?,
+				o2: Position?
+			): Int {
+				if (o1 == null || o2 == null) {
+					throw NullPointerException()
+				}
+
+				return o1.distanceTo(centre).compareTo(o2.distanceTo(centre))
+			}
+		}
 	}
 }

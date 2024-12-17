@@ -7,6 +7,7 @@ package xyz.apiote.bimba.czwek.repo
 import xyz.apiote.bimba.czwek.api.LineTypeV1
 import xyz.apiote.bimba.czwek.api.LineTypeV2
 import xyz.apiote.bimba.czwek.api.LineTypeV3
+import xyz.apiote.bimba.czwek.api.transitous.model.Mode
 
 enum class LineType {
 	UNKNOWN, TRAM, BUS, TROLLEYBUS, METRO, RAIL, FERRY, CABLE_TRAM, CABLE_CAR, FUNICULAR, MONORAIL, PLANE;
@@ -59,6 +60,38 @@ enum class LineType {
 				11 -> FERRY
 				12 -> UNKNOWN // other
 				else -> UNKNOWN
+			}
+		}
+
+		fun fromTransitous2(mode: Mode): LineType {
+			return when(mode) {
+				Mode.AIRPLANE -> PLANE
+				Mode.WALK -> UNKNOWN
+				Mode.BIKE -> UNKNOWN
+				Mode.CAR -> UNKNOWN
+				Mode.BIKE_RENTAL -> UNKNOWN
+				Mode.BIKE_TO_PARK -> UNKNOWN
+				Mode.CAR_TO_PARK -> UNKNOWN
+				Mode.CAR_HAILING -> UNKNOWN
+				Mode.CAR_SHARING -> UNKNOWN
+				Mode.CAR_PICKUP -> UNKNOWN
+				Mode.CAR_RENTAL -> UNKNOWN
+				Mode.FLEXIBLE -> UNKNOWN
+				Mode.SCOOTER_RENTAL -> UNKNOWN
+				Mode.TRANSIT -> UNKNOWN
+				Mode.TRAM -> TRAM
+				Mode.SUBWAY -> METRO
+				Mode.FERRY -> FERRY
+				Mode.METRO -> METRO
+				Mode.BUS -> BUS
+				Mode.COACH -> BUS
+				Mode.RAIL -> RAIL
+				Mode.HIGHSPEED_RAIL -> RAIL
+				Mode.LONG_DISTANCE -> RAIL
+				Mode.NIGHT_RAIL -> RAIL
+				Mode.REGIONAL_FAST_RAIL -> RAIL
+				Mode.REGIONAL_RAIL -> RAIL
+				Mode.OTHER -> UNKNOWN
 			}
 		}
 	}

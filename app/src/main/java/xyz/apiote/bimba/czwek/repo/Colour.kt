@@ -18,7 +18,8 @@ data class Colour(val R: UByte, val G: UByte, val B: UByte) {
 	}
 
 	companion object {
-		fun fromHex(hex: String): Colour {
+		fun fromHex(hex: String?): Colour {
+			if (hex == null) return Colour(255u, 255u, 255u)
 			return hex.removePrefix("#").let {
 				if (it.isEmpty()) {
 					Colour(255u, 255u, 255u)
