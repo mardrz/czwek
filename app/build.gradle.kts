@@ -123,6 +123,7 @@ dependencies {
 	implementation("ch.acra:acra-notification:5.12.0")
 	implementation("com.squareup.okhttp3:okhttp:4.12.0")
 	implementation("com.squareup.moshi:moshi-kotlin:1.15.1")
+	implementation("androidx.activity:activity:1.9.3")
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
 
