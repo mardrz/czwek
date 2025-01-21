@@ -11,7 +11,7 @@ import android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.os.Build
 import android.os.Bundle
-import android.util.Log
+import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -96,9 +96,16 @@ class JourneysActivity : AppCompatActivity() {
 
 		journeysViewModel.journeys.observe(this) {
 			zoomMap(100)
-			binding.journeys.adapter = JourneysAdapter(layoutInflater, this, it) {
-				// todo move map accordingly
-				// todo show shape on map
+			binding.journeysProgress.visibility = View.GONE
+			if (it.isEmpty()) {
+				binding.emptyText.visibility = View.VISIBLE
+				binding.emptyImage.visibility = View.VISIBLE
+			} else {
+				binding.journeys.visibility = View.VISIBLE
+				binding.journeys.adapter = JourneysAdapter(layoutInflater, this, it) {
+					// todo move map accordingly
+					// todo show shape on map
+				}
 			}
 		}
 		journeysViewModel.getJourneys(this, origin, destination)

@@ -205,6 +205,7 @@ class MainActivity : AppCompatActivity() {
 			) -> {
 				when (fragment) {
 					is HomeFragment -> {
+						// TODO make Query class and use also in journey
 						showResults(ResultsActivity.Mode.MODE_LOCATION)
 					}
 
@@ -233,6 +234,7 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	fun onSearchClicked(text: CharSequence?) {
+		// TODO make Query class and use also in journey
 		if (OpenLocationCode.isValidCode(text.toString())) {
 			val olc = OpenLocationCode(text.toString())
 			if (!olc.isFull) {

@@ -81,6 +81,7 @@ openApiGenerate {
 
 kotlin.sourceSets["main"].kotlin.srcDir("${layout.buildDirectory.get()}/generated/src/main/kotlin")
 
+// TODO only in debug
 tasks.withType<KotlinCompile> {
 	dependsOn("openApiGenerate")
 	dependsOn("lintReuse")

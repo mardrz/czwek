@@ -312,4 +312,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="use_as_origin">use as origin</string>
 	<string name="use_as_destination">use as destination</string>
 	<string name="here">here</string>
+	<string name="no_journeys_found">No journeys found</string>
 </resources>
