@@ -55,7 +55,8 @@ class OfflineRepository(context: Context) : Repository {
 			cursor.getString(3),
 			stopCode,
 			cursor.getString(1),
-			cursor.getString(4).split("||").filter { it != "" }
+			cursor.getString(4).split("||").filter { it != "" },
+			false  // TODO get exact from database
 		)
 		cursor.close()
 		return f
@@ -81,7 +82,8 @@ class OfflineRepository(context: Context) : Repository {
 					cursor.getString(3),
 					cursor.getString(4),
 					cursor.getString(1),
-					cursor.getString(5).split("||").filter { it != "" }
+					cursor.getString(5).split("||").filter { it != "" },
+					false // TODO get exact from database
 				)
 			)
 		}
@@ -199,7 +201,8 @@ class OfflineRepository(context: Context) : Repository {
 		stop: String,
 		date: LocalDate?,
 		context: Context,
-		limit: Int?
+		limit: Int?,
+		exact: Boolean
 	): StopEvents? {
 		TODO("Not yet implemented")
 	}

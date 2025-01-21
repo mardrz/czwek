@@ -50,7 +50,6 @@ import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV1
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV2
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV3
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV4
-import xyz.apiote.bimba.czwek.units.Metre
 import java.time.LocalDate
 
 // todo [3.2] in Repository check if responses are BARE or HTML
@@ -113,10 +112,11 @@ class OnlineRepository : Repository {
 		stop: String,
 		date: LocalDate?,
 		context: Context,
-		limit: Int?
+		limit: Int?,
+		exact: Boolean
 	): StopEvents? {
 		return if (feedID == "transitous") {
-			getTransitousDepartures(context, stop, date, limit)
+			getTransitousDepartures(context, stop, date, limit, exact)
 		} else {
 			val result = xyz.apiote.bimba.czwek.api.getDepartures(
 				context,
@@ -174,12 +174,10 @@ class OnlineRepository : Repository {
 		tr: Position,
 	): List<Locatable>? {
 		val transitousQueryables = if (Server.get(context).feeds.transitousEnabled()) {
-			val centre = Position(
-				latitude = (bl.latitude + tr.latitude) / 2,
-				longitude = (bl.longitude + tr.longitude) / 2
-			)
 			locateTransitousQueryables(
-				centre, context, Metre(centre.distanceTo(bl).coerceAtMost(5000f).toDouble())
+				Position(bl.latitude, tr.longitude),
+				Position(tr.latitude, bl.longitude),
+				context
 			).map {
 				when (it) {
 					is Stop -> it

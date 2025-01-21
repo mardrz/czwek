@@ -19,6 +19,8 @@ import xyz.apiote.bimba.czwek.RoundedBackgroundSpan
 import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.api.StopV2
 import xyz.apiote.bimba.czwek.api.StopV3
+import xyz.apiote.bimba.czwek.api.transitous.model.Match
+import xyz.apiote.bimba.czwek.api.transitous.model.Place
 
 
 data class Stop(
@@ -28,8 +30,20 @@ data class Stop(
 	val zone: String,
 	val feedID: String?,
 	val position: Position,
-	val changeOptions: List<ChangeOption>
+	val changeOptions: List<ChangeOption>,
+	val description: String?
 ) : Queryable, Locatable, StopAbstract {
+	companion object {
+		fun distanceComparator(centre: Position) = object : Comparator<Stop> {
+			override fun compare(
+				o1: Stop?,
+				o2: Stop?
+			): Int {
+				return Position.comparator(centre).compare(o1?.location(), o2?.location())
+			}
+
+		}
+	}
 
 	override fun icon(context: Context, scale: Float): Drawable {
 		return super.icon(context, nodeName, scale)
@@ -46,7 +60,8 @@ data class Stop(
 		s.zone,
 		null,
 		Position(s.position),
-		s.changeOptions.map { ChangeOption(it) })
+		s.changeOptions.map { ChangeOption(it) },
+		null)
 
 	constructor(s: StopV2) : this(
 		s.code,
@@ -55,7 +70,8 @@ data class Stop(
 		s.zone,
 		s.feedID,
 		Position(s.position),
-		s.changeOptions.map { ChangeOption(it) })
+		s.changeOptions.map { ChangeOption(it) },
+		null)
 
 	constructor(s: StopV3) : this(
 		s.code,
@@ -64,7 +80,30 @@ data class Stop(
 		s.zone,
 		s.feedID,
 		Position(s.position),
-		s.changeOptions.map { ChangeOption(it) })
+		s.changeOptions.map { ChangeOption(it) },
+		null)
+
+	constructor(s: Match): this(
+		s.id,
+		s.name,
+		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString() + s.name,
+		"",
+		"transitous",
+		Position(s.lat.toDouble(), s.lon.toDouble()),
+		emptyList(),
+		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString()
+	)
+
+	constructor(s: Place): this(
+		s.stopId!!,
+		s.name,
+		s.name,
+		"",
+		"transitous",
+		Position(s.lat.toDouble(), s.lon.toDouble()),
+		emptyList(),
+		""
+	)
 
 	fun changeOptions(context: Context, decoration: LineDecoration): Pair<Spannable, String> {
 		return Pair(changeOptions.groupBy { it.line }

@@ -5,192 +5,82 @@
 package xyz.apiote.bimba.czwek.api
 
 import android.content.Context
-import android.util.JsonReader
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.responses.ErrorResponse
+import xyz.apiote.bimba.czwek.api.transitous.api.GeocodeApi
+import xyz.apiote.bimba.czwek.api.transitous.api.MapApi
+import xyz.apiote.bimba.czwek.api.transitous.model.Match
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.units.DistanceUnit
+import xyz.apiote.bimba.czwek.units.Km
 import xyz.apiote.bimba.czwek.units.Metre
+import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
+
+val MetresPerDegreeLatitude = Metre(111320.0)
 
 suspend fun getTransitousQueryables(query: String, context: Context): List<Queryable> {
 	if (!isNetworkAvailable(context)) {
 		throw TrafficResponseException(0, "", Error(0, R.string.error_offline, R.drawable.error_net))
 	}
 
-	val json = """
-		{
-			"destination": {
-				"type": "Module",
-				"target": "/guesser"
-			},
-			"content_type": "StationGuesserRequest",
-			"content": {
-				"input": "$query",
-				"guess_count": 24
-			}
-		}
-	"""
-	val result = askTransitous(context, json)
-
-	if (result.error != null) {
-		if (result.stream != null) {
-			val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
-			throw TrafficResponseException(result.error.statusCode, response.message, result.error)
-		} else {
-			throw TrafficResponseException(result.error.statusCode, "", result.error)
-		}
-	} else {
-		return withContext(Dispatchers.IO) {
-			val queryables = mutableListOf<Queryable>()
-			val r = JsonReader(result.stream!!.bufferedReader())
-			r.beginObject()
-			while (r.hasNext()) {
-				val rootFieldName = r.nextName() // content
-				if (rootFieldName == "content") {
-					r.beginObject()
-					r.nextName() // guesses
-					r.beginArray()
-					while (r.hasNext()) {
-						var id = ""
-						var name = ""
-						var latitude = 0.0
-						var longitude = 0.0
-						r.beginObject()
-						while (r.hasNext()) {
-							val fieldName = r.nextName()
-							when (fieldName) {
-								"id" -> id = r.nextString()
-								"name" -> name = r.nextString()
-								"pos" -> {
-									r.beginObject()
-									while (r.hasNext()) {
-										val positionFieldName = r.nextName()
-										when (positionFieldName) {
-											"lat" -> latitude = r.nextDouble()
-											"lng" -> longitude = r.nextDouble()
-										}
-									}
-									r.endObject()
-								}
-							}
-						}
-						r.endObject()
-						queryables.add(
-							Stop(
-								code = id,
-								name = name,
-								nodeName = name,
-								zone = "",
-								feedID = "transitous",
-								position = Position(latitude = latitude, longitude = longitude),
-								changeOptions = emptyList()
-							)
-						)
-					}
-					r.endArray()
-					r.endObject()
-				} else {
-					r.skipValue()
-				}
-			}
-			r.endObject()
-
-			return@withContext queryables
-		}
+	return withContext(Dispatchers.IO) {
+		GeocodeApi().geocode(query, Locale.getDefault().language).filter { it.type == Match.Type.STOP }
+			.map { Stop(it) }
 	}
 }
 
-suspend fun locateTransitousQueryables(position: Position, context: Context, radius: DistanceUnit = Metre(500.0)): List<Queryable> {
+suspend fun locateTransitousQueryables(
+	br: Position,
+	tl: Position,
+	context: Context
+): List<Queryable> {
 	if (!isNetworkAvailable(context)) {
 		throw TrafficResponseException(0, "", Error(0, R.string.error_offline, R.drawable.error_net))
 	}
 
-	val json = """
-		{
-			"destination": {
-				"type": "Module",
-				"target": "/lookup/geo_station"
-			},
-			"content_type": "LookupGeoStationRequest",
-			"content": {
-				"max_radius": ${radius.meters().toInt()},
-				"pos": {
-					"lat": ${position.latitude},
-					"lng": ${position.longitude}
-				}
-			}
-		}
-	"""
-	val result = askTransitous(context, json)
+	val dLat = abs(br.latitude - tl.latitude) / 2
+	var dLon = abs(br.longitude - tl.longitude) / 2
+	val centre = Position(abs(br.latitude + tl.latitude) / 2, abs(br.longitude + tl.longitude) / 2)
 
-	if (result.error != null) {
-		if (result.stream != null) {
-			val response = withContext(Dispatchers.IO) { ErrorResponse.unmarshal(result.stream) }
-			throw TrafficResponseException(result.error.statusCode, response.message, result.error)
-		} else {
-			throw TrafficResponseException(result.error.statusCode, "", result.error)
-		}
+	val latitudeLimit = Km(10.0).meters()/MetresPerDegreeLatitude.meters() // ~radius in degrees latitude
+	val corners = if (dLat > latitudeLimit) {
+		dLon = dLon * latitudeLimit / dLat
+		val newBr = Position(centre.latitude-latitudeLimit, centre.longitude+dLon)
+		val newTL = Position(centre.latitude+latitudeLimit, centre.longitude-dLon)
+		Pair(newBr.toString(), newTL.toString())
 	} else {
-		return withContext(Dispatchers.IO) {
-			val queryables = mutableListOf<Queryable>()
-			val r = JsonReader(result.stream!!.bufferedReader())
-			r.beginObject()
-			while (r.hasNext()) {
-				val rootFieldName = r.nextName() // content
-				if (rootFieldName == "content") {
-					r.beginObject()
-					r.nextName() // guesses
-					r.beginArray()
-					while (r.hasNext()) {
-						var id = ""
-						var name = ""
-						var latitude = 0.0
-						var longitude = 0.0
-						r.beginObject()
-						while (r.hasNext()) {
-							val fieldName = r.nextName()
-							when (fieldName) {
-								"id" -> id = r.nextString()
-								"name" -> name = r.nextString()
-								"pos" -> {
-									r.beginObject()
-									while (r.hasNext()) {
-										val positionFieldName = r.nextName()
-										when (positionFieldName) {
-											"lat" -> latitude = r.nextDouble()
-											"lng" -> longitude = r.nextDouble()
-										}
-									}
-									r.endObject()
-								}
-							}
-						}
-						r.endObject()
-						queryables.add(
-							Stop(
-								code = id,
-								name = name,
-								nodeName = name,
-								zone = "",
-								feedID = "transitous",
-								position = Position(latitude = latitude, longitude = longitude),
-								changeOptions = emptyList()
-							)
-						)
-					}
-					r.endArray()
-					r.endObject()
-				} else {
-					r.skipValue()
-				}
-			}
-			r.endObject()
-			return@withContext queryables
-		}
+		Pair(br.toString(), tl.toString())
 	}
+
+	return withContext(Dispatchers.IO) {
+		MapApi().stops(corners.first, corners.second).filter { it.stopId != null }.map { Stop(it) }
+	}
+}
+
+suspend fun locateTransitousQueryables(
+	position: Position,
+	context: Context,
+	radius: DistanceUnit = Metre(500.0)
+): List<Queryable> {
+	if (!isNetworkAvailable(context)) {
+		throw TrafficResponseException(0, "", Error(0, R.string.error_offline, R.drawable.error_net))
+	}
+
+	val deltaLatitude = radius.meters() / MetresPerDegreeLatitude.meters()
+	val deltaLongitude = radius.meters() / (cos(position.latitude * PI / 180) / 360 * 40075000)
+	val br = Position(position.latitude - deltaLatitude, position.longitude + deltaLongitude)
+	val tl = Position(position.latitude + deltaLatitude, position.longitude - deltaLongitude)
+	return locateTransitousQueryables(br, tl, context).map {
+		when (it) {
+			is Stop -> it
+			else -> null
+		}
+	}.filterNotNull().sortedWith(Stop.distanceComparator(position))
 }

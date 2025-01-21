@@ -302,6 +302,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="no_email_app">Brak aplikacji e-mail</string>
     <string name="transitous_attribution">API Transitous (https://transitous.org) dostarczane przez Spline (https://routing.spline.de). Lokalizacje (https://github.com/public-transport/transitous/tree/main/feeds) utrzymywane przez społeczność.</string>
     <string name="local_time">czas lokalny</string>
+	<string name="arrow">strzałka wskazująca kierunek do przystanku</string>
     <string name="departure_arrived">przyjechał</string>
     <string name="arrival_approximate">przyb. przyj.</string>
     <string name="arrival">przyjazd</string>

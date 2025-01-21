@@ -18,6 +18,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.repo.Event
 import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.FeedInfo
@@ -45,6 +46,9 @@ class HomeViewModel : ViewModel() {
 				getFeeds(context)
 				mutableQueryables.value = OnlineRepository().queryQueryables(query, context) ?: emptyList()
 			} catch (e: TrafficResponseException) {
+				// XXX intentionally no error showing in suggestions
+				Log.e("Suggestion", "$e")
+			} catch (e: ServerException) {
 				// XXX intentionally no error showing in suggestions
 				Log.e("Suggestion", "$e")
 			}
@@ -86,22 +90,29 @@ class HomeViewModel : ViewModel() {
 								favourite.stopCode,
 								null,
 								context,
-								12  // XXX heuristics
+								12,  // XXX heuristics
+								favourite.exact
 							)
-							stopDepartures?.let { sDs ->
-								if (sDs.events.isEmpty()) {
-									Pair(favourite.feedID+favourite.stopCode, Optional.empty())
-								} else {
-									Pair(favourite.feedID+favourite.stopCode, Optional.ofNullable(sDs.events.find { departure ->
-											favourite.lines.isEmpty() or favourite.lines.contains(
-												departure.vehicle.Line.name
-											)
-										}))
-								}
-						} ?: Pair(favourite.feedID+favourite.stopCode, Optional.empty())
+						stopDepartures?.let { sDs ->
+							if (sDs.events.isEmpty()) {
+								Pair(favourite.feedID + favourite.stopCode, Optional.empty())
+							} else {
+								Pair(
+									favourite.feedID + favourite.stopCode,
+									Optional.ofNullable(sDs.events.find { departure ->
+										favourite.lines.isEmpty() or favourite.lines.contains(
+											departure.vehicle.Line.name
+										)
+									})
+								)
+							}
+						} ?: Pair(favourite.feedID + favourite.stopCode, Optional.empty())
 					} catch (e: TrafficResponseException) {
 						Log.w("DeparturesForFavourite", "$e")
-						Pair(favourite.feedID+favourite.stopCode, Optional.empty())
+						Pair(favourite.feedID + favourite.stopCode, Optional.empty())
+					} catch (e: ServerException) {
+						Log.w("DeparturesForFavourite", "Transitous returned ${e.statusCode}, ${e.message}")
+						Pair(favourite.feedID + favourite.stopCode, Optional.empty())
 					}
 				}
 			}.awaitAll().associate { it }

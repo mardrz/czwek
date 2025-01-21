@@ -64,16 +64,19 @@ class DeparturesActivity : AppCompatActivity() {
 		const val FEED_PARAM = "feedID"
 		const val LINES_FILTER_PARAM = "linesFilter"
 		const val LINE_PARAM = "line"
+		const val EXACT_PARAM = "exact"
 
 		fun getIntent(
 			context: Context,
 			code: String,
 			name: String,
 			feedID: String,
-		) = Intent(context, DeparturesActivity::class.java).apply {
+			exact: Boolean = false,
+		)  = Intent(context, DeparturesActivity::class.java).apply {
 			putExtra(CODE_PARAM, code)
 			putExtra(NAME_PARAM, name)
 			putExtra(FEED_PARAM, feedID)
+			putExtra(EXACT_PARAM, exact)
 		}
 
 		fun getIntent(
@@ -342,9 +345,7 @@ class DeparturesActivity : AppCompatActivity() {
 					true
 				}
 
-				/* TODO elizabeth
 				R.id.terminus_arrival_showing -> {
-					// TODO get array from R.arrays
 					val options = arrayOf(
 						TERMINUS_ARRIVAL_GREY_OUT,
 						TERMINUS_ARRIVAL_HIDE,
@@ -368,7 +369,7 @@ class DeparturesActivity : AppCompatActivity() {
 						.setNegativeButton(R.string.cancel) { _, _ -> }
 						.show()
 					true
-				}*/
+				}
 
 				else -> super.onOptionsItemSelected(it)
 			}
@@ -466,6 +467,8 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private fun getCode() = intent?.extras?.getString(CODE_PARAM)
 
+	private fun getExact() = intent?.extras?.getBoolean(EXACT_PARAM) == true
+
 	fun getDepartures(force: Boolean = false) {
 		binding.departuresUpdatesProgress.isIndeterminate = true
 		if (force) {
@@ -474,7 +477,7 @@ class DeparturesActivity : AppCompatActivity() {
 			adapter.refreshItems()
 			setupSnackbar()
 		}
-		viewModel.getDepartures(this, viewModel.date, force)
+		viewModel.getDepartures(this, viewModel.date, force, getExact())
 	}
 
 	private fun setupSnackbar() {
@@ -587,7 +590,8 @@ class DeparturesActivity : AppCompatActivity() {
 				feedName,
 				code,
 				getName(),
-				linesFilter.toList()
+				linesFilter.toList(),
+				getExact()
 			)).copy(lines = linesFilter.toList())
 			repo.saveFavourite(favourite)
 			repo.close()

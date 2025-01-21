@@ -32,6 +32,7 @@ import com.google.openlocationcode.OpenLocationCode
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.launch
+import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.databinding.ActivityResultsBinding
@@ -114,20 +115,20 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 
 		when (getMode()) {
 			Mode.MODE_LOCATION -> {
-				supportActionBar?.title = getString(R.string.stops_nearby)
+				binding.topAppBar.title = getString(R.string.stops_nearby)
 				locate()
 			}
 
 			Mode.MODE_SHORT_CODE_LOCATION -> {
 				val query = intent.extras?.getString(QUERY_KEY)
-				supportActionBar?.title = getString(R.string.stops_near_code, query)
+				binding.topAppBar.title = getString(R.string.stops_near_code, query)
 				shortOLC = OpenLocationCode(query)
 				locate()
 			}
 
 			Mode.MODE_SHORT_CODE -> {
 				val query = intent.extras?.getString(QUERY_KEY)
-				supportActionBar?.title = getString(R.string.stops_near_code, query)
+				binding.topAppBar.title = getString(R.string.stops_near_code, query)
 				val split = query!!.trim().split(" ")
 				val code = split.first().trim(',').trim()
 				val freePart = split.drop(1).joinToString(" ")
@@ -147,7 +148,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 				val query = intent.extras?.getString(QUERY_KEY)
 				val lat = intent.extras?.getDouble(LATITUDE_KEY)
 				val lon = intent.extras?.getDouble(LONGITUDE_KEY)
-				supportActionBar?.title = getString(R.string.stops_near_code, query)
+				binding.topAppBar.title = getString(R.string.stops_near_code, query)
 				getQueryablesByLocation(Location(null).apply {
 					latitude = lat!!
 					longitude = lon!!
@@ -156,7 +157,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 
 			Mode.MODE_SEARCH -> {
 				val query = intent.extras?.getString(QUERY_KEY)!!
-				supportActionBar?.title = getString(R.string.results_for, query)
+				binding.topAppBar.title = getString(R.string.results_for, query)
 				getQueryablesByQuery(query, this)
 			}
 		}
@@ -270,6 +271,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			} catch (e: TrafficResponseException) {
 				Log.w("Suggestion", "$e")
 				showError(e.error)
+			} catch (e: ServerException) {
+				Log.w("Suggestion", "Transitous returned: ${e.statusCode}, ${e.message}")
+				showError(Error.fromTransitous(e))
 			}
 		}
 	}
@@ -289,6 +293,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			} catch (e: TrafficResponseException) {
 				Log.w("Suggestion", "$e")
 				showError(e.error)
+			} catch (e: ServerException) {
+				Log.w("Suggestion", "Transitous returned: ${e.statusCode}, ${e.message}")
+				showError(Error.fromTransitous(e))
 			}
 		}
 	}

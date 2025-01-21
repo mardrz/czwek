@@ -4,4 +4,12 @@
 
 package xyz.apiote.bimba.czwek.repo
 
-data class Favourite(val sequence: Int?, val feedID: String, val feedName: String, val stopCode: String, val stopName: String, val lines: List<String>)
+data class Favourite(
+	val sequence: Int?,
+	val feedID: String,
+	val feedName: String,
+	val stopCode: String,
+	val stopName: String,
+	val lines: List<String>,
+	val exact: Boolean
+)
