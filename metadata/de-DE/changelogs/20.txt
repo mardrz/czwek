@@ -1,0 +1,5 @@
+Die Version 3.0 wurde von Grund auf neu geschrieben und bietet eine völlig neue Architektur.
+
+* Favoriten wurden entfernt
+* Haltestellen und Fahrzeuge sind auf der Karte
+* Die Benutzeroberfläche ist jetzt Material3

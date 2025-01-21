@@ -1,0 +1,4 @@
+Änderungen in Version 3.5:
+* Suche nach kurzen Plus Codes hinzugefügt
+* Pfeile, die zu den nächstgelegenen Haltestellen führen hinzugefügt
+* Einheiten hinzugefügt (Geschwindigkeit, Entfernung, Zeit)

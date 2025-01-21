@@ -1,0 +1,13 @@
+Änderungen in Version 3.3.1
+* Absturz beim zu nahen Zoomen behoben
+Änderungen in Version 3.3
+* Auswahl des Datums und Filterung nach Uhrzeit hinzugefügt
+* Filterung der Abfahrten nach Linie zugefügt
+* Warnungen bei Haltestellen und Abfahrten werden nun angezeigt.
+* Querformat-Version des „Über“-Bildschirms korrigiert
+* Fähigkeiten für Fahrzeuge auf der Karte korrigiert
+* Geänderte zwischengespeicherte Orte mit geringerem Kontrast
+* Die Anzeige der Linienrichtungen für andere als 2 wurde korrigiert.
+* Speichern des Ortscaches behoben
+* Aktualisierte Abhängigkeiten
+* Aktualisierte veraltete Methoden im Code

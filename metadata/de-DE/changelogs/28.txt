@@ -1,0 +1,8 @@
+Änderungen in Version 3.4
+* Countdown zur Anzeige der nächsten Aktualisierung der Abflüge hinzugefügt
+* Filter und Unterseiten bleiben bei einem Bildschirmwechsel erhalten.
+* Geändertes Layout der Warnungen über den Abflügen
+* Phantom-Suchergebnisse behoben
+* Rand-zu-Rand- und Querformat-Layouts korrigiert
+* Einfache Favoriten hinzugefügt
+* Französische Übersetzung hinzugefügt (von ArnaudDvs)

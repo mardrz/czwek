@@ -1,0 +1,5 @@
+Versioon 3.0 on tervikuna ümber kirjutatud ja kasutab täiesti uut arhitektuuri.
+
+* lemmikud on eemaldatud
+* kaardil on peatused ja sõidukid
+* kasutajaliides põhineb Material3 reeglitel
