@@ -16,10 +16,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="match_parent" />
 
 	<androidx.constraintlayout.widget.ConstraintLayout
+		app:behavior_hideable="false"
 		android:id="@+id/standard_bottom_sheet"
 		style="@style/Widget.Material3.BottomSheet"
 		android:layout_width="match_parent"
 		android:layout_height="match_parent"
+		app:behavior_peekHeight="256dp"
 		app:layout_behavior="com.google.android.material.bottomsheet.BottomSheetBehavior">
 
 		<com.google.android.material.bottomsheet.BottomSheetDragHandleView

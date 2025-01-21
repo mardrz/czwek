@@ -5,9 +5,12 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.location.Location
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.api.PositionV1
 
-data class Position(val latitude: Double, val longitude: Double) {
+@Parcelize
+data class Position(val latitude: Double, val longitude: Double): Parcelable {
 	constructor(p: PositionV1) : this(p.latitude, p.longitude)
 
 	fun isZero(): Boolean {

@@ -4,6 +4,8 @@
 
 package xyz.apiote.bimba.czwek.repo
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.api.transitous.model.Place
 import xyz.apiote.bimba.czwek.units.DistanceUnit
 import xyz.apiote.bimba.czwek.units.TimeUnit
@@ -26,7 +28,8 @@ data class Leg(
 	val steps: List<StepInstruction>?,*/
 )
 
-class Place(val stop: Stop, val latitude: Double, val longitude: Double) {
+@Parcelize
+class Place(val stop: Stop, val latitude: Double, val longitude: Double): Parcelable {
 	constructor(place: Place) : this(
 		stop = Stop(place),
 		latitude = place.lat.toDouble(),
