@@ -36,8 +36,8 @@ import com.google.openlocationcode.OpenLocationCode
 import xyz.apiote.bimba.czwek.AboutActivity
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.ui.home.HomeFragment
+import xyz.apiote.bimba.czwek.dashboard.ui.journey.JourneyFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
-import xyz.apiote.bimba.czwek.dashboard.ui.voyage.VoyageFragment
 import xyz.apiote.bimba.czwek.databinding.ActivityMainBinding
 import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
 import xyz.apiote.bimba.czwek.search.ResultsActivity
@@ -279,8 +279,7 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	private fun setNavbarIcons(f: Fragment) {
-		// todo [voyage-planning]
-		// binding.bottomNavigation.menu[2].setIcon(R.drawable.voyage_outline)
+		binding.bottomNavigation.menu[2].setIcon(R.drawable.voyage_outline)
 		binding.bottomNavigation.menu[1].setIcon(R.drawable.home_outline)
 		binding.bottomNavigation.menu[0].setIcon(R.drawable.map_outline)
 		when (f) {
@@ -288,7 +287,7 @@ class MainActivity : AppCompatActivity() {
 				binding.bottomNavigation.menu[1].setIcon(R.drawable.home_black)
 			}
 
-			is VoyageFragment -> {
+			is JourneyFragment -> {
 				binding.bottomNavigation.menu[2].setIcon(R.drawable.voyage_black)
 			}
 

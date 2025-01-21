@@ -11,7 +11,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	xmlns:tool="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
-	tool:context="xyz.apiote.bimba.czwek.dashboard.ui.voyage.VoyageFragment">
+	tool:context="xyz.apiote.bimba.czwek.dashboard.ui.journey.JourneyFragment">
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/text_dashboard"

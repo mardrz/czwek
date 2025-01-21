@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package xyz.apiote.bimba.czwek.dashboard.ui.voyage
+package xyz.apiote.bimba.czwek.dashboard.ui.journey
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -13,7 +13,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import xyz.apiote.bimba.czwek.databinding.FragmentVoyageBinding
 
-class VoyageFragment : Fragment() {
+class JourneyFragment : Fragment() {
 
 	private var _binding: FragmentVoyageBinding? = null
 
@@ -26,16 +26,19 @@ class VoyageFragment : Fragment() {
 		container: ViewGroup?,
 		savedInstanceState: Bundle?
 	): View {
-		val voyageViewModel =
-			ViewModelProvider(this)[VoyageViewModel::class.java]
+		val journeyViewModel =
+			ViewModelProvider(this)[JourneyViewModel::class.java]
 
 		_binding = FragmentVoyageBinding.inflate(inflater, container, false)
 		val root: View = binding.root
 
 		val textView: TextView = binding.textDashboard
-		voyageViewModel.text.observe(viewLifecycleOwner) {
+		journeyViewModel.text.observe(viewLifecycleOwner) {
 			textView.text = it
 		}
+
+		journeyViewModel.getJourney(requireContext())
+
 		return root
 	}
 

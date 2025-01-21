@@ -26,7 +26,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<fragment
 		android:id="@+id/navigation_voyage"
-		android:name="xyz.apiote.bimba.czwek.dashboard.ui.voyage.VoyageFragment"
+		android:name="xyz.apiote.bimba.czwek.dashboard.ui.journey.JourneyFragment"
 		android:label="@string/title_journey"
 		tool:layout="@layout/fragment_voyage" />
 </navigation>

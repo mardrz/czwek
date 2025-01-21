@@ -4,45 +4,38 @@
 
 package xyz.apiote.bimba.czwek.repo
 
+import xyz.apiote.bimba.czwek.api.transitous.model.Place
+import xyz.apiote.bimba.czwek.units.DistanceUnit
 import xyz.apiote.bimba.czwek.units.TimeUnit
 import java.time.ZonedDateTime
 
-class Journey(val startTime: ZonedDateTime, val endTime: ZonedDateTime, val legs: List<Leg>) {
-}
+data class Journey(val startTime: ZonedDateTime, val endTime: ZonedDateTime, val legs: List<Leg>)
 
-interface Leg {
-	fun origin(): Stop
-	fun destination(): Stop
-	fun duration(): TimeUnit
-	// TODO shape
-}
+data class Leg(
+	val start: Event,
+	val end: Event,
+	val origin: xyz.apiote.bimba.czwek.repo.Place,
+	val destination: xyz.apiote.bimba.czwek.repo.Place,
+	val agencyName: String?,
+	val distance: DistanceUnit?,
+	val duration: TimeUnit,
+	val intermediateStops: List<xyz.apiote.bimba.czwek.repo.Place>,
+	/* TODO
+	val shape: EncodedPolyline,
+	val rental: Rental?,
+	val steps: List<StepInstruction>?,*/
+)
 
-class TransitLeg(): Leg {
-	override fun origin(): Stop {
-		TODO("Not yet implemented")
+class Place(val stop: Stop, val latitude: Double, val longitude: Double) {
+	constructor(place: Place) : this(
+		stop = Stop(place),
+		latitude = place.lat.toDouble(),
+		longitude = place.lon.toDouble()
+	)
+
+	fun planString(): String = if (stop.code == "") {
+		"${latitude},${longitude},0"
+	} else {
+		stop.code
 	}
-
-	override fun destination(): Stop {
-		TODO("Not yet implemented")
-	}
-
-	override fun duration(): TimeUnit {
-		TODO("Not yet implemented")
-	}
-
-}
-
-class StopsLeg(): Leg {
-	override fun origin(): Stop {
-		TODO("Not yet implemented")
-	}
-
-	override fun destination(): Stop {
-		TODO("Not yet implemented")
-	}
-
-	override fun duration(): TimeUnit {
-		TODO("Not yet implemented")
-	}
-
 }
