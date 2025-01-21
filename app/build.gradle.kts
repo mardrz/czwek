@@ -64,6 +64,10 @@ tasks.register<Download>("downloadFile") {
 	overwrite(false)
 }
 
+tasks.register<Exec>("lintReuse") {
+	commandLine("reuse", "lint")
+}
+
 tasks.named("openApiGenerate").dependsOn("downloadFile")
 
 openApiGenerate {
@@ -79,12 +83,15 @@ kotlin.sourceSets["main"].kotlin.srcDir("${layout.buildDirectory.get()}/generate
 
 tasks.withType<KotlinCompile> {
 	dependsOn("openApiGenerate")
+	dependsOn("lintReuse")
 }
 tasks.withType<MergeResources> {
 	dependsOn("openApiGenerate")
+	dependsOn("lintReuse")
 }
 tasks.withType<ExtractDeepLinksTask> {
 	dependsOn("openApiGenerate")
+	dependsOn("lintReuse")
 }
 
 dependencies {
