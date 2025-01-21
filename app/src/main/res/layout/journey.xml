@@ -49,6 +49,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 		<LinearLayout
 			android:id="@+id/legs"
+			android:visibility="gone"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:layout_margin="8dp"

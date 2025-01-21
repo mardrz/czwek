@@ -15,7 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:src="@drawable/origin"
-		android:contentDescription="beginning of journey's leg"
+		android:contentDescription="@string/beginning_of_journey_s_leg"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="parent" />
 
@@ -47,15 +47,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		android:layout_marginTop="8dp"
 		android:src="@drawable/bike"
-		android:contentDescription="mode of journey's leg: walk"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/leg_origin_image" />
+		app:layout_constraintTop_toBottomOf="@+id/leg_origin_image"
+        tool:ignore="ContentDescription" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/leg_line"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginStart="8dp"
+		android:paddingEnd="8dp"
+		android:paddingStart="8dp"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintBottom_toBottomOf="@+id/leg_mode_image"
 		app:layout_constraintStart_toEndOf="@+id/leg_mode_image"
@@ -66,7 +67,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:id="@+id/leg_distance"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginStart="16dp"
+		android:layout_marginStart="8dp"
 		android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
 		app:layout_constraintBottom_toBottomOf="@+id/leg_line"
 		app:layout_constraintStart_toEndOf="@+id/leg_line"
@@ -79,7 +80,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		android:layout_marginTop="8dp"
 		android:src="@drawable/destination"
-		android:contentDescription="end of journey's leg"
+		android:contentDescription="@string/end_of_journey_s_leg"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/leg_mode_image" />
 

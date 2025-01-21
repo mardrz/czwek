@@ -303,4 +303,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="wheelchair_accessible">Wheelchair accessible</string>
 	<string name="bike_transport">Bike transport</string>
 	<string name="go">Go</string>
+	<string name="beginning_of_journey_s_leg">beginning of journey\'s leg</string>
+	<string name="end_of_journey_s_leg">end of journey\'s leg</string>
+	<plurals name="number_stops">
+		<item quantity="one">%1$d stop</item>
+		<item quantity="other">%1$d stops</item>
+	</plurals>
 </resources>
