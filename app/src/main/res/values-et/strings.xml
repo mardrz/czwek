@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!--
+SPDX-FileCopyrightText: Adam Evyčędo and contributors using Weblate
+
+SPDX-License-Identifier: GPL-3.0-or-later
+--><resources>
     <string name="error_403">Sinu sisestatud ligipääsutunnus pole õige</string>
     <string name="error_404">Otsitavat ei leidu</string>
     <string name="error_50x">Serveris tekkis viga. Palun proovi hiljem uuesti</string>

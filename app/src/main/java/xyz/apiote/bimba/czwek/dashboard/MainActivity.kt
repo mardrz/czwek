@@ -7,6 +7,7 @@ package xyz.apiote.bimba.czwek.dashboard
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.TypedArray
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -27,6 +28,7 @@ import androidx.drawerlayout.widget.DrawerLayout.DrawerListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import androidx.preference.PreferenceManager
@@ -53,12 +55,16 @@ class MainActivity : AppCompatActivity() {
 
 	private lateinit var permissionAsker: Fragment
 	private var locationPermissionDialogShown = false
+	private var lastFragment: Fragment? = null
+	lateinit var viewModel: DashboardViewModel
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		binding = ActivityMainBinding.inflate(layoutInflater)
 		setContentView(binding.root)
+
+		viewModel = ViewModelProvider(this)[DashboardViewModel::class.java]
 
 		FirstRunActivity.setFirstRunDone(this)
 
@@ -191,7 +197,7 @@ class MainActivity : AppCompatActivity() {
 		}
 	}
 
-	fun onGpsClicked(fragment: Fragment) {
+	fun onGpsClicked(fragment: Fragment): Boolean {
 		when (PackageManager.PERMISSION_GRANTED) {
 			ContextCompat.checkSelfPermission(
 				this,
@@ -205,7 +211,12 @@ class MainActivity : AppCompatActivity() {
 					is MapFragment -> {
 						fragment.showLocation()
 					}
+
+					is JourneyFragment -> {
+
+					}
 				}
+				return true
 			}
 
 			else -> {
@@ -216,6 +227,7 @@ class MainActivity : AppCompatActivity() {
 						Manifest.permission.ACCESS_COARSE_LOCATION
 					)
 				)
+				return false
 			}
 		}
 	}
@@ -250,7 +262,7 @@ class MainActivity : AppCompatActivity() {
 							)
 						}
 						.show()
-					PreferenceManager.getDefaultSharedPreferences(applicationContext).edit{
+					PreferenceManager.getDefaultSharedPreferences(applicationContext).edit {
 						putBoolean(NO_GEOCODING_DATA_SHOWN, true)
 					}
 				}
@@ -267,7 +279,15 @@ class MainActivity : AppCompatActivity() {
 			https://developer.android.com/guide/fragments/animate
 			https://github.com/raheemadamboev/fab-explosion-animation-app
 		*/
-		startActivity(ResultsActivity.getIntent(this, ResultsActivity.Mode.MODE_POSITION, query, centerLatitude, centerLongitude))
+		startActivity(
+			ResultsActivity.getIntent(
+				this,
+				ResultsActivity.Mode.MODE_POSITION,
+				query,
+				centerLatitude,
+				centerLongitude
+			)
+		)
 	}
 
 	private fun showResults(mode: ResultsActivity.Mode, query: String = "") {
@@ -278,25 +298,53 @@ class MainActivity : AppCompatActivity() {
 		startActivity(ResultsActivity.getIntent(this, mode, query))
 	}
 
-	private fun setNavbarIcons(f: Fragment) {
+	fun showBadge(complete: Boolean = false) {
+		val colourID = if (complete) {
+			com.google.android.material.R.attr.colorPrimary
+		} else {
+			com.google.android.material.R.attr.colorOnSurfaceVariant
+		}
+		val badge = binding.bottomNavigation.getOrCreateBadge(R.id.navigation_journey)
+		val a: TypedArray = theme.obtainStyledAttributes(
+			R.style.Theme_Bimba, intArrayOf(colourID)
+		)
+		val colour = a.getColor(0, 0)
+		a.recycle()
+		badge.backgroundColor = colour
+		badge.isVisible = true
+	}
+
+	fun hideBadge() {
+		val badge = binding.bottomNavigation.getBadge(R.id.navigation_journey)
+		badge?.isVisible = false
+	}
+
+	private fun setNavbarIcons(f: Fragment?) {
 		binding.bottomNavigation.menu[2].setIcon(R.drawable.journey_outline)
 		binding.bottomNavigation.menu[1].setIcon(R.drawable.home_outline)
 		binding.bottomNavigation.menu[0].setIcon(R.drawable.map_outline)
 		when (f) {
 			is HomeFragment -> {
 				binding.bottomNavigation.menu[1].setIcon(R.drawable.home_black)
+				lastFragment = f
 			}
 
 			is JourneyFragment -> {
 				binding.bottomNavigation.menu[2].setIcon(R.drawable.journey_black)
+				lastFragment = f
 			}
 
 			is MapFragment -> {
 				binding.bottomNavigation.menu[0].setIcon(R.drawable.map_black)
+				lastFragment = f
+			}
+
+			null -> {
+				binding.bottomNavigation.menu[1].setIcon(R.drawable.home_black)
 			}
 
 			else -> {
-				binding.bottomNavigation.menu[1].setIcon(R.drawable.home_black)
+				setNavbarIcons(lastFragment)
 			}
 		}
 	}

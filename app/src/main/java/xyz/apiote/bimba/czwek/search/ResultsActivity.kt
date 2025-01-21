@@ -35,11 +35,14 @@ import kotlinx.coroutines.launch
 import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
+import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.ActivityResultsBinding
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
+import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
+import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
 
@@ -53,6 +56,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 		const val QUERY_KEY = "query"
 		const val LATITUDE_KEY = "lat"
 		const val LONGITUDE_KEY = "lon"
+		const val RETURN_KEY = "ret"
 		fun getIntent(
 			context: Context,
 			mode: Mode,
@@ -71,6 +75,13 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			Intent(context, ResultsActivity::class.java).apply {
 				putExtra(MODE_KEY, mode)
 				putExtra(QUERY_KEY, query)
+			}
+
+		fun getIntent(context: Context, mode: Mode, query: String, returnResult: Boolean) =
+			Intent(context, ResultsActivity::class.java).apply {
+				putExtra(MODE_KEY, mode)
+				putExtra(QUERY_KEY, query)
+				putExtra(RETURN_KEY, returnResult)
 			}
 
 	}
@@ -110,7 +121,8 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 		}
 
 		binding.resultsRecycler.layoutManager = LinearLayoutManager(this)
-		adapter = BimbaResultsAdapter(layoutInflater, this, listOf(), null, null, false)
+		adapter =
+			BimbaResultsAdapter(layoutInflater, this, listOf(), null, null, false, getReturnResults())
 		binding.resultsRecycler.adapter = adapter
 
 		when (getMode()) {
@@ -171,6 +183,8 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			intent.extras!!.get(MODE_KEY) as Mode
 		}
 	}
+
+	private fun getReturnResults(): Boolean = intent.extras?.getBoolean(RETURN_KEY) == true
 
 	private fun locate() {
 		val sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
@@ -326,7 +340,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 				)
 			)
 		} else {
-			if (queryables.size == 1 && getMode() == Mode.MODE_SEARCH) {
+			if (queryables.size == 1 && getMode() == Mode.MODE_SEARCH && !getReturnResults()) {
 				adapter.click(0)
 			}
 			binding.resultsOverlay.visibility = View.GONE
@@ -334,5 +348,12 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			binding.errorText.visibility = View.GONE
 			binding.resultsRecycler.visibility = View.VISIBLE
 		}
+	}
+
+	fun returnResult(stop: Stop) {
+		setResult(RESULT_OK, Intent(this, MainActivity::class.java).apply {
+			putExtra("PLACE", Place(stop))
+		})
+		finish()
 	}
 }

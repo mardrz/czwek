@@ -34,12 +34,14 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.snackbar.Snackbar
 import org.osmdroid.config.Configuration
+import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.events.MapListener
 import org.osmdroid.events.ScrollEvent
 import org.osmdroid.events.ZoomEvent
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
+import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
@@ -50,6 +52,7 @@ import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.FragmentMapBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.ErrorLocatable
+import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.Vehicle
@@ -62,6 +65,7 @@ class MapFragment : Fragment() {
 		const val ZOOM_KEY = "mapZoom"
 		const val CENTRE_LATITUDE_KEY = "mapCentreLat"
 		const val CENTRE_LONGITUDE_KEY = "mapCentreLon"
+		const val PLACE_MARKER = "PLACE"
 	}
 
 	private var maybeBinding: FragmentMapBinding? = null
@@ -74,6 +78,7 @@ class MapFragment : Fragment() {
 	private var workRunnable = Runnable {}
 
 	private var snack: Snackbar? = null
+	private lateinit var placeMarker: Marker
 
 	@SuppressLint("ClickableViewAccessibility")
 	override fun onCreateView(
@@ -133,6 +138,38 @@ class MapFragment : Fragment() {
 			}
 		})
 
+
+		placeMarker = Marker(binding.map)
+		placeMarker.id = PLACE_MARKER
+		placeMarker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+		placeMarker.icon = AppCompatResources.getDrawable(requireContext(), R.drawable.pin)
+
+		binding.map.overlays.add(MapEventsOverlay(object : MapEventsReceiver {
+			override fun singleTapConfirmedHelper(p: GeoPoint?): Boolean {
+				return false
+			}
+
+			override fun longPressHelper(p: GeoPoint?): Boolean {
+				if (p == null) {
+					return false
+				}
+				binding.map.overlays.remove(placeMarker)
+				placeMarker.position = p
+				binding.map.overlays.add(placeMarker)
+				binding.map.invalidate()
+
+				val s = PlaceBottomSheet(requireContext(), Place(p.latitude, p.longitude)) {positionUsed ->
+					if (positionUsed) {
+						(activity as MainActivity).showBadge()
+					}
+					binding.map.overlays.remove(placeMarker)
+					binding.map.invalidate()
+				}
+				s.show((activity as MainActivity).supportFragmentManager, PlaceBottomSheet.TAG)
+				return true
+			}
+		}))
+
 		binding.map.setOnTouchListener { _, _ ->
 			binding.floatingActionButton.show()
 			false
@@ -188,7 +225,7 @@ class MapFragment : Fragment() {
 	private fun observeLocatables() {
 		mapViewModel.locatables.observe(viewLifecycleOwner) {
 			binding.map.overlays.removeAll { marker ->
-				marker is Marker
+				marker is Marker && marker.id != PLACE_MARKER
 			}
 
 			if (it.size == 1 && it[0] is ErrorLocatable) {

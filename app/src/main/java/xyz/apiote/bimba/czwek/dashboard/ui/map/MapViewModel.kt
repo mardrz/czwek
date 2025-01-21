@@ -6,6 +6,7 @@ package xyz.apiote.bimba.czwek.dashboard.ui.map
 
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -26,11 +27,14 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import kotlinx.coroutines.launch
 import org.osmdroid.views.MapView
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.dashboard.DashboardViewModel
+import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Locatable
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
+import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
@@ -54,6 +58,39 @@ class MapViewModel : ViewModel() {
 				}
 			}
 		}
+	}
+}
+
+class PlaceBottomSheet(private val context: Context, private val place: Place, private val onDismiss: (Boolean) -> Unit) : BottomSheetDialogFragment() {
+	companion object {
+		const val TAG = "PlaceBottomSheet"
+	}
+
+	private var positionUsed = false
+
+	override fun onCreateView(
+		inflater: LayoutInflater,
+		container: ViewGroup?,
+		savedInstanceState: Bundle?
+	): View {
+		val view = inflater.inflate(R.layout.place_bottom_sheet, container, false)
+		view.findViewById<TextView>(R.id.coordinates).text = "${place.latitude}, ${place.longitude}"
+		view.findViewById<Button>(R.id.use_as_origin).setOnClickListener {
+			(activity as MainActivity).viewModel.set(DashboardViewModel.ORIGIN_KEY, place)
+			positionUsed = true
+			dismiss()
+		}
+		view.findViewById<Button>(R.id.use_as_destination).setOnClickListener {
+			(activity as MainActivity).viewModel.set(DashboardViewModel.DEST_KEY, place)
+			positionUsed = true
+			dismiss()
+		}
+		return view
+	}
+
+	override fun onDismiss(dialog: DialogInterface) {
+		onDismiss(positionUsed)
+		super.onDismiss(dialog)
 	}
 }
 
@@ -168,7 +205,15 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 		context?.let { ctx ->
 			content.findViewById<TextView>(R.id.stop_name).text = stop.name
 			content.findViewById<Button>(R.id.departures_button).setOnClickListener {
-				startActivity(DeparturesActivity.getIntent(requireContext(), stop.code, stop.name, stop.feedID!!, true))
+				startActivity(
+					DeparturesActivity.getIntent(
+						requireContext(),
+						stop.code,
+						stop.name,
+						stop.feedID!!,
+						true
+					)
+				)
 			}
 			content.findViewById<Button>(R.id.navigation_button).setOnClickListener {
 				try {
@@ -181,6 +226,18 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 				} catch (_: ActivityNotFoundException) {
 					Toast.makeText(context, ctx.getString(R.string.no_map_app), Toast.LENGTH_SHORT).show()
 				}
+			}
+
+			content.findViewById<Button>(R.id.use_as_origin).setOnClickListener {
+				(activity as MainActivity).viewModel.set(DashboardViewModel.ORIGIN_KEY, Place(stop, stop.location().latitude, stop.location().longitude))
+				(ctx as MainActivity).showBadge()
+				dismiss()
+			}
+
+			content.findViewById<Button>(R.id.use_as_destination).setOnClickListener {
+				(activity as MainActivity).viewModel.set(DashboardViewModel.DEST_KEY, Place(stop, stop.location().latitude, stop.location().longitude))
+				(ctx as MainActivity).showBadge()
+				dismiss()
 			}
 
 			stop.changeOptions(ctx, Stop.LineDecoration.NONE).let { changeOptions ->

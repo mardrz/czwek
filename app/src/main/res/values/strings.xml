@@ -309,4 +309,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="one">%1$d stop</item>
 		<item quantity="other">%1$d stops</item>
 	</plurals>
+	<string name="use_as_origin">use as origin</string>
+	<string name="use_as_destination">use as destination</string>
+	<string name="here">here</string>
 </resources>

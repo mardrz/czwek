@@ -215,7 +215,8 @@ class BimbaResultsAdapter(
 	private var queryables: List<Queryable>,
 	private var position: Location?,
 	private var heading: Float?,
-	private var showArrow: Boolean
+	private var showArrow: Boolean,
+	private val returnResult: Boolean = false
 ) :
 	RecyclerView.Adapter<BimbaViewHolder>() {
 	class DiffUtilCallback(
@@ -291,15 +292,20 @@ class BimbaResultsAdapter(
 	private val onClickListener: ((Queryable) -> Unit) = {
 		when (it) {
 			is Stop -> {
-				val intent = Intent(context, DeparturesActivity::class.java).apply {
-					putExtra("code", it.code)
-					putExtra("name", it.name)
-					putExtra("feedID", it.feedID)
+				if (returnResult) {
+					(context as ResultsActivity).returnResult(it)
+				} else {
+					val intent = Intent(context, DeparturesActivity::class.java).apply {
+						putExtra("code", it.code)
+						putExtra("name", it.name)
+						putExtra("feedID", it.feedID)
+					}
+					context!!.startActivity(intent)
 				}
-				context!!.startActivity(intent)
 			}
 
 			is Line -> {
+				// TODO if returnResult -> shouldn't show lines
 				val intent = Intent(context, LineGraphActivity::class.java).apply {
 					putExtra("lineName", it.name)
 					putExtra("lineID", it.id)

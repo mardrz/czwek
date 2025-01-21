@@ -29,16 +29,34 @@ data class Leg(
 )
 
 @Parcelize
-class Place(val stop: Stop, val latitude: Double, val longitude: Double): Parcelable {
+class Place(val stop: Stop, val latitude: Double, val longitude: Double) : Parcelable {
 	constructor(place: Place) : this(
 		stop = Stop(place),
 		latitude = place.lat.toDouble(),
 		longitude = place.lon.toDouble()
 	)
 
+	constructor(latitude: Double, longitude: Double) : this(
+		Stop(
+			"", "",
+			"", "", null, Position(latitude, longitude), emptyList<ChangeOption>(), null
+		), latitude, longitude
+	)
+
+	constructor(stop: Stop) : this(stop, stop.position.latitude, stop.position.longitude)
+
 	fun planString(): String = if (stop.code == "") {
 		"${latitude},${longitude},0"
 	} else {
 		stop.code
+	}
+
+	fun shortString(): String = if (stop.name == "") {
+		"%.2f, %.2f".format(
+			latitude,
+			longitude
+		)
+	} else {
+		stop.name
 	}
 }
