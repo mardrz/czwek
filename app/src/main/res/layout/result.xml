@@ -74,6 +74,26 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<!-- todo maxWidth or separate layout for graphView -->
 	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/suggestion_change_options"
+		style="@style/Theme.Bimba.SearchResult.Description"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="4dp"
+		android:layout_marginEnd="4dp"
+		android:includeFontPadding="false"
+		android:lineSpacingMultiplier="1.6"
+		android:maxWidth="360dp"
+		android:paddingTop="4dp"
+		android:paddingBottom="4dp"
+		app:layout_constraintEnd_toStartOf="@+id/distance"
+		app:layout_constraintHorizontal_bias="0.0"
+		app:layout_constraintStart_toStartOf="@+id/suggestion_title"
+		app:layout_constraintTop_toBottomOf="@+id/feed_name"
+		app:layout_constraintVertical_bias="1.0"
+		tool:text="Metropolitan » Baker Street, Tower Hill The Monument, Westminster, Piccadilly Circus, Oxford Street" />
+
+	<!-- todo maxWidth or separate layout for graphView -->
+	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/suggestion_description"
 		style="@style/Theme.Bimba.SearchResult.Description"
 		android:layout_width="0dp"
@@ -85,12 +105,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:maxWidth="360dp"
 		android:paddingTop="4dp"
 		android:paddingBottom="4dp"
-		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintEnd_toStartOf="@+id/distance"
 		app:layout_constraintHorizontal_bias="0.0"
 		app:layout_constraintStart_toStartOf="@+id/suggestion_title"
-		app:layout_constraintTop_toBottomOf="@+id/feed_name"
+		app:layout_constraintTop_toBottomOf="@+id/suggestion_change_options"
 		app:layout_constraintVertical_bias="1.0"
-		tool:text="Metropolitan » Baker Street, Tower Hill The Monument, Westminster, Piccadilly Circus, Oxford Street" />
+		tool:text="England, London" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

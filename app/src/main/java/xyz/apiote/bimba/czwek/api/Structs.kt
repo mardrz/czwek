@@ -11,6 +11,10 @@ import org.yaml.snakeyaml.Yaml
 import xyz.apiote.bimba.czwek.api.structs.VehicleStatusV1
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
+import java.time.OffsetDateTime
+import java.time.Period
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import kotlin.reflect.KClass
 
 class TrafficFormatException(override val message: String) : IllegalArgumentException()
@@ -185,6 +189,11 @@ data class Time(
 	val Hour: UInt, val Minute: UInt, val Second: UInt, val DayOffset: Byte, val Zone: String
 ) {
 	companion object {
+		fun fromOffsetTime(t: OffsetDateTime, zone: ZoneId): Time {
+			val now = ZonedDateTime.now()
+			val zonedTime = t.atZoneSameInstant(zone)
+			return Time(zonedTime.hour.toUInt(), zonedTime.minute.toUInt(), zonedTime.second.toUInt(), Period.between(now.toLocalDate(), zonedTime.toLocalDate()).days.toByte(), zone.id)
+		}
 		fun unmarshal(stream: InputStream): Time {
 			val reader = Reader(stream)
 			return Time(

@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.departures
 
 import android.app.Activity
+import xyz.apiote.bimba.czwek.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -14,12 +15,14 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.api.mapHttpError
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.QrLocation
+import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.StopEvents
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import java.time.LocalDate
@@ -46,7 +49,7 @@ class DeparturesViewModel : ViewModel() {
 	// TODO observe in activity, refreshing is not enough
 	var date: LocalDate? = null
 
-	fun getDepartures(context: Context, date: LocalDate?, force: Boolean) {
+	fun getDepartures(context: Context, date: LocalDate?, force: Boolean, exact: Boolean) {
 		MainScope().launch {
 			try {
 				if (feed == null) {
@@ -61,7 +64,8 @@ class DeparturesViewModel : ViewModel() {
 						code,
 						date,
 						context,
-						requestedItemsNumber
+						requestedItemsNumber,
+						exact
 					)
 				stopDepartures?.let {
 					if (stopDepartures.events.isEmpty()) {
@@ -75,6 +79,11 @@ class DeparturesViewModel : ViewModel() {
 					_error.value = e.error
 				}
 				Log.w("Departures", "$e")
+			} catch (e: ServerException) {
+				if (!departures.isInitialized || force) {
+					_error.value = Error.fromTransitous(e)
+				}
+				Log.w("Departures", "Transitous returned ${e.statusCode}, ${e.message}")
 			}
 		}
 	}
@@ -146,7 +155,9 @@ class DeparturesViewModel : ViewModel() {
 				} ?: throw TrafficResponseException(41)
 			}
 
-			null -> intent?.extras?.getString(DeparturesActivity.CODE_PARAM) ?: throw TrafficResponseException(41)
+			null -> intent?.extras?.getString(DeparturesActivity.CODE_PARAM)
+				?: throw TrafficResponseException(41)
+
 			else -> throw TrafficResponseException(41)
 		}
 	}

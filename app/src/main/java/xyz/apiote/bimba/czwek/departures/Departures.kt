@@ -381,37 +381,41 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 
 	private fun setContent(view: View, ctx: Context, updating: Boolean = false) {
 		view.apply {
+			val arrivalStatus = findViewById<TextView>(R.id.arrival_status)
+			val arrivalTime = findViewById<TextView>(R.id.arrival_time)
+			val departureStatus = findViewById<TextView>(R.id.departure_status)
+			val departureTime = findViewById<TextView>(R.id.departure_time)
 			if (event.arrivalTime == event.departureTime) {
 				if (!event.exact) {
-					findViewById<TextView>(R.id.arrival_status).apply {
+					arrivalStatus.apply {
 						visibility = View.VISIBLE
 						text = context.getString(R.string.approximately)
 					}
 				} else {
-					findViewById<TextView>(R.id.arrival_status).visibility = View.GONE
+					arrivalStatus.visibility = View.GONE
 				}
 				findViewById<TextView>(R.id.arrival_time).apply {
 					text = event.arrivalTimeString(ctx)
 					visibility = View.VISIBLE
 				}
-				findViewById<TextView>(R.id.departure_status).visibility = View.GONE
-				findViewById<TextView>(R.id.departure_time).visibility = View.GONE
+				departureStatus.visibility = View.GONE
+				departureTime.visibility = View.GONE
 			} else {
 				if (event.arrivalTime != null) {
-					findViewById<TextView>(R.id.arrival_time).visibility = View.VISIBLE
-					findViewById<TextView>(R.id.arrival_time).text = event.arrivalTimeString(ctx)
-					findViewById<TextView>(R.id.arrival_status).visibility = View.VISIBLE
-					findViewById<TextView>(R.id.arrival_status).text = if (!event.exact) {
+					arrivalTime.visibility = View.VISIBLE
+					arrivalTime.text = event.arrivalTimeString(ctx)
+					arrivalStatus.visibility = View.VISIBLE
+					arrivalStatus.text = if (!event.exact) {
 						context?.getString(R.string.arrival_approximate)
 					} else {
 						context?.getString(R.string.arrival)
 					}
 				}
 				if (event.departureTime != null) {
-					findViewById<TextView>(R.id.departure_time).visibility = View.VISIBLE
-					findViewById<TextView>(R.id.departure_time).text = event.departureTimeString(ctx)
-					findViewById<TextView>(R.id.departure_status).visibility = View.VISIBLE
-					findViewById<TextView>(R.id.departure_status).text = if (!event.exact) {
+					departureTime.visibility = View.VISIBLE
+					departureTime.text = event.departureTimeString(ctx)
+					departureStatus.visibility = View.VISIBLE
+					departureStatus.text = if (!event.exact) {
 						context?.getString(R.string.departure_approximate)
 					} else {
 						context?.getString(R.string.departure)

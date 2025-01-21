@@ -30,6 +30,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 	val root: View = itemView.findViewById(R.id.suggestion)
 	val icon: ImageView = itemView.findViewById(R.id.suggestion_image)
 	val title: TextView = itemView.findViewById(R.id.suggestion_title)
+	val changeOptions: TextView = itemView.findViewById(R.id.suggestion_change_options)
 	val description: TextView = itemView.findViewById(R.id.suggestion_description)
 	val feedName: TextView = itemView.findViewById(R.id.feed_name)
 	val distance: TextView = itemView.findViewById(R.id.distance)
@@ -77,7 +78,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				setImageDrawable(stopStub.icon(context!!))
 				contentDescription = context.getString(R.string.stop_content_description)
 			}
-			holder?.description?.text = when {
+			holder?.changeOptions?.text = when {
 				stopStub.zone != "" && stopStub.onDemand -> context?.getString(
 					R.string.stop_stub_on_demand_in_zone,
 					stopStub.zone
@@ -119,7 +120,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 						setImageResource(R.drawable.arrow)
 						rotation = angle
 						visibility = View.VISIBLE
-						contentDescription = "Arrow" // TODO
+						contentDescription = context?.getString(R.string.arrow) ?: "Arrow pointing to the stop" // TODO add angle
 					}
 					holder?.distance?.apply {
 						val us = UnitSystem.getSelected(context!!)
@@ -147,11 +148,22 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			}
 			context?.let {
 				stop.changeOptions(it, Stop.LineDecoration.fromPreferences(context)).let { changeOptions ->
-					holder?.description?.apply {
-						text = changeOptions.first
-						contentDescription = changeOptions.second
+					if (changeOptions.first.isEmpty()) {
+						holder?.changeOptions?.visibility = View.GONE
+					} else {
+						holder?.changeOptions?.apply {
+							text = changeOptions.first
+							contentDescription = changeOptions.second
+							visibility = View.VISIBLE
+						}
 					}
 				}
+			}
+			if (stop.description.isNullOrBlank()) {
+				holder?.description?.visibility = View.GONE
+			} else {
+				holder?.description?.visibility = View.VISIBLE
+				holder?.description?.text = stop.description
 			}
 		}
 
@@ -172,7 +184,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				holder?.feedName?.text = feeds?.get(line.feedID)?.name ?: ""
 			}
 			holder?.title?.text = line.name
-			holder?.description?.text = if (line.headsigns.size == 1) {
+			holder?.changeOptions?.text = if (line.headsigns.size == 1) {
 				context?.getString(
 					R.string.line_headsign,
 					line.headsigns[0].joinToString { it })
@@ -182,7 +194,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 					line.headsigns[0].joinToString { it },
 					line.headsigns[1].joinToString { it })
 			}
-			holder?.description?.contentDescription = if (line.headsigns.size == 1) {
+			holder?.changeOptions?.contentDescription = if (line.headsigns.size == 1) {
 				context?.getString(
 					R.string.line_headsign_content_description,
 					line.headsigns[0].joinToString { it })

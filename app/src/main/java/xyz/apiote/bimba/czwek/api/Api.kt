@@ -11,6 +11,8 @@ import android.net.NetworkCapabilities
 import android.os.Build
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.openapitools.client.infrastructure.ServerError
+import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
 import java.io.IOException
@@ -52,7 +54,11 @@ data class Server(
 
 data class Result(val stream: InputStream?, val error: Error?)
 
-data class Error(val statusCode: Int, val stringResource: Int, val imageResource: Int)
+data class Error(val statusCode: Int, val stringResource: Int, val imageResource: Int) {
+	companion object {
+		fun fromTransitous(e: ServerException): Error = Error(e.statusCode, R.string.error, R.drawable.error_other)
+	}
+}
 
 suspend fun getBimba(context: Context, server: Server): Result {
 	return try {

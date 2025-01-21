@@ -38,7 +38,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			app:title="@string/line_decorations"
 			app:useSimpleSummaryProvider="true"
 			/>
-		<!-- TODO elizabeth
 		<ListPreference
 			app:defaultValue="grey_out"
 			app:entries="@array/terminus_arrival_showing"
@@ -47,6 +46,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 			app:key="terminus_arrival_showing"
 			app:title="@string/terminus_arrival_showing"
 			app:useSimpleSummaryProvider="true"
-			/>-->
+			/>
 	</PreferenceCategory>
 </PreferenceScreen>

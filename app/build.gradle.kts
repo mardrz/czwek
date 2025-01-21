@@ -1,3 +1,10 @@
+
+import com.android.build.gradle.internal.tasks.factory.dependsOn
+import com.android.build.gradle.tasks.ExtractDeepLinksTask
+import com.android.build.gradle.tasks.MergeResources
+import de.undercouch.gradle.tasks.download.Download
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+
 // SPDX-FileCopyrightText: Adam Evyčędo
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
@@ -7,6 +14,8 @@ plugins {
 	kotlin("android")
 	kotlin("plugin.parcelize")
 	kotlin("plugin.serialization")
+	id("org.openapi.generator")
+	id("de.undercouch.download")
 }
 
 android {
@@ -19,8 +28,8 @@ android {
 		applicationId = "xyz.apiote.bimba.czwek"
 		minSdk = 21
 		targetSdk = 35
-		versionCode = 33
-		versionName = "3.7.1"
+		versionCode = 34
+		versionName = "3.8.0"
 
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 		resourceConfigurations += listOf("en", "de", "en-rGB", "en-rUS", "et", "fr", "it", "pl")
@@ -47,6 +56,35 @@ android {
 	buildFeatures {
 		viewBinding = true
 	}
+}
+
+tasks.register<Download>("downloadFile") {
+	src("https://bimba.app/transitous/openapi.yml")
+	dest("${layout.buildDirectory.get()}/motis2.yml")
+	overwrite(false)
+}
+
+tasks.named("openApiGenerate").dependsOn("downloadFile")
+
+openApiGenerate {
+	generatorName.set("kotlin")
+	inputSpec.set("${layout.buildDirectory.get()}/motis2.yml")
+	outputDir.set("${layout.buildDirectory.get()}/generated")
+	apiPackage.set("xyz.apiote.bimba.czwek.api.transitous.api")
+	invokerPackage.set("xyz.apiote.bimba.czwek.api.transitous.invoker")
+	modelPackage.set("xyz.apiote.bimba.czwek.api.transitous.model")
+}
+
+kotlin.sourceSets["main"].kotlin.srcDir("${layout.buildDirectory.get()}/generated/src/main/kotlin")
+
+tasks.withType<KotlinCompile> {
+	dependsOn("openApiGenerate")
+}
+tasks.withType<MergeResources> {
+	dependsOn("openApiGenerate")
+}
+tasks.withType<ExtractDeepLinksTask> {
+	dependsOn("openApiGenerate")
 }
 
 dependencies {
@@ -76,10 +114,11 @@ dependencies {
 	implementation(project(":fruchtfleisch"))
 	implementation("ch.acra:acra-http:5.11.4")
 	implementation("ch.acra:acra-notification:5.11.4")
+	implementation("com.squareup.okhttp3:okhttp:4.12.0")
+	implementation("com.squareup.moshi:moshi-kotlin:1.15.1")
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
 
-	testImplementation("junit:junit:4.13.2")
 	androidTestImplementation("androidx.test.ext:junit:1.2.1")
 	androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
 }
