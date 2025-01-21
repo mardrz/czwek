@@ -29,3 +29,5 @@ fun findPlace(context: Context, name: String): Location? {
 	db.close()
 	return location
 }
+
+class GeocodingException : Exception()

@@ -4,15 +4,16 @@
 
 package xyz.apiote.bimba.czwek.dashboard.ui.journey
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
+import android.annotation.SuppressLint
 import androidx.lifecycle.ViewModel
+import com.google.android.material.chip.Chip
 
 class JourneyViewModel : ViewModel() {
 
-	private val _text = MutableLiveData<String>().apply {
-		value = "This is voyage Fragment"
-	}
-	val text: LiveData<String> = _text
+	var hereChipRequester: String? = null
+	var searchRequester: String? = null
+
+	@SuppressLint("StaticFieldLeak")
+	var loadingChip: Chip? = null
 
 }

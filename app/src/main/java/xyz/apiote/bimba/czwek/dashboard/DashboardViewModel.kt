@@ -7,8 +7,10 @@ package xyz.apiote.bimba.czwek.dashboard
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.google.android.material.chip.Chip
 import com.google.android.material.textfield.TextInputEditText
 import xyz.apiote.bimba.czwek.repo.Place
+import xyz.apiote.bimba.czwek.search.Query
 
 class DashboardViewModel : ViewModel() {
 	companion object {
@@ -35,9 +37,23 @@ class DashboardViewModel : ViewModel() {
 		mutableData[source]!!.value = place
 	}
 
+	fun unset(source: String) {
+		mutableData[source]!!.value = null
+	}
+
 	val spans = mutableMapOf(
 		ORIGIN_KEY to "",
 		DEST_KEY to ""
+	)
+
+	val positionChips = mutableMapOf<String, Chip?>(
+		ORIGIN_KEY to null,
+		DEST_KEY to null
+	)
+
+	val positionQueries = mutableMapOf<String, Query?>(
+		ORIGIN_KEY to null,
+		DEST_KEY to null
 	)
 
 	val textInputs = mutableMapOf<String, TextInputEditText>()

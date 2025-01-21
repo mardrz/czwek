@@ -42,6 +42,7 @@ import xyz.apiote.bimba.czwek.dashboard.ui.journey.JourneyFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
 import xyz.apiote.bimba.czwek.databinding.ActivityMainBinding
 import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
+import xyz.apiote.bimba.czwek.search.Query
 import xyz.apiote.bimba.czwek.search.ResultsActivity
 import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
 import xyz.apiote.bimba.czwek.settings.ServerChooserActivity
@@ -143,7 +144,7 @@ class MainActivity : AppCompatActivity() {
 					permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false -> {
 					when (permissionAsker) {
 						is HomeFragment -> {
-							showResults(ResultsActivity.Mode.MODE_LOCATION)
+							showResults(Query(Query.Mode.LOCATION))
 						}
 
 						is MapFragment -> {
@@ -205,8 +206,7 @@ class MainActivity : AppCompatActivity() {
 			) -> {
 				when (fragment) {
 					is HomeFragment -> {
-						// TODO make Query class and use also in journey
-						showResults(ResultsActivity.Mode.MODE_LOCATION)
+						showResults(Query(Query.Mode.LOCATION))
 					}
 
 					is MapFragment -> {
@@ -233,20 +233,8 @@ class MainActivity : AppCompatActivity() {
 		}
 	}
 
-	fun onSearchClicked(text: CharSequence?) {
-		// TODO make Query class and use also in journey
-		if (OpenLocationCode.isValidCode(text.toString())) {
-			val olc = OpenLocationCode(text.toString())
-			if (!olc.isFull) {
-				showResults(ResultsActivity.Mode.MODE_SHORT_CODE_LOCATION, text.toString())
-			} else {
-				val area = olc.decode()
-				showResults(olc.code, area.centerLatitude, area.centerLongitude)
-			}
-		} else if (OpenLocationCode.isValidCode(
-				text.toString().trim().split(" ").first().trim(',').trim()
-			)
-		) {
+	fun onSearchClicked(text: CharSequence) {
+		if (OpenLocationCode.isValidCode(text.toString().trim().split(" ").first().trim(',').trim())) {
 			if (PreferenceManager.getDefaultSharedPreferences(applicationContext)
 					.getLong(DownloadCitiesWorker.LAST_UPDATE_KEY, -1) < 0
 			) {
@@ -258,46 +246,29 @@ class MainActivity : AppCompatActivity() {
 						.setTitle(R.string.no_geocoding_data)
 						.setMessage(R.string.no_geocoding_data_description)
 						.setPositiveButton(R.string.ok) { _, _ ->
-							showResults(
-								ResultsActivity.Mode.MODE_SEARCH,
-								text.toString()
-							)
+							showResults(Query(text.toString(), Query.Mode.NAME))
 						}
 						.show()
 					PreferenceManager.getDefaultSharedPreferences(applicationContext).edit {
 						putBoolean(NO_GEOCODING_DATA_SHOWN, true)
 					}
+				} else {
+					showResults(Query(text.toString(), Query.Mode.NAME))
 				}
 			} else {
-				showResults(ResultsActivity.Mode.MODE_SHORT_CODE, text.toString())
+				showResults(Query(text.toString()))
 			}
 		} else {
-			showResults(ResultsActivity.Mode.MODE_SEARCH, text.toString())
+			showResults(Query(text.toString()))
 		}
 	}
 
-	private fun showResults(query: String, centerLatitude: Double, centerLongitude: Double) {
+	private fun showResults(query: Query) {
 		/* todo [3.2] (ux,low) animation
 			https://developer.android.com/guide/fragments/animate
 			https://github.com/raheemadamboev/fab-explosion-animation-app
 		*/
-		startActivity(
-			ResultsActivity.getIntent(
-				this,
-				ResultsActivity.Mode.MODE_POSITION,
-				query,
-				centerLatitude,
-				centerLongitude
-			)
-		)
-	}
-
-	private fun showResults(mode: ResultsActivity.Mode, query: String = "") {
-		/* todo [3.2] (ux,low) animation
-			https://developer.android.com/guide/fragments/animate
-			https://github.com/raheemadamboev/fab-explosion-animation-app
-		*/
-		startActivity(ResultsActivity.getIntent(this, mode, query))
+		startActivity(ResultsActivity.getIntent(this, query))
 	}
 
 	fun showBadge(complete: Boolean = false) {

@@ -30,8 +30,11 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.swiperefreshlayout.widget.CircularProgressDrawable
+import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
-import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.chip.ChipGroup
+import com.google.openlocationcode.OpenLocationCode
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.DashboardViewModel
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
@@ -39,6 +42,9 @@ import xyz.apiote.bimba.czwek.databinding.FragmentJourneyBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.journeys.JourneysActivity
 import xyz.apiote.bimba.czwek.repo.Place
+import xyz.apiote.bimba.czwek.repo.Position
+import xyz.apiote.bimba.czwek.search.Query
+import xyz.apiote.bimba.czwek.search.Query.Mode
 import xyz.apiote.bimba.czwek.search.ResultsActivity
 
 class JourneyFragment : Fragment(), LocationListener {
@@ -50,8 +56,7 @@ class JourneyFragment : Fragment(), LocationListener {
 	private val binding get() = _binding!!
 
 	private lateinit var dashboard: MainActivity
-	private var hereChipRequester: String? = null
-	private var searchRequester: String? = null
+	private lateinit var viewModel: JourneyViewModel
 
 	private val activityLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -62,7 +67,7 @@ class JourneyFragment : Fragment(), LocationListener {
 				it.data?.extras?.getParcelable(PLACE_KEY)
 			}
 			place?.let {
-				dashboard.viewModel.set(searchRequester!!, it)
+				dashboard.viewModel.set(viewModel.searchRequester!!, it)
 			}
 		}
 
@@ -71,13 +76,14 @@ class JourneyFragment : Fragment(), LocationListener {
 		container: ViewGroup?,
 		savedInstanceState: Bundle?
 	): View {
-		val journeyViewModel =
-			ViewModelProvider(this)[JourneyViewModel::class.java]
+		viewModel = ViewModelProvider(this)[JourneyViewModel::class.java]
 
 		// TODO separate layout: two columns for horizontal
 
 		_binding = FragmentJourneyBinding.inflate(inflater, container, false)
 		val root: View = binding.root
+
+		dashboard = activity as MainActivity
 
 		dashboard.viewModel.textInputs[DashboardViewModel.ORIGIN_KEY] = binding.origin
 		dashboard.viewModel.textInputs[DashboardViewModel.DEST_KEY] = binding.destination
@@ -124,17 +130,17 @@ class JourneyFragment : Fragment(), LocationListener {
 			windowInsets
 		}
 
-		dashboard = activity as MainActivity
-
 		dashboard.hideBadge()
 		chipifyOrigin(dashboard.viewModel.data[DashboardViewModel.ORIGIN_KEY]!!.value)
 		chipifyDestination(dashboard.viewModel.data[DashboardViewModel.DEST_KEY]!!.value)
 
 		binding.originChipHere.setOnClickListener {
+			setChipProgress(binding.originChipHere)
 			setHere(DashboardViewModel.ORIGIN_KEY)
 		}
 
 		binding.destinationChipHere.setOnClickListener {
+			setChipProgress(binding.destinationChipHere)
 			setHere(DashboardViewModel.DEST_KEY)
 		}
 
@@ -194,15 +200,7 @@ class JourneyFragment : Fragment(), LocationListener {
 			override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
 
 			override fun afterTextChanged(s: Editable?) {
-				if (s.isNullOrBlank()) {
-					dashboard.viewModel.spans[DashboardViewModel.ORIGIN_KEY] = ""
-					binding.goButton.isEnabled = false
-					return
-				}
-				binding.goButton.isEnabled =
-					s.toString().replace(dashboard.viewModel.spans[DashboardViewModel.ORIGIN_KEY]!!, "") == "" && isDestinationClean()
-
-				// todo if searchText looks like coordinates or a plus code (short, long, compound) -> suggest it
+				afterTextChanged(DashboardViewModel.ORIGIN_KEY, binding.originSuggestions, s, inflater)
 			}
 		})
 
@@ -212,30 +210,72 @@ class JourneyFragment : Fragment(), LocationListener {
 			override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
 
 			override fun afterTextChanged(s: Editable?) {
-				if (s.isNullOrBlank()) {
-					dashboard.viewModel.spans[DashboardViewModel.DEST_KEY] = ""
-					binding.goButton.isEnabled = false
-					return
-				}
-				binding.goButton.isEnabled =
-					s.toString().replace(dashboard.viewModel.spans[DashboardViewModel.DEST_KEY]!!, "") == "" && isOriginClean()
-
-				// todo if searchText looks like coordinates or a plus code (short, long, compound) -> suggest it
+				afterTextChanged(DashboardViewModel.DEST_KEY, binding.destinationSuggestions, s, inflater)
 			}
 		})
 
 		return root
 	}
 
-	fun searchText(source: String) {
-		// TODO or coordinates intent
-		searchRequester = source
+	private fun afterTextChanged(
+		source: String,
+		suggestions: ChipGroup,
+		s: Editable?,
+		inflater: LayoutInflater
+	) {
+		if (s.isNullOrBlank()) {
+			dashboard.viewModel.spans[source] = ""
+			binding.goButton.isEnabled = false
+			return
+		}
+		binding.goButton.isEnabled =
+			s.toString().replace(
+				dashboard.viewModel.spans[source]!!,
+				""
+			) == "" && isOtherClean(source)
+
+		val q = Query(
+			dashboard.viewModel.textInputs[source]!!.text.toString()
+				.replace(dashboard.viewModel.spans[source]!!, "")
+		)
+		q.parse(requireContext())
+		if (q.mode in arrayOf(Mode.POSITION, Mode.LOCATION_PLUS_CODE)) {
+			val chip = inflater.inflate(R.layout.chip_suggestion, suggestions, false) as Chip
+			chip.text = q.toString()
+			chip.isCheckable = false
+			chip.isChipIconVisible = true
+			chip.setChipIconResource(R.drawable.position)
+			chip.setOnClickListener {
+				if (q.mode == Mode.POSITION) {
+					dashboard.viewModel.set(
+						source,
+						Place(q.position!!.latitude, q.position!!.longitude)
+					)
+				} else {
+					setChipProgress(chip)
+					dashboard.viewModel.positionQueries[source] = q
+					viewModel.hereChipRequester = source
+					setHere(source)
+				}
+			}
+			suggestions.removeView(dashboard.viewModel.positionChips[source])
+			dashboard.viewModel.positionChips[source] = chip
+			suggestions.addView(chip, 1)
+		} else {
+			suggestions.removeView(dashboard.viewModel.positionChips[source])
+		}
+	}
+
+	private fun getSearchText(source: String): String =
+		dashboard.viewModel.textInputs[source]!!.text.toString()
+			.replace(dashboard.viewModel.spans[source]!!, "")
+
+	private fun searchText(source: String) {
+		viewModel.searchRequester = source
 		activityLauncher.launch(
 			ResultsActivity.getIntent(
 				requireContext(),
-				ResultsActivity.Mode.MODE_SEARCH,
-				dashboard.viewModel.textInputs[source]!!.text.toString().replace(dashboard.viewModel.spans[source]!!, ""),
-				true
+				Query(getSearchText(source))
 			)
 		)
 	}
@@ -248,15 +288,27 @@ class JourneyFragment : Fragment(), LocationListener {
 		it.replace(dashboard.viewModel.spans[DashboardViewModel.DEST_KEY]!!, "") == "" && it != ""
 	}
 
+	private fun isOtherClean(source: String): Boolean =
+		if (source == DashboardViewModel.ORIGIN_KEY) {
+			isDestinationClean()
+		} else if (source == DashboardViewModel.DEST_KEY) {
+			isOriginClean()
+		} else {
+			TODO("throw exception")
+		}
+
 	private fun chipifyOrigin(place: Place?) {
 		val source = DashboardViewModel.ORIGIN_KEY
 		val otherSource = DashboardViewModel.otherSource(source)
 		if (place != null) {
-			chipify(place, dashboard.viewModel.textInputs[source]!!)
+			chipify(place, source)
 			dashboard.viewModel.spans[source] = place.shortString()
 			if (dashboard.viewModel.data[otherSource]!!.value != null && isDestinationClean()) {
 				binding.goButton.isEnabled = true
 			}
+		} else {
+			binding.origin.setText("")
+			binding.goButton.isEnabled = false
 		}
 	}
 
@@ -264,15 +316,19 @@ class JourneyFragment : Fragment(), LocationListener {
 		val source = DashboardViewModel.DEST_KEY
 		val otherSource = DashboardViewModel.otherSource(source)
 		if (place != null) {
-			chipify(place, dashboard.viewModel.textInputs[source]!!)
+			chipify(place, source)
 			dashboard.viewModel.spans[source] = place.shortString()
 			if (dashboard.viewModel.data[otherSource]!!.value != null && isOriginClean()) {
 				binding.goButton.isEnabled = true
 			}
+		} else {
+			binding.destination.setText("")
+			binding.goButton.isEnabled = false
 		}
 	}
 
-	private fun chipify(place: Place, textView: TextInputEditText) {
+	private fun chipify(place: Place, source: String) {
+		val textView = dashboard.viewModel.textInputs[source]!!
 		val text = place.shortString()
 		textView.setText(text)
 		var chip: ChipDrawable? = ChipDrawable.createFromResource(requireContext(), R.xml.journey_chip)
@@ -303,7 +359,7 @@ class JourneyFragment : Fragment(), LocationListener {
 					&& e.y > textView.totalPaddingTop && e.y < textView.totalPaddingTop + chipCloseRect.bottom
 				) {
 					if (e.action == ACTION_UP) {
-						textView.setText("")
+						dashboard.viewModel.unset(source)
 						chip = null
 					}
 					true
@@ -317,7 +373,7 @@ class JourneyFragment : Fragment(), LocationListener {
 	}
 
 	private fun setHere(source: String) {
-		hereChipRequester = source
+		viewModel.hereChipRequester = source
 		if (dashboard.onGpsClicked(this)) {
 			try {
 				val locationManager =
@@ -341,8 +397,53 @@ class JourneyFragment : Fragment(), LocationListener {
 		_binding = null
 	}
 
+	override fun onSaveInstanceState(outState: Bundle) {
+		super.onSaveInstanceState(outState)
+		outState.putString(DashboardViewModel.ORIGIN_KEY, getSearchText(DashboardViewModel.ORIGIN_KEY))
+		outState.putString(DashboardViewModel.DEST_KEY, getSearchText(DashboardViewModel.DEST_KEY))
+		// TODO and rest of params
+	}
+
+	override fun onViewStateRestored(savedInstanceState: Bundle?) {
+		super.onViewStateRestored(savedInstanceState)
+
+		if (savedInstanceState != null) {
+			arrayOf(DashboardViewModel.ORIGIN_KEY, DashboardViewModel.DEST_KEY).forEach { source ->
+				val searchString = savedInstanceState.getString(source) ?: ""
+				if (searchString != "") {
+					binding.origin.setText(searchString)
+				}
+			}
+			// TODO and rest of params
+		}
+	}
+
 	override fun onLocationChanged(location: Location) {
-		hereChipRequester?.let { dashboard.viewModel.set(it, Place(location.latitude, location.longitude)) }
-		hereChipRequester = null
+		viewModel.hereChipRequester?.let {
+			val query = dashboard.viewModel.positionQueries[it]
+			val position = if (query != null && query.mode == Mode.LOCATION_PLUS_CODE) {
+				OpenLocationCode(query.raw).recover(location.latitude, location.longitude).decode().let {
+					viewModel.loadingChip?.setChipIconResource(R.drawable.position)
+					Position(it.centerLatitude, it.centerLatitude)
+				}
+			} else {
+				viewModel.loadingChip?.setChipIconResource(R.drawable.gps_black)
+				Position(location.latitude, location.longitude)
+			}
+			dashboard.viewModel.set(
+				it,
+				Place(position.latitude, position.longitude)
+			)
+			dashboard.viewModel.positionQueries[it] = null
+		}
+		viewModel.hereChipRequester = null
+	}
+
+	private fun setChipProgress(chip: Chip) {
+		viewModel.loadingChip = chip
+		chip.chipIcon = CircularProgressDrawable(requireContext()).apply {
+			setStyle(CircularProgressDrawable.DEFAULT)
+			start()
+		}
 	}
 }

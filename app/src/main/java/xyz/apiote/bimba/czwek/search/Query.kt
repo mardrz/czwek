@@ -1,0 +1,150 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package xyz.apiote.bimba.czwek.search
+
+import android.content.Context
+import android.os.Build
+import android.os.Parcel
+import android.os.Parcelable
+import com.google.openlocationcode.OpenLocationCode
+import kotlinx.parcelize.Parcelize
+import xyz.apiote.bimba.czwek.repo.Position
+
+class Query : Parcelable {
+	companion object {
+		@Suppress("unused")
+		@JvmField
+		val CREATOR = object : Parcelable.Creator<Query> {
+			@Suppress("DEPRECATION")
+			override fun createFromParcel(source: Parcel?): Query? {
+				if (source == null) {
+					return null
+				} else {
+					val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+						source.readParcelable(Mode::class.java.classLoader, Mode::class.java)!!
+					} else {
+						source.readParcelable(Mode::class.java.classLoader)!!
+					}
+					val raw = source.readString()!!
+					val position = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+						source.readParcelable(Position::class.java.classLoader, Position::class.java)!!
+					} else {
+						source.readParcelable(Position::class.java.classLoader)!!
+					}
+					return Query(mode, raw, position)
+				}
+			}
+
+			override fun newArray(size: Int): Array<out Query?>? {
+				return arrayOfNulls(size)
+			}
+
+		}
+	}
+
+	@Parcelize
+	enum class Mode : Parcelable {
+		LOCATION, POSITION, NAME, LOCATION_PLUS_CODE, UNKNOWN
+	}
+
+	constructor(raw: String) {
+		mode = Mode.UNKNOWN
+		this.raw = raw
+		position = null
+	}
+
+	constructor(raw: String, mode: Mode) {
+		this.mode = mode
+		this.raw = raw
+		position = null
+	}
+
+	constructor(mode: Mode) {
+		if (mode != Mode.LOCATION) {
+			throw Exception("Cannot initialise Query from bare Mode other than LOCATION")
+		}
+		this.mode = mode
+		raw = ""
+		position = null
+	}
+
+	constructor(position: Position) {
+		mode = Mode.POSITION
+		raw = position.toString()
+		this.position = position
+	}
+
+	private constructor(mode: Mode, raw: String, position: Position?) {
+		this.mode = mode
+		this.raw = raw
+		this.position = position
+	}
+
+	var mode: Mode
+		private set
+	val raw: String
+	var position: Position?
+		private set
+
+	fun parse(context: Context) {
+		if (mode != Mode.UNKNOWN) {
+			return
+		}
+		/* TODO parse coordinates https://developer.android.com/reference/android/location/Location#convert(java.lang.String)
+		  replace `"?` -> ``
+		  replace `' ?` -> `:`
+		  replace `° ?` -> `:`
+			split by space/locale-separator
+			if number has locale-digit-separator, replace with dot
+			if has E/S at end, set sign
+		 */
+		if (OpenLocationCode.isValidCode(raw)) {
+			val olc = OpenLocationCode(raw)
+			if (!olc.isFull) {
+				mode = Mode.LOCATION_PLUS_CODE
+			} else {
+				val area = olc.decode()
+				mode = Mode.POSITION
+				position = Position(area.centerLatitude, area.centerLongitude)
+			}
+		} else if (OpenLocationCode.isValidCode(raw.trim().split(" ").first().trim(',').trim())) {
+			mode = Mode.POSITION
+			geocode(context)
+		} else {
+			mode = Mode.NAME
+		}
+	}
+
+	private fun geocode(context: Context) {
+		val split = raw.trim().split(" ")
+		val code = split.first().trim(',').trim()
+		val freePart = split.drop(1).joinToString(" ")
+		val location = findPlace(context, freePart)
+		if (location == null) {
+			throw GeocodingException()
+		} else {
+			val area = OpenLocationCode(code).recover(location.latitude, location.longitude).decode()
+			position = Position(area.centerLatitude, area.centerLongitude)
+		}
+	}
+
+	override fun describeContents(): Int = 0
+
+	override fun writeToParcel(dest: Parcel, flags: Int) {
+		dest.writeParcelable(mode, flags)
+		dest.writeString(raw)
+		dest.writeParcelable(position, flags)
+	}
+
+	override fun toString(): String {
+		return when (mode) {
+			Mode.UNKNOWN -> raw
+			Mode.LOCATION -> "here"
+			Mode.POSITION -> "%.2f, %.2f".format(position!!.latitude, position!!.longitude)  // TODO settings for position format
+			Mode.NAME -> raw
+			Mode.LOCATION_PLUS_CODE -> raw
+		}
+	}
+}
