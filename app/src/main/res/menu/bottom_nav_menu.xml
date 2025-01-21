@@ -16,7 +16,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:icon="@drawable/home_outline"
 		android:title="@string/title_home" />
 	<item
-		android:id="@+id/navigation_voyage"
-		android:icon="@drawable/voyage_outline"
-		android:title="Journey" />
+		android:id="@+id/navigation_journey"
+		android:icon="@drawable/journey_outline"
+		android:title="@string/title_journey" />
 </menu>

@@ -279,7 +279,7 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	private fun setNavbarIcons(f: Fragment) {
-		binding.bottomNavigation.menu[2].setIcon(R.drawable.voyage_outline)
+		binding.bottomNavigation.menu[2].setIcon(R.drawable.journey_outline)
 		binding.bottomNavigation.menu[1].setIcon(R.drawable.home_outline)
 		binding.bottomNavigation.menu[0].setIcon(R.drawable.map_outline)
 		when (f) {
@@ -288,7 +288,7 @@ class MainActivity : AppCompatActivity() {
 			}
 
 			is JourneyFragment -> {
-				binding.bottomNavigation.menu[2].setIcon(R.drawable.voyage_black)
+				binding.bottomNavigation.menu[2].setIcon(R.drawable.journey_black)
 			}
 
 			is MapFragment -> {
