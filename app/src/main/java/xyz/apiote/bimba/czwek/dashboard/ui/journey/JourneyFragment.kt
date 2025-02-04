@@ -101,7 +101,6 @@ class JourneyFragment : Fragment(), LocationListener {
 		dashboard.viewModel.suggestions[DashboardViewModel.ORIGIN_KEY] = binding.originSuggestions
 		dashboard.viewModel.suggestions[DashboardViewModel.DEST_KEY] = binding.destinationSuggestions
 
-		// TODO test upside down
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 
@@ -368,6 +367,7 @@ class JourneyFragment : Fragment(), LocationListener {
 		val suggestions = dashboard.viewModel.suggestions[source]!!
 		if (s.isNullOrBlank()) {
 			dashboard.viewModel.spans[source] = ""
+			initSuggestions(source)
 			binding.goButton.isEnabled = false
 			return
 		}

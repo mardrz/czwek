@@ -119,7 +119,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 		<com.google.android.material.chip.Chip
 			android:id="@+id/chip_time_reference"
-			style="@style/Widget.Material3.Chip.Filter"
+			style="@style/Theme.Bimba.Chip.Filter"
+			android:textAppearance="@style/Theme.Bimba.Chip.Text"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:checkable="false"
@@ -131,7 +132,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 		<com.google.android.material.chip.Chip
 			android:id="@+id/chip_date"
-			style="@style/Widget.Material3.Chip.Filter"
+			style="@style/Theme.Bimba.Chip.Filter"
+			android:textAppearance="@style/Theme.Bimba.Chip.Text"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:checkable="false"
@@ -143,7 +145,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 		<com.google.android.material.chip.Chip
 			android:id="@+id/chip_time"
-			style="@style/Widget.Material3.Chip.Filter"
+			style="@style/Theme.Bimba.Chip.Filter"
+			android:textAppearance="@style/Theme.Bimba.Chip.Text"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:checkable="false"
@@ -168,7 +171,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 		<com.google.android.material.chip.Chip
 			android:id="@+id/chip_wheelchair"
-			style="@style/Widget.Material3.Chip.Filter"
+			style="@style/Theme.Bimba.Chip.Filter"
+			android:textAppearance="@style/Theme.Bimba.Chip.Text"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:text="@string/wheelchair_accessible"
@@ -178,7 +182,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 		<com.google.android.material.chip.Chip
 			android:id="@+id/chip_bike"
-			style="@style/Widget.Material3.Chip.Filter"
+			style="@style/Theme.Bimba.Chip.Filter"
+			android:textAppearance="@style/Theme.Bimba.Chip.Text"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:text="@string/bike_transport"
@@ -188,7 +193,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 		<!--<com.google.android.material.chip.Chip
 			android:id="@+id/chip_options"
-			style="@style/Widget.Material3.Chip.Filter"
+			style="@style/Theme.Bimba.Chip.Filter"
+			android:textAppearance="@style/Theme.Bimba.Chip.Filter.Text"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:text="@string/other_options"

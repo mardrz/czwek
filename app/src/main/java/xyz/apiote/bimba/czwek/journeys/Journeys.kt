@@ -15,12 +15,9 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.google.android.material.card.MaterialCardView
-import kotlinx.serialization.descriptors.PrimitiveKind
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.repo.Journey
-import xyz.apiote.bimba.czwek.units.Metre
 import xyz.apiote.bimba.czwek.units.UnitSystem
-import java.util.zip.Inflater
 
 class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 	val root: MaterialCardView = itemView.findViewById(R.id.journey)
@@ -89,6 +86,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 					val us = UnitSystem.getSelected(context)
 					us.toString(context, it.distance)
 				} else {
+					// TODO » terminus
 					context.resources.getQuantityString(
 						R.plurals.number_stops,
 						it.intermediateStops.size + 1,

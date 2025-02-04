@@ -6,6 +6,7 @@ package xyz.apiote.bimba.czwek.journeys
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.res.Configuration.UI_MODE_NIGHT_MASK
 import android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
@@ -13,14 +14,18 @@ import android.graphics.DashPathEffect
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.sidesheet.SideSheetBehavior
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
@@ -38,6 +43,8 @@ import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
 import kotlin.math.max
 import kotlin.math.min
+
+// FIXME rotating breaks
 
 class JourneysActivity : AppCompatActivity() {
 	private lateinit var binding: ActivityJourneysBinding
@@ -82,11 +89,15 @@ class JourneysActivity : AppCompatActivity() {
 		setContentView(binding.root)
 		val journeysViewModel = ViewModelProvider(this)[JourneysViewModel::class.java]
 
-		// TODO check upside-down
-		// TODO for horizontal make side sheet
 		ViewCompat.setOnApplyWindowInsetsListener(binding.journeys) { v, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 			v.updatePadding(bottom = insets.bottom + dpToPixelI(16f))
+			v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+					topMargin = insets.top + dpToPixelI(16f)
+				}
+			}
+			// TODO left/right notch
 			WindowInsetsCompat.CONSUMED
 		}
 
@@ -170,6 +181,11 @@ class JourneysActivity : AppCompatActivity() {
 			}
 		}
 		journeysViewModel.getJourneys(this, origin, destination, params)
+
+		val ssb = binding.journeysSideSheet?.let {
+			SideSheetBehavior.from<ConstraintLayout>(it)
+		}
+		ssb?.expand()
 	}
 
 	override fun onStart() {
@@ -183,7 +199,7 @@ class JourneysActivity : AppCompatActivity() {
 		val bb = box ?: BoundingBox(
 			max(origin.latitude, destination.latitude),
 			max(origin.longitude, destination.longitude),
-			min(origin.latitude, destination.latitude), // TODO offset bottom sheet
+			min(origin.latitude, destination.latitude),
 			min(origin.longitude, destination.longitude),
 		)
 		binding.map.zoomToBoundingBox(bb, false, margin)
