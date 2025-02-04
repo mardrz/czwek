@@ -36,7 +36,6 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.swiperefreshlayout.widget.CircularProgressDrawable
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
-import com.google.android.material.chip.ChipGroup
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
@@ -100,6 +99,9 @@ class JourneyFragment : Fragment(), LocationListener {
 		dashboard.viewModel.textInputs[DashboardViewModel.ORIGIN_KEY] = binding.origin
 		dashboard.viewModel.textInputs[DashboardViewModel.DEST_KEY] = binding.destination
 
+		dashboard.viewModel.suggestions[DashboardViewModel.ORIGIN_KEY] = binding.originSuggestions
+		dashboard.viewModel.suggestions[DashboardViewModel.DEST_KEY] = binding.destinationSuggestions
+
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 			binding.originInput.updatePadding(left = insets.left, right = insets.right)
@@ -146,15 +148,8 @@ class JourneyFragment : Fragment(), LocationListener {
 		chipifyOrigin(dashboard.viewModel.data[DashboardViewModel.ORIGIN_KEY]!!.value)
 		chipifyDestination(dashboard.viewModel.data[DashboardViewModel.DEST_KEY]!!.value)
 
-		binding.originChipHere.setOnClickListener {
-			setChipProgress(binding.originChipHere)
-			setHere(DashboardViewModel.ORIGIN_KEY)
-		}
-
-		binding.destinationChipHere.setOnClickListener {
-			setChipProgress(binding.destinationChipHere)
-			setHere(DashboardViewModel.DEST_KEY)
-		}
+		initSuggestions(DashboardViewModel.ORIGIN_KEY)
+		initSuggestions(DashboardViewModel.DEST_KEY)
 
 		binding.goButton.isEnabled =
 			dashboard.viewModel.data[DashboardViewModel.ORIGIN_KEY]!!.value != null && dashboard.viewModel.data[DashboardViewModel.DEST_KEY]!!.value != null
@@ -220,7 +215,7 @@ class JourneyFragment : Fragment(), LocationListener {
 			override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
 
 			override fun afterTextChanged(s: Editable?) {
-				afterTextChanged(DashboardViewModel.ORIGIN_KEY, binding.originSuggestions, s, inflater)
+				afterTextChanged(DashboardViewModel.ORIGIN_KEY, s)
 			}
 		})
 
@@ -230,7 +225,7 @@ class JourneyFragment : Fragment(), LocationListener {
 			override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
 
 			override fun afterTextChanged(s: Editable?) {
-				afterTextChanged(DashboardViewModel.DEST_KEY, binding.destinationSuggestions, s, inflater)
+				afterTextChanged(DashboardViewModel.DEST_KEY, s)
 			}
 		})
 
@@ -361,10 +356,9 @@ class JourneyFragment : Fragment(), LocationListener {
 
 	private fun afterTextChanged(
 		source: String,
-		suggestions: ChipGroup,
 		s: Editable?,
-		inflater: LayoutInflater
 	) {
+		val suggestions = dashboard.viewModel.suggestions[source]!!
 		if (s.isNullOrBlank()) {
 			dashboard.viewModel.spans[source] = ""
 			binding.goButton.isEnabled = false
@@ -382,7 +376,7 @@ class JourneyFragment : Fragment(), LocationListener {
 		)
 		q.parse(requireContext())
 		if (q.mode in arrayOf(Mode.POSITION, Mode.LOCATION_PLUS_CODE)) {
-			val chip = inflater.inflate(R.layout.chip_suggestion, suggestions, false) as Chip
+			val chip = layoutInflater.inflate(R.layout.chip_suggestion, suggestions, false) as Chip
 			chip.text = q.toString()
 			chip.isCheckable = false
 			chip.isChipIconVisible = true
@@ -393,7 +387,7 @@ class JourneyFragment : Fragment(), LocationListener {
 						source,
 						Place(q.position!!.latitude, q.position!!.longitude)
 					)
-					suggestions.removeView(dashboard.viewModel.positionChips[source])
+					initSuggestions(source)
 				} else {
 					setChipProgress(chip)
 					dashboard.viewModel.positionQueries[source] = q
@@ -401,12 +395,37 @@ class JourneyFragment : Fragment(), LocationListener {
 					setHere(source)
 				}
 			}
-			suggestions.removeView(dashboard.viewModel.positionChips[source])
-			dashboard.viewModel.positionChips[source] = chip
-			suggestions.addView(chip, 1)
+			initSuggestions(source)
+			suggestions.addView(chip)
+		} else if (q.mode == Mode.NAME) {
+			val chip = layoutInflater.inflate(R.layout.chip_suggestion, suggestions, false) as Chip
+			chip.text = q.toString()
+			chip.isCheckable = false
+			chip.isChipIconVisible = true
+			chip.setChipIconResource(R.drawable.search)
+			chip.setOnClickListener {
+				searchText(source)
+			}
+			initSuggestions(source)
+			suggestions.addView(chip)
 		} else {
-			suggestions.removeView(dashboard.viewModel.positionChips[source])
+			initSuggestions(source)
 		}
+	}
+
+	fun initSuggestions(source: String) {
+		val suggestions = dashboard.viewModel.suggestions[source]!!
+		suggestions.removeAllViews()
+		val chip = layoutInflater.inflate(R.layout.chip_suggestion, suggestions, false) as Chip
+		chip.setText(R.string.here)
+		chip.isCheckable = false
+		chip.isChipIconVisible = true
+		chip.setChipIconResource(R.drawable.gps)
+		chip.setOnClickListener {
+			setChipProgress(chip)
+			setHere(source)
+		}
+		suggestions.addView(chip)
 	}
 
 	private fun getSearchText(source: String): String =
@@ -480,10 +499,9 @@ class JourneyFragment : Fragment(), LocationListener {
 		chip!!.text = text
 		val ld = LayerDrawable(arrayOf(chip)).apply {
 			setLayerInset(0, dpToPixelI(4f), 0, dpToPixelI(4f), 0)
-			setBounds(0, 0, chip.intrinsicWidth, chip.intrinsicHeight)
+			setBounds(0, 0, chip.intrinsicWidth + 24, chip.intrinsicHeight)
 		}
 		val span = ImageSpan(ld)
-		// FIXME size is one char to small
 		textView.text?.setSpan(span, 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 		@SuppressLint("ClickableViewAccessibility")
 		textView.setOnTouchListener { v, e ->
@@ -516,6 +534,8 @@ class JourneyFragment : Fragment(), LocationListener {
 				false
 			}
 		}
+
+		initSuggestions(source)
 	}
 
 	private fun setHere(source: String) {
@@ -579,9 +599,7 @@ class JourneyFragment : Fragment(), LocationListener {
 				Place(position.latitude, position.longitude)
 			)
 			dashboard.viewModel.positionQueries[it] = null
-			val suggestions =
-				if (it == DashboardViewModel.ORIGIN_KEY) binding.originSuggestions else binding.destinationSuggestions
-			suggestions.removeView(dashboard.viewModel.positionChips[it])
+			initSuggestions(it)
 		}
 		viewModel.hereChipRequester = null
 	}

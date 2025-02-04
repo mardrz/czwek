@@ -43,20 +43,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_marginRight="16dp"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@id/origin_input">
-
-		<com.google.android.material.chip.Chip
-			android:id="@+id/origin_chip_here"
-			style="@style/Widget.Material3.Chip.Suggestion"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"
-			android:checkable="false"
-			android:text="@string/here"
-			app:chipIcon="@drawable/gps_black"
-			app:chipIconTint="?attr/colorOnSurface"
-			app:chipIconVisible="true" />
-
-	</com.google.android.material.chip.ChipGroup>
+		app:layout_constraintTop_toBottomOf="@id/origin_input" />
 
 	<!--  via
 				required: false
@@ -107,20 +94,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_marginRight="16dp"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@id/destination_input">
+		app:layout_constraintTop_toBottomOf="@id/destination_input" />
 
-		<com.google.android.material.chip.Chip
-			android:id="@+id/destination_chip_here"
-			style="@style/Widget.Material3.Chip.Suggestion"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"
-			android:checkable="false"
-			android:text="@string/here"
-			app:chipIcon="@drawable/gps_black"
-			app:chipIconTint="?attr/colorOnSurface"
-			app:chipIconVisible="true" />
-
-	</com.google.android.material.chip.ChipGroup>
 
 	<com.google.android.material.divider.MaterialDivider
 		android:id="@+id/materialDivider"
