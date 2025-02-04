@@ -80,7 +80,7 @@ openApiGenerate {
 
 kotlin.sourceSets["main"].kotlin.srcDir("${layout.buildDirectory.get()}/generated/src/main/kotlin")
 
-// TODO only in debug
+// TODO reuse only in debug
 tasks.withType<KotlinCompile> {
 	dependsOn("openApiGenerate")
 	dependsOn("lintReuse")
@@ -108,7 +108,7 @@ dependencies {
 	implementation("com.google.openlocationcode:openlocationcode:1.0.4")
 	implementation("org.osmdroid:osmdroid-android:6.1.20")
 	implementation("org.yaml:snakeyaml:2.3")
-	implementation("androidx.activity:activity-ktx:1.9.3")
+	implementation("androidx.activity:activity-ktx:1.10.0")
 	implementation("com.otaliastudios:zoomlayout:1.9.0")
 	implementation("dev.bandb.graphview:graphview:0.8.1")
 	implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.0")
@@ -123,9 +123,7 @@ dependencies {
 	implementation("ch.acra:acra-notification:5.12.0")
 	implementation("com.squareup.okhttp3:okhttp:4.12.0")
 	implementation("com.squareup.moshi:moshi-kotlin:1.15.2")
-	implementation("androidx.activity:activity:1.9.3")
-	implementation("com.google.maps.android:maps-ktx:5.1.1")
-	implementation("com.google.maps.android:maps-utils-ktx:5.1.1")
+	implementation("androidx.activity:activity:1.10.0")
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 

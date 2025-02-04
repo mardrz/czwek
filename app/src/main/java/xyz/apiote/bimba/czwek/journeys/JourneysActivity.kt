@@ -21,7 +21,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.maps.android.PolyUtil
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
@@ -117,30 +116,39 @@ class JourneysActivity : AppCompatActivity() {
 				binding.journeys.adapter = JourneysAdapter(layoutInflater, this, it) {
 					binding.map.overlays.removeAll { true }
 
+					// TODO show depending on open/close card
+					// TODO close other cards
+
+					// TODO show without journey
 					val originMarker = Marker(binding.map).apply {
 						position = GeoPoint(it.legs[0].origin.latitude, it.legs[0].origin.longitude)
 						setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-						val scale = binding.map.zoomLevelDouble / -4 + 5.5
 						icon = AppCompatResources.getDrawable(
 							this@JourneysActivity,
-							R.drawable.pin // R.drawable.legOrigin
-						) // TODO scale and colour
+							R.drawable.pin // TODO R.drawable.legOrigin
+						) // TODO colour
+						setOnMarkerClickListener { marker, map ->
+							true
+						}
 					}
 					binding.map.overlays.add(originMarker)
 
+					// TODO show without journey
 					val destinationMarker = Marker(binding.map).apply {
-						position = GeoPoint(it.legs[0].origin.latitude, it.legs[0].origin.longitude)
+						position = GeoPoint(it.legs.last().destination.latitude, it.legs.last().destination.longitude)
 						setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-						val scale = binding.map.zoomLevelDouble / -4 + 5.5
 						icon = AppCompatResources.getDrawable(
 							this@JourneysActivity,
-							R.drawable.pin //R.drawable.legDestination
-						) // TODO scale and colour
+							R.drawable.pin // TODO R.drawable.legDestination
+						) // TODO colour
+						setOnMarkerClickListener { marker, map ->
+							true
+						}
 					}
 					binding.map.overlays.add(destinationMarker)
 
 					it.legs.forEachIndexed { i, leg ->
-						val shapePoints = PolyUtil.decode(leg.shape.points).map {
+						val shapePoints = leg.shape.map {
 							GeoPoint(it.latitude, it.longitude)
 						}
 						val shape = Polyline()
@@ -150,6 +158,7 @@ class JourneysActivity : AppCompatActivity() {
 							paint.setPathEffect(DashPathEffect(floatArrayOf(10f, 10f), 0f))
 						}
 						shape.setPoints(shapePoints)
+						shape.isVisible = true
 						binding.map.overlays.add(shape)
 					}
 					binding.map.invalidate()
@@ -168,6 +177,7 @@ class JourneysActivity : AppCompatActivity() {
 	fun zoomMap(margin: Int = 0, box: BoundingBox? = null) {
 		val origin = getOrigin()
 		val destination = getDestination()
+		// TODO offset bottom sheet
 		val bb = box ?: BoundingBox(
 			max(origin.latitude, destination.latitude),
 			max(origin.longitude, destination.longitude),

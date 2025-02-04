@@ -96,7 +96,7 @@ suspend fun getJourney(from: Place, to: Place, context: Context): List<Journey> 
 					it.distance?.toDouble()?.let { Metre(it) },
 					Second(it.duration),
 					(it.intermediateStops ?: emptyList()).map { Place(it) },
-					it.legGeometry,
+					decode(it.legGeometry.points)
 					/*it.rental,
 					it.steps,*/
 				)
@@ -108,5 +108,43 @@ suspend fun getJourney(from: Place, to: Place, context: Context): List<Journey> 
 			)
 		}
 	}
+}
 
+/*
+The following piece of code © Google, Apache License, Version 2.0
+from https://github.com/googlemaps/android-maps-utils/blob/main/library/src/main/java/com/google/maps/android/PolyUtil.java
+with changes to decode with precision 7
+*/
+fun decode(encodedPath: String): MutableList<Position> {
+	val len = encodedPath.length
+
+	val path: MutableList<Position> = ArrayList<Position>()
+	var index = 0
+	var lat = 0
+	var lng = 0
+
+	while (index < len) {
+		var result = 1
+		var shift = 0
+		var b: Int
+		do {
+			b = encodedPath[index++].code - 63 - 1
+			result += b shl shift
+			shift += 5
+		} while (b >= 0x1f)
+		lat += if ((result and 1) != 0) (result shr 1).inv() else (result shr 1)
+
+		result = 1
+		shift = 0
+		do {
+			b = encodedPath[index++].code - 63 - 1
+			result += b shl shift
+			shift += 5
+		} while (b >= 0x1f)
+		lng += if ((result and 1) != 0) (result shr 1).inv() else (result shr 1)
+
+		path.add(Position(lat * 1e-7, lng * 1e-7))
+	}
+
+	return path
 }

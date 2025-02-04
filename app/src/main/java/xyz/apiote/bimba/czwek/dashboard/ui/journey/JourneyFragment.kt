@@ -481,6 +481,7 @@ class JourneyFragment : Fragment(), LocationListener {
 			setBounds(0, 0, chip.intrinsicWidth, chip.intrinsicHeight)
 		}
 		val span = ImageSpan(ld)
+		// FIXME size is one char to small
 		textView.text?.setSpan(span, 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 		@SuppressLint("ClickableViewAccessibility")
 		textView.setOnTouchListener { v, e ->
