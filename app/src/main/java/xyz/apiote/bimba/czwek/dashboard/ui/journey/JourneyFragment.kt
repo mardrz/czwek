@@ -166,8 +166,11 @@ class JourneyFragment : Fragment(), LocationListener {
 				dashboard.viewModel.data[DashboardViewModel.DEST_KEY]!!.value!!,
 				JourneyParams(
 					dashboard.viewModel.timeReference,
-					dashboard.viewModel.date?.let { epochMilli -> Instant.ofEpochMilli(epochMilli) }?.atZone(ZoneId.systemDefault())?.toLocalDate(),
-					dashboard.viewModel.time
+					dashboard.viewModel.date?.let { epochMilli -> Instant.ofEpochMilli(epochMilli) }
+						?.atZone(ZoneId.systemDefault())?.toLocalDate(),
+					dashboard.viewModel.time,
+					dashboard.viewModel.wheelchairAccessible,
+					dashboard.viewModel.bicycle
 				)
 			)
 			startActivity(intent)
@@ -328,6 +331,17 @@ class JourneyFragment : Fragment(), LocationListener {
 				}
 			}.show((activity as MainActivity).supportFragmentManager, null)
 		}
+
+		binding.chipWheelchair.isChecked = dashboard.viewModel.wheelchairAccessible
+		binding.chipWheelchair.setOnClickListener {
+			dashboard.viewModel.wheelchairAccessible = binding.chipWheelchair.isChecked
+		}
+
+		binding.chipBike.isChecked = dashboard.viewModel.bicycle
+		binding.chipBike.setOnClickListener {
+			dashboard.viewModel.bicycle = binding.chipBike.isChecked
+		}
+
 		return root
 	}
 
@@ -379,6 +393,7 @@ class JourneyFragment : Fragment(), LocationListener {
 						source,
 						Place(q.position!!.latitude, q.position!!.longitude)
 					)
+					suggestions.removeView(dashboard.viewModel.positionChips[source])
 				} else {
 					setChipProgress(chip)
 					dashboard.viewModel.positionQueries[source] = q
@@ -561,6 +576,9 @@ class JourneyFragment : Fragment(), LocationListener {
 				Place(position.latitude, position.longitude)
 			)
 			dashboard.viewModel.positionQueries[it] = null
+			val suggestions =
+				if (it == DashboardViewModel.ORIGIN_KEY) binding.originSuggestions else binding.destinationSuggestions
+			suggestions.removeView(dashboard.viewModel.positionChips[it])
 		}
 		viewModel.hereChipRequester = null
 	}

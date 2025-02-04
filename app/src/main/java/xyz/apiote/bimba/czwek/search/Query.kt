@@ -9,6 +9,7 @@ import android.location.Location
 import android.os.Build
 import android.os.Parcel
 import android.os.Parcelable
+import android.util.Log
 import com.google.openlocationcode.OpenLocationCode
 import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.repo.Position
@@ -106,17 +107,19 @@ class Query : Parcelable {
 			mode = Mode.POSITION
 			geocode(context)
 		} else if (seemsCoordinatesDegrees(raw)) {
-			val coords = raw.split(Regex(",| |, "))
+			val coords = raw.split(", ", ",", " ")
 			try {
 				position = Position(Location.convert(coords[0]), Location.convert(coords[1]))
+				// TODO check coordinates valid; TEST
 				mode = Mode.POSITION
-			} catch (_: IllegalArgumentException) {
+			} catch (e: Exception) {
+				Log.i("Query", "while parsing degrees: $e")
 				mode = Mode.NAME
 			}
 		} else if (seemsCoordinatesDegreesMinutesSeconds(raw)) {
 			val coords =
 				raw.replace(Regex("° ?"), ":").replace(Regex("' ?"), ":").replace(Regex("""" ?"""), "")
-					.split(" ").toMutableList()
+					.split(" ").map { it.replace(",", "") }.toMutableList()
 			try {
 				val northSouth = if (coords[0].last() == 'N') 1 else -1
 				val eastWest = if (coords[1].last() == 'E') 1 else -1
@@ -124,7 +127,10 @@ class Query : Parcelable {
 				coords[1] = coords[1].replace(Regex("[EW]"), "")
 				position =
 					Position(Location.convert(coords[0]) * northSouth, Location.convert(coords[1]) * eastWest)
-			} catch (_: IllegalArgumentException) {
+				// TODO check coordinates valid; TEST
+				mode = Mode.POSITION
+			} catch (e: Exception) {
+				Log.i("Query", "while parsing deg min sec: $e")
 				mode = Mode.NAME
 			}
 		} else {

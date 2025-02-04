@@ -64,5 +64,7 @@ class DashboardViewModel : ViewModel() {
 	var timeReference: TimeReference = TimeReference.DEPART_AFTER
 	var date: Long? = null
 	var time: LocalTime? = null
+	var wheelchairAccessible: Boolean = false
+	var bicycle: Boolean = false
 
 }
