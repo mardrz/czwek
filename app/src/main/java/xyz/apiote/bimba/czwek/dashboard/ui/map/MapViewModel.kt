@@ -85,6 +85,7 @@ class PlaceBottomSheet(private val context: Context, private val place: Place, p
 			positionUsed = true
 			dismiss()
 		}
+
 		return view
 	}
 
@@ -246,6 +247,15 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 					contentDescription = changeOptions.second
 				}
 			}
+		}
+
+		Log.i("Journey", "${stop.feedID}")
+		if (stop.feedID == "transitous") {
+			content.findViewById<Button>(R.id.use_as_destination).visibility = View.VISIBLE
+			content.findViewById<Button>(R.id.use_as_origin).visibility = View.VISIBLE
+		} else {
+			content.findViewById<Button>(R.id.use_as_destination).visibility = View.GONE
+			content.findViewById<Button>(R.id.use_as_origin).visibility = View.GONE
 		}
 	}
 
