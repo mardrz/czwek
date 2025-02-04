@@ -51,12 +51,17 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 	companion object {
 		const val QUERY_KEY = "query"
 		const val RETURN_KEY = "ret"
+		const val FEED_KEY = "feed"
 		fun getIntent(
 			context: Context,
-			query: Query
+			query: Query,
+			ret: Boolean = false,
+			feedID: String? = null
 		) =
 			Intent(context, ResultsActivity::class.java).apply {
 				putExtra(QUERY_KEY, query)
+				putExtra(RETURN_KEY, ret)
+				putExtra(FEED_KEY, feedID)
 			}
 	}
 
@@ -246,7 +251,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 		MainScope().launch {
 			try {
 				val repository = OnlineRepository()
-				val result = repository.queryQueryables(query, context)
+				val result = repository.queryQueryables(query, context, intent.getStringExtra(FEED_KEY))
 				getFeeds()
 				updateItems(result, null, false)
 			} catch (e: TrafficResponseException) {

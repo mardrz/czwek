@@ -274,14 +274,14 @@ class OnlineRepository : Repository {
 	}
 
 	override suspend fun queryQueryables(
-		query: String, context: Context
+		query: String, context: Context, feedID: String?
 	): List<Queryable>? {
-		val transitousQueryables = if (Server.get(context).feeds.transitousEnabled()) {
+		val transitousQueryables = if (Server.get(context).feeds.transitousEnabled() || feedID == "transitous") {
 			getTransitousQueryables(query, context)
 		} else {
 			null
 		}
-		val bimbaQueryables = if (Server.get(context).feeds.bimbaEnabled()) {
+		val bimbaQueryables = if (Server.get(context).feeds.bimbaEnabled() && feedID == null) {  // TODO select bimba feed
 			getQueryables(query, null, context, "query")
 		} else {
 			null

@@ -418,7 +418,9 @@ class JourneyFragment : Fragment(), LocationListener {
 		activityLauncher.launch(
 			ResultsActivity.getIntent(
 				requireContext(),
-				Query(getSearchText(source))
+				Query(getSearchText(source)),
+				true,
+				"transitous"
 			)
 		)
 	}

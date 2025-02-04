@@ -54,7 +54,8 @@ interface Repository {
 
 	suspend fun queryQueryables(
 		query: String,
-		context: Context
+		context: Context,
+		feedID: String? = null
 	): List<Queryable>?
 
 	suspend fun locateQueryables(
