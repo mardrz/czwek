@@ -6,6 +6,7 @@ package xyz.apiote.bimba.czwek.repo
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
+import xyz.apiote.bimba.czwek.api.transitous.model.EncodedPolyline
 import xyz.apiote.bimba.czwek.api.transitous.model.Place
 import xyz.apiote.bimba.czwek.units.DistanceUnit
 import xyz.apiote.bimba.czwek.units.TimeUnit
@@ -22,8 +23,8 @@ data class Leg(
 	val distance: DistanceUnit?,
 	val duration: TimeUnit,
 	val intermediateStops: List<xyz.apiote.bimba.czwek.repo.Place>,
+	val shape: EncodedPolyline,  // TODO to list of points
 	/* TODO
-	val shape: EncodedPolyline,
 	val rental: Rental?,
 	val steps: List<StepInstruction>?,*/
 )

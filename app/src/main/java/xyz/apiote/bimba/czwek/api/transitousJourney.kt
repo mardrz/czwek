@@ -96,8 +96,8 @@ suspend fun getJourney(from: Place, to: Place, context: Context): List<Journey> 
 					it.distance?.toDouble()?.let { Metre(it) },
 					Second(it.duration),
 					(it.intermediateStops ?: emptyList()).map { Place(it) },
-					/*it.legGeometry,
-					it.rental,
+					it.legGeometry,
+					/*it.rental,
 					it.steps,*/
 				)
 			}

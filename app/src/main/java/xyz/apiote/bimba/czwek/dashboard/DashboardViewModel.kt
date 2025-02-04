@@ -10,7 +10,10 @@ import androidx.lifecycle.ViewModel
 import com.google.android.material.chip.Chip
 import com.google.android.material.textfield.TextInputEditText
 import xyz.apiote.bimba.czwek.repo.Place
+import xyz.apiote.bimba.czwek.repo.TimeReference
 import xyz.apiote.bimba.czwek.search.Query
+import java.time.LocalDate
+import java.time.LocalTime
 
 class DashboardViewModel : ViewModel() {
 	companion object {
@@ -57,5 +60,9 @@ class DashboardViewModel : ViewModel() {
 	)
 
 	val textInputs = mutableMapOf<String, TextInputEditText>()
+
+	var timeReference: TimeReference = TimeReference.DEPART_AFTER
+	var date: Long? = null
+	var time: LocalTime? = null
 
 }

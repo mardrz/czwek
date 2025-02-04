@@ -16,13 +16,16 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.Spanned
 import android.text.TextWatcher
+import android.text.format.DateUtils
 import android.text.style.ImageSpan
 import android.util.Log
 import android.view.KeyEvent
 import android.view.LayoutInflater
+import android.view.Menu
 import android.view.MotionEvent.ACTION_UP
 import android.view.View
 import android.view.ViewGroup
+import android.widget.PopupMenu
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -34,6 +37,9 @@ import androidx.swiperefreshlayout.widget.CircularProgressDrawable
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.datepicker.MaterialDatePicker
+import com.google.android.material.timepicker.MaterialTimePicker
+import com.google.android.material.timepicker.TimeFormat
 import com.google.openlocationcode.OpenLocationCode
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.DashboardViewModel
@@ -41,11 +47,17 @@ import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.FragmentJourneyBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.journeys.JourneysActivity
+import xyz.apiote.bimba.czwek.repo.JourneyParams
 import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
+import xyz.apiote.bimba.czwek.repo.TimeReference
 import xyz.apiote.bimba.czwek.search.Query
 import xyz.apiote.bimba.czwek.search.Query.Mode
 import xyz.apiote.bimba.czwek.search.ResultsActivity
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.ZoneId
 
 class JourneyFragment : Fragment(), LocationListener {
 	companion object {
@@ -152,6 +164,11 @@ class JourneyFragment : Fragment(), LocationListener {
 				requireContext(),
 				dashboard.viewModel.data[DashboardViewModel.ORIGIN_KEY]!!.value!!,
 				dashboard.viewModel.data[DashboardViewModel.DEST_KEY]!!.value!!,
+				JourneyParams(
+					dashboard.viewModel.timeReference,
+					dashboard.viewModel.date?.let { epochMilli -> Instant.ofEpochMilli(epochMilli) }?.atZone(ZoneId.systemDefault())?.toLocalDate(),
+					dashboard.viewModel.time
+				)
 			)
 			startActivity(intent)
 		}
@@ -214,7 +231,118 @@ class JourneyFragment : Fragment(), LocationListener {
 			}
 		})
 
+		setTimeReference(dashboard.viewModel.timeReference.id())
+		binding.chipTimeReference.setOnClickListener {
+			val menu = PopupMenu(requireContext(), it)
+			menu.menu.add(
+				Menu.NONE,
+				TimeReference.DEPART_AFTER.id(),
+				TimeReference.DEPART_AFTER.ordinal,
+				R.string.depart_after
+			)
+			menu.menu.add(
+				Menu.NONE,
+				TimeReference.ARRIVE_BY.id(),
+				TimeReference.ARRIVE_BY.ordinal,
+				R.string.arrive_by
+			)
+			menu.setOnMenuItemClickListener {
+				setTimeReference(it.itemId)
+				true
+			}
+			menu.show()
+		}
+
+		if (dashboard.viewModel.date != null) {
+			binding.chipDate.text =
+				DateUtils.formatDateTime(
+					context,
+					dashboard.viewModel.date!!,
+					DateUtils.FORMAT_SHOW_DATE
+				)
+		} else {
+			binding.chipDate.setText(R.string.today)
+		}
+		binding.chipDate.setOnClickListener { _ ->
+			MaterialDatePicker.Builder.datePicker().setTitleText(R.string.title_select_date_journey)
+				.setNegativeButtonText(R.string.clear_date_selection)
+				.apply {
+					if (dashboard.viewModel.date != null) {
+						setSelection(dashboard.viewModel.date!!)
+					}
+				}
+				.build()
+				.apply {
+					addOnNegativeButtonClickListener { _ ->
+						dashboard.viewModel.date = null
+						binding.chipDate.setText(R.string.today)
+					}
+					addOnPositiveButtonClickListener { t ->
+						dashboard.viewModel.date = t
+						binding.chipDate.text =
+							DateUtils.formatDateTime(context, t, DateUtils.FORMAT_SHOW_DATE)
+					}
+				}.show((activity as MainActivity).supportFragmentManager, null)
+		}
+
+
+		if (dashboard.viewModel.date != null) {
+			binding.chipTime.text =
+				DateUtils.formatDateTime(
+					context,
+					dashboard.viewModel.time!!.atDate(LocalDate.now()).atZone(ZoneId.systemDefault())
+						.toEpochSecond() * 1000,
+					DateUtils.FORMAT_SHOW_TIME
+				)
+		} else {
+			binding.chipTime.setText(R.string.now)
+		}
+		binding.chipTime.setOnClickListener { _ ->
+			val picker = MaterialTimePicker.Builder().setTitleText(R.string.title_select_time_journey)
+				.setTimeFormat(TimeFormat.CLOCK_24H)
+				.setNegativeButtonText(R.string.clear_date_selection)
+				.apply {
+					if (dashboard.viewModel.time != null) {
+						setHour(dashboard.viewModel.time!!.hour)
+						setMinute(dashboard.viewModel.time!!.minute)
+					} else {
+						setHour(LocalTime.now().hour)
+						setMinute(LocalTime.now().minute)
+					}
+				}.build()
+
+			picker.apply {
+				addOnNegativeButtonClickListener { _ ->
+					dashboard.viewModel.time = null
+					binding.chipTime.setText(R.string.now)
+				}
+				addOnPositiveButtonClickListener { _ ->
+					dashboard.viewModel.time = LocalTime.of(picker.hour, picker.minute)
+					binding.chipTime.text =
+						DateUtils.formatDateTime(
+							context,
+							dashboard.viewModel.time!!.atDate(LocalDate.now()).atZone(ZoneId.systemDefault())
+								.toEpochSecond() * 1000,
+							DateUtils.FORMAT_SHOW_TIME
+						)
+				}
+			}.show((activity as MainActivity).supportFragmentManager, null)
+		}
 		return root
+	}
+
+	private fun setTimeReference(option: Int) {
+		when (option) {
+			TimeReference.DEPART_AFTER.id() -> {
+				binding.chipTimeReference.setText(R.string.depart_after)
+				dashboard.viewModel.timeReference = TimeReference.DEPART_AFTER
+			}
+
+			TimeReference.ARRIVE_BY.id() -> {
+				binding.chipTimeReference.setText(R.string.arrive_by)
+				dashboard.viewModel.timeReference = TimeReference.ARRIVE_BY
+			}
+		}
 	}
 
 	private fun afterTextChanged(

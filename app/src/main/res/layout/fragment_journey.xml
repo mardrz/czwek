@@ -142,12 +142,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/materialDivider">
 
-		<!-- on click menu: https://stackoverflow.com/a/67764469 -->
 		<com.google.android.material.chip.Chip
 			android:id="@+id/chip_time_reference"
 			style="@style/Widget.Material3.Chip.Filter"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
+			android:checkable="false"
 			android:text="@string/depart_after"
 			app:checkedIconEnabled="false"
 			app:closeIcon="@drawable/dropdown"
@@ -159,6 +159,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			style="@style/Widget.Material3.Chip.Filter"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
+			android:checkable="false"
 			android:text="@string/today"
 			app:checkedIconEnabled="false"
 			app:closeIcon="@drawable/dropdown"
@@ -170,6 +171,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			style="@style/Widget.Material3.Chip.Filter"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
+			android:checkable="false"
 			android:text="@string/now"
 			app:checkedIconEnabled="false"
 			app:closeIcon="@drawable/dropdown"

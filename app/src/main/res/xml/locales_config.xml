@@ -15,4 +15,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <locale android:name="fr"/>
     <locale android:name="it"/>
     <locale android:name="pl"/>
+    <!-- TODO <locale android:name="ru"/> -->
+    <!-- TODO <locale android:name="ta"/> -->
 </locale-config>

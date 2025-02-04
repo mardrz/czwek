@@ -9,23 +9,32 @@ import android.content.Intent
 import android.content.res.Configuration.UI_MODE_NIGHT_MASK
 import android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
+import android.graphics.DashPathEffect
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.maps.android.PolyUtil
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox
+import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
+import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polyline
 import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
+import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.databinding.ActivityJourneysBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
+import xyz.apiote.bimba.czwek.repo.JourneyParams
+import xyz.apiote.bimba.czwek.repo.LineType
 import xyz.apiote.bimba.czwek.repo.Place
 import kotlin.math.max
 import kotlin.math.min
@@ -36,14 +45,17 @@ class JourneysActivity : AppCompatActivity() {
 	companion object {
 		const val ORIGIN_PARAM = "origin"
 		const val DESTINATION_PARAM = "destination"
+		const val PARAMS_PARAM = "params"
 
 		fun getIntent(
 			context: Context,
 			origin: Place,
 			destination: Place,
+			params: JourneyParams
 		) = Intent(context, JourneysActivity::class.java).apply {
 			putExtra(ORIGIN_PARAM, origin)
 			putExtra(DESTINATION_PARAM, destination)
+			putExtra(PARAMS_PARAM, params)
 		}
 	}
 
@@ -79,7 +91,7 @@ class JourneysActivity : AppCompatActivity() {
 
 		binding.map.setTileSource(TileSourceFactory.MAPNIK)
 		if (((resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
-					and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+				and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
 		) {
 			binding.map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 		}
@@ -103,8 +115,45 @@ class JourneysActivity : AppCompatActivity() {
 			} else {
 				binding.journeys.visibility = View.VISIBLE
 				binding.journeys.adapter = JourneysAdapter(layoutInflater, this, it) {
+					binding.map.overlays.removeAll { true }
+
+					val originMarker = Marker(binding.map).apply {
+						position = GeoPoint(it.legs[0].origin.latitude, it.legs[0].origin.longitude)
+						setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+						val scale = binding.map.zoomLevelDouble / -4 + 5.5
+						icon = AppCompatResources.getDrawable(
+							this@JourneysActivity,
+							R.drawable.pin // R.drawable.legOrigin
+						) // TODO scale and colour
+					}
+					binding.map.overlays.add(originMarker)
+
+					val destinationMarker = Marker(binding.map).apply {
+						position = GeoPoint(it.legs[0].origin.latitude, it.legs[0].origin.longitude)
+						setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+						val scale = binding.map.zoomLevelDouble / -4 + 5.5
+						icon = AppCompatResources.getDrawable(
+							this@JourneysActivity,
+							R.drawable.pin //R.drawable.legDestination
+						) // TODO scale and colour
+					}
+					binding.map.overlays.add(destinationMarker)
+
+					it.legs.forEachIndexed { i, leg ->
+						val shapePoints = PolyUtil.decode(leg.shape.points).map {
+							GeoPoint(it.latitude, it.longitude)
+						}
+						val shape = Polyline()
+						val paint = shape.outlinePaint
+						paint.color = leg.start.vehicle.Line.colour.toInt() // TODO contrast
+						if (leg.start.vehicle.Line.kind == LineType.WALK) { // TODO and other active
+							paint.setPathEffect(DashPathEffect(floatArrayOf(10f, 10f), 0f))
+						}
+						shape.setPoints(shapePoints)
+						binding.map.overlays.add(shape)
+					}
+					binding.map.invalidate()
 					// todo move map accordingly
-					// todo show shape on map
 				}
 			}
 		}
@@ -119,7 +168,7 @@ class JourneysActivity : AppCompatActivity() {
 	fun zoomMap(margin: Int = 0, box: BoundingBox? = null) {
 		val origin = getOrigin()
 		val destination = getDestination()
-		val bb = box?:BoundingBox(
+		val bb = box ?: BoundingBox(
 			max(origin.latitude, destination.latitude),
 			max(origin.longitude, destination.longitude),
 			min(origin.latitude, destination.latitude),

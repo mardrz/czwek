@@ -1,4 +1,3 @@
-
 import com.android.build.gradle.internal.tasks.factory.dependsOn
 import com.android.build.gradle.tasks.ExtractDeepLinksTask
 import com.android.build.gradle.tasks.MergeResources
@@ -32,7 +31,7 @@ android {
 		versionName = "3.8.0"
 
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-		resourceConfigurations += listOf("en", "de", "en-rGB", "en-rUS", "et", "fr", "it", "pl")
+		resourceConfigurations += listOf("en", "de", "en-rGB", "en-rUS", "et", "fr", "it", "pl") // TODO ru, ta
 	}
 
 	buildTypes {
@@ -125,6 +124,8 @@ dependencies {
 	implementation("com.squareup.okhttp3:okhttp:4.12.0")
 	implementation("com.squareup.moshi:moshi-kotlin:1.15.2")
 	implementation("androidx.activity:activity:1.9.3")
+	implementation("com.google.maps.android:maps-ktx:5.1.1")
+	implementation("com.google.maps.android:maps-utils-ktx:5.1.1")
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 
