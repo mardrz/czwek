@@ -6,6 +6,7 @@ package xyz.apiote.bimba.czwek.dashboard.ui.journey
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.RectF
 import android.graphics.drawable.LayerDrawable
 import android.location.Location
@@ -89,8 +90,6 @@ class JourneyFragment : Fragment(), LocationListener {
 	): View {
 		viewModel = ViewModelProvider(this)[JourneyViewModel::class.java]
 
-		// TODO separate layout: two columns for horizontal
-
 		_binding = FragmentJourneyBinding.inflate(inflater, container, false)
 		val root: View = binding.root
 
@@ -102,8 +101,16 @@ class JourneyFragment : Fragment(), LocationListener {
 		dashboard.viewModel.suggestions[DashboardViewModel.ORIGIN_KEY] = binding.originSuggestions
 		dashboard.viewModel.suggestions[DashboardViewModel.DEST_KEY] = binding.destinationSuggestions
 
+		// TODO test upside down
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+
+			binding.chipsParamsTime.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+					topMargin = insets.top + dpToPixelI(16f)
+				}
+			}
+
 			binding.originInput.updatePadding(left = insets.left, right = insets.right)
 			binding.originInput.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 				topMargin = insets.top + dpToPixelI(16f)
