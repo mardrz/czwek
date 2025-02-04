@@ -529,7 +529,6 @@ class JourneyFragment : Fragment(), LocationListener {
 		super.onSaveInstanceState(outState)
 		outState.putString(DashboardViewModel.ORIGIN_KEY, getSearchText(DashboardViewModel.ORIGIN_KEY))
 		outState.putString(DashboardViewModel.DEST_KEY, getSearchText(DashboardViewModel.DEST_KEY))
-		// TODO and rest of params
 	}
 
 	override fun onViewStateRestored(savedInstanceState: Bundle?) {
@@ -542,7 +541,6 @@ class JourneyFragment : Fragment(), LocationListener {
 					binding.origin.setText(searchString)
 				}
 			}
-			// TODO and rest of params
 		}
 	}
 

@@ -294,4 +294,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="depart_after">Depart after</string>
 	<string name="title_select_date_journey">Select date of the journey</string>
 	<string name="title_select_time_journey">Select journey time</string>
+	<string name="other_options">Other options</string>
 </resources>

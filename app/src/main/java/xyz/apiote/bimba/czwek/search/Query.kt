@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.search
 
 import android.content.Context
+import android.location.Location
 import android.os.Build
 import android.os.Parcel
 import android.os.Parcelable
@@ -92,14 +93,6 @@ class Query : Parcelable {
 		if (mode != Mode.UNKNOWN) {
 			return
 		}
-		/* TODO parse coordinates https://developer.android.com/reference/android/location/Location#convert(java.lang.String)
-		  replace `"?` -> ``
-		  replace `' ?` -> `:`
-		  replace `° ?` -> `:`
-			split by space/locale-separator
-			if number has locale-digit-separator, replace with dot
-			if has E/S at end, set sign
-		 */
 		if (OpenLocationCode.isValidCode(raw)) {
 			val olc = OpenLocationCode(raw)
 			if (!olc.isFull) {
@@ -112,9 +105,41 @@ class Query : Parcelable {
 		} else if (OpenLocationCode.isValidCode(raw.trim().split(" ").first().trim(',').trim())) {
 			mode = Mode.POSITION
 			geocode(context)
+		} else if (seemsCoordinatesDegrees(raw)) {
+			val coords = raw.split(Regex(",| |, "))
+			try {
+				position = Position(Location.convert(coords[0]), Location.convert(coords[1]))
+				mode = Mode.POSITION
+			} catch (_: IllegalArgumentException) {
+				mode = Mode.NAME
+			}
+		} else if (seemsCoordinatesDegreesMinutesSeconds(raw)) {
+			val coords =
+				raw.replace(Regex("° ?"), ":").replace(Regex("' ?"), ":").replace(Regex("""" ?"""), "")
+					.split(" ").toMutableList()
+			try {
+				val northSouth = if (coords[0].last() == 'N') 1 else -1
+				val eastWest = if (coords[1].last() == 'E') 1 else -1
+				coords[0] = coords[0].replace(Regex("[NS]"), "")
+				coords[1] = coords[1].replace(Regex("[EW]"), "")
+				position =
+					Position(Location.convert(coords[0]) * northSouth, Location.convert(coords[1]) * eastWest)
+			} catch (_: IllegalArgumentException) {
+				mode = Mode.NAME
+			}
 		} else {
 			mode = Mode.NAME
 		}
+	}
+
+	private fun seemsCoordinatesDegrees(s: String): Boolean {
+		return Regex("""[+-]?[0-9]+(\.[0-9]+)?(,| |, )[+-]?[0-9]+(\.[0-9]+)?""").matches(s)
+	}
+
+	private fun seemsCoordinatesDegreesMinutesSeconds(s: String): Boolean {
+		return Regex("""[0-9]+° ?[0-9]+' ?[0-9]+(\.[0-9]+)?" ?[NS] [0-9]+° ?[0-9]+' ?[0-9]+(\.[0-9]+)?" ?[EW]""").matches(
+			s
+		)
 	}
 
 	private fun geocode(context: Context) {
@@ -142,7 +167,10 @@ class Query : Parcelable {
 		return when (mode) {
 			Mode.UNKNOWN -> raw
 			Mode.LOCATION -> "here"
-			Mode.POSITION -> "%.2f, %.2f".format(position!!.latitude, position!!.longitude)  // TODO settings for position format
+			Mode.POSITION -> "%.2f, %.2f".format(
+				position!!.latitude,
+				position!!.longitude
+			)  // TODO settings for position format
 			Mode.NAME -> raw
 			Mode.LOCATION_PLUS_CODE -> raw
 		}

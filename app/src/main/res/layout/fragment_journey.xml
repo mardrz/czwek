@@ -211,6 +211,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:chipIconEnabled="true"
 			tool:ignore="MissingConstraints" />
 
+		<!--<com.google.android.material.chip.Chip
+			android:id="@+id/chip_options"
+			style="@style/Widget.Material3.Chip.Filter"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:text="@string/other_options"
+			app:chipIcon="@drawable/options"
+			app:chipIconEnabled="true"
+			tool:ignore="MissingConstraints" />-->
+
 	</com.google.android.material.chip.ChipGroup>
 
 	<Button
