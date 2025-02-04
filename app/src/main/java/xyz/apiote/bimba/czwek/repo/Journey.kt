@@ -45,6 +45,10 @@ class Place(val stop: Stop, val latitude: Double, val longitude: Double) : Parce
 
 	constructor(stop: Stop) : this(stop, stop.position.latitude, stop.position.longitude)
 
+	fun position(): Position {
+		return Position(latitude, longitude)
+	}
+
 	fun planString(): String = if (stop.code == "") {
 		"${latitude},${longitude},0"
 	} else {

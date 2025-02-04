@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.journeys
 
 import android.content.Context
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,6 +15,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.google.android.material.card.MaterialCardView
+import kotlinx.serialization.descriptors.PrimitiveKind
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.repo.Journey
 import xyz.apiote.bimba.czwek.units.Metre
@@ -30,18 +32,15 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 	companion object {
 		fun bind(
 			holder: JourneysViewHolder,
-			onClickListener: (Journey) -> Unit,
+			onClickListener: (Journey, Int) -> Unit,
 			journey: Journey,
 			context: Context,
-			inflater: LayoutInflater
+			inflater: LayoutInflater,
+			isOpen: Boolean,
+			position: Int
 		) {
 			holder.root.setOnClickListener {
-				if (holder.legs.visibility == View.GONE) {
-					holder.legs.visibility = View.VISIBLE
-				} else {
-					holder.legs.visibility = View.GONE
-				}
-				onClickListener(journey)
+				onClickListener(journey, position)
 			}
 			holder.startTime.text =
 				context.getString(R.string.time, journey.startTime.hour, journey.startTime.minute)
@@ -90,7 +89,11 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 					val us = UnitSystem.getSelected(context)
 					us.toString(context, it.distance)
 				} else {
-					context.resources.getQuantityString(R.plurals.number_stops, it.intermediateStops.size+1, it.intermediateStops.size+1)
+					context.resources.getQuantityString(
+						R.plurals.number_stops,
+						it.intermediateStops.size + 1,
+						it.intermediateStops.size + 1
+					)
 				}
 
 				val legDestination = legView.findViewById<TextView>(R.id.leg_destination)
@@ -105,10 +108,15 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 
 				val legDestinationTime = legView.findViewById<TextView>(R.id.leg_destination_time)
 				legDestinationTime.text =
-					context.getString(R.string.time, it.end.arrivalTime!!.Hour.toInt(), it.end.arrivalTime.Minute.toInt())
+					context.getString(
+						R.string.time,
+						it.end.arrivalTime!!.Hour.toInt(),
+						it.end.arrivalTime.Minute.toInt()
+					)
 
 				holder.legs.addView(legView)
 			}
+			holder.legs.visibility = if (isOpen) View.VISIBLE else View.GONE
 		}
 	}
 }
@@ -117,9 +125,21 @@ class JourneysAdapter(
 	private val inflater: LayoutInflater,
 	private val context: Context,
 	private var items: List<Journey>,
-	private val onClickListener: ((Journey) -> Unit),
+	private val onClickListener: ((Journey, Boolean) -> Unit),
 ) :
 	RecyclerView.Adapter<JourneysViewHolder>() {
+	var openCard: Int = -1
+
+	val onClickListener2: ((Journey, Int) -> Unit) = { journey, position ->
+		Log.i("Journey", "open: $openCard, clicked: $position")
+		val previouslyOpen = openCard
+		openCard = if (position == openCard) -1 else position
+		Log.i("Journey", "open: $openCard, notifying: $previouslyOpen, $position, hide: ${openCard == -1}")
+		notifyItemChanged(previouslyOpen)
+		notifyItemChanged(position)
+		onClickListener(journey, openCard == -1)
+	}
+
 	override fun onCreateViewHolder(
 		parent: ViewGroup,
 		viewType: Int
@@ -132,7 +152,15 @@ class JourneysAdapter(
 		holder: JourneysViewHolder,
 		position: Int
 	) {
-		JourneysViewHolder.bind(holder, onClickListener, items[position], context, inflater)
+		JourneysViewHolder.bind(
+			holder,
+			onClickListener2,
+			items[position],
+			context,
+			inflater,
+			openCard == position,
+			position
+		)
 	}
 
 	override fun getItemCount(): Int = items.size

@@ -32,8 +32,10 @@ import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.databinding.ActivityJourneysBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
+import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.JourneyParams
 import xyz.apiote.bimba.czwek.repo.Place
+import xyz.apiote.bimba.czwek.repo.Position
 import kotlin.math.max
 import kotlin.math.min
 
@@ -46,10 +48,7 @@ class JourneysActivity : AppCompatActivity() {
 		const val PARAMS_PARAM = "params"
 
 		fun getIntent(
-			context: Context,
-			origin: Place,
-			destination: Place,
-			params: JourneyParams
+			context: Context, origin: Place, destination: Place, params: JourneyParams
 		) = Intent(context, JourneysActivity::class.java).apply {
 			putExtra(ORIGIN_PARAM, origin)
 			putExtra(DESTINATION_PARAM, destination)
@@ -60,31 +59,28 @@ class JourneysActivity : AppCompatActivity() {
 	private fun getOrigin(): Place = if (Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) {
 		intent.getParcelableExtra(ORIGIN_PARAM, Place::class.java)
 	} else {
-		@Suppress("DEPRECATION")
-		intent.getParcelableExtra(ORIGIN_PARAM)
+		@Suppress("DEPRECATION") intent.getParcelableExtra(ORIGIN_PARAM)
 	} ?: throw Exception("Origin not given")
 
 	private fun getDestination(): Place = if (Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) {
 		intent.getParcelableExtra(DESTINATION_PARAM, Place::class.java)
 	} else {
-		@Suppress("DEPRECATION")
-		intent.getParcelableExtra(DESTINATION_PARAM)
+		@Suppress("DEPRECATION") intent.getParcelableExtra(DESTINATION_PARAM)
 	} ?: throw Exception("Destination not given")
 
-	private fun getJourneyParams(): JourneyParams = if (Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) {
-		intent.getParcelableExtra(PARAMS_PARAM, JourneyParams::class.java)
-	} else {
-		@Suppress("DEPRECATION")
-		intent.getParcelableExtra(PARAMS_PARAM)
-	} ?: throw Exception("Params not given")
+	private fun getJourneyParams(): JourneyParams =
+		if (Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) {
+			intent.getParcelableExtra(PARAMS_PARAM, JourneyParams::class.java)
+		} else {
+			@Suppress("DEPRECATION") intent.getParcelableExtra(PARAMS_PARAM)
+		} ?: throw Exception("Params not given")
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		binding = ActivityJourneysBinding.inflate(layoutInflater)
 		setContentView(binding.root)
-		val journeysViewModel =
-			ViewModelProvider(this)[JourneysViewModel::class.java]
+		val journeysViewModel = ViewModelProvider(this)[JourneysViewModel::class.java]
 
 		// TODO check upside-down
 		// TODO for horizontal make side sheet
@@ -95,8 +91,8 @@ class JourneysActivity : AppCompatActivity() {
 		}
 
 		binding.map.setTileSource(TileSourceFactory.MAPNIK)
-		if (((resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
-				and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+		if (((resources?.configuration?.uiMode
+				?: UI_MODE_NIGHT_UNDEFINED) and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
 		) {
 			binding.map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 		}
@@ -113,63 +109,63 @@ class JourneysActivity : AppCompatActivity() {
 		val params = getJourneyParams()
 
 		journeysViewModel.journeys.observe(this) {
-			zoomMap(100)
+			zoomMap(dpToPixelI(100f))
 			binding.journeysProgress.visibility = View.GONE
 			if (it.isEmpty()) {
 				binding.emptyText.visibility = View.VISIBLE
 				binding.emptyImage.visibility = View.VISIBLE
 			} else {
+				showMarkers(origin.position(), destination.position())
+
 				binding.journeys.visibility = View.VISIBLE
-				binding.journeys.adapter = JourneysAdapter(layoutInflater, this, it) {
+				binding.journeys.adapter = JourneysAdapter(layoutInflater, this, it) { journey, hide ->
 					binding.map.overlays.removeAll { true }
 
-					// TODO show depending on open/close card
-					// TODO close other cards
-
-					// TODO show without journey
-					val originMarker = Marker(binding.map).apply {
-						position = GeoPoint(it.legs[0].origin.latitude, it.legs[0].origin.longitude)
-						setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-						icon = AppCompatResources.getDrawable(
-							this@JourneysActivity,
-							R.drawable.pin // TODO R.drawable.legOrigin
-						) // TODO colour
-						setOnMarkerClickListener { marker, map ->
-							true
-						}
+					if (hide) {
+						showMarkers(origin.position(), destination.position())
+						binding.map.invalidate()
+						return@JourneysAdapter
 					}
-					binding.map.overlays.add(originMarker)
 
-					// TODO show without journey
-					val destinationMarker = Marker(binding.map).apply {
-						position = GeoPoint(it.legs.last().destination.latitude, it.legs.last().destination.longitude)
-						setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-						icon = AppCompatResources.getDrawable(
-							this@JourneysActivity,
-							R.drawable.pin // TODO R.drawable.legDestination
-						) // TODO colour
-						setOnMarkerClickListener { marker, map ->
-							true
-						}
-					}
-					binding.map.overlays.add(destinationMarker)
+					showMarkers(journey.legs[0].origin.position(), journey.legs[0].origin.position())
+					showMarkers(
+						journey.legs.last().destination.position(), journey.legs.last().destination.position()
+					)
 
-					it.legs.forEachIndexed { i, leg ->
+					journey.legs.forEachIndexed { i, leg ->
 						val shapePoints = leg.shape.map {
 							GeoPoint(it.latitude, it.longitude)
 						}
+						val contrastShape = Polyline()
+						val contrastPaint = contrastShape.outlinePaint
+						contrastPaint.color =
+							Colour.getThemeColour(com.google.android.material.R.attr.colorOnBackground, this)
+						contrastPaint.strokeWidth = contrastPaint.strokeWidth * 1.5f
+						contrastShape.setPoints(shapePoints)
+						binding.map.overlays.add(contrastShape)
+
 						val shape = Polyline()
 						val paint = shape.outlinePaint
-						paint.color = leg.start.vehicle.Line.colour.toInt() // TODO contrast
+						paint.color = leg.start.vehicle.Line.colour.toInt()
 						if (leg.start.vehicle.Line.kind.isActive()) {
 							paint.setPathEffect(DashPathEffect(floatArrayOf(10f, 10f), 0f))
+							paint.color = Colour.getThemeColour(
+								com.google.android.material.R.attr.colorSurfaceContainer, this
+							)
 						}
 						shape.setPoints(shapePoints)
-						shape.isVisible = true
 						binding.map.overlays.add(shape)
 					}
 					binding.map.invalidate()
-					// todo move map accordingly
+					zoomMap(
+						dpToPixelI(100f),
+						BoundingBox(
+							max(journey.legs[0].origin.latitude, journey.legs.last().destination.latitude),
+							max(journey.legs[0].origin.longitude, journey.legs.last().destination.longitude),
+							min(journey.legs[0].origin.latitude, journey.legs.last().destination.latitude),
+							min(journey.legs[0].origin.longitude, journey.legs.last().destination.longitude),
+						)
+					)
 				}
 			}
 		}
@@ -184,13 +180,38 @@ class JourneysActivity : AppCompatActivity() {
 	fun zoomMap(margin: Int = 0, box: BoundingBox? = null) {
 		val origin = getOrigin()
 		val destination = getDestination()
-		// TODO offset bottom sheet
 		val bb = box ?: BoundingBox(
 			max(origin.latitude, destination.latitude),
 			max(origin.longitude, destination.longitude),
-			min(origin.latitude, destination.latitude),
+			min(origin.latitude, destination.latitude), // TODO offset bottom sheet
 			min(origin.longitude, destination.longitude),
 		)
 		binding.map.zoomToBoundingBox(bb, false, margin)
+	}
+
+	fun showMarkers(origin: Position, destination: Position) {
+		val originMarker = Marker(binding.map).apply {
+			position = GeoPoint(origin.latitude, origin.longitude)
+			setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+			icon = AppCompatResources.getDrawable(
+				this@JourneysActivity, R.drawable.pin // TODO R.drawable.legOrigin
+			)
+			setOnMarkerClickListener { marker, map ->
+				true
+			}
+		}
+		binding.map.overlays.add(originMarker)
+
+		val destinationMarker = Marker(binding.map).apply {
+			position = GeoPoint(destination.latitude, destination.longitude)
+			setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+			icon = AppCompatResources.getDrawable(
+				this@JourneysActivity, R.drawable.pin // TODO R.drawable.legDestination
+			)
+			setOnMarkerClickListener { marker, map ->
+				true
+			}
+		}
+		binding.map.overlays.add(destinationMarker)
 	}
 }
