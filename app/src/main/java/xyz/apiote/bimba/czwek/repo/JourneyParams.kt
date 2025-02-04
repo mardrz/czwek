@@ -6,8 +6,10 @@ package xyz.apiote.bimba.czwek.repo
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZoneId
 
 
 enum class TimeReference {
@@ -22,8 +24,12 @@ enum class TimeReference {
 }
 
 @Parcelize
-data class JourneyParams(val timeReference: TimeReference, val date: LocalDate?, val time: LocalTime?, val wheelchairAccessible: Boolean, val bicycle: Boolean) : Parcelable
-/*
-					date ?: Instant.now().atZone(ZoneId.systemDefault()).toLocalDate()
-					time ?: Instant.now().atZone(ZoneId.systemDefault()).toLocalTime()
-*/
+data class JourneyParams(val timeReference: TimeReference, val date: LocalDate?, val time: LocalTime?, val wheelchairAccessible: Boolean, val bicycle: Boolean) : Parcelable {
+	fun getSafeDate(): LocalDate {
+		return date ?: Instant.now().atZone(ZoneId.systemDefault()).toLocalDate()
+	}
+
+	fun getSafeTime(): LocalTime {
+		return time ?: Instant.now().atZone(ZoneId.systemDefault()).toLocalTime()
+	}
+}

@@ -33,7 +33,6 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.databinding.ActivityJourneysBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.JourneyParams
-import xyz.apiote.bimba.czwek.repo.LineType
 import xyz.apiote.bimba.czwek.repo.Place
 import kotlin.math.max
 import kotlin.math.min
@@ -72,6 +71,13 @@ class JourneysActivity : AppCompatActivity() {
 		intent.getParcelableExtra(DESTINATION_PARAM)
 	} ?: throw Exception("Destination not given")
 
+	private fun getJourneyParams(): JourneyParams = if (Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) {
+		intent.getParcelableExtra(PARAMS_PARAM, JourneyParams::class.java)
+	} else {
+		@Suppress("DEPRECATION")
+		intent.getParcelableExtra(PARAMS_PARAM)
+	} ?: throw Exception("Params not given")
+
 	override fun onCreate(savedInstanceState: Bundle?) {
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
@@ -104,6 +110,7 @@ class JourneysActivity : AppCompatActivity() {
 
 		val origin = getOrigin()
 		val destination = getDestination()
+		val params = getJourneyParams()
 
 		journeysViewModel.journeys.observe(this) {
 			zoomMap(100)
@@ -154,7 +161,7 @@ class JourneysActivity : AppCompatActivity() {
 						val shape = Polyline()
 						val paint = shape.outlinePaint
 						paint.color = leg.start.vehicle.Line.colour.toInt() // TODO contrast
-						if (leg.start.vehicle.Line.kind == LineType.WALK) { // TODO and other active
+						if (leg.start.vehicle.Line.kind.isActive()) {
 							paint.setPathEffect(DashPathEffect(floatArrayOf(10f, 10f), 0f))
 						}
 						shape.setPoints(shapePoints)
@@ -166,7 +173,7 @@ class JourneysActivity : AppCompatActivity() {
 				}
 			}
 		}
-		journeysViewModel.getJourneys(this, origin, destination)
+		journeysViewModel.getJourneys(this, origin, destination, params)
 	}
 
 	override fun onStart() {

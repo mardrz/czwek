@@ -8,26 +8,37 @@ import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.transitous.api.RoutingApi
+import xyz.apiote.bimba.czwek.api.transitous.model.PedestrianProfile
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Event
 import xyz.apiote.bimba.czwek.repo.Journey
+import xyz.apiote.bimba.czwek.repo.JourneyParams
 import xyz.apiote.bimba.czwek.repo.Leg
 import xyz.apiote.bimba.czwek.repo.LineStub
 import xyz.apiote.bimba.czwek.repo.LineType
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
 import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
+import xyz.apiote.bimba.czwek.repo.TimeReference
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.Vehicle
 import xyz.apiote.bimba.czwek.units.Metre
 import xyz.apiote.bimba.czwek.units.Mps
 import xyz.apiote.bimba.czwek.units.Second
+import java.time.Duration
 import java.time.ZoneId
+import java.time.ZonedDateTime
 
-suspend fun getJourney(from: Place, to: Place, context: Context): List<Journey> {
+suspend fun getJourney(
+	from: Place,
+	to: Place,
+	params: JourneyParams,
+	context: Context
+): List<Journey> {
 	if (!isNetworkAvailable(context)) {
 		throw TrafficResponseException(0, "", Error(0, R.string.error_offline, R.drawable.error_net))
 	}
@@ -35,7 +46,28 @@ suspend fun getJourney(from: Place, to: Place, context: Context): List<Journey> 
 	return withContext(Dispatchers.IO) {
 		Log.d("Journeys", "from: ${from.planString()}")
 		Log.d("Journeys", "to: ${to.planString()}")
-		val response = RoutingApi().plan(from.planString(), to.planString(), maxTransfers = null)
+		Log.d(
+			"Journeys", "params: $params; time: ${
+				ZonedDateTime.of(params.getSafeDate(), params.getSafeTime(), ZoneId.systemDefault())
+					.toOffsetDateTime()
+			}"
+		)
+		val client = OkHttpClient.Builder()
+			.callTimeout(Duration.ofSeconds(60))
+			.readTimeout(Duration.ofSeconds(60))
+			.writeTimeout(Duration.ofSeconds(60))
+			.connectTimeout(Duration.ofSeconds(60)).build()
+		val response = RoutingApi(client = client).plan(
+			from.planString(),
+			to.planString(),
+			maxTransfers = null,
+			maxTravelTime = null,
+			time = ZonedDateTime.of(params.getSafeDate(), params.getSafeTime(), ZoneId.systemDefault())
+				.toOffsetDateTime(),
+			arriveBy = params.timeReference == TimeReference.ARRIVE_BY,
+			requireBikeTransport = params.bicycle,
+			pedestrianProfile = if (params.wheelchairAccessible) PedestrianProfile.WHEELCHAIR else PedestrianProfile.FOOT,
+		)
 		Log.d("Journeys", "${response.itineraries}")
 		response.itineraries.map {
 			val legs: List<Leg> = it.legs.map {
