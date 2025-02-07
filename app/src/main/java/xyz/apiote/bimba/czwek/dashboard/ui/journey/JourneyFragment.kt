@@ -441,10 +441,14 @@ class JourneyFragment : Fragment(), LocationListener {
 
 	private fun searchText(source: String) {
 		viewModel.searchRequester = source
+		val text = getSearchText(source)
+		if (text.isBlank()) {
+			return
+		}
 		activityLauncher.launch(
 			ResultsActivity.getIntent(
 				requireContext(),
-				Query(getSearchText(source)),
+				Query(text),
 				true,
 				"transitous"
 			)
