@@ -88,12 +88,14 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 					val us = UnitSystem.getSelected(context)
 					us.toString(context, it.distance)
 				} else {
-					// TODO » terminus
-					context.resources.getQuantityString(
+					val headsign = it.start.vehicle.Headsign
+					val stops = context.resources.getQuantityString(
 						R.plurals.number_stops,
 						it.intermediateStops.size + 1,
 						it.intermediateStops.size + 1
 					)
+
+					context.getString(R.string.journey_stops_headsign, stops, headsign)
 				}
 
 				val legDestination = legView.findViewById<TextView>(R.id.leg_destination)
