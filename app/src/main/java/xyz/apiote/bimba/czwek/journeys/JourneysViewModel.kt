@@ -23,11 +23,9 @@ class JourneysViewModel : ViewModel() {
 	// FIXME when not in foreground, throws java.net.SocketException: Software caused connection abort
 	fun getJourneys(context: Context, origin: Place, destination: Place, params: JourneyParams) {
 		viewModelScope.launch {
-			Log.i("Journeys", "getting journeys")
 			try {
 				_journeys.value =
 					xyz.apiote.bimba.czwek.api.getJourney(origin, destination, params, context)
-				Log.i("Journeys", "got ${journeys.value?.size} journeys")
 			} catch (e: SocketTimeoutException) {
 				_journeys.value = emptyList<Journey>()
 				Log.e("Journeys", "timeout: $e")

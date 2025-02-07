@@ -249,7 +249,6 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 			}
 		}
 
-		Log.i("Journey", "${stop.feedID}")
 		if (stop.feedID == "transitous") {
 			content.findViewById<Button>(R.id.use_as_destination).visibility = View.VISIBLE
 			content.findViewById<Button>(R.id.use_as_origin).visibility = View.VISIBLE

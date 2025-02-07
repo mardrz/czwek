@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.api
 
 import android.content.Context
-import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -46,14 +45,6 @@ suspend fun getJourney(
 	// FIXME arrive-by shows wierd results
 
 	return withContext(Dispatchers.IO) {
-		Log.d("Journeys", "from: ${from.planString()}")
-		Log.d("Journeys", "to: ${to.planString()}")
-		Log.d(
-			"Journeys", "params: $params; time: ${
-				ZonedDateTime.of(params.getSafeDate(), params.getSafeTime(), ZoneId.systemDefault())
-					.toOffsetDateTime()
-			}"
-		)
 		val client = OkHttpClient.Builder()
 			.callTimeout(Duration.ofSeconds(60))
 			.readTimeout(Duration.ofSeconds(60))

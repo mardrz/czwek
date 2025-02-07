@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.api
 
 import android.content.Context
-import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.R
@@ -51,7 +50,6 @@ suspend fun getTransitousDepartures(
 		val departures = times.stopTimes.filter {
 			!exact || stop == it.place.stopId
 		}.map {
-			Log.i("stop", "stopID recvd: ${it.place.stopId}")
 			if ((it.place.departure ?: it.place.arrival) == null) {
 				null
 			} else {
@@ -89,7 +87,6 @@ suspend fun getTransitousDepartures(
 				)
 			}
 		}.filterNotNull()
-		Log.i("stop", "stopID asked: $stop")
 		StopEvents(
 			departures,
 			Stop(

@@ -6,7 +6,6 @@ package xyz.apiote.bimba.czwek.journeys
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -133,10 +132,8 @@ class JourneysAdapter(
 	var openCard: Int = -1
 
 	val onClickListener2: ((Journey, Int) -> Unit) = { journey, position ->
-		Log.i("Journey", "open: $openCard, clicked: $position")
 		val previouslyOpen = openCard
 		openCard = if (position == openCard) -1 else position
-		Log.i("Journey", "open: $openCard, notifying: $previouslyOpen, $position, hide: ${openCard == -1}")
 		notifyItemChanged(previouslyOpen)
 		notifyItemChanged(position)
 		onClickListener(journey, openCard == -1)
