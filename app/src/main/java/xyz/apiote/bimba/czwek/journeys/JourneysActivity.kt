@@ -92,13 +92,13 @@ class JourneysActivity : AppCompatActivity() {
 
 		ViewCompat.setOnApplyWindowInsetsListener(binding.journeys) { v, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-			v.updatePadding(bottom = insets.bottom + dpToPixelI(16f))
+			val l = windowInsets.displayCutout?.safeInsetLeft?.takeIf { it > 0 } ?: insets.left
+			v.updatePadding(bottom = insets.bottom + dpToPixelI(16f), left = l)
 			v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 				if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
 					topMargin = insets.top + dpToPixelI(16f)
 				}
 			}
-			// TODO left/right notch
 			WindowInsetsCompat.CONSUMED
 		}
 
@@ -217,7 +217,7 @@ class JourneysActivity : AppCompatActivity() {
 			position = GeoPoint(origin.latitude, origin.longitude)
 			setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
 			icon = AppCompatResources.getDrawable(
-				this@JourneysActivity, R.drawable.pin // TODO R.drawable.legOrigin
+				this@JourneysActivity, R.drawable.pin
 			)
 			setOnMarkerClickListener { marker, map ->
 				true
@@ -229,7 +229,7 @@ class JourneysActivity : AppCompatActivity() {
 			position = GeoPoint(destination.latitude, destination.longitude)
 			setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
 			icon = AppCompatResources.getDrawable(
-				this@JourneysActivity, R.drawable.pin // TODO R.drawable.legDestination
+				this@JourneysActivity, R.drawable.pin
 			)
 			setOnMarkerClickListener { marker, map ->
 				true

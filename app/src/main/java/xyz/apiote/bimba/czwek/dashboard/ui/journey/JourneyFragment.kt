@@ -469,7 +469,7 @@ class JourneyFragment : Fragment(), LocationListener {
 		} else if (source == DashboardViewModel.DEST_KEY) {
 			isOriginClean()
 		} else {
-			TODO("throw exception")
+			throw IllegalArgumentException("source must be one of ${DashboardViewModel.ORIGIN_KEY}, ${DashboardViewModel.DEST_KEY}. found $source")
 		}
 
 	private fun chipifyOrigin(place: Place?) {

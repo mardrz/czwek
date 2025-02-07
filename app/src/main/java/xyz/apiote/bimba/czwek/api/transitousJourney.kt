@@ -42,8 +42,6 @@ suspend fun getJourney(
 		throw TrafficResponseException(0, "", Error(0, R.string.error_offline, R.drawable.error_net))
 	}
 
-	// FIXME arrive-by shows wierd results
-
 	return withContext(Dispatchers.IO) {
 		val client = OkHttpClient.Builder()
 			.callTimeout(Duration.ofSeconds(60))
@@ -61,7 +59,7 @@ suspend fun getJourney(
 			requireBikeTransport = params.bicycle,
 			pedestrianProfile = if (params.wheelchairAccessible) PedestrianProfile.WHEELCHAIR else PedestrianProfile.FOOT,
 		)
-		response.itineraries.map {
+		val journeys = response.itineraries.map {
 			val legs: List<Leg> = it.legs.map {
 				Leg(
 					Event(
@@ -130,6 +128,11 @@ suspend fun getJourney(
 					ZoneId.systemDefault()
 				), legs
 			)
+		}
+		if (params.timeReference == TimeReference.ARRIVE_BY) {
+			journeys.reversed()
+		} else {
+			journeys
 		}
 	}
 }
