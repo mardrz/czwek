@@ -4,6 +4,7 @@
 
 package xyz.apiote.bimba.czwek.journeys
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.util.Log
 import android.view.LayoutInflater
@@ -48,6 +49,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 
 			holder.legs.removeAllViews()
 			journey.legs.forEach {
+				@SuppressLint("InflateParams")
 				val legView = inflater.inflate(R.layout.journey_leg, null, false)
 
 				val legOrigin = legView.findViewById<TextView>(R.id.leg_origin)

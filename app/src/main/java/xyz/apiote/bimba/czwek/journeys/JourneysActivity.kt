@@ -21,6 +21,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
@@ -44,10 +45,10 @@ import xyz.apiote.bimba.czwek.repo.Position
 import kotlin.math.max
 import kotlin.math.min
 
-// FIXME rotating breaks
 
 class JourneysActivity : AppCompatActivity() {
 	private lateinit var binding: ActivityJourneysBinding
+	private lateinit var journeysViewModel: JourneysViewModel
 
 	companion object {
 		const val ORIGIN_PARAM = "origin"
@@ -87,7 +88,7 @@ class JourneysActivity : AppCompatActivity() {
 		super.onCreate(savedInstanceState)
 		binding = ActivityJourneysBinding.inflate(layoutInflater)
 		setContentView(binding.root)
-		val journeysViewModel = ViewModelProvider(this)[JourneysViewModel::class.java]
+		journeysViewModel = ViewModelProvider(this)[JourneysViewModel::class.java]
 
 		ViewCompat.setOnApplyWindowInsetsListener(binding.journeys) { v, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -120,7 +121,6 @@ class JourneysActivity : AppCompatActivity() {
 		val params = getJourneyParams()
 
 		journeysViewModel.journeys.observe(this) {
-			zoomMap(dpToPixelI(100f))
 			binding.journeysProgress.visibility = View.GONE
 			if (it.isEmpty()) {
 				binding.emptyText.visibility = View.VISIBLE
@@ -129,6 +129,7 @@ class JourneysActivity : AppCompatActivity() {
 				showMarkers(origin.position(), destination.position())
 
 				binding.journeys.visibility = View.VISIBLE
+
 				binding.journeys.adapter = JourneysAdapter(layoutInflater, this, it) { journey, hide ->
 					binding.map.overlays.removeAll { true }
 
@@ -188,9 +189,15 @@ class JourneysActivity : AppCompatActivity() {
 		ssb?.expand()
 	}
 
-	override fun onStart() {
-		super.onStart()
-		zoomMap()
+	override fun onResume() {
+		super.onResume()
+		binding.map.doOnPreDraw {
+			zoomMap(dpToPixelI(100f))
+			val origin = getOrigin()
+			val destination = getDestination()
+			showMarkers(origin.position(), destination.position())
+			binding.map.invalidate()
+		}
 	}
 
 	fun zoomMap(margin: Int = 0, box: BoundingBox? = null) {

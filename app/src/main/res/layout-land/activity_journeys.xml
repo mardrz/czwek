@@ -12,6 +12,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<org.osmdroid.views.MapView
 		android:id="@+id/map"
+		android:layout_marginStart="350dp"
 		android:layout_width="match_parent"
 		android:layout_height="match_parent" />
 

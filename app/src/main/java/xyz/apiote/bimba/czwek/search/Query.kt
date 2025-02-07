@@ -53,7 +53,6 @@ class Query(var raw: String, var mode: Mode, var position: Position?) : Parcelab
 			val coords = raw.split(", ", ",", " ")
 			try {
 				position = Position(Location.convert(coords[0]), Location.convert(coords[1]))
-				// TODO check coordinates valid; TEST
 				mode = Mode.POSITION
 			} catch (e: Exception) {
 				Log.i("Query", "while parsing degrees: $e")
@@ -70,7 +69,6 @@ class Query(var raw: String, var mode: Mode, var position: Position?) : Parcelab
 				coords[1] = coords[1].replace(Regex("[EW]"), "")
 				position =
 					Position(Location.convert(coords[0]) * northSouth, Location.convert(coords[1]) * eastWest)
-				// TODO check coordinates valid; TEST
 				mode = Mode.POSITION
 			} catch (e: Exception) {
 				Log.i("Query", "while parsing deg min sec: $e")

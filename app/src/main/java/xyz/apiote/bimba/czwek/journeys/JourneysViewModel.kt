@@ -20,6 +20,7 @@ class JourneysViewModel : ViewModel() {
 	private val _journeys = MutableLiveData<List<Journey>>()
 	val journeys: LiveData<List<Journey>> = _journeys
 
+	// FIXME when not in foreground, throws java.net.SocketException: Software caused connection abort
 	fun getJourneys(context: Context, origin: Place, destination: Place, params: JourneyParams) {
 		viewModelScope.launch {
 			Log.i("Journeys", "getting journeys")

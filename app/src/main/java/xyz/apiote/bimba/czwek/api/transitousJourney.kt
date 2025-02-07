@@ -43,6 +43,8 @@ suspend fun getJourney(
 		throw TrafficResponseException(0, "", Error(0, R.string.error_offline, R.drawable.error_net))
 	}
 
+	// FIXME arrive-by shows wierd results
+
 	return withContext(Dispatchers.IO) {
 		Log.d("Journeys", "from: ${from.planString()}")
 		Log.d("Journeys", "to: ${to.planString()}")
@@ -68,7 +70,6 @@ suspend fun getJourney(
 			requireBikeTransport = params.bicycle,
 			pedestrianProfile = if (params.wheelchairAccessible) PedestrianProfile.WHEELCHAIR else PedestrianProfile.FOOT,
 		)
-		Log.d("Journeys", "${response.itineraries}")
 		response.itineraries.map {
 			val legs: List<Leg> = it.legs.map {
 				Leg(
@@ -84,11 +85,11 @@ suspend fun getJourney(
 							0u,
 							Mps(0),
 							LineStub(
-								it.routeShortName ?: "", // TODO is it nullable, yes e.g. for transit
+								it.routeShortName ?: "",
 								LineType.fromTransitous2(it.mode),
 								Colour.fromHex(it.routeColor)
 							),
-							it.headsign ?: "",  // TODO is it nullable, yes e.g. for transit
+							it.headsign ?: "",
 							CongestionLevel.UNKNOWN,
 							OccupancyStatus.UNKNOWN
 						),
@@ -109,11 +110,11 @@ suspend fun getJourney(
 							0u,
 							Mps(0),
 							LineStub(
-								it.routeShortName ?: "", // TODO is it nullable, yes e.g. for transit
+								it.routeShortName ?: "",
 								LineType.fromTransitous2(it.mode),
 								Colour.fromHex(it.routeColor)
 							),
-							it.headsign ?: "",  // TODO is it nullable, yes e.g. for transit
+							it.headsign ?: "",
 							CongestionLevel.UNKNOWN,
 							OccupancyStatus.UNKNOWN
 						),
