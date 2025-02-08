@@ -1,0 +1,5 @@
+* aktualisierte Abhängigkeiten
+* vorbereitet für getrennte Ankunfts- und Abfahrtszeiten
+* Styling verbessert
+* Estnische Sprache hinzugefügt (Priit Jõerüüt)
+* Übersetzungen verbessert (Lars K, Nicolas DERIVE, stormax181iq)

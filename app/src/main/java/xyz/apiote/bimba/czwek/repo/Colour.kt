@@ -4,9 +4,15 @@
 
 package xyz.apiote.bimba.czwek.repo
 
+import android.content.Context
+import android.content.res.TypedArray
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.ColourV1
 
-data class Colour(val R: UByte, val G: UByte, val B: UByte) {
+@Parcelize
+data class Colour(val R: UByte, val G: UByte, val B: UByte): Parcelable {
 	constructor(c: ColourV1) : this(c.R, c.G, c.B)
 
 	fun toInt(): Int {
@@ -30,6 +36,15 @@ data class Colour(val R: UByte, val G: UByte, val B: UByte) {
 					Colour(r, g, b)
 				}
 			}
+		}
+
+		fun getThemeColour(resource: Int, context: Context): Int {
+			val a: TypedArray = context.theme.obtainStyledAttributes(
+				R.style.Theme_Bimba, intArrayOf(resource)
+			)
+			val intColor = a.getColor(0, 0)
+			a.recycle()
+			return intColor
 		}
 	}
 }

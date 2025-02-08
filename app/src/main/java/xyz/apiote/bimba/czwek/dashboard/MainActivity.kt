@@ -7,6 +7,7 @@ package xyz.apiote.bimba.czwek.dashboard
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.TypedArray
 import android.os.Build
 import android.os.Bundle
 import android.view.View
@@ -27,6 +28,7 @@ import androidx.drawerlayout.widget.DrawerLayout.DrawerListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import androidx.preference.PreferenceManager
@@ -36,10 +38,11 @@ import com.google.openlocationcode.OpenLocationCode
 import xyz.apiote.bimba.czwek.AboutActivity
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.ui.home.HomeFragment
+import xyz.apiote.bimba.czwek.dashboard.ui.journey.JourneyFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
-import xyz.apiote.bimba.czwek.dashboard.ui.voyage.VoyageFragment
 import xyz.apiote.bimba.czwek.databinding.ActivityMainBinding
 import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
+import xyz.apiote.bimba.czwek.search.Query
 import xyz.apiote.bimba.czwek.search.ResultsActivity
 import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
 import xyz.apiote.bimba.czwek.settings.ServerChooserActivity
@@ -53,12 +56,16 @@ class MainActivity : AppCompatActivity() {
 
 	private lateinit var permissionAsker: Fragment
 	private var locationPermissionDialogShown = false
+	private var lastFragment: Fragment? = null
+	lateinit var viewModel: DashboardViewModel
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		binding = ActivityMainBinding.inflate(layoutInflater)
 		setContentView(binding.root)
+
+		viewModel = ViewModelProvider(this)[DashboardViewModel::class.java]
 
 		FirstRunActivity.setFirstRunDone(this)
 
@@ -137,7 +144,7 @@ class MainActivity : AppCompatActivity() {
 					permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false -> {
 					when (permissionAsker) {
 						is HomeFragment -> {
-							showResults(ResultsActivity.Mode.MODE_LOCATION)
+							showResults(Query(Query.Mode.LOCATION))
 						}
 
 						is MapFragment -> {
@@ -191,7 +198,7 @@ class MainActivity : AppCompatActivity() {
 		}
 	}
 
-	fun onGpsClicked(fragment: Fragment) {
+	fun onGpsClicked(fragment: Fragment): Boolean {
 		when (PackageManager.PERMISSION_GRANTED) {
 			ContextCompat.checkSelfPermission(
 				this,
@@ -199,13 +206,18 @@ class MainActivity : AppCompatActivity() {
 			) -> {
 				when (fragment) {
 					is HomeFragment -> {
-						showResults(ResultsActivity.Mode.MODE_LOCATION)
+						showResults(Query(Query.Mode.LOCATION))
 					}
 
 					is MapFragment -> {
 						fragment.showLocation()
 					}
+
+					is JourneyFragment -> {
+
+					}
 				}
+				return true
 			}
 
 			else -> {
@@ -216,23 +228,13 @@ class MainActivity : AppCompatActivity() {
 						Manifest.permission.ACCESS_COARSE_LOCATION
 					)
 				)
+				return false
 			}
 		}
 	}
 
-	fun onSearchClicked(text: CharSequence?) {
-		if (OpenLocationCode.isValidCode(text.toString())) {
-			val olc = OpenLocationCode(text.toString())
-			if (!olc.isFull) {
-				showResults(ResultsActivity.Mode.MODE_SHORT_CODE_LOCATION, text.toString())
-			} else {
-				val area = olc.decode()
-				showResults(olc.code, area.centerLatitude, area.centerLongitude)
-			}
-		} else if (OpenLocationCode.isValidCode(
-				text.toString().trim().split(" ").first().trim(',').trim()
-			)
-		) {
+	fun onSearchClicked(text: CharSequence) {
+		if (OpenLocationCode.isValidCode(text.toString().trim().split(" ").first().trim(',').trim())) {
 			if (PreferenceManager.getDefaultSharedPreferences(applicationContext)
 					.getLong(DownloadCitiesWorker.LAST_UPDATE_KEY, -1) < 0
 			) {
@@ -244,60 +246,78 @@ class MainActivity : AppCompatActivity() {
 						.setTitle(R.string.no_geocoding_data)
 						.setMessage(R.string.no_geocoding_data_description)
 						.setPositiveButton(R.string.ok) { _, _ ->
-							showResults(
-								ResultsActivity.Mode.MODE_SEARCH,
-								text.toString()
-							)
+							showResults(Query(text.toString(), Query.Mode.NAME))
 						}
 						.show()
-					PreferenceManager.getDefaultSharedPreferences(applicationContext).edit{
+					PreferenceManager.getDefaultSharedPreferences(applicationContext).edit {
 						putBoolean(NO_GEOCODING_DATA_SHOWN, true)
 					}
+				} else {
+					showResults(Query(text.toString(), Query.Mode.NAME))
 				}
 			} else {
-				showResults(ResultsActivity.Mode.MODE_SHORT_CODE, text.toString())
+				showResults(Query(text.toString()))
 			}
 		} else {
-			showResults(ResultsActivity.Mode.MODE_SEARCH, text.toString())
+			showResults(Query(text.toString()))
 		}
 	}
 
-	private fun showResults(query: String, centerLatitude: Double, centerLongitude: Double) {
+	private fun showResults(query: Query) {
 		/* todo [3.2] (ux,low) animation
 			https://developer.android.com/guide/fragments/animate
 			https://github.com/raheemadamboev/fab-explosion-animation-app
 		*/
-		startActivity(ResultsActivity.getIntent(this, ResultsActivity.Mode.MODE_POSITION, query, centerLatitude, centerLongitude))
+		startActivity(ResultsActivity.getIntent(this, query))
 	}
 
-	private fun showResults(mode: ResultsActivity.Mode, query: String = "") {
-		/* todo [3.2] (ux,low) animation
-			https://developer.android.com/guide/fragments/animate
-			https://github.com/raheemadamboev/fab-explosion-animation-app
-		*/
-		startActivity(ResultsActivity.getIntent(this, mode, query))
+	fun showBadge(complete: Boolean = false) {
+		val colourID = if (complete) {
+			com.google.android.material.R.attr.colorPrimary
+		} else {
+			com.google.android.material.R.attr.colorOnSurfaceVariant
+		}
+		val badge = binding.bottomNavigation.getOrCreateBadge(R.id.navigation_journey)
+		val a: TypedArray = theme.obtainStyledAttributes(
+			R.style.Theme_Bimba, intArrayOf(colourID)
+		)
+		val colour = a.getColor(0, 0)
+		a.recycle()
+		badge.backgroundColor = colour
+		badge.isVisible = true
 	}
 
-	private fun setNavbarIcons(f: Fragment) {
-		// todo [voyage-planning]
-		// binding.bottomNavigation.menu[2].setIcon(R.drawable.voyage_outline)
+	fun hideBadge() {
+		val badge = binding.bottomNavigation.getBadge(R.id.navigation_journey)
+		badge?.isVisible = false
+	}
+
+	private fun setNavbarIcons(f: Fragment?) {
+		binding.bottomNavigation.menu[2].setIcon(R.drawable.journey_outline)
 		binding.bottomNavigation.menu[1].setIcon(R.drawable.home_outline)
 		binding.bottomNavigation.menu[0].setIcon(R.drawable.map_outline)
 		when (f) {
 			is HomeFragment -> {
 				binding.bottomNavigation.menu[1].setIcon(R.drawable.home_black)
+				lastFragment = f
 			}
 
-			is VoyageFragment -> {
-				binding.bottomNavigation.menu[2].setIcon(R.drawable.voyage_black)
+			is JourneyFragment -> {
+				binding.bottomNavigation.menu[2].setIcon(R.drawable.journey_black)
+				lastFragment = f
 			}
 
 			is MapFragment -> {
 				binding.bottomNavigation.menu[0].setIcon(R.drawable.map_black)
+				lastFragment = f
+			}
+
+			null -> {
+				binding.bottomNavigation.menu[1].setIcon(R.drawable.home_black)
 			}
 
 			else -> {
-				binding.bottomNavigation.menu[1].setIcon(R.drawable.home_black)
+				setNavbarIcons(lastFragment)
 			}
 		}
 	}

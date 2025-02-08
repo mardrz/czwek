@@ -226,7 +226,8 @@ class OfflineRepository(context: Context) : Repository {
 
 	override suspend fun queryQueryables(
 		query: String,
-		context: Context
+		context: Context,
+		feedID: String?
 	): List<Queryable>? {
 		TODO("Not yet implemented")
 	}

@@ -5,9 +5,18 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.location.Location
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.api.PositionV1
 
-data class Position(val latitude: Double, val longitude: Double) {
+@Parcelize
+data class Position(val latitude: Double, val longitude: Double): Parcelable {
+	init {
+		if (latitude > 90 || latitude < -90 || longitude > 180 || longitude < -180) {
+			throw IllegalArgumentException("$latitude must be [-90, 90], $longitude must be [-180, 180]")
+		}
+	}
+
 	constructor(p: PositionV1) : this(p.latitude, p.longitude)
 
 	fun isZero(): Boolean {

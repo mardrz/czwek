@@ -131,6 +131,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="departure_momentarily">momentarily</string>
 	<string name="departure_departed">departed</string>
 	<string name="departure_now">now</string>
+	<string name="time">%1$02d:%2$02d</string>
 	<string name="at_time">at %1$02d:%2$02d</string>
 	<string name="about_time">about %1$02d:%2$02d</string>
 	<string name="at_time_realtime">at %1$02d:%2$02d:%3$02d</string>
@@ -287,10 +288,33 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="transitous_attribution">Transitous (https://transitous.org) API provided by Spline (https://routing.spline.de). Localities (https://github.com/public-transport/transitous/tree/main/feeds) maintained by the community.</string>
 	<string name="local_time">local time</string>
 	<string name="arrow">Arrow pointing to the stop</string>
-    <string name="departure_arrived">arrived</string>
+	<string name="departure_arrived">arrived</string>
 	<string name="arrival_approximate">approx. arr.</string>
 	<string name="arrival">arrival</string>
 	<string name="departure_approximate">approx. dep.</string>
 	<string name="departure">departure</string>
 	<string name="approximately">approximately</string>
+	<string name="origin_input_hint">Origin</string>
+	<string name="destination_input_hint">Destination</string>
+	<string name="depart_after">Depart after</string>
+	<string name="arrive_by">Arrive by</string>
+	<string name="today">Today</string>
+	<string name="now">Now</string>
+	<string name="wheelchair_accessible">Wheelchair accessible</string>
+	<string name="bike_transport">Bike transport</string>
+	<string name="go">Go</string>
+	<string name="beginning_of_journey_s_leg">beginning of journey’s leg</string>
+	<string name="end_of_journey_s_leg">end of journey’s leg</string>
+	<plurals name="number_stops">
+		<item quantity="one">%1$d stop</item>
+		<item quantity="other">%1$d stops</item>
+	</plurals>
+	<string name="use_as_origin">use as origin</string>
+	<string name="use_as_destination">use as destination</string>
+	<string name="here">here</string>
+	<string name="no_journeys_found">No journeys found</string>
+	<string name="title_select_date_journey">Select date of the journey</string>
+	<string name="title_select_time_journey">Select journey time</string>
+	<string name="other_options">Other options</string>
+	<string name="journey_stops_headsign">%1$s (» %2$s)</string>
 </resources>

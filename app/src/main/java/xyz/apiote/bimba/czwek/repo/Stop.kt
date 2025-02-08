@@ -7,6 +7,7 @@ package xyz.apiote.bimba.czwek.repo
 import android.content.Context
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.os.Parcelable
 import android.text.Annotation
 import android.text.Spannable
 import android.text.SpannableStringBuilder
@@ -14,6 +15,7 @@ import android.text.Spanned
 import android.text.SpannedString
 import android.text.style.StyleSpan
 import androidx.preference.PreferenceManager
+import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.RoundedBackgroundSpan
 import xyz.apiote.bimba.czwek.api.StopV1
@@ -23,6 +25,7 @@ import xyz.apiote.bimba.czwek.api.transitous.model.Match
 import xyz.apiote.bimba.czwek.api.transitous.model.Place
 
 
+@Parcelize
 data class Stop(
 	val code: String,
 	val name: String,
@@ -32,7 +35,7 @@ data class Stop(
 	val position: Position,
 	val changeOptions: List<ChangeOption>,
 	val description: String?
-) : Queryable, Locatable, StopAbstract {
+) : Queryable, Locatable, StopAbstract, Parcelable {
 	companion object {
 		fun distanceComparator(centre: Position) = object : Comparator<Stop> {
 			override fun compare(
@@ -61,7 +64,8 @@ data class Stop(
 		null,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
-		null)
+		null
+	)
 
 	constructor(s: StopV2) : this(
 		s.code,
@@ -71,7 +75,8 @@ data class Stop(
 		s.feedID,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
-		null)
+		null
+	)
 
 	constructor(s: StopV3) : this(
 		s.code,
@@ -81,9 +86,10 @@ data class Stop(
 		s.feedID,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
-		null)
+		null
+	)
 
-	constructor(s: Match): this(
+	constructor(s: Match) : this(
 		s.id,
 		s.name,
 		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString() + s.name,
@@ -94,8 +100,8 @@ data class Stop(
 		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString()
 	)
 
-	constructor(s: Place): this(
-		s.stopId!!,
+	constructor(s: Place) : this(
+		s.stopId ?: "",
 		s.name,
 		s.name,
 		"",
@@ -173,7 +179,12 @@ data class Stop(
 						)
 
 						LineDecoration.COLOUR -> {
-							str.setSpan(background, str.getSpanStart(it), str.getSpanEnd(it), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+							str.setSpan(
+								background,
+								str.getSpanStart(it),
+								str.getSpanEnd(it),
+								Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+							)
 							// str.setSpan(foreground, str.getSpanStart(it), str.getSpanEnd(it), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
 						}
 
@@ -199,6 +210,7 @@ data class Stop(
 
 	enum class LineDecoration {
 		NONE, ITALICS, COLOUR;
+
 		companion object {
 			fun fromPreferences(context: Context) =
 				when (PreferenceManager.getDefaultSharedPreferences(context)

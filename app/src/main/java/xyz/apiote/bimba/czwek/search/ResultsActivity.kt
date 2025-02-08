@@ -35,44 +35,34 @@ import kotlinx.coroutines.launch
 import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
+import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.ActivityResultsBinding
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
+import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
+import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
+import xyz.apiote.bimba.czwek.search.Query.Mode
 import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
 
 class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListener {
-	enum class Mode {
-		MODE_LOCATION, MODE_SEARCH, MODE_POSITION, MODE_SHORT_CODE_LOCATION, MODE_SHORT_CODE
-	}
-
 	companion object {
-		const val MODE_KEY = "mode"
 		const val QUERY_KEY = "query"
-		const val LATITUDE_KEY = "lat"
-		const val LONGITUDE_KEY = "lon"
+		const val RETURN_KEY = "ret"
+		const val FEED_KEY = "feed"
 		fun getIntent(
 			context: Context,
-			mode: Mode,
-			query: String,
-			latitude: Double,
-			longitude: Double
+			query: Query,
+			ret: Boolean = false,
+			feedID: String? = null
 		) =
 			Intent(context, ResultsActivity::class.java).apply {
-				putExtra(MODE_KEY, mode)
 				putExtra(QUERY_KEY, query)
-				putExtra(LATITUDE_KEY, latitude)
-				putExtra(LONGITUDE_KEY, longitude)
+				putExtra(RETURN_KEY, ret)
+				putExtra(FEED_KEY, feedID)
 			}
-
-		fun getIntent(context: Context, mode: Mode, query: String) =
-			Intent(context, ResultsActivity::class.java).apply {
-				putExtra(MODE_KEY, mode)
-				putExtra(QUERY_KEY, query)
-			}
-
 	}
 
 	private var _binding: ActivityResultsBinding? = null
@@ -85,6 +75,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 	private var gravity: FloatArray? = null
 	private var geomagnetic: FloatArray? = null
 	private var shortOLC: OpenLocationCode? = null
+	private lateinit var query: Query
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		enableEdgeToEdge()
@@ -110,67 +101,62 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 		}
 
 		binding.resultsRecycler.layoutManager = LinearLayoutManager(this)
-		adapter = BimbaResultsAdapter(layoutInflater, this, listOf(), null, null, false)
+		adapter =
+			BimbaResultsAdapter(layoutInflater, this, listOf(), null, null, false, getReturnResults())
 		binding.resultsRecycler.adapter = adapter
 
-		when (getMode()) {
-			Mode.MODE_LOCATION -> {
+		query = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			intent.getParcelableExtra(QUERY_KEY, Query::class.java)!!
+		} else {
+			@Suppress("DEPRECATION")
+			intent.getParcelableExtra(QUERY_KEY)!!
+		}
+
+		useQuery()
+	}
+
+	private fun useQuery() {
+		when (query.mode) {
+			Mode.LOCATION -> {
 				binding.topAppBar.title = getString(R.string.stops_nearby)
 				locate()
 			}
 
-			Mode.MODE_SHORT_CODE_LOCATION -> {
-				val query = intent.extras?.getString(QUERY_KEY)
-				binding.topAppBar.title = getString(R.string.stops_near_code, query)
-				shortOLC = OpenLocationCode(query)
+			Mode.LOCATION_PLUS_CODE -> {
+				binding.topAppBar.title = getString(R.string.stops_near_code, query.raw)
+				shortOLC = OpenLocationCode(query.raw)
 				locate()
 			}
 
-			Mode.MODE_SHORT_CODE -> {
-				val query = intent.extras?.getString(QUERY_KEY)
-				binding.topAppBar.title = getString(R.string.stops_near_code, query)
-				val split = query!!.trim().split(" ")
-				val code = split.first().trim(',').trim()
-				val freePart = split.drop(1).joinToString(" ")
-				val location = findPlace(this, freePart)
-				if (location == null) {
+			Mode.UNKNOWN -> {
+				try {
+					query.parse(this)
+					if (query.mode != Mode.UNKNOWN) {
+						useQuery()
+					} else {
+						showError(Error(0, R.string.error_unknown, R.drawable.error_other))
+					}
+				} catch (_: GeocodingException) {
 					showError(Error(0, R.string.error_geocoding, R.drawable.geocoding))
-				} else {
-					val area = OpenLocationCode(code).recover(location.latitude, location.longitude).decode()
-					getQueryablesByLocation(Location(null).apply {
-						latitude = area.centerLatitude
-						longitude = area.centerLongitude
-					}, this)
 				}
 			}
 
-			Mode.MODE_POSITION -> {
-				val query = intent.extras?.getString(QUERY_KEY)
-				val lat = intent.extras?.getDouble(LATITUDE_KEY)
-				val lon = intent.extras?.getDouble(LONGITUDE_KEY)
-				binding.topAppBar.title = getString(R.string.stops_near_code, query)
+			Mode.POSITION -> {
+				binding.topAppBar.title = getString(R.string.stops_near_code, query.raw)
 				getQueryablesByLocation(Location(null).apply {
-					latitude = lat!!
-					longitude = lon!!
+					latitude = query.position!!.latitude
+					longitude = query.position!!.longitude
 				}, this)
 			}
 
-			Mode.MODE_SEARCH -> {
-				val query = intent.extras?.getString(QUERY_KEY)!!
-				binding.topAppBar.title = getString(R.string.results_for, query)
-				getQueryablesByQuery(query, this)
+			Mode.NAME -> {
+				binding.topAppBar.title = getString(R.string.results_for, query.raw)
+				getQueryablesByQuery(query.raw, this)
 			}
 		}
 	}
 
-	private fun getMode(): Mode {
-		return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-			intent.extras!!.getSerializable(MODE_KEY, Mode::class.java)!!
-		} else {
-			@Suppress("DEPRECATION")
-			intent.extras!!.get(MODE_KEY) as Mode
-		}
-	}
+	private fun getReturnResults(): Boolean = intent.extras?.getBoolean(RETURN_KEY) == true
 
 	private fun locate() {
 		val sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
@@ -229,7 +215,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 
 	override fun onResume() {
 		super.onResume()
-		if (getMode() == Mode.MODE_LOCATION) {
+		if (query.mode == Mode.LOCATION) {
 			locate()
 		}
 	}
@@ -265,7 +251,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 		MainScope().launch {
 			try {
 				val repository = OnlineRepository()
-				val result = repository.queryQueryables(query, context)
+				val result = repository.queryQueryables(query, context, intent.getStringExtra(FEED_KEY))
 				getFeeds()
 				updateItems(result, null, false)
 			} catch (e: TrafficResponseException) {
@@ -326,7 +312,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 				)
 			)
 		} else {
-			if (queryables.size == 1 && getMode() == Mode.MODE_SEARCH) {
+			if (queryables.size == 1 && query.mode == Query.Mode.NAME && !getReturnResults()) {
 				adapter.click(0)
 			}
 			binding.resultsOverlay.visibility = View.GONE
@@ -334,5 +320,12 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			binding.errorText.visibility = View.GONE
 			binding.resultsRecycler.visibility = View.VISIBLE
 		}
+	}
+
+	fun returnResult(stop: Stop) {
+		setResult(RESULT_OK, Intent(this, MainActivity::class.java).apply {
+			putExtra("PLACE", Place(stop))
+		})
+		finish()
 	}
 }

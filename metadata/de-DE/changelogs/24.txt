@@ -1,0 +1,13 @@
+Änderungen in Version 3.2:
+* „Über“-Bildschirm hinzugefügt
+* Scrollen nach unten lädt mehr Abflüge
+* Ortsinformationen und Einstellungen werden offline zwischengespeichert
+* Listen aktualisieren nur geänderte Einträge
+* Die Suchergebnisse enthalten den Namen des Ortes
+* Die Ortsliste kann gefiltert werden (über 12 Einträge)
+* Geänderte Haltestellensymbole
+* Icons auf der Karte sind skaliert
+* TRAFFIC Version clockworkOrange kompatibel
+* Letzte Aktualisierung der Abfahrten wird angezeigt, wenn sie länger als eine Minute zurückliegt
+* Neue deutsche Übersetzungen
+* Bimba ist REUSE-konform

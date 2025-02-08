@@ -10,7 +10,15 @@ import xyz.apiote.bimba.czwek.api.LineTypeV3
 import xyz.apiote.bimba.czwek.api.transitous.model.Mode
 
 enum class LineType {
-	UNKNOWN, TRAM, BUS, TROLLEYBUS, METRO, RAIL, FERRY, CABLE_TRAM, CABLE_CAR, FUNICULAR, MONORAIL, PLANE;
+	UNKNOWN, TRAM, BUS, TROLLEYBUS, METRO, RAIL, FERRY, CABLE_TRAM, CABLE_CAR, FUNICULAR, MONORAIL, PLANE, WALK;
+
+	fun isActive(): Boolean {
+		return this == WALK
+	}
+
+	fun isPasive(): Boolean {
+		return !isActive()
+	}
 
 	companion object {
 		fun of(t: LineTypeV1): LineType {
@@ -47,7 +55,7 @@ enum class LineType {
 		fun fromTransitous2(mode: Mode): LineType {
 			return when(mode) {
 				Mode.AIRPLANE -> PLANE
-				Mode.WALK -> UNKNOWN
+				Mode.WALK -> WALK
 				Mode.BIKE -> UNKNOWN
 				Mode.CAR -> UNKNOWN
 				Mode.RENTAL -> UNKNOWN

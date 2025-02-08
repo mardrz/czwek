@@ -66,4 +66,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/departures_button" />
 
+	<androidx.constraintlayout.helper.widget.Flow
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="8dp"
+		app:constraint_referenced_ids="use_as_origin,use_as_destination"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@id/navigation_button" />
+
+	<Button
+		android:id="@+id/use_as_origin"
+		style="@style/Widget.Material3.Button.TextButton.Icon"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:text="@string/use_as_origin"
+		app:icon="@drawable/origin" />
+
+	<Button
+		android:id="@+id/use_as_destination"
+		style="@style/Widget.Material3.Button.TextButton.Icon"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:text="@string/use_as_destination"
+		app:icon="@drawable/destination" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

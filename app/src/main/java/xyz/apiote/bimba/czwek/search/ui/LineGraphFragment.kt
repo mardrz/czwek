@@ -26,6 +26,7 @@ import dev.bandb.graphview.layouts.layered.SugiyamaLayoutManager
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.databinding.FragmentLineGraphBinding
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
+import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.LineGraph
 import xyz.apiote.bimba.czwek.repo.StopStub
 import xyz.apiote.bimba.czwek.search.BimbaViewHolder
@@ -57,7 +58,12 @@ class LineGraphFragment : Fragment() {
 
 		ViewCompat.setOnApplyWindowInsetsListener(binding.recycler) { v, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-			v.updatePadding(right = insets.right, left = insets.left, top = insets.top, bottom = insets.bottom)
+			v.updatePadding(
+				right = insets.right,
+				left = insets.left,
+				top = insets.top,
+				bottom = insets.bottom
+			)
 			windowInsets
 		}
 
@@ -68,12 +74,9 @@ class LineGraphFragment : Fragment() {
 		binding.recycler.layoutManager = SugiyamaLayoutManager(requireContext(), configuration)
 		binding.recycler.addItemDecoration(SugiyamaArrowEdgeDecoration(Paint(Paint.ANTI_ALIAS_FLAG).apply {
 			strokeWidth = 5f
-			val a: TypedArray? = context?.theme?.obtainStyledAttributes(
-				R.style.Theme_Bimba, intArrayOf(com.google.android.material.R.attr.colorOnBackground)
-			)
-			val intColor = a?.getColor(0, 0)
-			a?.recycle()
-			color = intColor ?: 0
+			color = context?.let {
+				Colour.getThemeColour(com.google.android.material.R.attr.colorOnBackground, it)
+			} ?: 0
 			style = Paint.Style.STROKE
 			strokeJoin = Paint.Join.ROUND
 			pathEffect = CornerPathEffect(10f)

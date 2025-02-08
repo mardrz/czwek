@@ -73,6 +73,7 @@ interface LineAbstract {
 			LineType.MONORAIL -> R.drawable.monorail_black
 			LineType.UNKNOWN -> R.drawable.vehicle_black
 			LineType.PLANE -> R.drawable.plane_black
+			LineType.WALK -> R.drawable.walk_black
 		}
 		val icon = AppCompatResources.getDrawable(context, iconID)?.mutate()?.apply {
 			setTint(textColour(colour))

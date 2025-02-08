@@ -3,7 +3,7 @@
 <!--
 SPDX-FileCopyrightText: Adam Evyčędo
 
-SPDX-License-Identifier: AGPL-3.0-or-later
+SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
@@ -15,4 +15,6 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     <locale android:name="fr"/>
     <locale android:name="it"/>
     <locale android:name="pl"/>
+    <locale android:name="ru"/>
+    <locale android:name="ta"/>
 </locale-config>
