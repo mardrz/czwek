@@ -21,7 +21,7 @@ android {
 	namespace = "xyz.apiote.bimba.czwek"
 	// NOTE apksigner with `--alignment-preserved` https://gitlab.com/fdroid/fdroiddata/-/issues/3299#note_1989808414
 	compileSdk = 35
-	buildToolsVersion = "35.0.0"
+	buildToolsVersion = "35.0.1"
 
 	defaultConfig {
 		applicationId = "xyz.apiote.bimba.czwek"
@@ -98,17 +98,17 @@ dependencies {
 	implementation("androidx.core:core-ktx:1.15.0")
 	implementation("androidx.appcompat:appcompat:1.7.0")
 	implementation("com.google.android.material:material:1.12.0")
-	implementation("androidx.constraintlayout:constraintlayout:2.2.0")
+	implementation("androidx.constraintlayout:constraintlayout:2.2.1")
 	implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.7")
 	implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
-	implementation("androidx.navigation:navigation-fragment-ktx:2.8.6")
-	implementation("androidx.navigation:navigation-ui-ktx:2.8.6")
+	implementation("androidx.navigation:navigation-fragment-ktx:2.8.8")
+	implementation("androidx.navigation:navigation-ui-ktx:2.8.8")
 	implementation("androidx.legacy:legacy-support-v4:1.0.0")
 	implementation("androidx.core:core-splashscreen:1.0.1")
 	implementation("com.google.openlocationcode:openlocationcode:1.0.4")
 	implementation("org.osmdroid:osmdroid-android:6.1.20")
-	implementation("org.yaml:snakeyaml:2.3")
-	implementation("androidx.activity:activity-ktx:1.10.0")
+	implementation("org.yaml:snakeyaml:2.4")
+	implementation("androidx.activity:activity-ktx:1.10.1")
 	implementation("com.otaliastudios:zoomlayout:1.9.0")
 	implementation("dev.bandb.graphview:graphview:0.8.1")
 	implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.0")
@@ -123,9 +123,9 @@ dependencies {
 	implementation("ch.acra:acra-notification:5.12.0")
 	implementation("com.squareup.okhttp3:okhttp:4.12.0")
 	implementation("com.squareup.moshi:moshi-kotlin:1.15.2")
-	implementation("androidx.activity:activity:1.10.0")
+	implementation("androidx.activity:activity:1.10.1")
 
-	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
 	androidTestImplementation("androidx.test.ext:junit:1.2.1")
 	androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
