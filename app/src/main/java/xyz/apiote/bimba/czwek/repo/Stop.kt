@@ -5,19 +5,15 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
-import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.os.Parcelable
 import android.text.Annotation
 import android.text.Spannable
 import android.text.SpannableStringBuilder
-import android.text.Spanned
 import android.text.SpannedString
-import android.text.style.StyleSpan
 import androidx.preference.PreferenceManager
 import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.RoundedBackgroundSpan
 import xyz.apiote.bimba.czwek.api.StopV1
 import xyz.apiote.bimba.czwek.api.StopV2
 import xyz.apiote.bimba.czwek.api.StopV3
@@ -167,29 +163,7 @@ data class Stop(
 					if (args.isNotEmpty()) {
 						return@forEach
 					}
-					// TODO rounded corners/padding
-					val background = RoundedBackgroundSpan(line.colour.toInt(), line.textColour(line.colour))
-					val ital = StyleSpan(Typeface.ITALIC)
-					when (decoration) {
-						LineDecoration.ITALICS -> str.setSpan(
-							ital,
-							str.getSpanStart(it),
-							str.getSpanEnd(it),
-							Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-						)
-
-						LineDecoration.COLOUR -> {
-							str.setSpan(
-								background,
-								str.getSpanStart(it),
-								str.getSpanEnd(it),
-								Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-							)
-							// str.setSpan(foreground, str.getSpanStart(it), str.getSpanEnd(it), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-						}
-
-						LineDecoration.NONE -> {}
-					}
+					line.decorate(str, decoration, it)
 				}
 			}
 		}
@@ -215,10 +189,10 @@ data class Stop(
 			fun fromPreferences(context: Context) =
 				when (PreferenceManager.getDefaultSharedPreferences(context)
 					.getString("line_decoration", "italics")) {
-					"italics" -> Stop.LineDecoration.ITALICS
-					"colour" -> Stop.LineDecoration.COLOUR
-					"none" -> Stop.LineDecoration.NONE
-					else -> Stop.LineDecoration.ITALICS
+					"italics" -> ITALICS
+					"colour" -> COLOUR
+					"none" -> NONE
+					else -> ITALICS
 				}
 		}
 	}
