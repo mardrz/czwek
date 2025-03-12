@@ -14,13 +14,20 @@ and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Version
 * Travel planning
 * Offline timetable
 
-== [3.9.0] – 2025-02-08
+== [3.9.0] – 2025-xx-xx
 
 === Added
 
 * Travel planning based on Transitous
 
-== [3.6.1] – 2024-09-04
+== [3.8.0] – 2025-01-21
+
+=== Changed
+
+* separated arrivals and departures
+* switched to Transitous MOTIS 2 API
+
+== [3.7.0] – 2024-10-15
 
 === Fixed
 
