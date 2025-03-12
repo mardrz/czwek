@@ -10,6 +10,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
+import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.repo.Journey
 import xyz.apiote.bimba.czwek.repo.JourneyParams
 import xyz.apiote.bimba.czwek.repo.Place
@@ -20,7 +21,6 @@ class JourneysViewModel : ViewModel() {
 	private val _journeys = MutableLiveData<List<Journey>>()
 	val journeys: LiveData<List<Journey>> = _journeys
 
-	// FIXME when not in foreground, throws java.net.SocketException: Software caused connection abort
 	fun getJourneys(context: Context, origin: Place, destination: Place, params: JourneyParams) {
 		viewModelScope.launch {
 			try {
@@ -29,6 +29,12 @@ class JourneysViewModel : ViewModel() {
 			} catch (e: SocketTimeoutException) {
 				_journeys.value = emptyList<Journey>()
 				Log.e("Journeys", "timeout: $e")
+			} catch (e: ServerException) {
+				_journeys.value = emptyList<Journey>()
+				Log.w("Suggestion", "Transitous returned: ${e.statusCode}, ${e.message}")
+			} catch (e: Exception) {
+				_journeys.value = emptyList<Journey>()
+				Log.w("Suggestion", "Exception: $e")
 			}
 		}
 	}
