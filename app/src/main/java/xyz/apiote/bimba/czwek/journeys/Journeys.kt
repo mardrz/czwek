@@ -6,6 +6,7 @@ package xyz.apiote.bimba.czwek.journeys
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.text.SpannableStringBuilder
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -17,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.google.android.material.card.MaterialCardView
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.repo.Journey
+import xyz.apiote.bimba.czwek.repo.Stop.LineDecoration
 import xyz.apiote.bimba.czwek.units.UnitSystem
 
 class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
@@ -43,8 +45,19 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				context.getString(R.string.time, journey.startTime.hour, journey.startTime.minute)
 			holder.endTime.text =
 				context.getString(R.string.time, journey.endTime.hour, journey.endTime.minute)
-			holder.lines.text =
-				journey.legs.map { it.start.vehicle.Line.name }.filter { it.isNotBlank() }.joinToString()
+			holder.lines.text = journey.legs.filter { it.start.vehicle.Line.name.isNotBlank() }
+				.fold(SpannableStringBuilder("")) { acc, leg ->
+					if (acc.isNotBlank()) {
+						acc.append(" ")
+					}
+					val s = leg.start.vehicle.Line.decorate(
+						SpannableStringBuilder(leg.start.vehicle.Line.name),
+						LineDecoration.COLOUR,
+						null
+					)
+					acc.append(s)
+					acc
+				}
 
 			holder.legs.removeAllViews()
 			journey.legs.forEach {
@@ -98,7 +111,11 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				}
 
 				val legDestination = legView.findViewById<TextView>(R.id.leg_destination)
-				if (it.destination.stop.name.isBlank() || it.destination.stop.name in arrayOf("START", "END")) {
+				if (it.destination.stop.name.isBlank() || it.destination.stop.name in arrayOf(
+						"START",
+						"END"
+					)
+				) {
 					legDestination.visibility = View.GONE
 				} else {
 					legDestination.apply {
