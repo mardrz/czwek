@@ -286,4 +286,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="arrival_approximate">umbk. saabum.</string>
     <string name="departure">väljumine</string>
     <string name="approximately">hinnanguliselt</string>
+    <string name="time">%1$02d:%2$02d</string>
+    <string name="arrow">Nool täitab peatuse suunas</string>
+    <string name="origin_input_hint">Lähtepunkt</string>
+    <string name="destination_input_hint">Sihtpunkt</string>
+    <string name="depart_after">Väljumine peale</string>
+    <string name="arrive_by">Saabumine alates</string>
+    <string name="today">Täna</string>
+    <string name="now">Kohe</string>
+    <string name="bike_transport">Jalgrataste vedu</string>
+    <string name="wheelchair_accessible">Ligipääsetav ratastooliga</string>
 </resources>
