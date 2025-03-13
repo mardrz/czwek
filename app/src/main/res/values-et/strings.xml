@@ -296,4 +296,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="now">Kohe</string>
     <string name="bike_transport">Jalgrataste vedu</string>
     <string name="wheelchair_accessible">Ligipääsetav ratastooliga</string>
+    <string name="go">Läksime</string>
+    <string name="beginning_of_journey_s_leg">teekonna lõigu algus</string>
+    <string name="end_of_journey_s_leg">teekonna lõigu lõpp</string>
+    <plurals name="number_stops">
+        <item quantity="one">%1$d peatus</item>
+        <item quantity="other">%1$d peatust</item>
+    </plurals>
+    <string name="use_as_origin">kasuta lähtepunktina</string>
+    <string name="use_as_destination">kasuta sihtpunktina</string>
+    <string name="here">siin</string>
+    <string name="no_journeys_found">Teekondasid ei leidu</string>
+    <string name="journey_stops_headsign">%1$s (» %2$s)</string>
+    <string name="other_options">Muud valikud</string>
+    <string name="title_select_date_journey">Teekonna koostamiseks vali kuupäev</string>
+    <string name="title_select_time_journey">Vali teekonna aeg</string>
 </resources>
