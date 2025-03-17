@@ -42,6 +42,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="occupancy_full">pełny</string>
     <string name="occupancy_wont_let">nie wpuszcza</string>
     <string name="no_map_app">Brak aplikacji map</string>
+    <string name="vehicle_headsign_content_description_no_headsign">linia %1$s</string>
     <string name="departure_headsign">» %1$s</string>
     <string name="departure_headsign_content_description">w kierunku przystanku %1$s</string>
     <string name="departure_momentarily">za moment</string>
@@ -125,7 +126,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="more">Więcej</string>
     <string name="alert_header">Komunikaty</string>
     <string name="map_attribution"><![CDATA[© kontrubutorzy <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>]]></string>
-    <string name="distance_in_m">%1$s m</string>
+	<string name="vehicle_headsign_no_headsign">linia <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
+	<string name="distance_in_m">%1$s m</string>
     <string name="distance_in_km">%1$s km</string>
     <string name="distance_in_two_units_cd">%1$s i %2$s</string>
     <string name="distance_in_yd">%1$s yd</string>
@@ -133,7 +135,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="distance_in_mi">%1$s mi</string>
     <string name="distance_in_gf">%1$s %2$sGf</string>
     <string name="time_in_s">%1$s s</string>
-    <string name="time_in_tm">%1$s %2$sTm</string>
+    <string name="time_in_tm">za %1$s %2$sTm</string>
     <string name="time_in_tm_past">%1$s %2$sTm temu</string>
     <string name="speed_in_m_per_s">%1$s m/s</string>
     <string name="speed_in_mi_per_h">%1$s mph</string>
