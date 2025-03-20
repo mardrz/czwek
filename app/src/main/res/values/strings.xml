@@ -30,6 +30,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="no_departures">No departures</string>
 	<string name="waiting_position">waiting for position</string>
 	<string name="vehicle_headsign"><annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation> » <annotation arg="1">%2$s</annotation></string>
+	<string name="vehicle_headsign_no_headsign">line <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
 	<string name="distance_in_m">%1$s m</string>
 	<plurals name="distance_in_m_cd">
 		<item quantity="one">%1$d metre</item>
@@ -74,11 +75,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="one">%1$d second</item>
 		<item quantity="other">%1$d seconds</item>
 	</plurals>
-	<string name="time_in_tm">%1$s %2$sTm</string>
+	<string name="time_in_tm">in %1$s %2$sTm</string>
 	<string name="time_in_tm_past">%1$s %2$sTm ago</string>
 	<plurals name="time_in_tm_cd">
-		<item quantity="one">%1$d tim</item>
-		<item quantity="other">%1$d tims</item>
+		<item quantity="one">in %1$d tim</item>
+		<item quantity="other">in %1$d tims</item>
 	</plurals>
 	<plurals name="time_in_4tm_12_cd">
 		<item quantity="one">%1$s quedratim</item>
@@ -187,6 +188,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_stub_on_demand">Stop on demand</string>
 	<string name="stop_stub_in_zone">Stop in zone %1$s</string>
 	<string name="vehicle_headsign_content_description">%1$s towards %2$s</string>
+	<string name="vehicle_headsign_content_description_no_headsign">line %1$s</string>
 	<string name="departure_headsign">» %1$s</string>
 	<string name="credits">Font yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) based on Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n Mastodon icon (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later\n\n Bimba logo created by https://github.com/tebriz159\n\n Material icons © Google, Apache-2.0\n\n Map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL-1.0\n\n Cities list used for geocoding short plus codes © Geonames (https://geonames.org), CC BY\n\n Matrix logo ™/® Matrix.org</string>
 	<string name="title_about">About</string>
@@ -294,7 +296,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="departure_approximate">approx. dep.</string>
 	<string name="departure">departure</string>
 	<string name="approximately">approximately</string>
-	<string name="origin_input_hint">Origin</string>
 	<string name="destination_input_hint">Destination</string>
 	<string name="depart_after">Depart after</string>
 	<string name="arrive_by">Arrive by</string>
@@ -311,10 +312,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</plurals>
 	<string name="use_as_origin">use as origin</string>
 	<string name="use_as_destination">use as destination</string>
-	<string name="here">here</string>
 	<string name="no_journeys_found">No journeys found</string>
 	<string name="title_select_date_journey">Select date of the journey</string>
 	<string name="title_select_time_journey">Select journey time</string>
 	<string name="other_options">Other options</string>
 	<string name="journey_stops_headsign">%1$s (» %2$s)</string>
+	<string name="origin_input_hint">Origin</string>
+	<string name="here">here</string>
 </resources>

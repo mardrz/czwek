@@ -107,7 +107,11 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 						it.intermediateStops.size + 1
 					)
 
-					context.getString(R.string.journey_stops_headsign, stops, headsign)
+					if (headsign.isBlank()) {
+						stops
+					} else {
+						context.getString(R.string.journey_stops_headsign, stops, headsign)
+					}
 				}
 
 				val legDestination = legView.findViewById<TextView>(R.id.leg_destination)
