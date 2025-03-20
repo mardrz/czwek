@@ -72,13 +72,19 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 			holder?.lineIcon?.setImageDrawable(event.vehicle.Line.icon(context!!))
 			holder?.lineIcon?.contentDescription = event.vehicle.Line.kind.name
 			holder?.lineName?.text = event.vehicle.Line.name
-			holder?.headsign?.text =
+			holder?.headsign?.text = if (event.vehicle.Headsign.isNotBlank()) {
 				context?.getString(R.string.departure_headsign, event.vehicle.Headsign)
-			holder?.headsign?.contentDescription =
+			} else {
+				""
+			}
+			holder?.headsign?.contentDescription = if (event.vehicle.Headsign.isNotBlank()) {
 				context?.getString(
 					R.string.departure_headsign_content_description,
 					event.vehicle.Headsign
 				)
+			} else {
+				""
+			}
 
 			when {
 				event.isRealtime -> {
@@ -118,14 +124,14 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 			val statusTexts = event.statusText(context, showAsTime)
 			if (event.arrivalTime == event.departureTime) {
 				if (!event.exact) {
-					holder?.arrivalStatus?.apply{
+					holder?.arrivalStatus?.apply {
 						visibility = View.VISIBLE
 						text = context?.getString(R.string.approximately)
 					}
 				} else {
 					holder?.arrivalStatus?.visibility = View.INVISIBLE
 				}
-				holder?.arrivalTime?.apply{
+				holder?.arrivalTime?.apply {
 					text = statusTexts.second
 					visibility = View.VISIBLE
 				}
@@ -247,15 +253,15 @@ class BimbaDeparturesAdapter(
 			val newDeparture = newDepartures[newItemPosition]
 			return if (oldDeparture.event != null && newDeparture.event != null) {
 				!oldDeparture.event.terminusArrival &&
-						oldDeparture.event.terminusArrival == newDeparture.event.terminusArrival &&
-						oldDeparture.event.exact == newDeparture.event.exact &&
-						oldDeparture.event.vehicle.Line == newDeparture.event.vehicle.Line &&
-						oldDeparture.event.vehicle.Headsign == newDeparture.event.vehicle.Headsign &&
-						oldDeparture.event.statusText(
-							context,
-							false,
-							lastUpdate
-						) == newDeparture.event.statusText(context, false) && !showAsTimeChanged
+					oldDeparture.event.terminusArrival == newDeparture.event.terminusArrival &&
+					oldDeparture.event.exact == newDeparture.event.exact &&
+					oldDeparture.event.vehicle.Line == newDeparture.event.vehicle.Line &&
+					oldDeparture.event.vehicle.Headsign == newDeparture.event.vehicle.Headsign &&
+					oldDeparture.event.statusText(
+						context,
+						false,
+						lastUpdate
+					) == newDeparture.event.statusText(context, false) && !showAsTimeChanged
 			} else if (oldDeparture.alert.isNotEmpty() && newDeparture.alert.isEmpty()) {
 				oldDeparture.alert == newDeparture.alert
 			} else {
@@ -449,16 +455,30 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 			}
 
 			findViewById<TextView>(R.id.line).apply {
-				contentDescription = getString(
-					R.string.vehicle_headsign_content_description,
-					event.vehicle.Line.name,
-					event.vehicle.Headsign
-				)
-				text = getString(
-					R.string.vehicle_headsign,
-					event.vehicle.Line.name,
-					event.vehicle.Headsign
-				)
+				contentDescription = if (event.vehicle.Headsign.isNotBlank()) {
+					getString(
+						R.string.vehicle_headsign_content_description,
+						event.vehicle.Line.name,
+						event.vehicle.Headsign
+					)
+				} else {
+					getString(
+						R.string.vehicle_headsign_content_description_no_headsign,
+						event.vehicle.Line.name,
+					)
+				}
+				text = if (event.vehicle.Headsign.isNotBlank()) {
+					getString(
+						R.string.vehicle_headsign,
+						event.vehicle.Line.name,
+						event.vehicle.Headsign
+					)
+				} else {
+					getString(
+						R.string.vehicle_headsign_no_headsign,
+						event.vehicle.Line.name,
+					)
+				}
 			}
 
 
@@ -619,7 +639,7 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 				findViewById<MapView>(R.id.map).let { map ->
 					map.setTileSource(TileSourceFactory.MAPNIK)
 					if (((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
-								and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+							and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
 					) {
 						map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 					}

@@ -1,0 +1,3 @@
+* added travel planning based on Transitous
+* hid unavailable headsigns from Transitous
+* added translations by Arkadiusz, ArnaudDvs, Jonah Brüchert, Kemal Oktay Aktoğan, Priit Jõerüüt, Xapitonov, தமிழ்நேரம்
