@@ -14,7 +14,7 @@ and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Version
 * Travel planning
 * Offline timetable
 
-== [3.9.0] – 2025-xx-xx
+== [3.9.0] – 2025-03-20
 
 === Added
 
