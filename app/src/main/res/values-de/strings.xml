@@ -286,4 +286,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="no_email_app">Keine E-Mail-App ist installiert</string>
     <string name="about_time">ungefähr %1$02d:%2$02d</string>
     <string name="error_406">App-Version ist nicht mit dem Server kompatibel</string>
+    <string name="destination_input_hint">Ziel</string>
+    <string name="depart_after">Losfahren nach</string>
+    <string name="today">Heute</string>
+    <string name="wheelchair_accessible">Rollstuhlgerecht</string>
+    <string name="bike_transport">Fahrradmitnahme</string>
+    <string name="go">Los</string>
+    <string name="end_of_journey_s_leg">Ende der Teilstrecke</string>
+    <string name="time">%1$02d:%2$02d</string>
+    <string name="use_as_destination">Als Ziel verwenden</string>
+    <string name="no_journeys_found">keine Fahren gefunden</string>
+    <string name="title_select_date_journey">Datum der Fahrt auswählen</string>
+    <plurals name="number_stops">
+        <item quantity="one">%1$d Halt</item>
+        <item quantity="other">%1$d Halte</item>
+    </plurals>
+    <string name="now">Jetzt</string>
+    <string name="arrow">Nach oben zeigender Pfeil</string>
+    <string name="use_as_origin">Als Start verwenden</string>
+    <string name="origin_input_hint">Start</string>
+    <string name="beginning_of_journey_s_leg">Beginn der Teilstrecke</string>
+    <string name="other_options">Andere Optionen</string>
+    <string name="arrive_by">Ankommen um</string>
+    <string name="here">hier</string>
+    <string name="title_select_time_journey">Zeit der Fahrt auswählen</string>
+    <string name="journey_stops_headsign">%1$s (» %2$s)</string>
 </resources>
