@@ -43,9 +43,9 @@ import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
 import xyz.apiote.bimba.czwek.databinding.ActivityMainBinding
 import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
 import xyz.apiote.bimba.czwek.search.Query
+import xyz.apiote.bimba.czwek.onboarding.OnboardingActivity
 import xyz.apiote.bimba.czwek.search.ResultsActivity
 import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
-import xyz.apiote.bimba.czwek.settings.ServerChooserActivity
 import xyz.apiote.bimba.czwek.settings.SettingsActivity
 import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity
 
@@ -111,8 +111,9 @@ class MainActivity : AppCompatActivity() {
 
 		binding.navigationDrawer.setNavigationItemSelectedListener {
 			when (it.itemId) {
-				R.id.drawer_servers -> {
-					startActivity(Intent(this, ServerChooserActivity::class.java))
+				R.id.drawer_account -> {
+					// TODO if logged-in -> AccountActivity, else -> OnboardingActivity
+					startActivity(Intent(this, OnboardingActivity::class.java))
 				}
 
 				R.id.drawer_cities -> {

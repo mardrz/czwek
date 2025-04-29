@@ -14,7 +14,6 @@ import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
-import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.transition.TransitionManager
@@ -24,8 +23,8 @@ import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.ActivityFeedChooserBinding
 import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
+import xyz.apiote.bimba.czwek.onboarding.OnboardingActivity
 import xyz.apiote.bimba.czwek.repo.FeedInfo
-import xyz.apiote.bimba.czwek.settings.ServerChooserActivity
 
 // TODO on internet connection -> getServer
 // TODO swipe to refresh?
@@ -67,14 +66,6 @@ class FeedChooserActivity : AppCompatActivity() {
 		setUpRecycler()
 
 		getServer()
-
-		binding.searchBar.editText?.doAfterTextChanged { editable ->
-			if (editable != null) {
-				updateItems((viewModel.feeds.value ?: emptyMap()).values.filter {
-					it.name.contains(editable, true)
-				}, null)
-			}
-		}
 
 		binding.button.setOnClickListener {
 			moveOn()
@@ -131,7 +122,7 @@ class FeedChooserActivity : AppCompatActivity() {
 		viewModel.settings.value?.save(this, Server.get(this))
 		val preferences = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
 		preferences.edit(true) {
-			putBoolean(ServerChooserActivity.IN_FEEDS_TRANSACTION, false)
+			putBoolean(OnboardingActivity.IN_FEEDS_TRANSACTION, false)
 		}
 		if (FirstRunActivity.getFirstRun(this)) {
 			val intent = Intent(this, MainActivity::class.java)
@@ -161,11 +152,6 @@ class FeedChooserActivity : AppCompatActivity() {
 	) {
 		binding.feedsOverlay.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.VISIBLE
-		binding.searchBar.visibility = if ((viewModel.feeds.value?.size ?: 0) > 12) {
-			View.VISIBLE
-		} else {
-			View.GONE
-		}
 		binding.button.visibility = View.VISIBLE
 		adapter.update(feeds, feedsSettings, notify)
 		if (feeds?.isEmpty() == true) {
