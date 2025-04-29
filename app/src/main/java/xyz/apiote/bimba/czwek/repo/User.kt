@@ -162,9 +162,14 @@ data class User(val authState: AuthState?, var idToken: String?) {
 			return
 		}
 
+		val client = Client.load(context)
+		if (client == null) {
+			return
+		}
+
 		authState?.performActionWithFreshTokens(
 			AuthorizationService(context),
-			ClientSecretPost(Client.load(context)!!.secret),
+			ClientSecretPost(client.secret),
 			object : AuthStateAction {
 				override fun execute(
 					accessToken: String?,
@@ -174,6 +179,9 @@ data class User(val authState: AuthState?, var idToken: String?) {
 					save(context)
 					if (ex != null) {
 						Log.e("Refresh Profile", "refresh token failed: $ex")
+						if (ex.error == "invalid_client") {
+							Client.reset(context)
+						}
 						return
 					}
 					this@User.idToken = idToken
