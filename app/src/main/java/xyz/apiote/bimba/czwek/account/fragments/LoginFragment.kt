@@ -38,6 +38,7 @@ import net.openid.appauth.ResponseTypeValues
 import net.openid.appauth.TokenResponse
 import org.acra.ktx.sendWithAcra
 import xyz.apiote.bimba.czwek.account.AccountActivity
+import xyz.apiote.bimba.czwek.account.Client
 import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.databinding.FragmentLoginBinding
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
@@ -50,11 +51,11 @@ class LoginFragment : Fragment() {
 	private val binding get() = _binding!!
 	private lateinit var preferences: SharedPreferences
 	private lateinit var authState: AuthState
-	private lateinit var clientSecret: String
 	private lateinit var server: Server
 	private var authError: Exception? = null
 	private lateinit var user: User
 	private lateinit var _context: Context
+	private var client: Client? = null
 
 	companion object {
 		const val PREFERENCES_NAME = "shp"
@@ -219,23 +220,28 @@ class LoginFragment : Fragment() {
 			return
 		}
 		authState = AuthState(config!!)
-
-		val registrationRequest = RegistrationRequest.Builder(
-			config,
-			listOf(CALLBACK)
-		)
-			.setAdditionalParameters(
-				mapOf(
-					CLIENT_NAME_KEY to CLIENT_NAME
-				)
+		client = Client.load(_context)
+		// TODO version client, if new version create new client; changed scopes, &c.
+		if (client != null && client!!.authEndpoint == server.traffic!!.authEndpoint) {
+			performAuthorization()
+		} else {
+			val registrationRequest = RegistrationRequest.Builder(
+				config,
+				listOf(CALLBACK, AccountFragment.LOGOUT_CALLBACK)
 			)
-			.build()
+				.setAdditionalParameters(
+					mapOf(
+						CLIENT_NAME_KEY to CLIENT_NAME
+					)
+				)
+				.build()
 
-		val service = AuthorizationService(_context)
-		service.performRegistrationRequest(
-			registrationRequest
-		) { response, ex ->
-			onPerformRegistration(response, ex)
+			val service = AuthorizationService(_context)
+			service.performRegistrationRequest(
+				registrationRequest
+			) { response, ex ->
+				onPerformRegistration(response, ex)
+			}
 		}
 	}
 
@@ -246,11 +252,16 @@ class LoginFragment : Fragment() {
 			return
 		}
 		authState.update(response)
-		clientSecret = response!!.clientSecret!!
+		client = Client(response!!.clientId, response.clientSecret!!, server.traffic!!.authEndpoint)
+		client!!.save(_context)
 
+		performAuthorization()
+	}
+
+	fun performAuthorization() {
 		val authRequest = AuthorizationRequest.Builder(
 			authState.authorizationServiceConfiguration!!,
-			response.clientId,
+			client!!.id,
 			ResponseTypeValues.CODE,
 			CALLBACK
 		)
@@ -259,14 +270,16 @@ class LoginFragment : Fragment() {
 
 		val authIntent = AuthorizationService(_context).getAuthorizationRequestIntent(authRequest)
 		(activity as AccountActivity?)?.launchLogin(authIntent)
+
 	}
 
 	fun onAuthorization(resp: AuthorizationResponse?, ex: AuthorizationException?) {
+		Log.i("Login flow", "onAuth")
 		authState.update(resp, ex)
 		if (resp != null) {
 			AuthorizationService(_context).performTokenRequest(
 				resp.createTokenExchangeRequest(),
-				ClientSecretPost(clientSecret)
+				ClientSecretPost(client!!.secret)
 			) { tokenResponse, tokenException ->
 				onTokenRequest(tokenResponse, tokenException)
 			}
@@ -277,6 +290,7 @@ class LoginFragment : Fragment() {
 	}
 
 	fun onTokenRequest(tokenResponse: TokenResponse?, tokenException: AuthorizationException?) {
+		Log.i("Login flow", "onToken")
 		authState.update(tokenResponse, tokenException)
 		if (tokenResponse != null) {
 			user = User(authState, tokenResponse.idToken)
@@ -288,6 +302,7 @@ class LoginFragment : Fragment() {
 	}
 
 	private fun moveOn() {
+		Log.i("Login flow", "move on")
 		user.save(_context)
 		binding.server.editText?.text?.toString()?.let { serverAddress -> setServer(serverAddress) }
 		(activity as AccountActivity?)?.moveOn(user, server)

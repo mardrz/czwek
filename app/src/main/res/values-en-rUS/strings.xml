@@ -311,12 +311,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="use_as_origin">use as origin</string>
     <string name="use_as_destination">use as destination</string>
     <string name="here">here</string>
+	<string name="log_out">Log out</string>
 	<string name="use_default_server">Use default server</string>
 	<string name="error_while_logging_in">Error while logging in</string>
 	<string name="send_a_report">Send a report</string>
 	<string name="forbidden">Forbidden</string>
 	<string name="forbidden_server_message">You don’t have permission to access this server</string>
+	<string name="title_select_server_flavour">Select server flavor</string>
 	<string name="filter_feeds">Filter feeds</string>
 	<string name="anonymous_display_name">withholding wayfarer</string>
 	<string name="anonymous_sub_header">log in to an account</string>
+	<string name="greeting">%1$s,\nway to go</string>
+	<string name="email_address_label">email address</string>
+	<string name="email_verified">email verified</string>
+	<string name="matrix_id_label">Matrix ID</string>
+	<string name="matrix_verified">matrix verified</string>
+	<string name="seat">Seat</string>
+	<string name="edit_profile">Edit profile</string>
+	<string name="log_in_or_sign_up">Log in or Sign up</string>
+	<string name="continue_without_account">Continue without account</string>
+	<string name="open_browser_to_edit_identity">open browser to edit identity</string>
 </resources>
