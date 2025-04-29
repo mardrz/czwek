@@ -20,7 +20,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.repo.Seat
 import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
 import java.io.IOException
 import java.io.InputStream
@@ -45,6 +44,7 @@ data class TrafficServer(
 @Serializable
 data class Traffic(
 	val authEndpoint: String,
+	val accountEndpoint: String,
 	val servers: List<TrafficServer>,
 	var selectedServer: Int = 0
 )
@@ -109,7 +109,7 @@ data class Server(
 					}
 					server
 				}
-				this.traffic = Traffic(traffic.authEndpoint, servers, traffic.selectedServer)
+				this.traffic = Traffic(traffic.authEndpoint, traffic.accountEndpoint, servers, traffic.selectedServer)
 			}
 
 			save(context)

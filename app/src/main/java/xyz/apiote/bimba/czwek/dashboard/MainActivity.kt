@@ -11,6 +11,8 @@ import android.content.res.TypedArray
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
@@ -43,6 +45,8 @@ import xyz.apiote.bimba.czwek.dashboard.ui.journey.JourneyFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
 import xyz.apiote.bimba.czwek.databinding.ActivityMainBinding
 import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
+import xyz.apiote.bimba.czwek.repo.OfflineRepository
+import xyz.apiote.bimba.czwek.repo.User
 import xyz.apiote.bimba.czwek.search.Query
 import xyz.apiote.bimba.czwek.search.ResultsActivity
 import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
@@ -109,12 +113,7 @@ class MainActivity : AppCompatActivity() {
 			override fun onDrawerStateChanged(newState: Int) {}
 		})
 
-		binding.navigationDrawer.getHeaderView(0).let {
-			// TODO set avatar, display_name, sub_header
-			it.setOnClickListener {
-				startActivity(Intent(this, AccountActivity::class.java))
-			}
-		}
+		setUpDrawerHeader()
 
 		binding.navigationDrawer.setNavigationItemSelectedListener {
 			when (it.itemId) {
@@ -143,8 +142,8 @@ class MainActivity : AppCompatActivity() {
 			ActivityResultContracts.RequestMultiplePermissions()
 		) { permissions ->
 			when {
-				permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false ||
-					permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false -> {
+				permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+					permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true -> {
 					when (permissionAsker) {
 						is HomeFragment -> {
 							showResults(Query(Query.Mode.LOCATION))
@@ -191,6 +190,11 @@ class MainActivity : AppCompatActivity() {
 				}
 			}
 		}
+	}
+
+	override fun onResume() {
+		super.onResume()
+		setUpDrawerHeader()
 	}
 
 	fun onNavigationClicked() {
@@ -321,6 +325,28 @@ class MainActivity : AppCompatActivity() {
 
 			else -> {
 				setNavbarIcons(lastFragment)
+			}
+		}
+	}
+
+	private fun setUpDrawerHeader() {
+		binding.navigationDrawer.getHeaderView(0).let {
+			val user = User.load(this)
+			user.refreshProfile(this)
+			it.findViewById<TextView>(R.id.display_name).text = user.getDisplayName(this)
+			it.findViewById<TextView>(R.id.sub_header).apply {
+				text =
+					user.emailAddress ?: getString(R.string.anonymous_sub_header)
+				visibility =
+					if (OfflineRepository(this@MainActivity).getSuperUser()) {
+						View.VISIBLE
+					} else {
+						View.GONE
+					}
+			}
+			it.findViewById<ImageView>(R.id.avatar).setImageDrawable(user.getAvatar(this))
+			it.setOnClickListener {
+				startActivity(Intent(this, AccountActivity::class.java))
 			}
 		}
 	}

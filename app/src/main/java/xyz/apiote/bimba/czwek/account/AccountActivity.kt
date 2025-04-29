@@ -6,6 +6,7 @@ package xyz.apiote.bimba.czwek.account
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -22,6 +23,7 @@ import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
 import xyz.apiote.bimba.czwek.repo.User
 import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity
 
+
 class AccountActivity : AppCompatActivity() {
 	companion object {
 		const val IN_FEEDS_TRANSACTION = "inFeedsTransaction"
@@ -31,10 +33,20 @@ class AccountActivity : AppCompatActivity() {
 
 	private val authLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-			val resp = AuthorizationResponse.fromIntent(it.data!!)
-			val ex = AuthorizationException.fromIntent(it.data)
 			when(currentFragment) {
-				is LoginFragment ->	(currentFragment as LoginFragment).onAuthorization(resp, ex)
+				is LoginFragment ->	{
+					Log.i("Login flow", "auth launcher login fragment")
+					val resp = AuthorizationResponse.fromIntent(it.data!!)
+					val ex = AuthorizationException.fromIntent(it.data)
+					(currentFragment as LoginFragment).onAuthorization(resp, ex)
+				}
+				is AccountFragment -> {
+					currentFragment = LoginFragment.newInstance()
+					supportFragmentManager.beginTransaction()
+						.replace(R.id.container, currentFragment!!)
+						.commitNow()
+
+				}
 			}
 		}
 
@@ -56,6 +68,7 @@ class AccountActivity : AppCompatActivity() {
 	}
 
 	fun moveOn(user: User, server: Server) {
+		Log.i("Login flow", "move on in activity")
 		var move = true
 
 		if (server.traffic!!.servers.all { it.seatsRequired.indexOf(user.seat.toString()) == -1 }) {
@@ -75,9 +88,21 @@ class AccountActivity : AppCompatActivity() {
 		if (move) {
 			if (FirstRunActivity.getFirstRun(this)) {
 				startActivity(Intent(this, FeedChooserActivity::class.java))
+			} else {
+				if (user.isAuthenticated()) {
+					currentFragment = AccountFragment.newInstance()
+					supportFragmentManager.beginTransaction()
+						.replace(R.id.container, currentFragment!!)
+						.commitNow()
+				} else {
+					finish()
+				}
 			}
-			finish()
 		}
+	}
+
+	fun launchLogout(intent: Intent) {
+		authLauncher.launch(intent)
 	}
 
 	fun launchLogin(authIntent: Intent) {
