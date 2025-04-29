@@ -6,12 +6,13 @@ package xyz.apiote.bimba.czwek.api
 
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
+import android.graphics.BitmapFactory
+import android.graphics.drawable.BitmapDrawable
 import android.os.Build
 import android.util.Base64
 import android.util.Log
 import androidx.core.content.edit
+import androidx.core.graphics.drawable.toDrawable
 import com.charleskorn.kaml.Yaml
 import com.charleskorn.kaml.decodeFromStream
 import com.github.jershell.kbson.KBson
@@ -20,6 +21,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
 import java.io.IOException
 import java.io.InputStream
@@ -56,6 +58,7 @@ data class Server(
 ) {
 	companion object {
 		const val DEFAULT = "bimba.app"
+
 		@Deprecated("should use traffic's url")
 		const val API_PATH_KEY = "apiPath"
 		const val SERVER_KEY = "server"
@@ -83,7 +86,6 @@ data class Server(
 
 	suspend fun getTraffic(context: Context, force: Boolean = false) {
 		if (traffic != null && !force) {
-			Log.i("Server", "traffic already not null")
 			return
 		}
 		val result = try {
@@ -109,7 +111,8 @@ data class Server(
 					}
 					server
 				}
-				this.traffic = Traffic(traffic.authEndpoint, traffic.accountEndpoint, servers, traffic.selectedServer)
+				this.traffic =
+					Traffic(traffic.authEndpoint, traffic.accountEndpoint, servers, traffic.selectedServer)
 			}
 
 			save(context)
@@ -271,24 +274,6 @@ suspend fun rawRequest(
 	}
 }
 
-internal fun isNetworkAvailable(context: Context): Boolean {
-	val connectivityManager =
-		context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-
-	return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-		connectivityManager.activeNetwork?.let { network ->
-			connectivityManager.getNetworkCapabilities(network)?.let { capabilities ->
-				capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || capabilities.hasTransport(
-					NetworkCapabilities.TRANSPORT_CELLULAR
-				) || capabilities.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)
-			}
-		} ?: false
-	} else {
-		@Suppress("DEPRECATION")
-		connectivityManager.activeNetworkInfo?.isConnected ?: false
-	}
-}
-
 suspend fun request(
 	server: Server,
 	resource: String,
@@ -326,3 +311,22 @@ fun hostWithScheme(host: String): String =
 	} else {
 		"https://$host"
 	}
+
+
+suspend fun getImageFromUrl(context: Context, url: String): BitmapDrawable? {
+	if (!isNetworkAvailable(context)) {
+		return null
+	}
+	return withContext(Dispatchers.IO) {
+		val c = (URL(url).openConnection() as HttpURLConnection)
+		try {
+			if (c.responseCode == 200) {
+				BitmapFactory.decodeStream(c.inputStream).toDrawable(context.resources)
+			} else {
+				null
+			}
+		} catch (_: IOException) {
+			null
+		}
+	}
+}

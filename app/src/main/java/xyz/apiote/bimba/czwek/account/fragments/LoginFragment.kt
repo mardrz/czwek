@@ -36,7 +36,8 @@ import net.openid.appauth.RegistrationRequest
 import net.openid.appauth.RegistrationResponse
 import net.openid.appauth.ResponseTypeValues
 import net.openid.appauth.TokenResponse
-import org.acra.ktx.sendWithAcra
+import org.acra.ktx.sendSilentlyWithAcra
+import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.account.AccountActivity
 import xyz.apiote.bimba.czwek.account.Client
 import xyz.apiote.bimba.czwek.api.Server
@@ -120,12 +121,13 @@ class LoginFragment : Fragment() {
 		}
 
 		binding.reportButton.setOnClickListener {
-			authError?.sendWithAcra() // TODO or silently
+			authError?.sendSilentlyWithAcra()
+			binding.errorText.setText(R.string.report_sent)
+			binding.reportButton.visibility = View.GONE
 		}
 
 		server = Server.get(_context)
 		binding.server.editText!!.setText(server.host)
-		Log.i("Onboarding", "server: ${server.host} != default: ${Server.DEFAULT}")
 		binding.defaultServerSwitch.isChecked = server.host == Server.DEFAULT
 
 		binding.accountButton.setOnClickListener {
@@ -181,6 +183,7 @@ class LoginFragment : Fragment() {
 	}
 
 	private fun startAuth() {
+		// TODO loading
 		setServer(
 			if (binding.defaultServerSwitch.isChecked) {
 				Server.DEFAULT
@@ -206,6 +209,7 @@ class LoginFragment : Fragment() {
 
 	private fun onAuthError(exception: Exception) {
 		binding.errorText.visibility = View.VISIBLE
+		binding.errorText.setText(R.string.error_while_logging_in)
 		binding.reportButton.visibility = View.VISIBLE
 		authError = exception
 	}
@@ -221,7 +225,7 @@ class LoginFragment : Fragment() {
 		}
 		authState = AuthState(config!!)
 		client = Client.load(_context)
-		// TODO version client, if new version create new client; changed scopes, &c.
+		// TODO version client, if new version -> create new client; changed scopes, &c.
 		if (client != null && client!!.authEndpoint == server.traffic!!.authEndpoint) {
 			performAuthorization()
 		} else {
@@ -274,7 +278,6 @@ class LoginFragment : Fragment() {
 	}
 
 	fun onAuthorization(resp: AuthorizationResponse?, ex: AuthorizationException?) {
-		Log.i("Login flow", "onAuth")
 		authState.update(resp, ex)
 		if (resp != null) {
 			AuthorizationService(_context).performTokenRequest(
@@ -284,13 +287,13 @@ class LoginFragment : Fragment() {
 				onTokenRequest(tokenResponse, tokenException)
 			}
 		} else {
+			// TODO stop loading
 			Log.e("OIDC", "auth failed: ${ex!!.message}")
 			onAuthError(ex)
 		}
 	}
 
 	fun onTokenRequest(tokenResponse: TokenResponse?, tokenException: AuthorizationException?) {
-		Log.i("Login flow", "onToken")
 		authState.update(tokenResponse, tokenException)
 		if (tokenResponse != null) {
 			user = User(authState, tokenResponse.idToken)
@@ -302,7 +305,6 @@ class LoginFragment : Fragment() {
 	}
 
 	private fun moveOn() {
-		Log.i("Login flow", "move on")
 		user.save(_context)
 		binding.server.editText?.text?.toString()?.let { serverAddress -> setServer(serverAddress) }
 		(activity as AccountActivity?)?.moveOn(user, server)

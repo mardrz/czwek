@@ -37,6 +37,8 @@ import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.openlocationcode.OpenLocationCode
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.AboutActivity
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.account.AccountActivity
@@ -332,7 +334,6 @@ class MainActivity : AppCompatActivity() {
 	private fun setUpDrawerHeader() {
 		binding.navigationDrawer.getHeaderView(0).let {
 			val user = User.load(this)
-			user.refreshProfile(this)
 			it.findViewById<TextView>(R.id.display_name).text = user.getDisplayName(this)
 			it.findViewById<TextView>(R.id.sub_header).apply {
 				text =
@@ -344,7 +345,9 @@ class MainActivity : AppCompatActivity() {
 						View.GONE
 					}
 			}
-			it.findViewById<ImageView>(R.id.avatar).setImageDrawable(user.getAvatar(this))
+			MainScope().launch {
+				it.findViewById<ImageView>(R.id.avatar).setImageDrawable(user.getAvatar(this@MainActivity))
+			}
 			it.setOnClickListener {
 				startActivity(Intent(this, AccountActivity::class.java))
 			}
