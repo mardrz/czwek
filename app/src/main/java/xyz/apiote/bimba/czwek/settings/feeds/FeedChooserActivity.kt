@@ -6,6 +6,8 @@ package xyz.apiote.bimba.czwek.settings.feeds
 
 import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -13,18 +15,21 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.transition.TransitionManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.transition.MaterialFade
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.ActivityFeedChooserBinding
 import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
 import xyz.apiote.bimba.czwek.onboarding.OnboardingActivity
 import xyz.apiote.bimba.czwek.repo.FeedInfo
+import xyz.apiote.bimba.czwek.repo.User
 
 // TODO on internet connection -> getServer
 // TODO swipe to refresh?
@@ -33,6 +38,7 @@ class FeedChooserActivity : AppCompatActivity() {
 	companion object {
 		const val PREFERENCES_NAME = "shp"
 	}
+
 	private lateinit var viewModel: FeedsViewModel
 	private var _binding: ActivityFeedChooserBinding? = null
 	private val binding get() = _binding!!
@@ -45,6 +51,9 @@ class FeedChooserActivity : AppCompatActivity() {
 		_binding = ActivityFeedChooserBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
+		binding.appBarLayout.statusBarForeground =
+			MaterialShapeDrawable.createWithElevationOverlay(this)
+
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
 			windowInsets.displayCutout?.safeInsetRight?.let { binding.resultsRecycler.updatePadding(right = it) }
 			windowInsets.displayCutout?.safeInsetLeft?.let { binding.resultsRecycler.updatePadding(left = it) }
@@ -52,23 +61,88 @@ class FeedChooserActivity : AppCompatActivity() {
 			v.updatePadding(
 				right = insets.right,
 				left = insets.left,
-				top = insets.top,
 				bottom = insets.bottom
 			)
 			windowInsets
 		}
 
-		viewModel = ViewModelProvider(this)[FeedsViewModel::class.java]
+		binding.progress.visibility = View.VISIBLE
+		binding.resultsRecycler.visibility = View.GONE
 
-		migrateFeedsSettings(this)
-		viewModel.loadSettings(this)
+		viewModel = ViewModelProvider(this)[FeedsViewModel::class.java]
+		viewModel.getServer(this)
 
 		setUpRecycler()
 
-		getServer()
+		viewModel.feeds.observe(this) { feeds ->
+			updateItems(feeds.map { it.value }, null)
+		}
+		viewModel.error.observe(this) {
+			showError(it.imageResource, it.stringResource)
+		}
 
-		binding.button.setOnClickListener {
+		binding.buttonSave.setOnClickListener {
 			moveOn()
+		}
+
+		binding.filterInput.addTextChangedListener(object : TextWatcher {
+			override fun afterTextChanged(s: Editable?) {
+				adapter.update(viewModel.feeds.value?.values?.toList()?.filter {
+					binding.filterInput.text.toString().lowercase() in it.name.lowercase()
+				}, null, true)
+			}
+
+			override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+			override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+		})
+
+		// TODO test
+		val user = User.load(this)
+		binding.topAppBar.menu.findItem(R.id.server).isVisible =
+			(viewModel.server.traffic?.servers?.filter { user.seat.name in it.seatsRequired }?.size
+				?: 0) > 1
+
+		binding.topAppBar.setOnMenuItemClickListener {
+			when (it.itemId) {
+				R.id.server -> {
+					viewModel.server.traffic?.let { traffic ->
+						val availableFlavours =
+							traffic.servers.filter { user.seat.name in it.seatsRequired }.map { it.description }
+								.toTypedArray()
+						val selected = availableFlavours.toList()
+							.indexOf(traffic.servers[traffic.selectedServer].description)
+						MaterialAlertDialogBuilder(this)
+							.setTitle(resources.getString(R.string.title_select_server_flavour))
+							.setSingleChoiceItems(availableFlavours, selected) { _, which ->
+								val selected = availableFlavours.toList()
+									.indexOf(traffic.servers[traffic.selectedServer].description)
+								if (selected != -1) {
+									viewModel.server.traffic?.selectedServer = selected
+									viewModel.server.save(this)
+									refreshFeeds()
+								}
+							}
+							.show()
+					}
+					true
+				}
+
+				R.id.filter -> {
+					val feeds = if (binding.filterInput.isVisible) {
+						binding.filterInput.visibility = View.GONE
+						viewModel.feeds.value?.values?.toList()
+					} else {
+						binding.filterInput.visibility = View.VISIBLE
+						viewModel.feeds.value?.values?.toList()?.filter {
+							binding.filterInput.text.toString() in it.name
+						}
+					}
+					adapter.update(feeds, null, true)
+					true
+				}
+
+				else -> false
+			}
 		}
 	}
 
@@ -97,7 +171,7 @@ class FeedChooserActivity : AppCompatActivity() {
 			BimbaFeedInfoAdapter(
 				layoutInflater,
 				(viewModel.feeds.value ?: emptyMap()).map { it.value }.sortedBy { it.name },
-				viewModel.settings.value!!,
+				viewModel.settings.value ?: FeedsSettings(mutableMapOf()),
 				{
 					showBottomSheet(it)
 				},
@@ -106,21 +180,10 @@ class FeedChooserActivity : AppCompatActivity() {
 		binding.resultsRecycler.adapter = adapter
 	}
 
-	private fun getServer() {
-		binding.progress.visibility = View.VISIBLE
-		binding.resultsRecycler.visibility = View.GONE
-		viewModel.loadFeeds(this)
-		viewModel.feeds.observe(this) { feeds ->
-			updateItems(feeds.map { it.value }, null)
-		}
-		viewModel.error.observe(this) {
-			showError(it.imageResource, it.stringResource)
-		}
-	}
-
 	private fun moveOn() {
-		val server = Server.get(this)
-		server.getSelectedServer().feeds = viewModel.settings.value?: FeedsSettings(mutableMapOf())
+		viewModel.server.getSelectedServer().feeds =
+			viewModel.settings.value ?: FeedsSettings(mutableMapOf())
+		viewModel.server.save(this)
 		val preferences = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
 		preferences.edit(true) {
 			putBoolean(OnboardingActivity.IN_FEEDS_TRANSACTION, false)
@@ -143,7 +206,13 @@ class FeedChooserActivity : AppCompatActivity() {
 			visibility = View.VISIBLE
 			setText(text)
 		}
+	}
 
+	private fun refreshFeeds() {
+		binding.progress.visibility = View.VISIBLE
+		binding.resultsRecycler.visibility = View.GONE
+		viewModel.loadSettings()
+		viewModel.loadFeeds(this)
 	}
 
 	private fun updateItems(
@@ -153,7 +222,7 @@ class FeedChooserActivity : AppCompatActivity() {
 	) {
 		binding.feedsOverlay.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.VISIBLE
-		binding.button.visibility = View.VISIBLE
+		binding.buttonSave.visibility = View.VISIBLE
 		adapter.update(feeds, feedsSettings, notify)
 		if (feeds?.isEmpty() == true) {
 			showError(R.drawable.error_search, R.string.error_404)

@@ -9,10 +9,12 @@ import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.api.Error
+import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
@@ -29,8 +31,20 @@ class FeedsViewModel : ViewModel() {
 	private val _error = MutableLiveData<Error>()
 	val error: LiveData<Error> = _error
 
-	fun loadSettings(context: Context) {
-		_settings.value = FeedsSettings.load(context)
+	lateinit var server: Server
+
+	fun getServer(context: Context) {
+		server = Server.get(context)
+		viewModelScope.launch {
+			server.getTraffic(context, true)
+			migrateFeedsSettings(context)
+			loadSettings()
+			loadFeeds(context)
+		}
+	}
+
+	fun loadSettings() {
+		_settings.value = server.getSelectedServer().feeds
 	}
 
 	fun setSettings(feedID: String, feedSettings: FeedSettings) {

@@ -65,6 +65,9 @@ class OnboardingActivity : AppCompatActivity() {
 		}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
+		// TODO move logic to login fragment
+		// TODO if user is anonymous -> show login fragment, else -> show account fragment
+		// TODO rename to AccountActivity
 		// TODO horizontal
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
