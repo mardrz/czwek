@@ -8,28 +8,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
 	<item
-		android:id="@+id/drawer_feeds"
-		android:title="@string/title_feeds">
-		<menu>
-			<item
-				android:id="@+id/drawer_account"
-				android:checkable="true"
-				android:icon="@drawable/account"
-				android:title="@string/title_account" />
-			<item
-				android:id="@+id/drawer_cities"
-				android:checkable="true"
-				android:icon="@drawable/feeds_cities"
-				android:title="@string/title_cities" />
-		</menu>
-	</item>
+		android:id="@+id/drawer_cities"
+		android:icon="@drawable/feeds_cities"
+		android:title="@string/title_cities" />
 	<!-- other settings -->
 	<item
+		android:id="@+id/drawer_settings"
 		android:icon="@drawable/settings"
-	android:id="@+id/drawer_settings"
-	android:title="@string/title_settings"/>
+		android:title="@string/title_settings" />
 	<item
-		android:icon="@drawable/info"
 		android:id="@+id/drawer_about"
-		android:title="@string/title_about"/>
+		android:icon="@drawable/info"
+		android:title="@string/title_about" />
 </menu>

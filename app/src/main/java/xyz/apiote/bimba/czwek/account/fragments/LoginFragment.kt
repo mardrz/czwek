@@ -2,18 +2,17 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package xyz.apiote.bimba.czwek.onboarding
+package xyz.apiote.bimba.czwek.account.fragments
 
-import android.content.Intent
+import android.content.Context
+import android.content.Context.MODE_PRIVATE
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.util.Log
 import android.view.KeyEvent
+import android.view.LayoutInflater
 import android.view.View
-import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.content.res.AppCompatResources
+import android.view.ViewGroup
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
@@ -21,7 +20,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.core.widget.addTextChangedListener
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import net.openid.appauth.AuthState
@@ -37,18 +37,16 @@ import net.openid.appauth.RegistrationResponse
 import net.openid.appauth.ResponseTypeValues
 import net.openid.appauth.TokenResponse
 import org.acra.ktx.sendWithAcra
-import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.account.AccountActivity
 import xyz.apiote.bimba.czwek.api.Server
-import xyz.apiote.bimba.czwek.databinding.ActivityOnboardingBinding
+import xyz.apiote.bimba.czwek.databinding.FragmentLoginBinding
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.User
-import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity
 import java.security.MessageDigest
 import kotlin.math.max
 
-
-class OnboardingActivity : AppCompatActivity() {
-	private var _binding: ActivityOnboardingBinding? = null
+class LoginFragment : Fragment() {
+	private var _binding: FragmentLoginBinding? = null
 	private val binding get() = _binding!!
 	private lateinit var preferences: SharedPreferences
 	private lateinit var authState: AuthState
@@ -56,23 +54,36 @@ class OnboardingActivity : AppCompatActivity() {
 	private lateinit var server: Server
 	private var authError: Exception? = null
 	private lateinit var user: User
+	private lateinit var _context: Context
 
-	private val authLauncher =
-		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-			val resp = AuthorizationResponse.fromIntent(it.data!!)
-			val ex = AuthorizationException.fromIntent(it.data)
-			onAuthorization(resp, ex)
-		}
+	companion object {
+		const val PREFERENCES_NAME = "shp"
+		val CALLBACK = "bimba://callback".toUri()
+		const val SCOPES = "openid offline_access email profile"
+		const val CLIENT_NAME = "Bimba app (czwek)"
+		const val CLIENT_NAME_KEY = "client_name"
+		fun newInstance() = LoginFragment()
+	}
+
+	@Suppress("unused")
+	private val viewModel: LoginViewModel by viewModels()
 
 	override fun onCreate(savedInstanceState: Bundle?) {
-		// TODO move logic to login fragment
-		// TODO if user is anonymous -> show login fragment, else -> show account fragment
-		// TODO rename to AccountActivity
-		// TODO horizontal
-		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
-		_binding = ActivityOnboardingBinding.inflate(layoutInflater)
-		setContentView(binding.root)
+	}
+
+	override fun onCreateView(
+		inflater: LayoutInflater, container: ViewGroup?,
+		savedInstanceState: Bundle?
+	): View {
+		super.onCreateView(inflater, container, savedInstanceState)
+		_binding = FragmentLoginBinding.inflate(inflater)
+
+		if (context == null) {
+			return binding.root
+		} else {
+			_context = requireContext()
+		}
 
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -84,10 +95,10 @@ class OnboardingActivity : AppCompatActivity() {
 			windowInsets
 		}
 
-		preferences = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
+		preferences = _context.getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
 
 		preferences.edit(true) {
-			putBoolean(IN_FEEDS_TRANSACTION, true)
+			putBoolean(AccountActivity.IN_FEEDS_TRANSACTION, true)
 		}
 
 		binding.server.editText!!.addTextChangedListener { editable ->
@@ -111,7 +122,7 @@ class OnboardingActivity : AppCompatActivity() {
 			authError?.sendWithAcra() // TODO or silently
 		}
 
-		server = Server.get(this)
+		server = Server.get(_context)
 		binding.server.editText!!.setText(server.host)
 		Log.i("Onboarding", "server: ${server.host} != default: ${Server.DEFAULT}")
 		binding.defaultServerSwitch.isChecked = server.host == Server.DEFAULT
@@ -138,11 +149,12 @@ class OnboardingActivity : AppCompatActivity() {
 			moveOn()
 		}
 
-		if (OfflineRepository(this).getSuperUser()) {
+		if (OfflineRepository(_context).getSuperUser()) {
 			binding.continueButton.visibility = View.GONE
 			binding.anonymousButton.visibility = View.VISIBLE
 			binding.accountButton.visibility = View.VISIBLE
 		}
+		return binding.root
 	}
 
 	@OptIn(ExperimentalStdlibApi::class)
@@ -155,7 +167,7 @@ class OnboardingActivity : AppCompatActivity() {
 			binding.anonymousButton.visibility = View.VISIBLE
 			binding.accountButton.visibility = View.VISIBLE
 			binding.server.editText!!.setText(server.host)
-			OfflineRepository(this).saveSuperUser(true)
+			OfflineRepository(_context).saveSuperUser(true)
 		} else {
 			user = User(null, null)
 			moveOn()
@@ -164,7 +176,7 @@ class OnboardingActivity : AppCompatActivity() {
 
 	private fun setServer(hostname: String) {
 		server.host = hostname
-		server.save(this)
+		server.save(_context)
 	}
 
 	private fun startAuth() {
@@ -180,7 +192,7 @@ class OnboardingActivity : AppCompatActivity() {
 		binding.reportButton.visibility = View.GONE
 
 		MainScope().launch {
-			server.getTraffic(this@OnboardingActivity, true)
+			server.getTraffic(_context, true)
 
 			AuthorizationServiceConfiguration.fetchFromIssuer(
 				server.traffic!!.authEndpoint.toUri(),
@@ -188,34 +200,6 @@ class OnboardingActivity : AppCompatActivity() {
 					onRetrieveConfiguration(serviceConfiguration, ex)
 				}
 			)
-		}
-	}
-
-	private fun moveOn() {
-		user.save(this)
-
-		var move = true
-
-		if (server.traffic!!.servers.all { it.seatsRequired.indexOf(user.seat.toString()) == -1 }) {
-			MaterialAlertDialogBuilder(this).setIcon(
-				AppCompatResources.getDrawable(
-					this,
-					R.drawable.error_gps
-				)
-			)
-				.setTitle(getString(R.string.forbidden))
-				.setMessage(getString(R.string.forbidden_server_message))
-				.setPositiveButton(R.string.ok) { _, _ -> }
-				.setNegativeButton(R.string.cancel) { _, _ -> move = false }
-				.show()
-		}
-
-		binding.server.editText?.text?.toString()?.let { serverAddress -> setServer(serverAddress) }
-		if (move) {
-			if (FirstRunActivity.getFirstRun(this)) {
-				startActivity(Intent(this, FeedChooserActivity::class.java))
-			}
-			finish()
 		}
 	}
 
@@ -247,7 +231,7 @@ class OnboardingActivity : AppCompatActivity() {
 			)
 			.build()
 
-		val service = AuthorizationService(this)
+		val service = AuthorizationService(_context)
 		service.performRegistrationRequest(
 			registrationRequest
 		) { response, ex ->
@@ -273,14 +257,14 @@ class OnboardingActivity : AppCompatActivity() {
 			.setScope(SCOPES)
 			.build()
 
-		val authIntent = AuthorizationService(this).getAuthorizationRequestIntent(authRequest)
-		authLauncher.launch(authIntent)
+		val authIntent = AuthorizationService(_context).getAuthorizationRequestIntent(authRequest)
+		(activity as AccountActivity?)?.launchLogin(authIntent)
 	}
 
 	fun onAuthorization(resp: AuthorizationResponse?, ex: AuthorizationException?) {
 		authState.update(resp, ex)
 		if (resp != null) {
-			AuthorizationService(this).performTokenRequest(
+			AuthorizationService(_context).performTokenRequest(
 				resp.createTokenExchangeRequest(),
 				ClientSecretPost(clientSecret)
 			) { tokenResponse, tokenException ->
@@ -303,12 +287,10 @@ class OnboardingActivity : AppCompatActivity() {
 		}
 	}
 
-	companion object {
-		const val PREFERENCES_NAME = "shp"
-		const val IN_FEEDS_TRANSACTION = "inFeedsTransaction"
-		val CALLBACK = "bimba://callback".toUri()
-		const val SCOPES = "openid offline_access email profile"
-		const val CLIENT_NAME = "Bimba app (czwek)"
-		const val CLIENT_NAME_KEY = "client_name"
+	private fun moveOn() {
+		user.save(_context)
+		binding.server.editText?.text?.toString()?.let { serverAddress -> setServer(serverAddress) }
+		(activity as AccountActivity?)?.moveOn(user, server)
 	}
+
 }

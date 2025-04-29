@@ -37,13 +37,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.openlocationcode.OpenLocationCode
 import xyz.apiote.bimba.czwek.AboutActivity
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.account.AccountActivity
 import xyz.apiote.bimba.czwek.dashboard.ui.home.HomeFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.journey.JourneyFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
 import xyz.apiote.bimba.czwek.databinding.ActivityMainBinding
 import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
 import xyz.apiote.bimba.czwek.search.Query
-import xyz.apiote.bimba.czwek.onboarding.OnboardingActivity
 import xyz.apiote.bimba.czwek.search.ResultsActivity
 import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
 import xyz.apiote.bimba.czwek.settings.SettingsActivity
@@ -109,13 +109,15 @@ class MainActivity : AppCompatActivity() {
 			override fun onDrawerStateChanged(newState: Int) {}
 		})
 
+		binding.navigationDrawer.getHeaderView(0).let {
+			// TODO set avatar, display_name, sub_header
+			it.setOnClickListener {
+				startActivity(Intent(this, AccountActivity::class.java))
+			}
+		}
+
 		binding.navigationDrawer.setNavigationItemSelectedListener {
 			when (it.itemId) {
-				R.id.drawer_account -> {
-					// TODO if logged-in -> AccountActivity, else -> OnboardingActivity
-					startActivity(Intent(this, OnboardingActivity::class.java))
-				}
-
 				R.id.drawer_cities -> {
 					startActivity(Intent(this, FeedChooserActivity::class.java))
 				}

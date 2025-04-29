@@ -27,6 +27,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:theme="@style/Theme.Bimba.Style"
 		tool:targetApi="33">
 		<activity
+			android:name=".account.AccountActivity"
+			android:exported="false" />
+		<activity
+			android:name=".account.AccountActivity"
+			android:exported="false" />
+		<activity
 			android:name=".journeys.JourneysActivity"
 			android:exported="false" />
 		<activity
