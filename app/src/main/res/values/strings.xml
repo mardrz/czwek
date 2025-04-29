@@ -175,7 +175,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="server_private_question">This server is private and no token was given</string>
 	<string name="last_update">Last update: %1$s</string>
 	<string name="title_feeds">Timetables</string>
-	<string name="title_servers">Servers</string>
+	<string name="title_servers">Server Flavours</string>
 	<string name="title_cities">Localities</string>
 	<string name="error_url">Malformed URL provided</string>
 	<string name="error_traffic_spec">Cannot verify server</string>
@@ -336,4 +336,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="send_a_report">Send a report</string>
 	<string name="forbidden">Forbidden</string>
 	<string name="forbidden_server_message">You don’t have permission to access this server</string>
+	<string name="title_select_server_flavour">Select server flavour</string>
+	<string name="filter_feeds">Filter feeds</string>
 </resources>

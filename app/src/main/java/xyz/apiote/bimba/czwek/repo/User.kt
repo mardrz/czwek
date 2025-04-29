@@ -67,6 +67,12 @@ data class User(val authState: AuthState?, val idToken: String?) {
 	}
 
 	fun save(context: Context) {
+		if (authState == null && idToken == null) {
+			PreferenceManager.getDefaultSharedPreferences(context).edit {
+				remove("user")
+			}
+			return
+		}
 		val data = mapOf(
 			"auth_state" to authState?.jsonSerializeString(),
 			"id_token" to idToken
@@ -85,7 +91,8 @@ data class User(val authState: AuthState?, val idToken: String?) {
 			}
 
 			val userMap = KBson().load(kotlinx.serialization.serializer<Map<String, String?>>(), Base64.decode(savedUser, Base64.DEFAULT))
-			return User(AuthState.jsonDeserialize(userMap["auth_token"]!!), userMap["id_token"])
+			Log.i("User", "${userMap.keys}, ${userMap.values}")
+			return User(AuthState.jsonDeserialize(userMap["auth_state"]!!), userMap["id_token"])
 		}
 	}
 }
