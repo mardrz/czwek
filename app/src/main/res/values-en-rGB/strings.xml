@@ -320,4 +320,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="forbidden_server_message">You don’t have permission to access this server</string>
 	<string name="title_select_server_flavour">Select server flavour</string>
 	<string name="filter_feeds">Filter feeds</string>
+	<string name="anonymous_display_name">withholding wayfarer</string>
+	<string name="anonymous_sub_header">log in to an account</string>
 </resources>

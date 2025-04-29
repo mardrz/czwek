@@ -128,6 +128,7 @@ dependencies {
 	implementation("androidx.activity:activity:1.10.1")
 	implementation("net.openid:appauth:0.11.1")
 	implementation("com.auth0.android:jwtdecode:2.0.2")
+	implementation("androidx.fragment:fragment-ktx:1.5.6")
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 

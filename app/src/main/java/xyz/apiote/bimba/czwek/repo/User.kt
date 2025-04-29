@@ -83,6 +83,10 @@ data class User(val authState: AuthState?, val idToken: String?) {
 		}
 	}
 
+	fun isAuthenticated(): Boolean {
+		return authState?.isAuthorized == true
+	}
+
 	companion object {
 		fun load(context: Context): User {
 			val savedUser = PreferenceManager.getDefaultSharedPreferences(context).getString("user", null)

@@ -41,6 +41,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<com.google.android.material.navigation.NavigationView
 		android:id="@+id/navigation_drawer"
+		app:headerLayout="@layout/navigation_bar_header"
 		android:layout_width="wrap_content"
 		android:layout_height="match_parent"
 		android:layout_gravity="start"

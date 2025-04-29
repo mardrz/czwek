@@ -24,10 +24,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.transition.MaterialFade
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.account.AccountActivity
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.ActivityFeedChooserBinding
 import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
-import xyz.apiote.bimba.czwek.onboarding.OnboardingActivity
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.User
 
@@ -186,7 +186,7 @@ class FeedChooserActivity : AppCompatActivity() {
 		viewModel.server.save(this)
 		val preferences = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
 		preferences.edit(true) {
-			putBoolean(OnboardingActivity.IN_FEEDS_TRANSACTION, false)
+			putBoolean(AccountActivity.IN_FEEDS_TRANSACTION, false)
 		}
 		if (FirstRunActivity.getFirstRun(this)) {
 			val intent = Intent(this, MainActivity::class.java)

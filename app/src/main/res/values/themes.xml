@@ -90,6 +90,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item name="windowNoTitle">true</item>
 	</style>
 
+	<!-- TODO squircle -->
 	<style name="roundedImageView" parent="">
 		<item name="cornerFamily">rounded</item>
 		<item name="cornerSize">24dp</item>
