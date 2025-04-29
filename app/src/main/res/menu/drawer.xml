@@ -12,10 +12,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:title="@string/title_feeds">
 		<menu>
 			<item
-				android:id="@+id/drawer_servers"
+				android:id="@+id/drawer_account"
 				android:checkable="true"
-				android:icon="@drawable/feeds_servers"
-				android:title="@string/title_servers" />
+				android:icon="@drawable/account"
+				android:title="@string/title_account" />
 			<item
 				android:id="@+id/drawer_cities"
 				android:checkable="true"
