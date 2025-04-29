@@ -8,23 +8,24 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import androidx.core.content.edit
 import androidx.core.database.sqlite.transaction
+import androidx.preference.PreferenceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.fruchtfleisch.Reader
 import xyz.apiote.fruchtfleisch.Writer
 import java.io.File
 import java.net.URLEncoder
 import java.time.LocalDate
-import xyz.apiote.bimba.czwek.R
 
-class OfflineRepository(context: Context) : Repository {
+class OfflineRepository(val context: Context) : Repository {
 	private val db =
 		SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath("favourites").path, null)
 
 	fun saveFeedCache(context: Context, feedInfos: Map<String, FeedInfo>) {
 		val file = File(
-			context.filesDir, URLEncoder.encode(Server.get(context).apiPath, "utf-8")
+			context.filesDir, URLEncoder.encode(Server.get(context).getSelectedServer().url, "utf-8")
 		)
 		context.getSharedPreferences("offlineFeeds", Context.MODE_PRIVATE).edit {
 			putInt("version", FeedInfo.VERSION.toInt())
@@ -153,7 +154,7 @@ class OfflineRepository(context: Context) : Repository {
 	): Map<String, FeedInfo>? {
 		val file = File(
 			context.filesDir, withContext(Dispatchers.IO) {
-				URLEncoder.encode(server.apiPath, "utf-8")
+				URLEncoder.encode(server.getSelectedServer().url, "utf-8")
 			}
 		)
 		if (!file.exists()) {
@@ -241,6 +242,17 @@ class OfflineRepository(context: Context) : Repository {
 
 	fun close() {
 		db.close()
+	}
+
+	fun saveSuperUser(value: Boolean) {
+		PreferenceManager.getDefaultSharedPreferences(context).edit {
+			putBoolean("superuser", value)
+		}
+	}
+
+
+	fun getSuperUser(): Boolean {
+		return PreferenceManager.getDefaultSharedPreferences(context).getBoolean("superuser", false)
 	}
 }
 

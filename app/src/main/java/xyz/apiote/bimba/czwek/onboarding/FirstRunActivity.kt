@@ -15,7 +15,10 @@ import androidx.core.content.edit
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.api.Server
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.repo.migrateDB
 import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
@@ -26,7 +29,10 @@ class FirstRunActivity : AppCompatActivity() {
 		installSplashScreen()
 		super.onCreate(savedInstanceState)
 
-		migrateFeedsSettings(this)
+		MainScope().launch {
+			Server.get(this@FirstRunActivity).getTraffic(this@FirstRunActivity)
+			migrateFeedsSettings(this@FirstRunActivity)
+		}
 		migrateDB(this)
 		createNotificationChannels()
 

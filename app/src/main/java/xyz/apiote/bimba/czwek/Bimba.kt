@@ -51,11 +51,11 @@ class Bimba : android.app.Application() {
 				channelDescription = getString(R.string.acra_notification_channel_description)
 				channelImportance = NotificationManagerCompat.IMPORTANCE_DEFAULT
 				sendButtonText = getString(R.string.send)
-				resSendButtonIcon = R.drawable.send
+				resSendButtonIcon = R.drawable.send  // TODO black?
 				discardButtonText = getString(R.string.discard)
-				resDiscardButtonIcon = R.drawable.discard
+				resDiscardButtonIcon = R.drawable.discard // TODO colorOnSurface?
 				sendWithCommentButtonText = getString(R.string.send_with_comment)
-				resSendWithCommentButtonIcon = R.drawable.comment
+				resSendWithCommentButtonIcon = R.drawable.comment // TODO colorOnSurface?
 				commentPrompt = getString(R.string.acra_notification_comment)
 			}
 		}

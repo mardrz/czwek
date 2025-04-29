@@ -20,13 +20,13 @@ plugins {
 android {
 	namespace = "xyz.apiote.bimba.czwek"
 	// NOTE apksigner with `--alignment-preserved` https://gitlab.com/fdroid/fdroiddata/-/issues/3299#note_1989808414
-	compileSdk = 35
-	buildToolsVersion = "35.0.1"
+	compileSdk = 36
+	buildToolsVersion = "36.0.0"
 
 	defaultConfig {
 		applicationId = "xyz.apiote.bimba.czwek"
 		minSdk = 21
-		targetSdk = 35
+		targetSdk = 36
 		versionCode = 37
 		versionName = "3.9.0"
 
@@ -109,6 +109,7 @@ dependencies {
 	implementation("com.google.openlocationcode:openlocationcode:1.0.4")
 	implementation("org.osmdroid:osmdroid-android:6.1.20")
 	implementation("org.yaml:snakeyaml:2.4")
+	implementation("com.charleskorn.kaml:kaml:0.73.0")
 	implementation("androidx.activity:activity-ktx:1.10.1")
 	implementation("com.otaliastudios:zoomlayout:1.9.0")
 	implementation("dev.bandb.graphview:graphview:0.8.1")
@@ -126,6 +127,7 @@ dependencies {
 	implementation("com.squareup.moshi:moshi-kotlin:1.15.2")
 	implementation("androidx.activity:activity:1.10.1")
 	implementation("net.openid:appauth:0.11.1")
+	implementation("com.auth0.android:jwtdecode:2.0.2")
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
