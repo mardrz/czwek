@@ -18,6 +18,8 @@ import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.google.android.material.appbar.CollapsingToolbarLayout
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.account.AccountActivity
 import xyz.apiote.bimba.czwek.api.Server
@@ -41,12 +43,11 @@ class AccountFragment : Fragment() {
 		_context = requireContext()
 
 		user = User.load(_context)
-		user.refreshProfile(_context)
 	}
 
 	override fun onResume() {
 		super.onResume()
-		user.refreshProfile(_context)
+		user = User.load(_context)
 		view?.let { setupProfile(it) }
 	}
 
@@ -84,7 +85,9 @@ class AccountFragment : Fragment() {
 		}
 
 
-		root.findViewById<ImageView>(R.id.avatar).setImageDrawable(user.getAvatar(_context))
+		MainScope().launch {
+			root.findViewById<ImageView>(R.id.avatar).setImageDrawable(user.getAvatar(_context))
+		}
 		root.findViewById<TextView>(R.id.email).text = user.emailAddress
 		root.findViewById<TextView>(R.id.matrix).text = user.matrixID
 		root.findViewById<TextView>(R.id.seat).text = user.seat.toString()

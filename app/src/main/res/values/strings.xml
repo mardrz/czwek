@@ -340,4 +340,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="matrix_verified">matrix verified</string>
 	<string name="seat">Seat</string>
 	<string name="edit_profile">Edit profile</string>
+	<string name="report_sent">Report sent</string>
 </resources>

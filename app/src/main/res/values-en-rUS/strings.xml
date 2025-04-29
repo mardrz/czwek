@@ -331,4 +331,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="log_in_or_sign_up">Log in or Sign up</string>
 	<string name="continue_without_account">Continue without account</string>
 	<string name="open_browser_to_edit_identity">open browser to edit identity</string>
+	<string name="report_sent">Report sent</string>
 </resources>

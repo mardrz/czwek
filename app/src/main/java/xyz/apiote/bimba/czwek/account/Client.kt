@@ -27,6 +27,12 @@ data class Client(val id: String, val secret: String, val authEndpoint: String) 
 				null
 			}
 		}
+
+		fun reset(context: Context) {
+			context.getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE).edit {
+				clear()
+			}
+		}
 	}
 
 	fun save(context: Context) {
