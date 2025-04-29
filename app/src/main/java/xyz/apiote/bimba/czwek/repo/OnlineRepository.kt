@@ -173,7 +173,7 @@ class OnlineRepository : Repository {
 		bl: Position,
 		tr: Position,
 	): List<Locatable>? {
-		val transitousQueryables = if (Server.get(context).feeds.transitousEnabled()) {
+		val transitousQueryables = if (Server.get(context).getSelectedServer().feeds.transitousEnabled()) {
 			locateTransitousQueryables(
 				Position(bl.latitude, tr.longitude),
 				Position(tr.latitude, bl.longitude),
@@ -187,7 +187,7 @@ class OnlineRepository : Repository {
 		} else {
 			null
 		}
-		val bimbaQueryables = if (Server.get(context).feeds.bimbaEnabled()) {
+		val bimbaQueryables = if (Server.get(context).getSelectedServer().feeds.bimbaEnabled()) {
 			val result = xyz.apiote.bimba.czwek.api.getLocatablesIn(
 				context,
 				Server.get(context),
@@ -276,12 +276,12 @@ class OnlineRepository : Repository {
 	override suspend fun queryQueryables(
 		query: String, context: Context, feedID: String?
 	): List<Queryable>? {
-		val transitousQueryables = if (Server.get(context).feeds.transitousEnabled() || feedID == "transitous") {
+		val transitousQueryables = if (Server.get(context).getSelectedServer().feeds.transitousEnabled() || feedID == "transitous") {
 			getTransitousQueryables(query, context)
 		} else {
 			null
 		}
-		val bimbaQueryables = if (Server.get(context).feeds.bimbaEnabled() && feedID == null) {  // TODO select bimba feed
+		val bimbaQueryables = if (Server.get(context).getSelectedServer().feeds.bimbaEnabled() && feedID == null) {  // TODO select bimba feed
 			getQueryables(query, null, context, "query")
 		} else {
 			null
@@ -296,12 +296,12 @@ class OnlineRepository : Repository {
 	override suspend fun locateQueryables(
 		position: Position, context: Context
 	): List<Queryable>? {
-		val transitousQueryables = if (Server.get(context).feeds.transitousEnabled()) {
+		val transitousQueryables = if (Server.get(context).getSelectedServer().feeds.transitousEnabled()) {
 			locateTransitousQueryables(position, context)
 		} else {
 			null
 		}
-		val bimbaQueryables = if (Server.get(context).feeds.bimbaEnabled()) {
+		val bimbaQueryables = if (Server.get(context).getSelectedServer().feeds.bimbaEnabled()) {
 			getQueryables(null, position, context, "locate")
 		} else {
 			null

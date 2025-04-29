@@ -313,4 +313,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="use_as_origin">use as origin</string>
 	<string name="use_as_destination">use as destination</string>
 	<string name="here">here</string>
+	<string name="use_default_server">Use default server</string>
+	<string name="error_while_logging_in">Error while logging in</string>
+	<string name="send_a_report">Send a report</string>
+	<string name="forbidden">Forbidden</string>
+	<string name="forbidden_server_message">You don’t have permission to access this server</string>
 </resources>

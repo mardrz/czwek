@@ -119,7 +119,8 @@ class FeedChooserActivity : AppCompatActivity() {
 	}
 
 	private fun moveOn() {
-		viewModel.settings.value?.save(this, Server.get(this))
+		val server = Server.get(this)
+		server.getSelectedServer().feeds = viewModel.settings.value?: FeedsSettings(mutableMapOf())
 		val preferences = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
 		preferences.edit(true) {
 			putBoolean(OnboardingActivity.IN_FEEDS_TRANSACTION, false)
