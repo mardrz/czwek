@@ -36,6 +36,8 @@ import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.data.traffic.PointOfInterest
+import xyz.apiote.bimba.czwek.data.traffic.TrafficRepository
 import xyz.apiote.bimba.czwek.databinding.ActivityResultsBinding
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
@@ -52,16 +54,19 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 		const val QUERY_KEY = "query"
 		const val RETURN_KEY = "ret"
 		const val FEED_KEY = "feed"
+		const val GEOCODING_KEY = "geocoding"
 		fun getIntent(
 			context: Context,
 			query: Query,
 			ret: Boolean = false,
-			feedID: String? = null
+			feedID: String? = null,
+			withGeocoding: Boolean = false
 		) =
 			Intent(context, ResultsActivity::class.java).apply {
 				putExtra(QUERY_KEY, query)
 				putExtra(RETURN_KEY, ret)
 				putExtra(FEED_KEY, feedID)
+				putExtra(GEOCODING_KEY, withGeocoding)
 			}
 	}
 
@@ -76,6 +81,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 	private var geomagnetic: FloatArray? = null
 	private var shortOLC: OpenLocationCode? = null
 	private lateinit var query: Query
+	private var finishedSearching: UInt = 0b00u
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		enableEdgeToEdge()
@@ -152,6 +158,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			Mode.NAME -> {
 				binding.topAppBar.title = getString(R.string.results_for, query.raw)
 				getQueryablesByQuery(query.raw, this)
+				getPlacesByQuery(query.raw)
 			}
 		}
 	}
@@ -159,6 +166,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 	private fun getReturnResults(): Boolean = intent.extras?.getBoolean(RETURN_KEY) == true
 
 	private fun locate() {
+		finishedSearching = 0b11u
 		val sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
 		val accelerometer = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
 		val magnetometer = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)
@@ -247,9 +255,19 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 		}
 	}
 
+	private fun getPlacesByQuery(query: String) {
+		MainScope().launch {
+			finishedSearching = finishedSearching or 0b01u
+			TrafficRepository().queryPlaces(query, this@ResultsActivity).collect {
+				updateItems(it, null, false)
+			}
+		}
+	}
+
 	private fun getQueryablesByQuery(query: String, context: Context) {
 		MainScope().launch {
 			try {
+				finishedSearching = finishedSearching or 0b10u
 				val repository = OnlineRepository()
 				val result = repository.queryQueryables(query, context, intent.getStringExtra(FEED_KEY))
 				getFeeds()
@@ -271,6 +289,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 	) {
 		MainScope().launch {
 			try {
+				finishedSearching = 0b11u
 				val repository = OnlineRepository()
 				val result =
 					repository.locateQueryables(Position(position.latitude, position.longitude), context)
@@ -297,34 +316,47 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 	}
 
 	private fun updateItems(queryables: List<Queryable>?, position: Location?, showArrow: Boolean) {
-		binding.resultsProgress.visibility = View.GONE
 		adapter.update(queryables, position, showArrow)
-		if (queryables.isNullOrEmpty()) {
-			binding.errorImage.visibility = View.VISIBLE
-			binding.errorText.visibility = View.VISIBLE
-			binding.resultsRecycler.visibility = View.GONE
+		afterFinishSearch()
+	}
 
-			binding.errorText.text = getString(R.string.error_404)
-			binding.errorImage.setImageDrawable(
-				AppCompatResources.getDrawable(
-					this,
-					R.drawable.error_search
+	private fun afterFinishSearch() {
+		if (finishedSearching == 0b11u) {
+			binding.resultsProgress.visibility = View.GONE
+			if (adapter.isNullOrEmpty()) {
+				binding.errorImage.visibility = View.VISIBLE
+				binding.errorText.visibility = View.VISIBLE
+				binding.resultsRecycler.visibility = View.GONE
+
+				binding.errorText.text = getString(R.string.error_404)
+				binding.errorImage.setImageDrawable(
+					AppCompatResources.getDrawable(
+						this,
+						R.drawable.error_search
+					)
 				)
-			)
-		} else {
-			if (queryables.size == 1 && query.mode == Query.Mode.NAME && !getReturnResults()) {
-				adapter.click(0)
+			} else {
+				if (adapter.size() == 1 && query.mode == Query.Mode.NAME && !getReturnResults()) {
+					adapter.click(0)
+				}
+				binding.resultsOverlay.visibility = View.GONE
+				binding.errorImage.visibility = View.GONE
+				binding.errorText.visibility = View.GONE
+				binding.resultsRecycler.visibility = View.VISIBLE
 			}
-			binding.resultsOverlay.visibility = View.GONE
-			binding.errorImage.visibility = View.GONE
-			binding.errorText.visibility = View.GONE
-			binding.resultsRecycler.visibility = View.VISIBLE
 		}
 	}
 
 	fun returnResult(stop: Stop) {
 		setResult(RESULT_OK, Intent(this, MainActivity::class.java).apply {
 			putExtra("PLACE", Place(stop))
+		})
+		finish()
+	}
+
+	fun returnResult(poi: PointOfInterest) {
+		setResult(RESULT_OK, Intent(this, MainActivity::class.java).apply {
+			putExtra("PLACE", poi)
 		})
 		finish()
 	}

@@ -176,7 +176,9 @@ class FeedBottomSheet(
 			setOnCheckedChangeListener { _, isChecked ->
 				settings = settings?.copy(useOnline = isChecked) ?: FeedSettings(
 					enabled = true,
-					useOnline = isChecked
+					useOnline = isChecked,
+					useOffline = false,
+					autoUpdate = false
 				)
 				this@FeedBottomSheet.settings = settings
 			}

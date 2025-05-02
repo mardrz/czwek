@@ -341,4 +341,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="seat">Seat</string>
 	<string name="edit_profile">Edit profile</string>
 	<string name="report_sent">Report sent</string>
+	<string name="point_of_interest">Point of interest</string>
 </resources>

@@ -12,9 +12,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.data.traffic.PointOfInterest
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.Line
@@ -61,6 +63,8 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				)
 
 				is Line -> bindLine(queryable, holder, context, feeds, feedsSettings)
+
+				is PointOfInterest -> bindPointOfInterest(queryable, holder, context, feeds)
 			}
 			holder?.root?.setOnClickListener {
 				onClickListener(queryable)
@@ -120,7 +124,8 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 						setImageResource(R.drawable.arrow)
 						rotation = angle
 						visibility = View.VISIBLE
-						contentDescription = context?.getString(R.string.arrow) ?: "Arrow pointing to the stop" // TODO add angle
+						contentDescription =
+							context?.getString(R.string.arrow) ?: "Arrow pointing to the stop" // TODO add angle
 					}
 					holder?.distance?.apply {
 						val us = UnitSystem.getSelected(context!!)
@@ -139,7 +144,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				setImageDrawable(stop.icon(context!!))
 				contentDescription = context.getString(R.string.stop_content_description)
 			}
-			holder?.title?.text = stop.name
+			holder?.title?.text = stop.stopName
 			if ((feedsSettings?.activeFeedsCount() ?: 0) > 1 || (stop.feedID ?: "") == "transitous") {
 				holder?.feedName?.visibility = View.VISIBLE
 				holder?.feedName?.text = feeds?.get(stop.feedID)?.name ?: ""
@@ -205,6 +210,22 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 					line.headsigns[1].joinToString { it })
 			}
 		}
+
+		private fun bindPointOfInterest(poi: PointOfInterest, holder: BimbaViewHolder?, context: Context?, feeds: Map<String, FeedInfo>?) {
+			holder?.icon?.apply {
+				setImageDrawable(AppCompatResources.getDrawable(context!!, R.drawable.poi))
+				contentDescription = context.getString(R.string.point_of_interest)
+				colorFilter = null
+			}
+			holder?.feedName?.visibility = View.GONE
+			holder?.title?.text = poi.poiName
+			if (poi.poiDescription.isBlank()) {
+				holder?.description?.visibility = View.GONE
+			} else {
+				holder?.description?.visibility = View.VISIBLE
+				holder?.description?.text = poi.poiDescription
+			}
+		}
 	}
 }
 
@@ -267,18 +288,18 @@ class BimbaResultsAdapter(
 						(newQueryable as Line).headsigns.joinToString { hsList -> hsList.joinToString { it } }
 
 					oldQueryable.name == newQueryable.name && oldQueryable.type == newQueryable.type &&
-						oldQueryable.colour == newQueryable.colour && oldHeadsigns == newHeadsigns
+							oldQueryable.colour == newQueryable.colour && oldHeadsigns == newHeadsigns
 				}
 
 				is Stop -> {
 					assert(newQueryable is Stop)
 					val oldChangeOptions = oldQueryable.changeOptionsString()
 					val newChangeOptions = (newQueryable as Stop).changeOptionsString()
-					oldQueryable.name == newQueryable.name && oldChangeOptions == newChangeOptions &&
-						oldPosition?.latitude == newPosition?.latitude &&
-						oldPosition?.longitude == newPosition?.longitude &&
-						oldHeading == newHeading &&
-						oldShowArrow == newShowArrow
+					oldQueryable.stopName == newQueryable.stopName && oldChangeOptions == newChangeOptions &&
+							oldPosition?.latitude == newPosition?.latitude &&
+							oldPosition?.longitude == newPosition?.longitude &&
+							oldHeading == newHeading &&
+							oldShowArrow == newShowArrow
 				}
 
 				else -> false // XXX unreachable
@@ -297,7 +318,7 @@ class BimbaResultsAdapter(
 				} else {
 					val intent = Intent(context, DeparturesActivity::class.java).apply {
 						putExtra("code", it.code)
-						putExtra("name", it.name)
+						putExtra("name", it.stopName)
 						putExtra("feedID", it.feedID)
 					}
 					context!!.startActivity(intent)
@@ -312,6 +333,11 @@ class BimbaResultsAdapter(
 					putExtra("feedID", it.feedID)
 				}
 				context!!.startActivity(intent)
+			}
+
+			is PointOfInterest -> {
+				// TODO geocoding only with return result
+				(context as ResultsActivity).returnResult(it)
 			}
 		}
 	}
@@ -410,4 +436,8 @@ class BimbaResultsAdapter(
 	fun click(position: Int) {
 		onClickListener(queryables[position])
 	}
+
+	fun isNullOrEmpty(): Boolean = queryables.isEmpty()
+
+	fun size(): Int = queryables.size
 }

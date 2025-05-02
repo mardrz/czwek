@@ -204,13 +204,13 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 
 	private fun showStop(content: View, stop: Stop) {
 		context?.let { ctx ->
-			content.findViewById<TextView>(R.id.stop_name).text = stop.name
+			content.findViewById<TextView>(R.id.stop_name).text = stop.stopName
 			content.findViewById<Button>(R.id.departures_button).setOnClickListener {
 				startActivity(
 					DeparturesActivity.getIntent(
 						requireContext(),
 						stop.code,
-						stop.name,
+						stop.stopName,
 						stop.feedID!!,
 						true
 					)
