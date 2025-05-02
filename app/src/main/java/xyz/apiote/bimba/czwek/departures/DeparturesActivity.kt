@@ -543,7 +543,7 @@ class DeparturesActivity : AppCompatActivity() {
 		countdown.start()
 		adapter.update(departures, viewModel.date != null, true, leaveAlert)
 		binding.collapsingLayout.apply {
-			stop?.let { title = it.name }
+			stop?.let { title = it.stopName }
 		}
 		if (departures.isEmpty()) {
 			binding.errorImage.visibility = View.VISIBLE

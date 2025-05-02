@@ -24,14 +24,14 @@ import xyz.apiote.bimba.czwek.api.transitous.model.Place
 @Parcelize
 data class Stop(
 	val code: String,
-	val name: String,
+	val stopName: String,
 	val nodeName: String,
 	val zone: String,
 	val feedID: String?,
 	val position: Position,
 	val changeOptions: List<ChangeOption>,
 	val description: String?
-) : Queryable, Locatable, StopAbstract, Parcelable {
+) : Queryable, Locatable, StopAbstract, Parcelable, xyz.apiote.bimba.czwek.data.traffic.Place{
 	companion object {
 		fun distanceComparator(centre: Position) = object : Comparator<Stop> {
 			override fun compare(
@@ -179,8 +179,18 @@ data class Stop(
 		}.joinToString("; ")
 
 	override fun toString(): String {
-		return "$name ($code) [$zone] $position\n${changeOptionsString()}"
+		return "$stopName ($code) [$zone] $position\n${changeOptionsString()}"
 	}
+
+	override fun getName() = stopName
+
+	override fun getDescription(context: Context, decoration: LineDecoration) = changeOptions(context, decoration).first.toString()
+
+	override fun getLatitude() = location().latitude
+
+	override fun getLongitude() = location().longitude
+
+	override fun getJourneyID() = code
 
 	enum class LineDecoration {
 		NONE, ITALICS, COLOUR;

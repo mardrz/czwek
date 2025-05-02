@@ -18,6 +18,7 @@ data class Position(val latitude: Double, val longitude: Double): Parcelable {
 	}
 
 	constructor(p: PositionV1) : this(p.latitude, p.longitude)
+	constructor(l: Location): this(l.latitude, l.longitude)
 
 	fun isZero(): Boolean {
 		return latitude == 0.0 && longitude == 0.0

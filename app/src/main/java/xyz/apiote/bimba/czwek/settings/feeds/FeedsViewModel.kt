@@ -55,7 +55,7 @@ class FeedsViewModel : ViewModel() {
 
 	fun setEnabled(feedID: String, enabled: Boolean) {
 		val feedSettings = (_settings.value ?: FeedsSettings(mutableMapOf())).settings[feedID]
-		setSettings(feedID, feedSettings?.copy(enabled = enabled) ?: FeedSettings(enabled, true))
+		setSettings(feedID, feedSettings?.copy(enabled = enabled) ?: FeedSettings(enabled, true, false, false))
 	}
 
 	fun loadFeeds(context: Context) {

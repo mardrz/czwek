@@ -44,6 +44,7 @@ import com.google.openlocationcode.OpenLocationCode
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.DashboardViewModel
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.data.traffic.PointOfInterest
 import xyz.apiote.bimba.czwek.databinding.FragmentJourneyBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.journeys.JourneysActivity
@@ -74,12 +75,19 @@ class JourneyFragment : Fragment(), LocationListener {
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
 			val place = if (Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) {
 				it.data?.extras?.getParcelable(PLACE_KEY, Place::class.java)
+					?: it.data?.extras?.getParcelable(
+						PLACE_KEY,
+						PointOfInterest::class.java
+					)
 			} else {
 				@Suppress("DEPRECATION")
 				it.data?.extras?.getParcelable(PLACE_KEY)
 			}
 			place?.let {
-				dashboard.viewModel.set(viewModel.searchRequester!!, it)
+				when (it) {
+					is Place -> dashboard.viewModel.set(viewModel.searchRequester!!, it)
+					is PointOfInterest -> dashboard.viewModel.set(viewModel.searchRequester!!, Place(it.position.latitude, it.position.longitude))
+				}
 			}
 		}
 

@@ -19,20 +19,11 @@ import java.net.URLEncoder
 data class FeedsSettings(val settings: MutableMap<String, FeedSettings>) {
 	fun activeFeedsCount() = settings.count { it.value.enabled && it.value.useOnline }
 	fun activeFeeds() = settings.filter { it.value.enabled && it.value.useOnline }.keys
-	fun getIDs() = activeFeeds().filter { it != "transitous" }.joinToString(",")
+	fun getIDs() = activeFeeds().filter { it != "transitous" && it != "geocoding" }.joinToString(",")
 	fun transitousEnabled() = activeFeeds().contains("transitous")
-	fun bimbaEnabled() = activeFeeds().any { it != "transitous" }
-
-	@Deprecated("use save on Server")
-	fun save(context: Context, server: Server) {
-		val doc = KBson().dump(serializer(), this).toHexString()
-		val feedsPreferences =
-			context.getSharedPreferences(PREFERENCES_NAME, AppCompatActivity.MODE_PRIVATE)
-		feedsPreferences.edit {
-			val key = URLEncoder.encode(server.getSelectedServer().url, "utf-8")
-			putString(key, doc)
-		}
-	}
+	fun bimbaEnabled() = activeFeeds().any { it != "transitous" && it != "geocoding" }
+	fun geocodingOnlineEnabled() = settings["geocoding"]?.let{ it.enabled && it.useOnline } == true
+	fun geocodingOfflineEnabled() = settings["geocoding"]?.let{ it.enabled && it.useOffline } == true
 
 	companion object {
 		const val PREFERENCES_NAME = "feeds_settings"
@@ -53,7 +44,7 @@ data class FeedsSettings(val settings: MutableMap<String, FeedSettings>) {
 
 @Serializable
 data class FeedSettings(
-	val enabled: Boolean, val useOnline: Boolean
+	val enabled: Boolean, val useOnline: Boolean, val useOffline: Boolean, val autoUpdate: Boolean
 )
 
 fun migrateFeedsSettings(context: Context, server: Server = Server.get(context)) {
@@ -71,7 +62,8 @@ fun migrateFeedsSettings(context: Context, server: Server = Server.get(context))
 			val feedsSettings = FeedsSettings(mutableMapOf())
 			shp.all.forEach { (feedID, enabled) ->
 				if (enabled as Boolean) {
-					feedsSettings.settings[feedID] = FeedSettings(enabled = true, useOnline = true)
+					feedsSettings.settings[feedID] =
+						FeedSettings(enabled = true, useOnline = true, useOffline = false, autoUpdate = false)
 				}
 			}
 			shp.edit {
@@ -90,3 +82,5 @@ fun migrateFeedsSettings(context: Context, server: Server = Server.get(context))
 		}
 	}
 }
+
+// TODO migrate offline geocoding

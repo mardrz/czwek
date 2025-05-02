@@ -55,12 +55,12 @@ class Place(val stop: Stop, val latitude: Double, val longitude: Double) : Parce
 		stop.code
 	}
 
-	fun shortString(): String = if (stop.name == "") {
+	fun shortString(): String = if (stop.stopName == "") {
 		"%.2f, %.2f".format(
 			latitude,
 			longitude
 		)
 	} else {
-		stop.name
+		stop.stopName
 	}
 }
