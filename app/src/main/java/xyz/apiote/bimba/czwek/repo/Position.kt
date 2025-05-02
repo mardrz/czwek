@@ -4,39 +4,61 @@
 
 package xyz.apiote.bimba.czwek.repo
 
+import android.content.Context
 import android.location.Location
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.api.PositionV1
+import xyz.apiote.bimba.czwek.data.traffic.Place
 
 @Parcelize
-data class Position(val latitude: Double, val longitude: Double): Parcelable {
+data class Position(val positionLatitude: Double, val positionLongitude: Double) : Parcelable, Place {
 	init {
-		if (latitude > 90 || latitude < -90 || longitude > 180 || longitude < -180) {
-			throw IllegalArgumentException("$latitude must be [-90, 90], $longitude must be [-180, 180]")
+		if (positionLatitude > 90 || positionLatitude < -90 || positionLongitude > 180 || positionLongitude < -180) {
+			throw IllegalArgumentException("$positionLatitude must be [-90, 90], $positionLongitude must be [-180, 180]")
 		}
 	}
 
 	constructor(p: PositionV1) : this(p.latitude, p.longitude)
-	constructor(l: Location): this(l.latitude, l.longitude)
+	constructor(l: Location) : this(l.latitude, l.longitude)
 
 	fun isZero(): Boolean {
-		return latitude == 0.0 && longitude == 0.0
+		return positionLatitude == 0.0 && positionLongitude == 0.0
 	}
 
 	fun distanceTo(other: Position): Float {
 		return Location(null).apply {
-			latitude = this@Position.latitude
-			longitude = this@Position.longitude
+			latitude = this@Position.positionLatitude
+			longitude = this@Position.positionLongitude
 		}.distanceTo(Location(null).apply {
-			latitude = other.latitude
-			longitude = other.longitude
+			latitude = other.positionLatitude
+			longitude = other.positionLongitude
 		})
 	}
 
 	override fun toString(): String {
-		return "$latitude,$longitude"
+		return "$positionLatitude,$positionLongitude"
 	}
+
+	override fun getName(): String = ""
+
+	override fun getDescription(
+		context: Context,
+		decoration: Stop.LineDecoration
+	): String = ""
+
+	override fun getLatitude(): Double = positionLatitude
+
+	override fun getLongitude(): Double = positionLongitude
+
+	override fun getJourneyID() = "${positionLatitude},${positionLongitude},0"
+
+	override fun getShortName() = "%.2f, %.2f".format(
+			positionLatitude,
+			positionLongitude
+		)
+
+	override fun getPosition(): Position = this
 
 	companion object {
 		fun comparator(centre: Position) = object : Comparator<Position> {

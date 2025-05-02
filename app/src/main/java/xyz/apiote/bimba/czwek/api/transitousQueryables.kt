@@ -46,15 +46,15 @@ suspend fun locateTransitousQueryables(
 		throw TrafficResponseException(0, "", Error(0, R.string.error_offline, R.drawable.error_net))
 	}
 
-	val dLat = abs(br.latitude - tl.latitude) / 2
-	var dLon = abs(br.longitude - tl.longitude) / 2
-	val centre = Position(abs(br.latitude + tl.latitude) / 2, abs(br.longitude + tl.longitude) / 2)
+	val dLat = abs(br.positionLatitude - tl.positionLatitude) / 2
+	var dLon = abs(br.positionLongitude - tl.positionLongitude) / 2
+	val centre = Position(abs(br.positionLatitude + tl.positionLatitude) / 2, abs(br.positionLongitude + tl.positionLongitude) / 2)
 
 	val latitudeLimit = Km(10.0).meters()/MetresPerDegreeLatitude.meters() // ~radius in degrees latitude
 	val corners = if (dLat > latitudeLimit) {
 		dLon = dLon * latitudeLimit / dLat
-		val newBr = Position(centre.latitude-latitudeLimit, centre.longitude+dLon)
-		val newTL = Position(centre.latitude+latitudeLimit, centre.longitude-dLon)
+		val newBr = Position(centre.positionLatitude-latitudeLimit, centre.positionLongitude+dLon)
+		val newTL = Position(centre.positionLatitude+latitudeLimit, centre.positionLongitude-dLon)
 		Pair(newBr.toString(), newTL.toString())
 	} else {
 		Pair(br.toString(), tl.toString())
@@ -75,9 +75,9 @@ suspend fun locateTransitousQueryables(
 	}
 
 	val deltaLatitude = radius.meters() / MetresPerDegreeLatitude.meters()
-	val deltaLongitude = radius.meters() / (cos(position.latitude * PI / 180) / 360 * 40075000)
-	val br = Position(position.latitude - deltaLatitude, position.longitude + deltaLongitude)
-	val tl = Position(position.latitude + deltaLatitude, position.longitude - deltaLongitude)
+	val deltaLongitude = radius.meters() / (cos(position.positionLatitude * PI / 180) / 360 * 40075000)
+	val br = Position(position.positionLatitude - deltaLatitude, position.positionLongitude + deltaLongitude)
+	val tl = Position(position.positionLatitude + deltaLatitude, position.positionLongitude - deltaLongitude)
 	return locateTransitousQueryables(br, tl, context).map {
 		when (it) {
 			is Stop -> it

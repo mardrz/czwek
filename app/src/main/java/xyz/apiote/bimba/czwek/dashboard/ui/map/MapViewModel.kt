@@ -4,6 +4,7 @@
 
 package xyz.apiote.bimba.czwek.dashboard.ui.map
 
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.DialogInterface
@@ -29,17 +30,18 @@ import org.osmdroid.views.MapView
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.DashboardViewModel
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Locatable
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
-import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.Vehicle
 import xyz.apiote.bimba.czwek.units.UnitSystem
+import androidx.core.net.toUri
 
 
 class MapViewModel : ViewModel() {
@@ -74,7 +76,8 @@ class PlaceBottomSheet(private val context: Context, private val place: Place, p
 		savedInstanceState: Bundle?
 	): View {
 		val view = inflater.inflate(R.layout.place_bottom_sheet, container, false)
-		view.findViewById<TextView>(R.id.coordinates).text = "${place.latitude}, ${place.longitude}"
+		@SuppressLint("SetTextI18n")
+		view.findViewById<TextView>(R.id.coordinates).text = "${place.getLatitude()}, ${place.getLongitude()}"
 		view.findViewById<Button>(R.id.use_as_origin).setOnClickListener {
 			(activity as MainActivity).viewModel.set(DashboardViewModel.ORIGIN_KEY, place)
 			positionUsed = true
@@ -221,7 +224,7 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 					startActivity(
 						Intent(
 							Intent.ACTION_VIEW,
-							Uri.parse("geo:${stop.location().latitude},${stop.location().longitude}")
+							"geo:${stop.location().positionLatitude},${stop.location().positionLongitude}".toUri()
 						)
 					)
 				} catch (_: ActivityNotFoundException) {
@@ -230,13 +233,13 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 			}
 
 			content.findViewById<Button>(R.id.use_as_origin).setOnClickListener {
-				(activity as MainActivity).viewModel.set(DashboardViewModel.ORIGIN_KEY, Place(stop, stop.location().latitude, stop.location().longitude))
+				(activity as MainActivity).viewModel.set(DashboardViewModel.ORIGIN_KEY, stop)
 				(ctx as MainActivity).showBadge()
 				dismiss()
 			}
 
 			content.findViewById<Button>(R.id.use_as_destination).setOnClickListener {
-				(activity as MainActivity).viewModel.set(DashboardViewModel.DEST_KEY, Place(stop, stop.location().latitude, stop.location().longitude))
+				(activity as MainActivity).viewModel.set(DashboardViewModel.DEST_KEY, stop)
 				(ctx as MainActivity).showBadge()
 				dismiss()
 			}

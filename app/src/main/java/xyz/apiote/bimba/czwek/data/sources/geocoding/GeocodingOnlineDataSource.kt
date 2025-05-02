@@ -8,10 +8,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import xyz.apiote.bimba.czwek.api.transitous.api.GeocodeApi
 import xyz.apiote.bimba.czwek.api.transitous.model.Match
-import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.data.traffic.PointOfInterest
 import xyz.apiote.bimba.czwek.repo.Position
-import xyz.apiote.bimba.czwek.repo.Stop
 
 class GeocodingOnlineDataSource {
 	fun queryPlaces(query: String): Flow<List<PointOfInterest>> = flow {

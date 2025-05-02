@@ -52,7 +52,6 @@ import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.FragmentMapBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.ErrorLocatable
-import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.Vehicle
@@ -158,7 +157,7 @@ class MapFragment : Fragment() {
 				binding.map.overlays.add(placeMarker)
 				binding.map.invalidate()
 
-				val s = PlaceBottomSheet(requireContext(), Place(p.latitude, p.longitude)) {positionUsed ->
+				val s = PlaceBottomSheet(requireContext(), Position(p.latitude, p.longitude)) { positionUsed ->
 					if (positionUsed) {
 						(activity as MainActivity).showBadge()
 					}
@@ -236,7 +235,7 @@ class MapFragment : Fragment() {
 
 			it.forEach { locatable ->
 				val marker = Marker(binding.map)
-				marker.position = GeoPoint(locatable.location().latitude, locatable.location().longitude)
+				marker.position = GeoPoint(locatable.location().positionLatitude, locatable.location().positionLongitude)
 				when (locatable) {
 					is Stop -> marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
 					is Vehicle -> marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)

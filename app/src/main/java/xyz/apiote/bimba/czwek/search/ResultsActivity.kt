@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.Parcelable
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup.MarginLayoutParams
@@ -36,12 +37,12 @@ import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.data.traffic.PointOfInterest
 import xyz.apiote.bimba.czwek.data.traffic.TrafficRepository
 import xyz.apiote.bimba.czwek.databinding.ActivityResultsBinding
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
-import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.Stop
@@ -150,8 +151,8 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			Mode.POSITION -> {
 				binding.topAppBar.title = getString(R.string.stops_near_code, query.raw)
 				getQueryablesByLocation(Location(null).apply {
-					latitude = query.position!!.latitude
-					longitude = query.position!!.longitude
+					latitude = query.position!!.positionLatitude
+					longitude = query.position!!.positionLongitude
 				}, this)
 			}
 
@@ -347,16 +348,9 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 		}
 	}
 
-	fun returnResult(stop: Stop) {
+	fun returnResult(place: Place) {
 		setResult(RESULT_OK, Intent(this, MainActivity::class.java).apply {
-			putExtra("PLACE", Place(stop))
-		})
-		finish()
-	}
-
-	fun returnResult(poi: PointOfInterest) {
-		setResult(RESULT_OK, Intent(this, MainActivity::class.java).apply {
-			putExtra("PLACE", poi)
+			putExtra("PLACE", place as Parcelable)
 		})
 		finish()
 	}

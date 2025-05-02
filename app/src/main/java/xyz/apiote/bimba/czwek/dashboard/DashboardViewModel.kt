@@ -7,13 +7,11 @@ package xyz.apiote.bimba.czwek.dashboard
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.textfield.TextInputEditText
-import xyz.apiote.bimba.czwek.repo.Place
+import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.repo.TimeReference
 import xyz.apiote.bimba.czwek.search.Query
-import java.time.LocalDate
 import java.time.LocalTime
 
 class DashboardViewModel : ViewModel() {

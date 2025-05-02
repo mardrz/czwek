@@ -15,18 +15,22 @@ import xyz.apiote.bimba.czwek.repo.Stop
 data class PointOfInterest(
 	val poiName: String,
 	val poiDescription: String,
-	val position: Position,
+	val poiPosition: Position,
 ) :
 	Place, Queryable, Parcelable {
 	override fun getName() = poiName
 
 	override fun getDescription(context: Context, decoration: Stop.LineDecoration) = poiDescription
 
-	override fun getLatitude() = position.latitude
+	override fun getLatitude() = poiPosition.positionLatitude
 
-	override fun getLongitude() = position.longitude
+	override fun getLongitude() = poiPosition.positionLongitude
 
-	override fun getJourneyID() = "${position.latitude},${position.longitude},0"
+	override fun getJourneyID() = "${poiPosition.positionLatitude},${poiPosition.positionLongitude},0"
 
-	override fun location(): Position? = position
+	override fun getShortName() = poiName
+
+	override fun getPosition() = poiPosition
+
+	override fun location(): Position? = poiPosition
 }

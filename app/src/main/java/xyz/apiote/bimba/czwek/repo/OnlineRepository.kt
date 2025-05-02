@@ -175,8 +175,8 @@ class OnlineRepository : Repository {
 	): List<Locatable>? {
 		val transitousQueryables = if (Server.get(context).getSelectedServer().feeds.transitousEnabled()) {
 			locateTransitousQueryables(
-				Position(bl.latitude, tr.longitude),
-				Position(tr.latitude, bl.longitude),
+				Position(bl.positionLatitude, tr.positionLongitude),
+				Position(tr.positionLatitude, bl.positionLongitude),
 				context
 			).map {
 				when (it) {
@@ -191,8 +191,8 @@ class OnlineRepository : Repository {
 			val result = xyz.apiote.bimba.czwek.api.getLocatablesIn(
 				context,
 				Server.get(context),
-				PositionV1(bl.latitude, bl.longitude),
-				PositionV1(tr.latitude, tr.longitude)
+				PositionV1(bl.positionLatitude, bl.positionLongitude),
+				PositionV1(tr.positionLatitude, tr.positionLongitude)
 			)
 			if (result.error != null) {
 				if (result.stream != null) {
@@ -329,7 +329,7 @@ class OnlineRepository : Repository {
 			}
 
 			"locate" -> xyz.apiote.bimba.czwek.api.locateQueryables(
-				context, Server.get(context), PositionV1(position!!.latitude, position.longitude)
+				context, Server.get(context), PositionV1(position!!.positionLatitude, position.positionLongitude)
 			)
 
 			else -> throw RuntimeException("Unknown query type $type")
