@@ -114,8 +114,8 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
 			if (showArrow && position != null && heading != null) {
 				Location(null).apply {
-					latitude = stop.position.latitude
-					longitude = stop.position.longitude
+					latitude = stop.stopPosition.positionLatitude
+					longitude = stop.stopPosition.positionLongitude
 				}.let {
 					val angle =
 						(360 + ((position.bearingTo(it) + 360).mod(360f)) - heading).mod(360f)

@@ -593,8 +593,8 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 				}
 				map.controller.apply {
 					GeoPoint(
-						event.vehicle.location().latitude,
-						event.vehicle.location().longitude
+						event.vehicle.location().positionLatitude,
+						event.vehicle.location().positionLongitude
 					).let { geoPoint ->
 						if (updating) {
 							animateTo(
@@ -613,8 +613,8 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 				val marker = Marker(map).apply {
 					position =
 						GeoPoint(
-							event.vehicle.location().latitude,
-							event.vehicle.location().longitude
+							event.vehicle.location().positionLatitude,
+							event.vehicle.location().positionLongitude
 						)
 					setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
 					icon = context?.let { ctx -> event.vehicle.icon(ctx, 2f) }

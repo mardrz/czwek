@@ -11,6 +11,7 @@ import okhttp3.OkHttpClient
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.transitous.api.RoutingApi
 import xyz.apiote.bimba.czwek.api.transitous.model.PedestrianProfile
+import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
@@ -21,8 +22,8 @@ import xyz.apiote.bimba.czwek.repo.Leg
 import xyz.apiote.bimba.czwek.repo.LineStub
 import xyz.apiote.bimba.czwek.repo.LineType
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
-import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
+import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.TimeReference
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.Vehicle
@@ -50,8 +51,8 @@ suspend fun getJourney(
 			.writeTimeout(Duration.ofSeconds(60))
 			.connectTimeout(Duration.ofSeconds(60)).build()
 		val response = RoutingApi(client = client).plan(
-			from.planString(),
-			to.planString(),
+			from.getJourneyID(),
+			to.getJourneyID(),
 			maxTransfers = null,
 			maxTravelTime = null,
 			time = ZonedDateTime.of(params.getSafeDate(), params.getSafeTime(), ZoneId.systemDefault())
@@ -113,12 +114,12 @@ suspend fun getJourney(
 						exact = true,
 						terminusArrival = false
 					),
-					Place(it.from),
-					Place(it.to),
+					Place.fromTransitousPlace(it.from),
+					Place.fromTransitousPlace(it.to),
 					it.agencyName,
 					it.distance?.toDouble()?.let { Metre(it) },
 					Second(it.duration),
-					(it.intermediateStops ?: emptyList()).map { Place(it) },
+					(it.intermediateStops ?: emptyList()).map { Stop(it) },
 					decode(it.legGeometry.points)
 					/*it.rental,
 					it.steps,*/

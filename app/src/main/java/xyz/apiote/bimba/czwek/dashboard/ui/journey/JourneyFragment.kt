@@ -44,12 +44,11 @@ import com.google.openlocationcode.OpenLocationCode
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.DashboardViewModel
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
-import xyz.apiote.bimba.czwek.data.traffic.PointOfInterest
+import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.databinding.FragmentJourneyBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.journeys.JourneysActivity
 import xyz.apiote.bimba.czwek.repo.JourneyParams
-import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.TimeReference
 import xyz.apiote.bimba.czwek.search.Query
@@ -75,20 +74,11 @@ class JourneyFragment : Fragment(), LocationListener {
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
 			val place = if (Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) {
 				it.data?.extras?.getParcelable(PLACE_KEY, Place::class.java)
-					?: it.data?.extras?.getParcelable(
-						PLACE_KEY,
-						PointOfInterest::class.java
-					)
 			} else {
 				@Suppress("DEPRECATION")
 				it.data?.extras?.getParcelable(PLACE_KEY)
 			}
-			place?.let {
-				when (it) {
-					is Place -> dashboard.viewModel.set(viewModel.searchRequester!!, it)
-					is PointOfInterest -> dashboard.viewModel.set(viewModel.searchRequester!!, Place(it.position.latitude, it.position.longitude))
-				}
-			}
+			place?.let { dashboard.viewModel.set(viewModel.searchRequester!!, it) }
 		}
 
 	override fun onCreateView(
@@ -400,7 +390,7 @@ class JourneyFragment : Fragment(), LocationListener {
 				if (q.mode == Mode.POSITION) {
 					dashboard.viewModel.set(
 						source,
-						Place(q.position!!.latitude, q.position!!.longitude)
+						q.position!!
 					)
 					initSuggestions(source)
 				} else {
@@ -485,7 +475,7 @@ class JourneyFragment : Fragment(), LocationListener {
 		val otherSource = DashboardViewModel.otherSource(source)
 		if (place != null) {
 			chipify(place, source)
-			dashboard.viewModel.spans[source] = place.shortString()
+			dashboard.viewModel.spans[source] = place.getShortName()
 			if (dashboard.viewModel.data[otherSource]!!.value != null && isDestinationClean()) {
 				binding.goButton.isEnabled = true
 			}
@@ -500,7 +490,7 @@ class JourneyFragment : Fragment(), LocationListener {
 		val otherSource = DashboardViewModel.otherSource(source)
 		if (place != null) {
 			chipify(place, source)
-			dashboard.viewModel.spans[source] = place.shortString()
+			dashboard.viewModel.spans[source] = place.getShortName()
 			if (dashboard.viewModel.data[otherSource]!!.value != null && isOriginClean()) {
 				binding.goButton.isEnabled = true
 			}
@@ -512,7 +502,7 @@ class JourneyFragment : Fragment(), LocationListener {
 
 	private fun chipify(place: Place, source: String) {
 		val textView = dashboard.viewModel.textInputs[source]!!
-		val text = place.shortString()
+		val text = place.getShortName()
 		textView.setText(text)
 		var chip: ChipDrawable? = ChipDrawable.createFromResource(requireContext(), R.xml.journey_chip)
 		chip!!.text = text
@@ -615,7 +605,7 @@ class JourneyFragment : Fragment(), LocationListener {
 			}
 			dashboard.viewModel.set(
 				it,
-				Place(position.latitude, position.longitude)
+				position
 			)
 			dashboard.viewModel.positionQueries[it] = null
 			initSuggestions(it)

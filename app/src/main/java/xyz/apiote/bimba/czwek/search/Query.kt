@@ -107,8 +107,8 @@ class Query(var raw: String, var mode: Mode, var position: Position?) : Parcelab
 			Mode.UNKNOWN -> raw
 			Mode.LOCATION -> "here"
 			Mode.POSITION -> "%.2f, %.2f".format(
-				position!!.latitude,
-				position!!.longitude
+				position!!.positionLatitude,
+				position!!.positionLongitude
 			)  // TODO settings for position format
 			Mode.NAME -> raw
 			Mode.LOCATION_PLUS_CODE -> raw

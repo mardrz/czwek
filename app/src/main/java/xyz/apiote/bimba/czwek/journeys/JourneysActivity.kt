@@ -15,6 +15,7 @@ import android.graphics.Paint.Cap
 import android.graphics.Paint.Join
 import android.os.Build
 import android.os.Bundle
+import android.os.Parcelable
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
@@ -38,11 +39,11 @@ import org.osmdroid.views.overlay.Polyline
 import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.databinding.ActivityJourneysBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.JourneyParams
-import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
 import kotlin.math.max
 import kotlin.math.min
@@ -60,8 +61,8 @@ class JourneysActivity : AppCompatActivity() {
 		fun getIntent(
 			context: Context, origin: Place, destination: Place, params: JourneyParams
 		) = Intent(context, JourneysActivity::class.java).apply {
-			putExtra(ORIGIN_PARAM, origin)
-			putExtra(DESTINATION_PARAM, destination)
+			putExtra(ORIGIN_PARAM, origin as Parcelable)
+			putExtra(DESTINATION_PARAM, destination as Parcelable)
 			putExtra(PARAMS_PARAM, params)
 		}
 	}
@@ -128,7 +129,7 @@ class JourneysActivity : AppCompatActivity() {
 				binding.emptyText.visibility = View.VISIBLE
 				binding.emptyImage.visibility = View.VISIBLE
 			} else {
-				showMarkers(origin.position(), destination.position())
+				showMarkers(origin.getPosition(), destination.getPosition())
 
 				binding.journeys.visibility = View.VISIBLE
 
@@ -136,19 +137,19 @@ class JourneysActivity : AppCompatActivity() {
 					binding.map.overlays.removeAll { true }
 
 					if (hide) {
-						showMarkers(origin.position(), destination.position())
+						showMarkers(origin.getPosition(), destination.getPosition())
 						binding.map.invalidate()
 						return@JourneysAdapter
 					}
 
-					showMarkers(journey.legs[0].origin.position(), journey.legs[0].origin.position())
+					showMarkers(journey.legs[0].origin.getPosition(), journey.legs[0].origin.getPosition())
 					showMarkers(
-						journey.legs.last().destination.position(), journey.legs.last().destination.position()
+						journey.legs.last().destination.getPosition(), journey.legs.last().destination.getPosition()
 					)
 
 					journey.legs.forEachIndexed { i, leg ->
 						val shapePoints = leg.shape.map {
-							GeoPoint(it.latitude, it.longitude)
+							GeoPoint(it.positionLatitude, it.positionLongitude)
 						}
 						val contrastShape = Polyline()
 						val contrastPaint = contrastShape.outlinePaint
@@ -178,10 +179,10 @@ class JourneysActivity : AppCompatActivity() {
 					zoomMap(
 						dpToPixelI(100f),
 						BoundingBox(
-							max(journey.legs[0].origin.latitude, journey.legs.last().destination.latitude),
-							max(journey.legs[0].origin.longitude, journey.legs.last().destination.longitude),
-							min(journey.legs[0].origin.latitude, journey.legs.last().destination.latitude),
-							min(journey.legs[0].origin.longitude, journey.legs.last().destination.longitude),
+							max(journey.legs[0].origin.getLatitude(), journey.legs.last().destination.getLatitude()),
+							max(journey.legs[0].origin.getLongitude(), journey.legs.last().destination.getLongitude()),
+							min(journey.legs[0].origin.getLatitude(), journey.legs.last().destination.getLatitude()),
+							min(journey.legs[0].origin.getLongitude(), journey.legs.last().destination.getLongitude()),
 						)
 					)
 				}
@@ -201,7 +202,7 @@ class JourneysActivity : AppCompatActivity() {
 			zoomMap(dpToPixelI(100f))
 			val origin = getOrigin()
 			val destination = getDestination()
-			showMarkers(origin.position(), destination.position())
+			showMarkers(origin.getPosition(), destination.getPosition())
 			binding.map.invalidate()
 		}
 	}
@@ -210,17 +211,17 @@ class JourneysActivity : AppCompatActivity() {
 		val origin = getOrigin()
 		val destination = getDestination()
 		val bb = box ?: BoundingBox(
-			max(origin.latitude, destination.latitude),
-			max(origin.longitude, destination.longitude),
-			min(origin.latitude, destination.latitude),
-			min(origin.longitude, destination.longitude),
+			max(origin.getLatitude(), destination.getLatitude()),
+			max(origin.getLongitude(), destination.getLongitude()),
+			min(origin.getLatitude(), destination.getLatitude()),
+			min(origin.getLongitude(), destination.getLongitude()),
 		)
 		binding.map.zoomToBoundingBox(bb, false, margin)
 	}
 
 	fun showMarkers(origin: Position, destination: Position) {
 		val originMarker = Marker(binding.map).apply {
-			position = GeoPoint(origin.latitude, origin.longitude)
+			position = GeoPoint(origin.positionLatitude, origin.positionLongitude)
 			setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
 			icon = AppCompatResources.getDrawable(
 				this@JourneysActivity, R.drawable.pin
@@ -232,7 +233,7 @@ class JourneysActivity : AppCompatActivity() {
 		binding.map.overlays.add(originMarker)
 
 		val destinationMarker = Marker(binding.map).apply {
-			position = GeoPoint(destination.latitude, destination.longitude)
+			position = GeoPoint(destination.positionLatitude, destination.positionLongitude)
 			setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
 			icon = AppCompatResources.getDrawable(
 				this@JourneysActivity, R.drawable.pin

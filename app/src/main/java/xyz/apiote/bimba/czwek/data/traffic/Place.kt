@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.data.traffic
 
 import android.content.Context
+import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 
 interface Place {
@@ -13,4 +14,20 @@ interface Place {
 	fun getLatitude(): Double
 	fun getLongitude(): Double
 	fun getJourneyID(): String
+	fun getShortName(): String
+	fun getPosition(): Position
+
+	companion object {
+		fun fromTransitousPlace(transitousPlace: xyz.apiote.bimba.czwek.api.transitous.model.Place): Place {
+			return if (transitousPlace.stopId != null) {
+				Stop(transitousPlace)
+			} else {
+				PointOfInterest(
+					transitousPlace.name,
+					"",
+					Position(transitousPlace.lat.toDouble(), transitousPlace.lon.toDouble())
+				)
+			}
+		}
+	}
 }
