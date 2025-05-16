@@ -40,7 +40,7 @@ import org.acra.ktx.sendSilentlyWithAcra
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.account.AccountActivity
 import xyz.apiote.bimba.czwek.account.Client
-import xyz.apiote.bimba.czwek.api.Server
+import xyz.apiote.bimba.czwek.data.sources.Server
 import xyz.apiote.bimba.czwek.databinding.FragmentLoginBinding
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.User

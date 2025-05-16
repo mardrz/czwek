@@ -6,7 +6,7 @@ package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
 import android.graphics.drawable.Drawable
-import xyz.apiote.bimba.czwek.api.Server
+import xyz.apiote.bimba.czwek.data.sources.Server
 import java.time.LocalDate
 
 interface Queryable {

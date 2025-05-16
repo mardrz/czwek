@@ -22,7 +22,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.account.AccountActivity
-import xyz.apiote.bimba.czwek.api.Server
+import xyz.apiote.bimba.czwek.data.sources.Server
 import xyz.apiote.bimba.czwek.repo.User
 
 class AccountFragment : Fragment() {

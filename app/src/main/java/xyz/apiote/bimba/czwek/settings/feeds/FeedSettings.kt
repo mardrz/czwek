@@ -5,28 +5,50 @@
 package xyz.apiote.bimba.czwek.settings.feeds
 
 import android.content.Context
-import android.content.Context.MODE_PRIVATE
 import android.util.Log
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.edit
 import com.github.jershell.kbson.KBson
 import kotlinx.serialization.Serializable
-import xyz.apiote.bimba.czwek.api.Server
+import xyz.apiote.bimba.czwek.data.sources.Server
 import java.net.URLEncoder
 
 @Serializable
 @OptIn(ExperimentalStdlibApi::class)
-data class FeedsSettings(val settings: MutableMap<String, FeedSettings>) {
+data class FeedsSettings(
+	val settings: Map<String, FeedSettings>,
+	val transitous: FeedSettings?,
+	val geocoding: FeedSettings?
+) {
 	fun activeFeedsCount() = settings.count { it.value.enabled && it.value.useOnline }
 	fun activeFeeds() = settings.filter { it.value.enabled && it.value.useOnline }.keys
-	fun getIDs() = activeFeeds().filter { it != "transitous" && it != "geocoding" }.joinToString(",")
+	fun getBimbaSelection() = activeFeeds().joinToString(",")
+
+	// TODO migrate to settings
 	fun transitousEnabled() = activeFeeds().contains("transitous")
 	fun bimbaEnabled() = activeFeeds().any { it != "transitous" && it != "geocoding" }
-	fun geocodingOnlineEnabled() = settings["geocoding"]?.let{ it.enabled && it.useOnline } == true
-	fun geocodingOfflineEnabled() = settings["geocoding"]?.let{ it.enabled && it.useOffline } == true
+
+	fun with(id: String, settings: FeedSettings): FeedsSettings {
+		return when (id) {
+			"transitous" -> FeedsSettings(this.settings, settings, geocoding)
+			"geocoding" -> FeedsSettings(this.settings, transitous, settings)
+			else -> FeedsSettings(this.settings.plus(Pair(id, settings)), transitous, geocoding)
+		}
+	}
+
+	fun setEnabled(id: String, enabled: Boolean): FeedsSettings {
+		val enabledEmptySettings =
+			FeedSettings(enabled = enabled, useOnline = false, useOffline = false, autoUpdate = false)
+		val settings = when (id) {
+			"transitous" -> transitous?.copy(enabled = enabled) ?: enabledEmptySettings
+			"geocoding" -> geocoding?.copy(enabled = enabled) ?: enabledEmptySettings
+			else -> this.settings[id]?.copy(enabled = enabled) ?: enabledEmptySettings
+		}
+		return with(id, settings)
+
+	}
 
 	companion object {
-		const val PREFERENCES_NAME = "feeds_settings"
+		val EMPTY: FeedsSettings = FeedsSettings(emptyMap(), null, null)
+		private const val PREFERENCES_NAME = "feeds_settings"
 
 		@Deprecated("load with Server")
 		fun load(
@@ -36,7 +58,7 @@ data class FeedsSettings(val settings: MutableMap<String, FeedSettings>) {
 				PREFERENCES_NAME, Context.MODE_PRIVATE
 			).getString(URLEncoder.encode(apiPath, "utf-8"), null)
 			return doc?.let { KBson().load(serializer(), doc.hexToByteArray()) } ?: FeedsSettings(
-				mutableMapOf()
+				emptyMap(), null, null
 			)
 		}
 	}
@@ -47,11 +69,13 @@ data class FeedSettings(
 	val enabled: Boolean, val useOnline: Boolean, val useOffline: Boolean, val autoUpdate: Boolean
 )
 
+// TODO migrate to settings
 fun migrateFeedsSettings(context: Context, server: Server = Server.get(context)) {
 	if (server.traffic == null) {
 		Log.w("migrateFeedsSetting", "server.traffic is null, not migrating")
 		return
 	}
+	/*
 	val preferences = context.getSharedPreferences("shp", MODE_PRIVATE)
 	var apiPath = preferences.getString(Server.API_PATH_KEY, null)
 	if (apiPath != null) {
@@ -80,7 +104,9 @@ fun migrateFeedsSettings(context: Context, server: Server = Server.get(context))
 			server.traffic!!.servers[ix].feeds = feedsSettings
 			server.save(context)
 		}
-	}
+	}*/
 }
 
 // TODO migrate offline geocoding
+
+// TODO migrate cached FeedInfos (if none, download and cache)

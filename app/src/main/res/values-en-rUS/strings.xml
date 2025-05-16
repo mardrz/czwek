@@ -333,4 +333,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="open_browser_to_edit_identity">open browser to edit identity</string>
 	<string name="report_sent">Report sent</string>
 	<string name="point_of_interest">Point of interest</string>
+	<string name="geocoding_description">Enables searching for point of interest and addresses</string>
+	<string name="geocoding_attribution">Online geocoding data from Transitous …; Offline geocoding data from …</string>
+	<string name="use_offline_feed">Use offline feed</string>
+	<string name="auto_update_offline_feed">Keep offline feed up-to-date</string>
+	<string name="update_now">Update offline feeed now</string>
+	<string name="never">never</string>
+	<string name="transitous">Transitous</string>
+	<string name="geocoding">Geocoding</string>
 </resources>

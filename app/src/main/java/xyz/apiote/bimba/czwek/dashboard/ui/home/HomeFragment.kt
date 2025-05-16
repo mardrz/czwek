@@ -28,7 +28,7 @@ import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.FragmentHomeBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.Favourite
-import xyz.apiote.bimba.czwek.search.BimbaResultsAdapter
+import xyz.apiote.bimba.czwek.search.ui.results.BimbaResultsAdapter
 import xyz.apiote.bimba.czwek.units.Second
 
 class HomeFragment : Fragment() {

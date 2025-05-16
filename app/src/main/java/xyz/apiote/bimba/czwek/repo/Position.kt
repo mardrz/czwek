@@ -59,19 +59,21 @@ data class Position(val positionLatitude: Double, val positionLongitude: Double)
 		)
 
 	override fun getPosition(): Position = this
+	fun toLocation(): Location {
+		return Location(null).apply {
+			latitude = positionLatitude
+			longitude = positionLongitude
+		}
+	}
 
 	companion object {
-		fun comparator(centre: Position) = object : Comparator<Position> {
-			override fun compare(
-				o1: Position?,
-				o2: Position?
-			): Int {
+		fun comparator(centre: Position) =
+			Comparator<Position> { o1, o2 ->
 				if (o1 == null || o2 == null) {
 					throw NullPointerException()
 				}
 
-				return o1.distanceTo(centre).compareTo(o2.distanceTo(centre))
+				o1.distanceTo(centre).compareTo(o2.distanceTo(centre))
 			}
-		}
 	}
 }

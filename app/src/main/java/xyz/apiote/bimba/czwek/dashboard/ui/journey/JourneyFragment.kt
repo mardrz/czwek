@@ -53,7 +53,7 @@ import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.TimeReference
 import xyz.apiote.bimba.czwek.search.Query
 import xyz.apiote.bimba.czwek.search.Query.Mode
-import xyz.apiote.bimba.czwek.search.ResultsActivity
+import xyz.apiote.bimba.czwek.search.ui.results.ResultsActivity
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime

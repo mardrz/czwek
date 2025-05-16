@@ -18,7 +18,7 @@ import net.openid.appauth.AuthorizationResponse
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.account.fragments.AccountFragment
 import xyz.apiote.bimba.czwek.account.fragments.LoginFragment
-import xyz.apiote.bimba.czwek.api.Server
+import xyz.apiote.bimba.czwek.data.sources.Server
 import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
 import xyz.apiote.bimba.czwek.repo.User
 import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity

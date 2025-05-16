@@ -6,7 +6,6 @@ package xyz.apiote.bimba.czwek.search.ui
 
 import android.content.Context
 import android.content.Intent
-import android.content.res.TypedArray
 import android.graphics.CornerPathEffect
 import android.graphics.Paint
 import android.os.Build
@@ -29,7 +28,7 @@ import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.LineGraph
 import xyz.apiote.bimba.czwek.repo.StopStub
-import xyz.apiote.bimba.czwek.search.BimbaViewHolder
+import xyz.apiote.bimba.czwek.search.ui.results.BimbaViewHolder
 
 
 class LineGraphFragment : Fragment() {

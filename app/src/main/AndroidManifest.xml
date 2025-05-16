@@ -83,7 +83,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			</intent-filter>
 		</activity>
 		<activity
-			android:name=".search.ResultsActivity"
+			android:name=".search.ui.results.ResultsActivity"
 			android:exported="false"
 			android:label="@string/title_activity_results" />
 		<activity

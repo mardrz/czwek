@@ -9,7 +9,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -35,35 +34,43 @@ import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Locatable
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
-import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
-import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.Vehicle
 import xyz.apiote.bimba.czwek.units.UnitSystem
 import androidx.core.net.toUri
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.collectIndexed
+import kotlinx.coroutines.flow.onStart
+import xyz.apiote.bimba.czwek.data.traffic.TrafficRepository
 
 
 class MapViewModel : ViewModel() {
 
 	private val _locatables = MutableLiveData<List<Locatable>>()
 	val locatables: MutableLiveData<List<Locatable>> = _locatables
+	var errors: List<Throwable> = emptyList()
+		private set
 
 	fun getLocatablesIn(bl: Position, tr: Position, context: Context) {
-		viewModelScope.launch {
-			viewModelScope.launch {
-				try {
-					val repository = OnlineRepository()
-					_locatables.value = repository.getLocatablesIn(context, bl, tr) ?: emptyList()
-				} catch (e: TrafficResponseException) {
-					Log.w("Map", "$e")
+		viewModelScope.launch(Dispatchers.IO) {
+			TrafficRepository().getLocatablesIn(bl, tr, context)
+				.catch {
+					Log.w("Map", "$it")
+					errors = errors.plus(it)
 				}
-			}
+				.onStart { _locatables.value = emptyList<Locatable>() }
+				.collect { _locatables.value = _locatables.value!!.plus(it) }
 		}
 	}
 }
 
-class PlaceBottomSheet(private val context: Context, private val place: Place, private val onDismiss: (Boolean) -> Unit) : BottomSheetDialogFragment() {
+class PlaceBottomSheet(
+	private val context: Context,
+	private val place: Place,
+	private val onDismiss: (Boolean) -> Unit
+) : BottomSheetDialogFragment() {
 	companion object {
 		const val TAG = "PlaceBottomSheet"
 	}
@@ -77,7 +84,8 @@ class PlaceBottomSheet(private val context: Context, private val place: Place, p
 	): View {
 		val view = inflater.inflate(R.layout.place_bottom_sheet, container, false)
 		@SuppressLint("SetTextI18n")
-		view.findViewById<TextView>(R.id.coordinates).text = "${place.getLatitude()}, ${place.getLongitude()}"
+		view.findViewById<TextView>(R.id.coordinates).text =
+			"${place.getLatitude()}, ${place.getLongitude()}"
 		view.findViewById<Button>(R.id.use_as_origin).setOnClickListener {
 			(activity as MainActivity).viewModel.set(DashboardViewModel.ORIGIN_KEY, place)
 			positionUsed = true

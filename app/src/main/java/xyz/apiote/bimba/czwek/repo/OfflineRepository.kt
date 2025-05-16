@@ -11,8 +11,7 @@ import androidx.core.database.sqlite.transaction
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.Server
+import xyz.apiote.bimba.czwek.data.sources.Server
 import xyz.apiote.fruchtfleisch.Reader
 import xyz.apiote.fruchtfleisch.Writer
 import java.io.File
@@ -114,7 +113,7 @@ class OfflineRepository(val context: Context) : Repository {
 		if (cursor.count > 0) {
 			db.execSQL(
 				"update favourites set stop_name = ?, lines = ?, sequence = ? where feed_id = ? and stop_code = ?",
-				arrayOf(
+				arrayOf<Any?>(
 					favourite.stopName,
 					favourite.lines.joinToString(separator = "||"),
 					favourite.sequence,
@@ -125,7 +124,7 @@ class OfflineRepository(val context: Context) : Repository {
 		} else {
 			db.execSQL(
 				"insert into favourites(sequence, feed_id, feed_name, stop_code, stop_name, lines) values (?, ?,?,?,?,?)",
-				arrayOf(
+				arrayOf<Any?>(
 					sequence,
 					favourite.feedID,
 					favourite.feedName,
@@ -178,23 +177,14 @@ class OfflineRepository(val context: Context) : Repository {
 				saveFeedCache(context, feeds)
 			}
 		}
-		val feedsWithTransitous = feeds.toMutableMap()
-		feedsWithTransitous.put(
-			"transitous", FeedInfo(
-				"transitous",
-				"Transitous",
-				context.getString(R.string.transitous_description),
-				context.getString(R.string.transitous_attribution),
-				LocalDate.now(),
-				"",
-				QrLocation.NONE,
-				"",
-				null,
-				null,
-				false
-			)
+		val feedsWithExternal = feeds.toMutableMap()
+		feedsWithExternal.put(
+			"transitous", FeedInfo.getTransitous(context)
 		)
-		return feedsWithTransitous
+		feedsWithExternal.put(
+			"geocoding", FeedInfo.getGeocoding(context)
+		)
+		return feedsWithExternal
 	}
 
 	override suspend fun getDepartures(

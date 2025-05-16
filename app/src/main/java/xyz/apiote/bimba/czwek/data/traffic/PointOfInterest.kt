@@ -32,5 +32,6 @@ data class PointOfInterest(
 
 	override fun getPosition() = poiPosition
 
+	@Suppress("RedundantNullableReturnType")
 	override fun location(): Position? = poiPosition
 }
