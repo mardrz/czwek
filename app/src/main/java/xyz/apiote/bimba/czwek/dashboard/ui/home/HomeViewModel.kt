@@ -14,11 +14,14 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 import org.openapitools.client.infrastructure.ServerException
+import xyz.apiote.bimba.czwek.data.traffic.TrafficRepository
 import xyz.apiote.bimba.czwek.repo.Event
 import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.FeedInfo
@@ -41,17 +44,17 @@ class HomeViewModel : ViewModel() {
 	val departures: LiveData<Map<String, Optional<Event>>> = mutableDepartures
 
 	fun getQueryables(query: String, context: Context) {
-		viewModelScope.launch {
-			try {
-				getFeeds(context)
-				mutableQueryables.value = OnlineRepository().queryQueryables(query, context) ?: emptyList()
-			} catch (e: TrafficResponseException) {
-				// XXX intentionally no error showing in suggestions
-				Log.e("Suggestion", "$e")
-			} catch (e: ServerException) {
-				// XXX intentionally no error showing in suggestions
-				Log.e("Suggestion", "$e")
-			}
+		viewModelScope.launch(Dispatchers.IO) {
+			TrafficRepository()
+				.queryQueryables(query, context)
+				.catch {
+					// XXX intentionally no error showing in suggestions
+					Log.e("Suggestion", "queryQueryables threw $it")
+				}
+				.collect { flowResult ->
+					mutableQueryables.value =
+						(mutableQueryables.value ?: emptyList()).plus(flowResult)//.sortedBy {  }
+				}
 		}
 	}
 

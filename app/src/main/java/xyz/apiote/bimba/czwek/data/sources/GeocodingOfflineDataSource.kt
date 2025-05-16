@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package xyz.apiote.bimba.czwek.data.sources.geocoding
+package xyz.apiote.bimba.czwek.data.sources
 
 import android.content.Context
 import kotlinx.coroutines.flow.Flow

@@ -26,6 +26,7 @@ import com.google.android.material.transition.MaterialFade
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.account.AccountActivity
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.databinding.ActivityFeedChooserBinding
 import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
 import xyz.apiote.bimba.czwek.repo.FeedInfo
@@ -74,11 +75,22 @@ class FeedChooserActivity : AppCompatActivity() {
 
 		setUpRecycler()
 
-		viewModel.feeds.observe(this) { feeds ->
-			updateItems(feeds.map { it.value }, null)
+		// FIXME doesn't show enabled feeds; TEST
+
+		viewModel.settings.observe(this) {
+			updateItems(null, it)
 		}
-		viewModel.error.observe(this) {
-			showError(it.imageResource, it.stringResource)
+
+		viewModel.feeds.observe(this) { feeds ->
+			if (feeds.isEmpty() && !viewModel.finishedGettingFeeds) {
+				return@observe
+			}
+
+			updateItems(feeds.map { it.value }, null)
+			if (viewModel.finishedGettingFeeds) {
+				// TODO errors
+				// showError(it.imageResource, it.stringResource)
+			}
 		}
 
 		binding.buttonSave.setOnClickListener {
@@ -96,14 +108,14 @@ class FeedChooserActivity : AppCompatActivity() {
 			override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
 		})
 
-		// TODO test
+		// TODO test server flavours
 		val user = User.load(this)
 		binding.topAppBar.menu.findItem(R.id.server).isVisible =
 			(viewModel.server.traffic?.servers?.filter { user.seat.name in it.seatsRequired }?.size
 				?: 0) > 1
 
-		binding.topAppBar.setOnMenuItemClickListener {
-			when (it.itemId) {
+		binding.topAppBar.setOnMenuItemClickListener { menuItem ->
+			when (menuItem.itemId) {
 				R.id.server -> {
 					viewModel.server.traffic?.let { traffic ->
 						val availableFlavours =
@@ -111,14 +123,12 @@ class FeedChooserActivity : AppCompatActivity() {
 								.toTypedArray()
 						val selected = availableFlavours.toList()
 							.indexOf(traffic.servers[traffic.selectedServer].description)
+
 						MaterialAlertDialogBuilder(this)
 							.setTitle(resources.getString(R.string.title_select_server_flavour))
 							.setSingleChoiceItems(availableFlavours, selected) { _, which ->
-								val selected = availableFlavours.toList()
-									.indexOf(traffic.servers[traffic.selectedServer].description)
-								if (selected != -1) {
-									viewModel.server.traffic?.selectedServer = selected
-									viewModel.server.save(this)
+								if (which != -1) {
+									viewModel.server.traffic?.selectedServer = which
 									refreshFeeds()
 								}
 							}
@@ -150,7 +160,7 @@ class FeedChooserActivity : AppCompatActivity() {
 		FeedBottomSheet(
 			feedID,
 			viewModel.feeds.value!!,
-			viewModel.settings.value ?: FeedsSettings(mutableMapOf())
+			viewModel.settings.value ?: FeedsSettings(mutableMapOf(), null, null)
 		) { settings ->
 			if (settings != null) {
 				val fade = MaterialFade().apply {
@@ -170,8 +180,8 @@ class FeedChooserActivity : AppCompatActivity() {
 		adapter =
 			BimbaFeedInfoAdapter(
 				layoutInflater,
-				(viewModel.feeds.value ?: emptyMap()).map { it.value }.sortedBy { it.name },
-				viewModel.settings.value ?: FeedsSettings(mutableMapOf()),
+				emptyList(),
+				FeedsSettings.EMPTY,
 				{
 					showBottomSheet(it)
 				},
@@ -181,9 +191,9 @@ class FeedChooserActivity : AppCompatActivity() {
 	}
 
 	private fun moveOn() {
-		viewModel.server.getSelectedServer().feeds =
-			viewModel.settings.value ?: FeedsSettings(mutableMapOf())
 		viewModel.server.save(this)
+		SettingsRepository().saveFeedsSettings(viewModel.settings.value, this)
+
 		val preferences = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
 		preferences.edit(true) {
 			putBoolean(AccountActivity.IN_FEEDS_TRANSACTION, false)
@@ -211,8 +221,7 @@ class FeedChooserActivity : AppCompatActivity() {
 	private fun refreshFeeds() {
 		binding.progress.visibility = View.VISIBLE
 		binding.resultsRecycler.visibility = View.GONE
-		viewModel.loadSettings()
-		viewModel.loadFeeds(this)
+		viewModel.getServer(this)
 	}
 
 	private fun updateItems(

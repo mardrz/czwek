@@ -36,7 +36,6 @@ import androidx.navigation.ui.setupWithNavController
 import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.openlocationcode.OpenLocationCode
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.AboutActivity
@@ -45,13 +44,13 @@ import xyz.apiote.bimba.czwek.account.AccountActivity
 import xyz.apiote.bimba.czwek.dashboard.ui.home.HomeFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.journey.JourneyFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
+import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.databinding.ActivityMainBinding
 import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.User
 import xyz.apiote.bimba.czwek.search.Query
-import xyz.apiote.bimba.czwek.search.ResultsActivity
-import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
+import xyz.apiote.bimba.czwek.search.ui.results.ResultsActivity
 import xyz.apiote.bimba.czwek.settings.SettingsActivity
 import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity
 
@@ -145,7 +144,7 @@ class MainActivity : AppCompatActivity() {
 		) { permissions ->
 			when {
 				permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-					permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true -> {
+						permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true -> {
 					when (permissionAsker) {
 						is HomeFragment -> {
 							showResults(Query(Query.Mode.LOCATION))
@@ -243,33 +242,32 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	fun onSearchClicked(text: CharSequence) {
-		if (OpenLocationCode.isValidCode(text.toString().trim().split(" ").first().trim(',').trim())) {
-			if (PreferenceManager.getDefaultSharedPreferences(applicationContext)
-					.getLong(DownloadCitiesWorker.LAST_UPDATE_KEY, -1) < 0
-			) {
-				if (!PreferenceManager.getDefaultSharedPreferences(applicationContext)
-						.getBoolean(NO_GEOCODING_DATA_SHOWN, false)
-				) {
-					MaterialAlertDialogBuilder(this)
-						.setIcon(R.drawable.geocoding)
-						.setTitle(R.string.no_geocoding_data)
-						.setMessage(R.string.no_geocoding_data_description)
-						.setPositiveButton(R.string.ok) { _, _ ->
-							showResults(Query(text.toString(), Query.Mode.NAME))
-						}
-						.show()
-					PreferenceManager.getDefaultSharedPreferences(applicationContext).edit {
-						putBoolean(NO_GEOCODING_DATA_SHOWN, true)
+		val settingsRepository = SettingsRepository()
+		val geocodingSettings = settingsRepository.getGeocoding(this)
+
+		val query = Query(text.toString())
+		if (query.willNeedGeocoding() &&
+			geocodingSettings?.useOnline != true &&
+			(geocodingSettings?.useOffline != true /* || !offlineDownloaded*/)
+		) {
+			if (!settingsRepository.getGeocodingInfoShown(this)) {
+				MaterialAlertDialogBuilder(this)
+					.setIcon(R.drawable.geocoding)
+					.setTitle(R.string.no_geocoding_data)
+					.setMessage(R.string.no_geocoding_data_description)
+					.setPositiveButton(R.string.ok) { _, _ ->
+						showResults(Query(text.toString(), Query.Mode.NAME))
 					}
-				} else {
-					showResults(Query(text.toString(), Query.Mode.NAME))
-				}
+					.show()
+				settingsRepository.setGeocodingInfoShown(true, this)
+
+				return
 			} else {
-				showResults(Query(text.toString()))
+				query.mode = Query.Mode.NAME
 			}
-		} else {
-			showResults(Query(text.toString()))
 		}
+
+		showResults(query)
 	}
 
 	private fun showResults(query: Query) {
@@ -356,6 +354,5 @@ class MainActivity : AppCompatActivity() {
 
 	companion object {
 		const val NOTIFICATION_PERMISSION_ASKED = "notificationPermissionAsked"
-		const val NO_GEOCODING_DATA_SHOWN = "no_geocoding_data_shown"
 	}
 }

@@ -16,11 +16,14 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.edit
 import androidx.core.database.sqlite.transaction
 import androidx.preference.PreferenceManager
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
 import org.apache.commons.io.input.BoundedInputStream
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
@@ -29,6 +32,7 @@ import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.temporal.ChronoUnit
 import java.util.UUID
+import java.util.concurrent.ExecutionException
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 
@@ -37,7 +41,6 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 	Worker(appContext, workerParams) {
 
 	companion object {
-		const val AUTOUPDATE_KEY = "autoupdate_cities_list"
 		const val LAST_UPDATE_KEY = "cities_last_update"
 		const val NOTIFICATION_CHANNEL = "cities_channel"
 		const val DATABASE_NAME = "geocoding"
@@ -47,15 +50,33 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 		const val CITIES_URL = "https://download.geonames.org/export/dump/cities15000.zip"
 		const val CITIES_FILE = "cities15000.txt"
 		fun shouldUpdate(context: Context): Boolean {
-			val (updatesEnabled, weekPassed) = PreferenceManager.getDefaultSharedPreferences(context)
-				.let {
-					arrayOf(
-						it.getBoolean(AUTOUPDATE_KEY, false),
-						Instant.ofEpochSecond(it.getLong(LAST_UPDATE_KEY, 0)).plus(7, ChronoUnit.DAYS)
-							.isBefore(Instant.now())
-					)
-				}
+			val (updatesEnabled, weekPassed) = arrayOf(
+				SettingsRepository().getGeocoding(context)?.autoUpdate == true,
+				Instant.ofEpochSecond(
+					PreferenceManager.getDefaultSharedPreferences(context).getLong(LAST_UPDATE_KEY, 0)).plus(7, ChronoUnit.DAYS)
+					.isBefore(Instant.now())
+			)
 			return updatesEnabled && weekPassed
+		}
+
+		fun isWorkScheduled(context: Context, name: String): Boolean {
+			val instance = WorkManager.getInstance(context)
+			val statuses = instance.getWorkInfosForUniqueWork(name)
+			try {
+				var running = false
+				val workInfoList = statuses.get()
+				for (workInfo in workInfoList) {
+					val state: WorkInfo.State = workInfo.state
+					running = (state == WorkInfo.State.RUNNING) or (state == WorkInfo.State.ENQUEUED)
+				}
+				return running
+			} catch (e: ExecutionException) {
+				e.printStackTrace()
+				return false
+			} catch (e: InterruptedException) {
+				e.printStackTrace()
+				return false
+			}
 		}
 	}
 

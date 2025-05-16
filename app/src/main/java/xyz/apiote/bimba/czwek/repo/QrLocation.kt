@@ -19,6 +19,16 @@ enum class QrLocation {
 				QrLocationV1.QUERY -> QUERY
 			}
 		}
+
+		fun of(q: Int): QrLocation {
+			return when (q) {
+				0 -> UNKNOWN
+				1 -> NONE
+				2 -> PATH
+				3 -> QUERY
+				else -> TODO("shouldn't happen")
+			}
+		}
 	}
 
 	fun value(): UInt {

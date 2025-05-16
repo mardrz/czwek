@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package xyz.apiote.bimba.czwek.search
+package xyz.apiote.bimba.czwek.search.ui.results
 
 import android.content.Context
 import android.content.Intent
@@ -23,6 +23,7 @@ import xyz.apiote.bimba.czwek.repo.Line
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.StopStub
+import xyz.apiote.bimba.czwek.search.LineGraphActivity
 import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
 import xyz.apiote.bimba.czwek.units.Metre
 import xyz.apiote.bimba.czwek.units.UnitSystem
@@ -64,7 +65,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 
 				is Line -> bindLine(queryable, holder, context, feeds, feedsSettings)
 
-				is PointOfInterest -> bindPointOfInterest(queryable, holder, context, feeds)
+				is PointOfInterest -> bindPointOfInterest(queryable, holder, context)
 			}
 			holder?.root?.setOnClickListener {
 				onClickListener(queryable)
@@ -211,7 +212,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			}
 		}
 
-		private fun bindPointOfInterest(poi: PointOfInterest, holder: BimbaViewHolder?, context: Context?, feeds: Map<String, FeedInfo>?) {
+		private fun bindPointOfInterest(poi: PointOfInterest, holder: BimbaViewHolder?, context: Context?) {
 			holder?.icon?.apply {
 				setImageDrawable(AppCompatResources.getDrawable(context!!, R.drawable.poi))
 				contentDescription = context.getString(R.string.point_of_interest)
@@ -260,6 +261,7 @@ class BimbaResultsAdapter(
 			return if (oldQueryable::class.java != newQueryable::class.java) {
 				false
 			} else {
+				// TODO to polymorphism
 				when (oldQueryable) {
 					is Line -> {
 						assert(newQueryable is Line)
@@ -269,6 +271,11 @@ class BimbaResultsAdapter(
 					is Stop -> {
 						assert(newQueryable is Stop)
 						oldQueryable.code == (newQueryable as Stop).code
+					}
+
+					is PointOfInterest -> {
+						assert(newQueryable is PointOfInterest)
+						oldQueryable.poiName == (newQueryable as PointOfInterest).poiName
 					}
 
 					else -> false // XXX unreachable
@@ -302,6 +309,12 @@ class BimbaResultsAdapter(
 							oldShowArrow == newShowArrow
 				}
 
+				is PointOfInterest -> {
+					assert(newQueryable is PointOfInterest)
+					// TODO
+					return false
+				}
+
 				else -> false // XXX unreachable
 			}
 		}
@@ -326,18 +339,24 @@ class BimbaResultsAdapter(
 			}
 
 			is Line -> {
-				// TODO if returnResult -> shouldn't show lines
-				val intent = Intent(context, LineGraphActivity::class.java).apply {
-					putExtra("lineName", it.name)
-					putExtra("lineID", it.id)
-					putExtra("feedID", it.feedID)
+				if (returnResult) {
+					// TODO shouldn't happen
+				} else {
+					val intent = Intent(context, LineGraphActivity::class.java).apply {
+						putExtra("lineName", it.name)
+						putExtra("lineID", it.id)
+						putExtra("feedID", it.feedID)
+					}
+					context!!.startActivity(intent)
 				}
-				context!!.startActivity(intent)
 			}
 
 			is PointOfInterest -> {
-				// TODO geocoding only with return result
-				(context as ResultsActivity).returnResult(it)
+				if (returnResult) {
+					(context as ResultsActivity).returnResult(it)
+				} else {
+					// TODO shouldn't happen
+				}
 			}
 		}
 	}

@@ -33,6 +33,10 @@ class Query(var raw: String, var mode: Mode, var position: Position?) : Parcelab
 
 	private constructor(mode: Mode, raw: String, position: Position?) : this(raw, mode, position)
 
+	fun willNeedGeocoding(): Boolean {
+		return !OpenLocationCode.isValidCode(raw) && OpenLocationCode.isValidCode(raw.trim().split(" ").first().trim(',').trim())
+	}
+
 	fun parse(context: Context) {
 		if (mode != Mode.UNKNOWN) {
 			return
@@ -46,7 +50,7 @@ class Query(var raw: String, var mode: Mode, var position: Position?) : Parcelab
 				mode = Mode.POSITION
 				position = Position(area.centerLatitude, area.centerLongitude)
 			}
-		} else if (OpenLocationCode.isValidCode(raw.trim().split(" ").first().trim(',').trim())) {
+		} else if (willNeedGeocoding()) {
 			mode = Mode.POSITION
 			geocode(context)
 		} else if (seemsCoordinatesDegrees(raw)) {
@@ -93,6 +97,7 @@ class Query(var raw: String, var mode: Mode, var position: Position?) : Parcelab
 		val split = raw.trim().split(" ")
 		val code = split.first().trim(',').trim()
 		val freePart = split.drop(1).joinToString(" ")
+		// TODO geocode online or offline
 		val location = findPlace(context, freePart)
 		if (location == null) {
 			throw GeocodingException()
