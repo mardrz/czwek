@@ -24,6 +24,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import net.openid.appauth.AuthState
 import net.openid.appauth.AuthorizationException
 import net.openid.appauth.AuthorizationRequest
@@ -177,26 +178,25 @@ class LoginFragment : Fragment() {
 		}
 	}
 
-	private fun setServer(hostname: String) {
+	private suspend fun setServer(hostname: String) {
 		server.host = hostname
 		server.save(_context)
+		server.getTraffic(_context, true)
 	}
 
 	private fun startAuth() {
-		// TODO loading
-		setServer(
-			if (binding.defaultServerSwitch.isChecked) {
-				Server.DEFAULT
-			} else {
-				binding.server.editText!!.text.toString()
-			}
-		)
-
+		// TODO plusA loading
 		binding.errorText.visibility = View.GONE
 		binding.reportButton.visibility = View.GONE
 
 		MainScope().launch {
-			server.getTraffic(_context, true)
+			setServer(
+				if (binding.defaultServerSwitch.isChecked) {
+					Server.DEFAULT
+				} else {
+					binding.server.editText!!.text.toString()
+				}
+			)
 
 			AuthorizationServiceConfiguration.fetchFromIssuer(
 				server.traffic!!.authEndpoint.toUri(),
@@ -225,7 +225,7 @@ class LoginFragment : Fragment() {
 		}
 		authState = AuthState(config!!)
 		client = Client.load(_context)
-		// TODO version client, if new version -> create new client; changed scopes, &c.
+		// TODO plusA version client, if new version -> create new client; changed scopes, &c.
 		if (client != null && client!!.authEndpoint == server.traffic!!.authEndpoint) {
 			performAuthorization()
 		} else {
@@ -287,7 +287,7 @@ class LoginFragment : Fragment() {
 				onTokenRequest(tokenResponse, tokenException)
 			}
 		} else {
-			// TODO stop loading
+			// TODO plusA stop loading
 			Log.e("OIDC", "auth failed: ${ex!!.message}")
 			onAuthError(ex)
 		}
@@ -306,7 +306,9 @@ class LoginFragment : Fragment() {
 
 	private fun moveOn() {
 		user.save(_context)
-		binding.server.editText?.text?.toString()?.let { serverAddress -> setServer(serverAddress) }
+		runBlocking {
+			binding.server.editText?.text?.toString()?.let { serverAddress -> setServer(serverAddress) }
+		}
 		(activity as AccountActivity?)?.moveOn(user, server)
 	}
 

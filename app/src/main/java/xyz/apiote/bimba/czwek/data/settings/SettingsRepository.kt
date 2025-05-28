@@ -6,8 +6,9 @@ package xyz.apiote.bimba.czwek.data.settings
 
 import android.content.Context
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.toSet
+import xyz.apiote.bimba.czwek.data.FeedInfoFlowItem
 import xyz.apiote.bimba.czwek.data.sources.Server
 import xyz.apiote.bimba.czwek.data.sources.feeds.FeedInfoOfflineDataSource
 import xyz.apiote.bimba.czwek.data.sources.feeds.FeedsOfflineDataSource
@@ -19,13 +20,19 @@ class SettingsRepository {
 	private val feedsSettingsOfflineDataSource = FeedsOfflineDataSource()
 	private val feedInfosOfflineDataSource = FeedInfoOfflineDataSource()
 
-	fun getAllFeeds(serverID: String, context: Context): FeedsSettings {
-		return getServerFeeds(serverID, context)
+	fun getAllFeeds(
+		context: Context,
+		serverID: String = Server.get(context).getSelectedServer().id()
+	): FeedsSettings {
+		return getServerFeeds(context, serverID)
 			.copy(transitous = getTransitous(context))
-			.copy(geocoding = getTransitous(context))
+			.copy(geocoding = getGeocoding(context))
 	}
 
-	fun getServerFeeds(serverID: String, context: Context): FeedsSettings {
+	fun getServerFeeds(
+		context: Context,
+		serverID: String = Server.get(context).getSelectedServer().id()
+	): FeedsSettings {
 		return FeedsSettings(feedsSettingsOfflineDataSource.getFeeds(serverID, context), null, null)
 	}
 
@@ -45,13 +52,19 @@ class SettingsRepository {
 		return feedsSettingsOfflineDataSource.setGeocodingInfoShown(isShown, context)
 	}
 
-	fun getFeedInfos(context: Context): Flow<List<FeedInfo>> {
+	fun getFeedInfos(context: Context): Flow<FeedInfoFlowItem> {
 		val offlineFeedInfos = feedInfosOfflineDataSource.getFeedInfos(context)
 		val onlineFeedInfos = Server.get(context).getFeedInfos(context)
-		return listOf(offlineFeedInfos, onlineFeedInfos).merge()
+		return listOf(
+			onlineFeedInfos, offlineFeedInfos,
+			flowOf(
+				FeedInfo.getTransitous(context),
+				FeedInfo.getGeocoding(context)
+			)
+		).merge()
 	}
 
-	fun getCachedFeedInfos(context: Context): Flow<List<FeedInfo>> {
+	fun getCachedFeedInfos(context: Context): Flow<FeedInfoFlowItem> {
 		return feedInfosOfflineDataSource.getFeedInfos(context)
 	}
 
@@ -67,7 +80,7 @@ class SettingsRepository {
 	}
 
 	fun saveFeedInfos(feedInfos: Map<String, FeedInfo>, context: Context) {
-		feedInfos.filter {(id, _) ->
+		feedInfos.filter { (id, _) ->
 			id != FeedInfo.ID_GEOCODING && id != FeedInfo.ID_TRANSITOUS
 		}.forEach { (_, feedInfo) ->
 			feedInfosOfflineDataSource.saveFeedInfo(feedInfo, context)

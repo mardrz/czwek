@@ -23,7 +23,9 @@ import xyz.apiote.bimba.czwek.data.sources.Server
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.repo.migrateDB
 import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
+import xyz.apiote.bimba.czwek.settings.feeds.migrateFeedInfoCache
 import xyz.apiote.bimba.czwek.settings.feeds.migrateFeedsSettings
+import xyz.apiote.bimba.czwek.settings.feeds.migrateGeocodingSettings
 
 class FirstRunActivity : AppCompatActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,8 +35,10 @@ class FirstRunActivity : AppCompatActivity() {
 		MainScope().launch {
 			Server.get(this@FirstRunActivity).getTraffic(this@FirstRunActivity)
 			migrateFeedsSettings(this@FirstRunActivity)
+			migrateDB(this@FirstRunActivity)
+			migrateGeocodingSettings(this@FirstRunActivity)
+			migrateFeedInfoCache(this@FirstRunActivity)
 		}
-		migrateDB(this)
 		createNotificationChannels()
 
 		if (DownloadCitiesWorker.shouldUpdate(this)) {

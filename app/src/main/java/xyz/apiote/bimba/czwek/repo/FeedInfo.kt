@@ -5,10 +5,12 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
+import android.util.Log
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.structs.FeedInfoV1
 import xyz.apiote.bimba.czwek.api.structs.FeedInfoV2
 import xyz.apiote.bimba.czwek.api.structs.QrLocationV1
+import xyz.apiote.bimba.czwek.data.FeedInfoFlowItem
 import xyz.apiote.fruchtfleisch.Reader
 import xyz.apiote.fruchtfleisch.Writer
 import java.io.InputStream
@@ -81,7 +83,7 @@ data class FeedInfo(
 	val cached: Boolean,
 	val isOnline: Boolean,
 	val isOffline: Boolean
-) {
+): FeedInfoFlowItem {
 	companion object {
 		const val VERSION = 101u
 		const val ID_TRANSITOUS = "transitous"
@@ -243,6 +245,7 @@ fun joinFeeds(
 	feeds1: Map<String, FeedInfo>?,
 	feeds2: Map<String, FeedInfo>?
 ): Map<String, FeedInfo> {
+	Log.i("joinFeeds", "f1: $feeds1, f2: $feeds2")
 	if (feeds1.isNullOrEmpty() && feeds2.isNullOrEmpty()) {
 		return emptyMap()
 	}

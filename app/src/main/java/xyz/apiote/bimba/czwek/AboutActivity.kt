@@ -6,11 +6,11 @@ package xyz.apiote.bimba.czwek
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -37,17 +37,17 @@ class AboutActivity : AppCompatActivity() {
 		}
 
 		binding.mastodon.setOnClickListener {
-			startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://floss.social/@bimba")))
+			startActivity(Intent(Intent.ACTION_VIEW, "https://floss.social/@bimba".toUri()))
 		}
 		binding.website.setOnClickListener {
-			startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://bimba.app")))
+			startActivity(Intent(Intent.ACTION_VIEW, "https://bimba.app".toUri()))
 		}
 		binding.code.setOnClickListener {
-			startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://git.apiote.xyz/Bimba.git")))
+			startActivity(Intent(Intent.ACTION_VIEW, "https://git.apiote.xyz/Bimba.git".toUri()))
 		}
 		binding.email.setOnClickListener {
 			val intent = Intent(Intent.ACTION_SENDTO).apply {
-				setData(Uri.parse("mailto:questions@bimba.app"))
+				setData("mailto:questions@bimba.app".toUri())
 			}
 			try {
 				startActivity(intent)
@@ -59,12 +59,12 @@ class AboutActivity : AppCompatActivity() {
 			startActivity(
 				Intent(
 					Intent.ACTION_VIEW,
-					Uri.parse("https://hosted.weblate.org/projects/bimba/")
+					"https://hosted.weblate.org/projects/bimba/".toUri()
 				)
 			)
 		}
 		binding.matrix.setOnClickListener {
-			startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://matrix.to/#/#marblearch:apiote.xyz")))
+			startActivity(Intent(Intent.ACTION_VIEW, "https://matrix.to/#/#marblearch:apiote.xyz".toUri()))
 		}
 	}
 }

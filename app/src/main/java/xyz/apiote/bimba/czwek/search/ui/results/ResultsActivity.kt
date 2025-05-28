@@ -21,7 +21,6 @@ import android.os.Parcelable
 import android.util.Log
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
@@ -29,18 +28,26 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.snackbar.Snackbar
 import com.google.openlocationcode.OpenLocationCode
 import kotlinx.coroutines.Runnable
+import kotlinx.coroutines.launch
+import org.acra.ktx.sendSilentlyWithAcra
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
+import xyz.apiote.bimba.czwek.data.exceptions.GeocodingFailedException
+import xyz.apiote.bimba.czwek.data.exceptions.TransientException
 import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.databinding.ActivityResultsBinding
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
-import xyz.apiote.bimba.czwek.search.GeocodingException
 import xyz.apiote.bimba.czwek.search.Query
 
 class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListener {
@@ -114,13 +121,36 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			intent.getParcelableExtra(QUERY_KEY)!!
 		}
 
-		viewModel.results.observe(this) {
-			val location = if (query.mode in setOf(Query.Mode.LOCATION, Query.Mode.LOCATION_PLUS_CODE, Query.Mode.POSITION)) {
-				this.location?.toLocation()
-			} else {
-				null
+		lifecycleScope.launch {
+			repeatOnLifecycle(Lifecycle.State.STARTED) {
+				viewModel.results.collect {
+					if (!viewModel.startedSearching) {
+						return@collect
+					}
+
+					val location = if (query.mode in setOf(
+							Query.Mode.LOCATION,
+							Query.Mode.LOCATION_PLUS_CODE,
+							Query.Mode.POSITION
+						)
+					) {
+						this@ResultsActivity.location?.toLocation()
+					} else {
+						null
+					}
+					updateItems(it, location, query.mode == Query.Mode.LOCATION)
+				}
 			}
-			updateItems(it, location, query.mode == Query.Mode.LOCATION)
+		}
+
+		lifecycleScope.launch {
+			repeatOnLifecycle(Lifecycle.State.STARTED) {
+				viewModel.finished.collect {
+					if (it) {
+						afterFinishSearch()
+					}
+				}
+			}
 		}
 
 		useQuery()
@@ -145,10 +175,10 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 					if (query.mode != Query.Mode.UNKNOWN) {
 						useQuery()
 					} else {
-						showError(Error(0, R.string.error_unknown, R.drawable.error_other))
+						showError(Error(0, R.string.error_unknown, R.drawable.error_other), emptyList())
 					}
-				} catch (_: GeocodingException) {
-					showError(Error(0, R.string.error_geocoding, R.drawable.geocoding))
+				} catch (e: GeocodingFailedException) {
+					showError(e.cause, listOf(e))
 				}
 			}
 
@@ -184,7 +214,11 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			)
 			handler.removeCallbacks(runnable)
 			runnable = Runnable {
-				showError(Error(0, R.string.error_gps, R.drawable.error_gps))
+				val exception = TransientException(
+					"timeout waiting for location",
+					Error(0, R.string.error_gps, R.drawable.error_gps)
+				)
+				showError(exception.cause, listOf(exception))
 			}
 			handler.postDelayed(runnable, 60 * 1000)
 			locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
@@ -246,7 +280,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 		handler.removeCallbacks(runnable)
 	}
 
-	private fun showError(error: Error) {
+	private fun showError(error: Error, exceptions: List<BimbaException>) {
 		binding.resultsProgress.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.GONE
 
@@ -255,6 +289,23 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 
 		binding.errorText.text = getString(error.stringResource)
 		binding.errorImage.setImageDrawable(AppCompatResources.getDrawable(this, error.imageResource))
+		// TODO report button
+		// TODO more info button
+	}
+
+	private fun showErrorSnackbar(error: Error, exceptions: List<BimbaException>) {
+		val snackbar = Snackbar.make(binding.root, error.stringResource, Snackbar.LENGTH_LONG)
+		if (exceptions.size == 1 && exceptions[0].isReportable()) {
+			snackbar.setAction(R.string.send_a_report) {
+				exceptions[0].sendSilentlyWithAcra()
+				snackbar.dismiss()
+			}
+		}
+		/* TODO show more info on exceptions
+		snackbar.setAction(R.string.more_info) {
+			BimbaException.showDialog(exceptions)
+		}*/
+		snackbar.show()
 	}
 
 	private fun updateItems(queryables: List<Queryable>?, position: Location?, showArrow: Boolean) {
@@ -264,23 +315,31 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 		binding.errorText.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.VISIBLE
 		adapter.update(queryables, position, showArrow)
-		if (viewModel.finishedSearching) {
-			afterFinishSearch()
-		} // TODO else show smaller loading indicator
+		binding.resultsLoading.visibility = View.VISIBLE
 	}
 
 	private fun afterFinishSearch() {
+		binding.resultsLoading.visibility = View.GONE
 		val searchingErrors = viewModel.consumeErrors()
-		if (searchingErrors.isNotEmpty()) {
-			Toast.makeText(this, "errors: ${searchingErrors.joinToString()}", Toast.LENGTH_LONG).show()
-			// TODO snackbar with report button, more info
+
+		val error = when (searchingErrors.size) {
+			0 -> null
+			1 -> searchingErrors[0].cause
+			else -> Error(0, R.string.error_multiple, R.drawable.error_other)
 		}
 
 		if (adapter.isNullOrEmpty()) {
-			showError(Error(0, R.string.error_404, R.drawable.error_search))
-		} else {
-			if (adapter.size() == 1 && query.mode == Query.Mode.NAME && !getReturnResults()) {
-				adapter.click(0)
+			showError(error ?: Error(0, R.string.error_404, R.drawable.error_search), searchingErrors)
+		} else if (error != null) {
+			if (adapter.size() == 1) {
+				if (query.mode == Query.Mode.NAME && !getReturnResults()) {
+					adapter.click(0)
+					// TODO can we show error?
+				} else {
+					showErrorSnackbar(error, searchingErrors)
+				}
+			} else {
+				showErrorSnackbar(error, searchingErrors)
 			}
 		}
 	}

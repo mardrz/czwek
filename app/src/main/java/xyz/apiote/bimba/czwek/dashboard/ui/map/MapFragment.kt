@@ -31,8 +31,13 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.launch
+import org.acra.ktx.sendSilentlyWithAcra
 import org.osmdroid.config.Configuration
 import org.osmdroid.events.MapEventsReceiver
 import org.osmdroid.events.MapListener
@@ -48,14 +53,16 @@ import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.databinding.FragmentMapBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
-import xyz.apiote.bimba.czwek.repo.ErrorLocatable
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.Vehicle
 
+// TODO progress bar to refresh
 
 class MapFragment : Fragment() {
 
@@ -95,7 +102,7 @@ class MapFragment : Fragment() {
 
 		binding.map.setTileSource(TileSourceFactory.MAPNIK)
 		if (((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
-				and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+					and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
 		) {
 			binding.map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 		}
@@ -157,13 +164,14 @@ class MapFragment : Fragment() {
 				binding.map.overlays.add(placeMarker)
 				binding.map.invalidate()
 
-				val s = PlaceBottomSheet(requireContext(), Position(p.latitude, p.longitude)) { positionUsed ->
-					if (positionUsed) {
-						(activity as MainActivity).showBadge()
+				val s =
+					PlaceBottomSheet(Position(p.latitude, p.longitude)) { positionUsed ->
+						if (positionUsed) {
+							(activity as MainActivity).showBadge()
+						}
+						binding.map.overlays.remove(placeMarker)
+						binding.map.invalidate()
 					}
-					binding.map.overlays.remove(placeMarker)
-					binding.map.invalidate()
-				}
 				s.show((activity as MainActivity).supportFragmentManager, PlaceBottomSheet.TAG)
 				return true
 			}
@@ -221,43 +229,74 @@ class MapFragment : Fragment() {
 		handler.postDelayed(workRunnable, delay)
 	}
 
+	private fun showErrorSnackbar(error: Error, exceptions: List<BimbaException>) {
+		val snackbar = Snackbar.make(binding.root, error.stringResource, Snackbar.LENGTH_LONG)
+		if (exceptions.size == 1 && exceptions[0].isReportable()) {
+			snackbar.setAction(R.string.send_a_report) {
+				exceptions[0].sendSilentlyWithAcra()
+				snackbar.dismiss()
+			}
+		}
+		/* TODO show more info on exceptions
+		snackbar.setAction(R.string.more_info) {
+			BimbaException.showDialog(exceptions)
+		}*/
+		snackbar.show()
+	}
+
 	private fun observeLocatables() {
-		mapViewModel.locatables.observe(viewLifecycleOwner) {
-			binding.map.overlays.removeAll { marker ->
-				marker is Marker && marker.id != PLACE_MARKER
-			}
+		lifecycleScope.launch {
+			repeatOnLifecycle(Lifecycle.State.STARTED) {
+				mapViewModel.locatables.collect {
+					binding.map.overlays.removeAll { marker ->
+						marker is Marker && marker.id != PLACE_MARKER
+					}
 
-			if (it.size == 1 && it[0] is ErrorLocatable) {
-				Snackbar.make(binding.root, (it[0] as ErrorLocatable).stringResource, Snackbar.LENGTH_LONG)
-					.show()
-				return@observe
-			}
+					if (mapViewModel.finished) {
+						val errors = mapViewModel.consumeErrors()
+						when (errors.size) {
+							0 -> { /* do nothing */
+							}
 
-			it.forEach { locatable ->
-				val marker = Marker(binding.map)
-				marker.position = GeoPoint(locatable.location().positionLatitude, locatable.location().positionLongitude)
-				when (locatable) {
-					is Stop -> marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
-					is Vehicle -> marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-				}
+							1 -> showErrorSnackbar(errors[0].cause, errors)
+							else -> showErrorSnackbar(
+								Error(0, R.string.error_multiple, R.drawable.error_other),
+								errors
+							)
+						}
+					}
 
-				val scale = binding.map.zoomLevelDouble / -4 + 5.5
-				marker.icon = context?.let { ctx -> locatable.icon(ctx, scale.toFloat()) }
+					it.forEach { locatable ->
+						val marker = Marker(binding.map)
+						marker.position =
+							GeoPoint(
+								locatable.location().positionLatitude,
+								locatable.location().positionLongitude
+							)
+						when (locatable) {
+							is Stop -> marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
+							is Vehicle -> marker.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+						}
 
-				context?.let { ctx ->
-					marker.setOnMarkerClickListener { _, _ ->
-						MapBottomSheet(locatable).apply {
-							(ctx as MainActivity?)?.supportFragmentManager?.let { fm ->
-								show(fm, MapBottomSheet.TAG)
+						val scale = binding.map.zoomLevelDouble / -4 + 5.5
+						marker.icon = context?.let { ctx -> locatable.icon(ctx, scale.toFloat()) }
+
+						context?.let { ctx ->
+							marker.setOnMarkerClickListener { _, _ ->
+								MapBottomSheet(locatable).apply {
+									(ctx as MainActivity?)?.supportFragmentManager?.let { fm ->
+										show(fm, MapBottomSheet.TAG)
+									}
+								}
+								true
 							}
 						}
-						true
+						binding.map.overlays.add(marker)
 					}
-				}
-				binding.map.overlays.add(marker)
-			}
 
-			binding.map.invalidate()
+					binding.map.invalidate()
+				}
+			}
 		}
 	}
 

@@ -7,6 +7,7 @@ package xyz.apiote.bimba.czwek.data.traffic
 import android.content.Context
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
+import xyz.apiote.bimba.czwek.data.ResultFlowItem
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.Stop
@@ -17,7 +18,7 @@ data class PointOfInterest(
 	val poiDescription: String,
 	val poiPosition: Position,
 ) :
-	Place, Queryable, Parcelable {
+	Place, Queryable, Parcelable, ResultFlowItem {
 	override fun getName() = poiName
 
 	override fun getDescription(context: Context, decoration: Stop.LineDecoration) = poiDescription

@@ -19,6 +19,7 @@ import xyz.apiote.bimba.czwek.api.StopV2
 import xyz.apiote.bimba.czwek.api.StopV3
 import xyz.apiote.bimba.czwek.api.transitous.model.Match
 import xyz.apiote.bimba.czwek.api.transitous.model.Place
+import xyz.apiote.bimba.czwek.data.ResultFlowItem
 
 
 @Parcelize
@@ -31,7 +32,7 @@ data class Stop(
 	val stopPosition: Position,
 	val changeOptions: List<ChangeOption>,
 	val description: String?
-) : Queryable, Locatable, StopAbstract, Parcelable, xyz.apiote.bimba.czwek.data.traffic.Place{
+) : Queryable, Locatable, StopAbstract, Parcelable, xyz.apiote.bimba.czwek.data.traffic.Place, ResultFlowItem {
 	companion object {
 		fun distanceComparator(centre: Position) = object : Comparator<Stop> {
 			override fun compare(

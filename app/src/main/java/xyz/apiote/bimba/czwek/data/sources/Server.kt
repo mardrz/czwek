@@ -26,6 +26,9 @@ import xyz.apiote.bimba.czwek.api.StopV3
 import xyz.apiote.bimba.czwek.api.Traffic
 import xyz.apiote.bimba.czwek.api.TrafficServer
 import xyz.apiote.bimba.czwek.api.UnknownResourceException
+import xyz.apiote.bimba.czwek.api.VehicleV1
+import xyz.apiote.bimba.czwek.api.VehicleV2
+import xyz.apiote.bimba.czwek.api.VehicleV3
 import xyz.apiote.bimba.czwek.api.hostWithScheme
 import xyz.apiote.bimba.czwek.api.rawRequest
 import xyz.apiote.bimba.czwek.api.request
@@ -34,18 +37,28 @@ import xyz.apiote.bimba.czwek.api.responses.FeedsResponse
 import xyz.apiote.bimba.czwek.api.responses.FeedsResponseDev
 import xyz.apiote.bimba.czwek.api.responses.FeedsResponseV1
 import xyz.apiote.bimba.czwek.api.responses.FeedsResponseV2
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponse
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseDev
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseV1
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseV2
+import xyz.apiote.bimba.czwek.api.responses.LocatablesResponseV3
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponse
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseDev
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV1
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV2
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV3
 import xyz.apiote.bimba.czwek.api.responses.QueryablesResponseV4
+import xyz.apiote.bimba.czwek.data.FeedInfoFlowItem
+import xyz.apiote.bimba.czwek.data.ResultFlowItem
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
+import xyz.apiote.bimba.czwek.network.mapError
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.Line
+import xyz.apiote.bimba.czwek.repo.Locatable
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.Stop
-import xyz.apiote.bimba.czwek.repo.TrafficResponseException
+import xyz.apiote.bimba.czwek.repo.Vehicle
 import java.io.InputStream
 import java.net.MalformedURLException
 import java.net.URL
@@ -58,8 +71,6 @@ data class Server(
 	companion object {
 		const val DEFAULT = "bimba.app"
 
-		@Deprecated("should use traffic's url")
-		const val API_PATH_KEY = "apiPath"
 		const val SERVER_KEY = "server"
 
 		fun get(context: Context): Server {
@@ -85,6 +96,7 @@ data class Server(
 
 	suspend fun getTraffic(context: Context, force: Boolean = false) {
 		if (traffic != null && !force) {
+			save(context)
 			return
 		}
 		val result = try {
@@ -115,58 +127,83 @@ data class Server(
 		}
 	}
 
-	fun queryQueryables(query: String, context: Context, limit: Int? = null): Flow<List<Queryable>> =
+	fun queryQueryables(
+		query: String,
+		context: Context,
+		ignoreNotFound: Boolean = false,
+		limit: Int? = null
+	): Flow<ResultFlowItem> =
 		flow {
 			val params = mutableMapOf("q" to query)
 			if (limit != null) {
 				params["limit"] = limit.toString()
 			}
-			val result = request(
-				this@Server,
-				"queryables",
-				null,
-				params,
-				context,
-				arrayOf(1u, 2u, 3u, 4u),
-				null
-			)
-			if (result.error != null) {
-				if (result.stream != null) {
-					val response = ErrorResponse.unmarshal(result.stream)
-					throw TrafficResponseException(result.error.statusCode, response.message, result.error)
-				} else {
-					throw TrafficResponseException(result.error.statusCode, "", result.error)
-				}
+			val result = try {
+				request(
+					this@Server,
+					"queryables",
+					null,
+					params,
+					context,
+					arrayOf(1u, 2u, 3u, 4u),
+					null
+				)
+			} catch (e: BimbaException) {
+				emit(e)
+				return@flow
 			}
 
-			emit(parseQueryables(result.stream!!))
+			if (result.error != null) {
+				if (result.error.statusCode == 404 && ignoreNotFound) {
+					return@flow
+				}
+
+				val message = if (result.stream != null) {
+					ErrorResponse.unmarshal(result.stream).message
+				} else {
+					null
+				}
+				emit(mapError(result.error.statusCode, message))
+				return@flow
+			}
+
+			parseQueryables(result.stream!!).forEach {
+				emit(it as ResultFlowItem)
+			}
 		}
 
 	fun locateQueryables(
 		position: Position,
 		context: Context,
-		limit: Int? = null
-	): Flow<List<Queryable>> = flow {
-		val result = request(
-			this@Server,
-			"queryables",
-			null,
-			mapOf("near" to position.toString()),
-			context,
-			arrayOf(1u, 2u, 3u, 4u),
-			null
-		)
-
-		if (result.error != null) {
-			if (result.stream != null) {
-				val response = ErrorResponse.unmarshal(result.stream)
-				throw TrafficResponseException(result.error.statusCode, response.message, result.error)
-			} else {
-				throw TrafficResponseException(result.error.statusCode, "", result.error)
-			}
+	): Flow<ResultFlowItem> = flow {
+		val result = try {
+			request(
+				this@Server,
+				"queryables",
+				null,
+				mapOf("near" to position.toString()),
+				context,
+				arrayOf(1u, 2u, 3u, 4u),
+				null
+			)
+		} catch (e: BimbaException) {
+			emit(e)
+			return@flow
 		}
 
-		emit(parseQueryables(result.stream!!))
+		if (result.error != null) {
+			val message = if (result.stream != null) {
+				ErrorResponse.unmarshal(result.stream).message
+			} else {
+				null
+			}
+			emit(mapError(result.error.statusCode, message))
+			return@flow
+		}
+
+		parseQueryables(result.stream!!).forEach {
+			emit(it as ResultFlowItem)
+		}
 	}
 
 	private fun parseQueryables(stream: InputStream): List<Queryable> {
@@ -215,31 +252,107 @@ data class Server(
 		} ?: emptyList()
 	}
 
-	fun getFeedInfos(context: Context): Flow<List<FeedInfo>> = flow {
-		val result = try {
-			rawRequest(
+	fun getFeedInfos(context: Context): Flow<FeedInfoFlowItem> = flow {
+		var result: Result
+		try {
+			result = rawRequest(
 				URL(getSelectedServer().url), context, arrayOf(1u, 2u)
 			)
-		} catch (_: MalformedURLException) {
-			throw TrafficResponseException(0, "", Error(0, R.string.error_url, R.drawable.error_url))
+		} catch (e: BimbaException) {
+			emit(e)
+			return@flow
+		}
+
+		Log.i("getFeedInfos Online", "$result")
+
+		if (result.error != null) {
+			val message = if (result.stream != null) {
+				ErrorResponse.unmarshal(result.stream).message
+			} else {
+				null
+			}
+			emit(mapError(result.error.statusCode, message))
+			return@flow
+		}
+
+		when (val response = FeedsResponse.unmarshal(result.stream!!)) {
+			is FeedsResponseDev -> response.feeds.map { emit(FeedInfo(it)) }
+			is FeedsResponseV2 -> response.feeds.map { emit(FeedInfo(it)) }
+			is FeedsResponseV1 -> response.feeds.map { emit(FeedInfo(it)) }
+
+			else -> null
+		}
+	}
+
+	fun getLocatablesIn(
+		context: Context,
+		bl: Position,
+		tr: Position
+	): Flow<ResultFlowItem> = flow {
+		val result = try {
+			request(
+				this@Server,
+				"locatables",
+				null,
+				mapOf("lb" to bl.toString(), "rt" to tr.toString()),
+				context,
+				arrayOf(1u, 2u, 3u),
+				null
+			)
+		} catch (e: BimbaException) {
+			emit(e)
+			return@flow
 		}
 
 		if (result.error != null) {
-			if (result.stream != null) {
-				val response = ErrorResponse.unmarshal(result.stream)
-				throw TrafficResponseException(result.error.statusCode, response.message, result.error)
+			val message = if (result.stream != null) {
+				ErrorResponse.unmarshal(result.stream).message
 			} else {
-				throw TrafficResponseException(result.error.statusCode, "", result.error)
+				null
 			}
+			emit(mapError(result.error.statusCode, message))
+			return@flow
 		}
 
-		emit(
-			when (val response = FeedsResponse.unmarshal(result.stream!!)) {
-				is FeedsResponseDev -> response.feeds.map { FeedInfo(it) }
-				is FeedsResponseV2 -> response.feeds.map { FeedInfo(it) }
-				is FeedsResponseV1 -> response.feeds.map { FeedInfo(it) }
+		parseLocatables(result.stream!!).forEach { emit(it as ResultFlowItem) }
+	}
 
-				else -> null
-			} ?: emptyList())
+	private fun parseLocatables(stream: InputStream): List<Locatable> {
+		return when (val response =
+			LocatablesResponse.unmarshal(stream)) {
+			is LocatablesResponseDev -> response.locatables.map {
+				when (it) {
+					is StopV3 -> Stop(it)
+					is VehicleV3 -> Vehicle(it)
+					else -> throw UnknownResourceException("locatables", it::class)
+				}
+			}
+
+			is LocatablesResponseV3 -> response.locatables.map {
+				when (it) {
+					is StopV2 -> Stop(it)
+					is VehicleV3 -> Vehicle(it)
+					else -> throw UnknownResourceException("locatables", it::class)
+				}
+			}
+
+			is LocatablesResponseV2 -> response.locatables.map {
+				when (it) {
+					is StopV2 -> Stop(it)
+					is VehicleV2 -> Vehicle(it)
+					else -> throw UnknownResourceException("locatables", it::class)
+				}
+			}
+
+			is LocatablesResponseV1 -> response.locatables.map {
+				when (it) {
+					is StopV1 -> Stop(it)
+					is VehicleV1 -> Vehicle(it)
+					else -> throw UnknownResourceException("locatables", it::class)
+				}
+			}
+
+			else -> null
+		} ?: emptyList()
 	}
 }

@@ -17,12 +17,16 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.search.SearchView.TransitionState
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.databinding.FragmentHomeBinding
@@ -58,10 +62,14 @@ class HomeFragment : Fragment() {
 
 		viewModel =
 			ViewModelProvider(this)[HomeViewModel::class.java]
-		viewModel.queryables.observe(viewLifecycleOwner) {
-			adapter.feedsSettings = viewModel.feedsSettings
-			adapter.feeds = viewModel.feeds
-			adapter.update(it, null, false)
+
+		lifecycleScope.launch {
+			repeatOnLifecycle(Lifecycle.State.STARTED) {
+				viewModel.queryables.collect {
+					adapter.feedsSettings = viewModel.feedsSettings
+					adapter.update(it, null, false)
+				}
+			}
 		}
 		viewModel.favourites.observe(viewLifecycleOwner) {
 			favouritesAdapter.updateFavourites(it)

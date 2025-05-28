@@ -15,7 +15,11 @@ import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.toSet
+import kotlinx.coroutines.runBlocking
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.data.traffic.PointOfInterest
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.repo.FeedInfo
@@ -146,7 +150,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				contentDescription = context.getString(R.string.stop_content_description)
 			}
 			holder?.title?.text = stop.stopName
-			if ((feedsSettings?.activeFeedsCount() ?: 0) > 1 || (stop.feedID ?: "") == "transitous") {
+			if ((feedsSettings?.activeFeedsCountAll() ?: 0) > 1 || (stop.feedID ?: "") == "transitous") {
 				holder?.feedName?.visibility = View.VISIBLE
 				holder?.feedName?.text = feeds?.get(stop.feedID)?.name ?: ""
 			} else {
@@ -166,8 +170,10 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				}
 			}
 			if (stop.description.isNullOrBlank()) {
+				holder?.changeOptions?.visibility = View.VISIBLE
 				holder?.description?.visibility = View.GONE
 			} else {
+				holder?.changeOptions?.visibility = View.GONE
 				holder?.description?.visibility = View.VISIBLE
 				holder?.description?.text = stop.description
 			}
@@ -212,7 +218,11 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			}
 		}
 
-		private fun bindPointOfInterest(poi: PointOfInterest, holder: BimbaViewHolder?, context: Context?) {
+		private fun bindPointOfInterest(
+			poi: PointOfInterest,
+			holder: BimbaViewHolder?,
+			context: Context?
+		) {
 			holder?.icon?.apply {
 				setImageDrawable(AppCompatResources.getDrawable(context!!, R.drawable.poi))
 				contentDescription = context.getString(R.string.point_of_interest)
@@ -221,8 +231,10 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			holder?.feedName?.visibility = View.GONE
 			holder?.title?.text = poi.poiName
 			if (poi.poiDescription.isBlank()) {
+				holder?.changeOptions?.visibility = View.VISIBLE
 				holder?.description?.visibility = View.GONE
 			} else {
+				holder?.changeOptions?.visibility = View.GONE
 				holder?.description?.visibility = View.VISIBLE
 				holder?.description?.text = poi.poiDescription
 			}
@@ -302,6 +314,7 @@ class BimbaResultsAdapter(
 					assert(newQueryable is Stop)
 					val oldChangeOptions = oldQueryable.changeOptionsString()
 					val newChangeOptions = (newQueryable as Stop).changeOptionsString()
+
 					oldQueryable.stopName == newQueryable.stopName && oldChangeOptions == newChangeOptions &&
 							oldPosition?.latitude == newPosition?.latitude &&
 							oldPosition?.longitude == newPosition?.longitude &&
@@ -311,17 +324,38 @@ class BimbaResultsAdapter(
 
 				is PointOfInterest -> {
 					assert(newQueryable is PointOfInterest)
-					// TODO
-					return false
+
+					oldQueryable.poiPosition == (newQueryable as PointOfInterest).poiPosition &&
+							oldQueryable.poiName == newQueryable.poiName &&
+							oldQueryable.poiDescription == newQueryable.poiName
 				}
 
 				else -> false // XXX unreachable
 			}
 		}
-
 	}
 
 	var feeds: Map<String, FeedInfo>? = null
+
+	init {
+		feeds = runBlocking(Dispatchers.IO) {
+			context?.let {
+				SettingsRepository()
+					.getFeedInfos(it)
+					.toSet()
+					.mapNotNull { feedInfoItem ->
+						when (feedInfoItem) {
+							is FeedInfo -> {
+								feedInfoItem
+							}
+
+							else -> null
+						}
+					}.associate { Pair(it.id, it) }
+			}
+		}
+	}
+
 	var feedsSettings: FeedsSettings? = null
 	private val onClickListener: ((Queryable) -> Unit) = {
 		when (it) {

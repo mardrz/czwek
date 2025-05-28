@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteConstraintException
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
+import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -114,6 +115,7 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 				) {
 					NotificationManagerCompat.from(applicationContext).cancel(0)
 				}
+				Toast.makeText(applicationContext, R.string.cities_list_uptodate, Toast.LENGTH_LONG).show()
 				return Result.success()
 			}
 

@@ -319,7 +319,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="forbidden_server_message">You don’t have permission to access this server</string>
 	<string name="title_select_server_flavour">Select server flavor</string>
 	<string name="filter_feeds">Filter feeds</string>
-	<string name="anonymous_display_name">withholding wayfarer</string>
+	<string name="anonymous_display_name">private passenger</string>
 	<string name="anonymous_sub_header">log in to an account</string>
 	<string name="greeting">%1$s,\nway to go</string>
 	<string name="email_address_label">email address</string>
@@ -334,11 +334,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="report_sent">Report sent</string>
 	<string name="point_of_interest">Point of interest</string>
 	<string name="geocoding_description">Enables searching for point of interest and addresses</string>
-	<string name="geocoding_attribution">Online geocoding data from Transitous …; Offline geocoding data from …</string>
+	<string name="geocoding_attribution">Online geocoding data from Transitous (https://transitous.org); Offline geocoding data from GeoNames (https://geonames.org) under CC BY license</string>
 	<string name="use_offline_feed">Use offline feed</string>
 	<string name="auto_update_offline_feed">Keep offline feed up-to-date</string>
-	<string name="update_now">Update offline feeed now</string>
-	<string name="never">never</string>
+	<string name="update_now">Update offline feed now</string>
+	<string name="never">Not yet downloaded</string>
 	<string name="transitous">Transitous</string>
 	<string name="geocoding">Geocoding</string>
+	<string name="no_feeds_selected">No feeds selected</string>
+	<string name="loading_results">loading results</string>
+	<string name="loading_additional_results">loading_additional_results</string>
+	<string name="error_multiple">Multiple errors</string>
+	<string name="more_info">More info</string>
+	<string name="missing_data_source">All data sources unavailable</string>
+	<string name="cities_list_uptodate">Cities list is up-to-date</string>
 </resources>

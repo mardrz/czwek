@@ -9,7 +9,14 @@ import android.location.Location
 import android.os.Parcelable
 import android.util.Log
 import com.google.openlocationcode.OpenLocationCode
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.runBlocking
 import kotlinx.parcelize.Parcelize
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
+import xyz.apiote.bimba.czwek.data.traffic.PointOfInterest
+import xyz.apiote.bimba.czwek.data.traffic.TrafficRepository
 import xyz.apiote.bimba.czwek.repo.Position
 
 @Parcelize
@@ -34,7 +41,9 @@ class Query(var raw: String, var mode: Mode, var position: Position?) : Parcelab
 	private constructor(mode: Mode, raw: String, position: Position?) : this(raw, mode, position)
 
 	fun willNeedGeocoding(): Boolean {
-		return !OpenLocationCode.isValidCode(raw) && OpenLocationCode.isValidCode(raw.trim().split(" ").first().trim(',').trim())
+		return !OpenLocationCode.isValidCode(raw) && OpenLocationCode.isValidCode(
+			raw.trim().split(" ").first().trim(',').trim()
+		)
 	}
 
 	fun parse(context: Context) {
@@ -51,28 +60,27 @@ class Query(var raw: String, var mode: Mode, var position: Position?) : Parcelab
 				position = Position(area.centerLatitude, area.centerLongitude)
 			}
 		} else if (willNeedGeocoding()) {
-			mode = Mode.POSITION
 			geocode(context)
 		} else if (seemsCoordinatesDegrees(raw)) {
-			val coords = raw.split(", ", ",", " ")
+			val coordinates = raw.split(", ", ",", " ")
 			try {
-				position = Position(Location.convert(coords[0]), Location.convert(coords[1]))
+				position = Position(Location.convert(coordinates[0]), Location.convert(coordinates[1]))
 				mode = Mode.POSITION
 			} catch (e: Exception) {
 				Log.i("Query", "while parsing degrees: $e")
 				mode = Mode.NAME
 			}
 		} else if (seemsCoordinatesDegreesMinutesSeconds(raw)) {
-			val coords =
+			val coordinates =
 				raw.replace(Regex("° ?"), ":").replace(Regex("' ?"), ":").replace(Regex("""" ?"""), "")
 					.split(" ").map { it.replace(",", "") }.toMutableList()
 			try {
-				val northSouth = if (coords[0].last() == 'N') 1 else -1
-				val eastWest = if (coords[1].last() == 'E') 1 else -1
-				coords[0] = coords[0].replace(Regex("[NS]"), "")
-				coords[1] = coords[1].replace(Regex("[EW]"), "")
+				val northSouth = if (coordinates[0].last() == 'N') 1 else -1
+				val eastWest = if (coordinates[1].last() == 'E') 1 else -1
+				coordinates[0] = coordinates[0].replace(Regex("[NS]"), "")
+				coordinates[1] = coordinates[1].replace(Regex("[EW]"), "")
 				position =
-					Position(Location.convert(coords[0]) * northSouth, Location.convert(coords[1]) * eastWest)
+					Position(Location.convert(coordinates[0]) * northSouth, Location.convert(coordinates[1]) * eastWest)
 				mode = Mode.POSITION
 			} catch (e: Exception) {
 				Log.i("Query", "while parsing deg min sec: $e")
@@ -97,14 +105,28 @@ class Query(var raw: String, var mode: Mode, var position: Position?) : Parcelab
 		val split = raw.trim().split(" ")
 		val code = split.first().trim(',').trim()
 		val freePart = split.drop(1).joinToString(" ")
-		// TODO geocode online or offline
-		val location = findPlace(context, freePart)
-		if (location == null) {
-			throw GeocodingException()
-		} else {
-			val area = OpenLocationCode(code).recover(location.latitude, location.longitude).decode()
-			position = Position(area.centerLatitude, area.centerLongitude)
+
+		val repository = TrafficRepository()
+		val flowResult = runBlocking(Dispatchers.IO) {
+			repository.queryPlaces(freePart, context).firstOrNull()
 		}
+
+		if (flowResult == null) {
+			return
+		}
+
+		if (flowResult is BimbaException) {
+			throw flowResult
+		}
+
+		val poi = flowResult as PointOfInterest
+
+		val area = OpenLocationCode(code).recover(
+			poi.poiPosition.positionLatitude,
+			poi.poiPosition.positionLongitude
+		).decode()
+		position = Position(area.centerLatitude, area.centerLongitude)
+		mode = Mode.POSITION
 	}
 
 	override fun toString(): String {
