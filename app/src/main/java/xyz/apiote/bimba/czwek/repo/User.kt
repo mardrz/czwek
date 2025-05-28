@@ -123,7 +123,11 @@ data class User(val authState: AuthState?, var idToken: String?) {
 		val data = mapOf(
 			"auth_state" to authState?.jsonSerializeString(),
 			"id_token" to idToken,
-			"has_avatar" to if (hasAvatar) {"true"} else {"false"}
+			"has_avatar" to if (hasAvatar) {
+				"true"
+			} else {
+				"false"
+			}
 		)
 		val savedUser = Base64.encodeToString(
 			KBson().dump(
@@ -156,7 +160,6 @@ data class User(val authState: AuthState?, var idToken: String?) {
 		return AuthorizationService(context).getEndSessionRequestIntent(endSessionRequest)
 	}
 
-	@OptIn(DelicateCoroutinesApi::class)
 	private fun refreshProfile(context: Context) {
 		if (!isNetworkAvailable(context)) {
 			return
@@ -268,9 +271,10 @@ data class User(val authState: AuthState?, var idToken: String?) {
 				kotlinx.serialization.serializer<Map<String, String?>>(),
 				Base64.decode(savedUser, Base64.DEFAULT)
 			)
-			val user = User(AuthState.jsonDeserialize(userMap["auth_state"]!!), userMap["id_token"]).apply {
-				hasAvatar = userMap["has_avatar"] == "true"
-			}
+			val user =
+				User(AuthState.jsonDeserialize(userMap["auth_state"]!!), userMap["id_token"]).apply {
+					hasAvatar = userMap["has_avatar"] == "true"
+				}
 
 			user.refreshProfile(context)
 

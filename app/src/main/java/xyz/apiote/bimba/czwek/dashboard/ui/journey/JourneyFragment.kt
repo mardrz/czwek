@@ -377,9 +377,10 @@ class JourneyFragment : Fragment(), LocationListener {
 
 		val q = Query(
 			dashboard.viewModel.textInputs[source]!!.text.toString()
-				.replace(dashboard.viewModel.spans[source]!!, "")
+				.replace(dashboard.viewModel.spans[source]!!, "").trim()
 		)
 		q.parse(requireContext())
+		Log.i("Query", "${q.mode}, ‘${q.raw}’")
 		if (q.mode in arrayOf(Mode.POSITION, Mode.LOCATION_PLUS_CODE)) {
 			val chip = layoutInflater.inflate(R.layout.chip_suggestion, suggestions, false) as Chip
 			chip.text = q.toString()
@@ -402,7 +403,7 @@ class JourneyFragment : Fragment(), LocationListener {
 			}
 			initSuggestions(source)
 			suggestions.addView(chip)
-		} else if (q.mode == Mode.NAME) {
+		} else if (q.mode == Mode.NAME && q.raw != "") {
 			val chip = layoutInflater.inflate(R.layout.chip_suggestion, suggestions, false) as Chip
 			chip.text = q.toString()
 			chip.isCheckable = false
@@ -448,7 +449,8 @@ class JourneyFragment : Fragment(), LocationListener {
 				requireContext(),
 				Query(text),
 				true,
-				"transitous"
+				"transitous",
+				true
 			)
 		)
 	}

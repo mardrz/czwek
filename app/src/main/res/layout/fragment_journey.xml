@@ -6,6 +6,8 @@ SPDX-FileCopyrightText: Adam Evyčędo
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
+<!-- TODO attribute Transitous -->
+
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tool="http://schemas.android.com/tools"

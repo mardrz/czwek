@@ -279,8 +279,9 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	fun showBadge(complete: Boolean = false) {
+		// FIXME is always called w/ default args
 		val colourID = if (complete) {
-			com.google.android.material.R.attr.colorPrimary
+			android.R.attr.colorPrimary
 		} else {
 			com.google.android.material.R.attr.colorOnSurfaceVariant
 		}

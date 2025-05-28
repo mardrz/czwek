@@ -10,7 +10,6 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,16 +19,23 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.widget.TooltipCompat
-import androidx.lifecycle.MutableLiveData
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import org.osmdroid.views.MapView
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.DashboardViewModel
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.traffic.Place
+import xyz.apiote.bimba.czwek.data.traffic.TrafficRepository
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Locatable
@@ -38,36 +44,48 @@ import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.Vehicle
 import xyz.apiote.bimba.czwek.units.UnitSystem
-import androidx.core.net.toUri
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.collectIndexed
-import kotlinx.coroutines.flow.onStart
-import xyz.apiote.bimba.czwek.data.traffic.TrafficRepository
 
 
 class MapViewModel : ViewModel() {
 
-	private val _locatables = MutableLiveData<List<Locatable>>()
-	val locatables: MutableLiveData<List<Locatable>> = _locatables
-	var errors: List<Throwable> = emptyList()
+	private val mutableLocatables = MutableStateFlow(listOf<Locatable>())
+	val locatables: StateFlow<List<Locatable>> = mutableLocatables
+
+	private val errors: MutableList<BimbaException> = mutableListOf()
+	var finished = false
 		private set
+
+	fun consumeErrors(): List<BimbaException> {
+		val errors = this.errors.map { it }
+		this.errors.clear()
+		return errors
+	}
 
 	fun getLocatablesIn(bl: Position, tr: Position, context: Context) {
 		viewModelScope.launch(Dispatchers.IO) {
 			TrafficRepository().getLocatablesIn(bl, tr, context)
-				.catch {
-					Log.w("Map", "$it")
-					errors = errors.plus(it)
+				.onStart {
+					finished = false
 				}
-				.onStart { _locatables.value = emptyList<Locatable>() }
-				.collect { _locatables.value = _locatables.value!!.plus(it) }
+				.onCompletion { finished = true }
+				.collect { flowResult ->
+					when (flowResult) {
+						is BimbaException -> {
+							errors.add(flowResult)
+						}
+
+						is Locatable -> {
+							mutableLocatables.value = mutableLocatables.value.plus(flowResult).filter {
+								it.location().isInside(bl, tr)
+							}
+						}
+					}
+				}
 		}
 	}
 }
 
 class PlaceBottomSheet(
-	private val context: Context,
 	private val place: Place,
 	private val onDismiss: (Boolean) -> Unit
 ) : BottomSheetDialogFragment() {

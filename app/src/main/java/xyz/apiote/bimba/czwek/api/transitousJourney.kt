@@ -46,6 +46,15 @@ suspend fun getJourney(
 
 	return withContext(Dispatchers.IO) {
 		val client = OkHttpClient.Builder()
+			.addNetworkInterceptor { chain ->
+				chain.proceed(
+					chain
+						.request()
+						.newBuilder()
+						.header("User-Agent", context.getString(R.string.applicationId))
+						.build()
+				)
+			}
 			.callTimeout(Duration.ofSeconds(60))
 			.readTimeout(Duration.ofSeconds(60))
 			.writeTimeout(Duration.ofSeconds(60))

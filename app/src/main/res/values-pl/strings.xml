@@ -333,4 +333,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="use_as_origin">Użyj jako początek</string>
     <string name="use_as_destination">Użyj jako cel</string>
     <string name="here">tutaj</string>
+	<string name="cities_list_uptodate">Lista miast jest aktualna</string>
 </resources>

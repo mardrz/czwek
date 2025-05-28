@@ -6,7 +6,6 @@ package xyz.apiote.bimba.czwek.account
 
 import android.content.Intent
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -33,13 +32,13 @@ class AccountActivity : AppCompatActivity() {
 
 	private val authLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-			when(currentFragment) {
-				is LoginFragment ->	{
-					Log.i("Login flow", "auth launcher login fragment")
+			when (currentFragment) {
+				is LoginFragment -> {
 					val resp = AuthorizationResponse.fromIntent(it.data!!)
 					val ex = AuthorizationException.fromIntent(it.data)
 					(currentFragment as LoginFragment).onAuthorization(resp, ex)
 				}
+
 				is AccountFragment -> {
 					currentFragment = LoginFragment.newInstance()
 					supportFragmentManager.beginTransaction()
@@ -68,7 +67,6 @@ class AccountActivity : AppCompatActivity() {
 	}
 
 	fun moveOn(user: User, server: Server) {
-		Log.i("Login flow", "move on in activity")
 		var move = true
 
 		if (server.traffic!!.servers.all { it.seatsRequired.indexOf(user.seat.toString()) == -1 }) {
@@ -107,5 +105,14 @@ class AccountActivity : AppCompatActivity() {
 
 	fun launchLogin(authIntent: Intent) {
 		authLauncher.launch(authIntent)
+	}
+
+	override fun onResume() {
+		super.onResume()
+
+		// TODO flashes on back from dashboard; should be e.g. start-activity-for-result
+		if (!FirstRunActivity.getFirstRun(this)) {
+			finish()
+		}
 	}
 }

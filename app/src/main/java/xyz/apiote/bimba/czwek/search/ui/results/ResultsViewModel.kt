@@ -5,85 +5,105 @@
 package xyz.apiote.bimba.czwek.search.ui.results
 
 import android.content.Context
-import android.util.Log
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.traffic.TrafficRepository
+import xyz.apiote.bimba.czwek.repo.FeedInfo.Companion.ID_TRANSITOUS
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
 
+// TODO sort results
+
 class ResultsViewModel : ViewModel() {
+	private val mutableResults = MutableStateFlow(listOf<Queryable>())
+	val results: StateFlow<List<Queryable>> = mutableResults
+	private val finishedSearching = MutableStateFlow(false)
+	val finished: StateFlow<Boolean> = finishedSearching
 
-	private val mutableResults = MutableLiveData<List<Queryable>>()
-	val results: LiveData<List<Queryable>> = mutableResults
-
-	var finishedSearching: Boolean = false
+	var startedSearching: Boolean = false
 		private set
 
-	private var errors: List<Throwable> = emptyList()
+	private val errors: MutableList<BimbaException> = mutableListOf()
 
-	fun consumeErrors(): List<Throwable> {
-		val error = this.errors
-		this.errors = emptyList()
-		return error
+	fun consumeErrors(): List<BimbaException> {
+		val errors = this.errors.map { it }
+		this.errors.clear()
+		return errors
 	}
 
 	fun query(q: String, context: Context) {
-		finishedSearching = false
-		viewModelScope.launch(Dispatchers.IO) {
+		viewModelScope.launch {
 			TrafficRepository()
 				.queryQueryables(q, context)
-				.catch {
-					Log.e("Results", "queryQueryables threw $it")
-					errors = errors.plus(it)
-				}
-				.onCompletion { finishedSearching = true }
+				.onStart { startedSearching = true }
+				.onCompletion { finishedSearching.value = true }
 				.collect { flowResult ->
-					mutableResults.value =
-						(mutableResults.value ?: emptyList()).plus(flowResult)//.sortedBy {  }
+					when (flowResult) {
+						is BimbaException -> {
+							errors.add(flowResult)
+						}
+
+						is Queryable -> {
+							mutableResults.value = mutableResults.value.plus(flowResult)//.sortedBy {  }
+						}
+					}
 				}
 		}
 	}
 
 	fun geocode(q: String, context: Context) {
-		finishedSearching = false
 		val repository = TrafficRepository()
 		viewModelScope.launch(Dispatchers.IO) {
 			val places = repository.queryPlaces(q, context)
-			val stops = repository.queryQueryables(q, context)
+			val stops = repository.queryQueryables(q, context, listOf(ID_TRANSITOUS))
 			listOf(places, stops)
 				.merge()
-				.catch {
-					Log.e("Results", "geocoding threw $it")
-					errors = errors.plus(it)
-				}
-				.onCompletion { finishedSearching = true }
-				.collect {
-					mutableResults.value = (mutableResults.value ?: emptyList()).plus(it)//.sortedBy {  }
+				.onStart { startedSearching = true }
+				.onCompletion { finishedSearching.value = true }
+				.collect { flowResult ->
+					when (flowResult) {
+						is BimbaException -> {
+							errors.add(flowResult)
+						}
+
+						is Queryable -> {
+							mutableResults.value = mutableResults.value.plus(flowResult)//.sortedBy {  }
+						}
+					}
 				}
 		}
 	}
 
 	fun locate(p: Position, context: Context) {
-		finishedSearching = false
-		viewModelScope.launch(Dispatchers.IO) {
+		viewModelScope.launch {
 			TrafficRepository()
 				.locateQueryables(p, context)
-				.catch {
-					Log.e("Results", "locateQueryables threw $it")
-					errors = errors.plus(it)
-				}
-				.onCompletion { finishedSearching = true }
+				.onStart { startedSearching = true }
+				.onCompletion { finishedSearching.value = true }
 				.collect { flowResult ->
-					mutableResults.value =
-						(mutableResults.value ?: emptyList()).plus(flowResult)//.sortedBy {  }
+					when (flowResult) {
+						is BimbaException -> {
+							errors.add(flowResult)
+						}
+
+						is Queryable -> {
+							mutableResults.value = mutableResults.value
+								.plus(flowResult)
+								.sortedBy {
+									it.location()
+										?.distanceTo(p) /* TODO these are both queryables and locatables, they *must* have a position*/
+								}
+								.take(12)
+						}
+					}
 				}
 		}
 	}

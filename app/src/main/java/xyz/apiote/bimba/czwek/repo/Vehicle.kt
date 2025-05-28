@@ -11,6 +11,7 @@ import xyz.apiote.bimba.czwek.api.OccupancyStatusV1
 import xyz.apiote.bimba.czwek.api.VehicleV1
 import xyz.apiote.bimba.czwek.api.VehicleV2
 import xyz.apiote.bimba.czwek.api.VehicleV3
+import xyz.apiote.bimba.czwek.data.ResultFlowItem
 import xyz.apiote.bimba.czwek.units.Mps
 
 enum class CongestionLevel {
@@ -79,7 +80,7 @@ data class Vehicle(
 	val Headsign: String,
 	val congestionLevel: CongestionLevel,
 	val occupancyStatus: OccupancyStatus
-) : Locatable {
+) : Locatable, ResultFlowItem {
 	constructor(v: VehicleV1) : this(
 		v.ID,
 		Position(v.Position),

@@ -22,6 +22,15 @@ data class Position(val positionLatitude: Double, val positionLongitude: Double)
 	constructor(p: PositionV1) : this(p.latitude, p.longitude)
 	constructor(l: Location) : this(l.latitude, l.longitude)
 
+	fun isInside(bl: Position, tr: Position): Boolean {
+		return positionLatitude >= bl.positionLatitude &&
+				positionLatitude <= tr.positionLatitude &&
+				positionLongitude >= bl.positionLongitude &&
+				positionLongitude <= tr.positionLongitude
+
+		// TODO support near lon 180
+	}
+
 	fun isZero(): Boolean {
 		return positionLatitude == 0.0 && positionLongitude == 0.0
 	}

@@ -13,12 +13,13 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.flow.singleOrNull
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.api.Error
-import xyz.apiote.bimba.czwek.api.mapHttpError
 import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
+import xyz.apiote.bimba.czwek.network.mapError
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.QrLocation
@@ -68,8 +69,7 @@ class DeparturesViewModel : ViewModel() {
 					)
 				stopDepartures?.let {
 					if (stopDepartures.events.isEmpty()) {
-						val (string, image) = mapHttpError(44)
-						throw TrafficResponseException(44, "", Error(44, string, image))
+						throw mapError(44, null)
 					}
 					_departures.value = it
 				}
@@ -91,13 +91,15 @@ class DeparturesViewModel : ViewModel() {
 		val intent = (context as Activity).intent
 
 		val feeds =
-			SettingsRepository().getCachedFeedInfos(context).singleOrNull()?.associate { Pair(it.id, it) }
+			SettingsRepository().getCachedFeedInfos(context).filter {
+				it is FeedInfo
+			}.toList().associate { Pair((it as FeedInfo).id, it) }
 
 		return when (intent.action) {
 			Intent.ACTION_VIEW -> {
-				val feed = feeds?.values?.find { it.qrHost == intent.data?.host }
+				val feed = feeds.values.find { it.qrHost == intent.data?.host }
 				return feed
-					?: if (feeds?.values?.all { it.qrIn == QrLocation.UNKNOWN } == true) {
+					?: if (feeds.values.all { it.qrIn == QrLocation.UNKNOWN } == true) {
 						getFeedOld(intent.data?.host, feeds) ?: throw TrafficResponseException(41)
 					} else {
 						throw TrafficResponseException(41)
@@ -106,7 +108,7 @@ class DeparturesViewModel : ViewModel() {
 
 			null -> {
 				val feedID = intent.extras?.getString(DeparturesActivity.FEED_PARAM)
-				feeds?.get(feedID) ?: throw TrafficResponseException(41)
+				feeds[feedID] ?: throw TrafficResponseException(41)
 			}
 
 			else -> throw TrafficResponseException(41)

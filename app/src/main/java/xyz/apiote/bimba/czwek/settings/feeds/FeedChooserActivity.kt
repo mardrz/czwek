@@ -17,20 +17,31 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.transition.TransitionManager
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.shape.MaterialShapeDrawable
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.transition.MaterialFade
+import kotlinx.coroutines.launch
+import org.acra.ktx.sendSilentlyWithAcra
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.account.AccountActivity
+import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.databinding.ActivityFeedChooserBinding
 import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.User
+import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
 
 // TODO on internet connection -> getServer
 // TODO swipe to refresh?
@@ -75,21 +86,32 @@ class FeedChooserActivity : AppCompatActivity() {
 
 		setUpRecycler()
 
-		// FIXME doesn't show enabled feeds; TEST
-
 		viewModel.settings.observe(this) {
-			updateItems(null, it)
+			updateItems(null, it, viewModel.consumeNotifyRecycler())
 		}
 
-		viewModel.feeds.observe(this) { feeds ->
-			if (feeds.isEmpty() && !viewModel.finishedGettingFeeds) {
-				return@observe
-			}
+		lifecycleScope.launch {
+			repeatOnLifecycle(Lifecycle.State.STARTED) {
+				viewModel.feeds.collect { feeds ->
+					if (feeds.isEmpty() && !viewModel.finishedGettingFeeds) {
+						return@collect
+					}
 
-			updateItems(feeds.map { it.value }, null)
-			if (viewModel.finishedGettingFeeds) {
-				// TODO errors
-				// showError(it.imageResource, it.stringResource)
+					updateItems(feeds.map { it.value }, null)
+					if (viewModel.finishedGettingFeeds) {
+						val errors = viewModel.consumeErrors()
+						val error = when (errors.size) {
+							0 -> null
+							1 -> errors[0].cause
+							else -> Error(0, R.string.error_multiple, R.drawable.error_other)
+						}
+						if (adapter.isNullOrEmpty()) {
+							showError(error ?: Error(0, R.string.error_404, R.drawable.error_search), errors)
+						} else if (error != null) {
+							showErrorSnackbar(error, errors)
+						}
+					}
+				}
 			}
 		}
 
@@ -99,7 +121,7 @@ class FeedChooserActivity : AppCompatActivity() {
 
 		binding.filterInput.addTextChangedListener(object : TextWatcher {
 			override fun afterTextChanged(s: Editable?) {
-				adapter.update(viewModel.feeds.value?.values?.toList()?.filter {
+				adapter.update(viewModel.feeds.value.values.toList().filter {
 					binding.filterInput.text.toString().lowercase() in it.name.lowercase()
 				}, null, true)
 			}
@@ -108,7 +130,7 @@ class FeedChooserActivity : AppCompatActivity() {
 			override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
 		})
 
-		// TODO test server flavours
+		// TODO plusA test server flavours
 		val user = User.load(this)
 		binding.topAppBar.menu.findItem(R.id.server).isVisible =
 			(viewModel.server.traffic?.servers?.filter { user.seat.name in it.seatsRequired }?.size
@@ -140,10 +162,10 @@ class FeedChooserActivity : AppCompatActivity() {
 				R.id.filter -> {
 					val feeds = if (binding.filterInput.isVisible) {
 						binding.filterInput.visibility = View.GONE
-						viewModel.feeds.value?.values?.toList()
+						viewModel.feeds.value.values.toList()
 					} else {
 						binding.filterInput.visibility = View.VISIBLE
-						viewModel.feeds.value?.values?.toList()?.filter {
+						viewModel.feeds.value.values.toList().filter {
 							binding.filterInput.text.toString() in it.name
 						}
 					}
@@ -159,7 +181,7 @@ class FeedChooserActivity : AppCompatActivity() {
 	private fun showBottomSheet(feedID: String) {
 		FeedBottomSheet(
 			feedID,
-			viewModel.feeds.value!!,
+			viewModel.feeds.value,
 			viewModel.settings.value ?: FeedsSettings(mutableMapOf(), null, null)
 		) { settings ->
 			if (settings != null) {
@@ -202,20 +224,47 @@ class FeedChooserActivity : AppCompatActivity() {
 			val intent = Intent(this, MainActivity::class.java)
 			startActivity(intent)
 		}
+		if (viewModel.settings.value?.geocoding?.autoUpdate == true && DownloadCitiesWorker.shouldUpdate(this)) {
+			WorkManager.getInstance(this)
+				.enqueue(OneTimeWorkRequest.from(DownloadCitiesWorker::class.java))
+		}
 		finish()
 	}
 
-	private fun showError(image: Int, text: Int) {
+	private fun showError(error: Error, exceptions: List<BimbaException>) {
 		binding.progress.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.GONE
 		binding.errorImage.apply {
 			visibility = View.VISIBLE
-			setImageDrawable(AppCompatResources.getDrawable(this@FeedChooserActivity, image))
+			setImageDrawable(
+				AppCompatResources.getDrawable(
+					this@FeedChooserActivity,
+					error.imageResource
+				)
+			)
 		}
 		binding.errorText.apply {
 			visibility = View.VISIBLE
-			setText(text)
+			setText(error.stringResource)
 		}
+
+		// TODO report button
+		// TODO more info button
+	}
+
+	private fun showErrorSnackbar(error: Error, exceptions: List<BimbaException>) {
+		val snackbar = Snackbar.make(binding.root, error.stringResource, Snackbar.LENGTH_LONG)
+		if (exceptions.size == 1 && exceptions[0].isReportable()) {
+			snackbar.setAction(R.string.send_a_report) {
+				exceptions[0].sendSilentlyWithAcra()
+				snackbar.dismiss()
+			}
+		}
+		/* TODO show more info on exceptions
+		snackbar.setAction(R.string.more_info) {
+			BimbaException.showDialog(exceptions)
+		}*/
+		snackbar.show()
 	}
 
 	private fun refreshFeeds() {
@@ -234,7 +283,7 @@ class FeedChooserActivity : AppCompatActivity() {
 		binding.buttonSave.visibility = View.VISIBLE
 		adapter.update(feeds, feedsSettings, notify)
 		if (feeds?.isEmpty() == true) {
-			showError(R.drawable.error_search, R.string.error_404)
+			showError(Error(0, R.drawable.error_search, R.string.error_404), emptyList())
 		}
 	}
 }

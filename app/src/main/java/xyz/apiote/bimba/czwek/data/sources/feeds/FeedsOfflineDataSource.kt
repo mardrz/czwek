@@ -19,6 +19,7 @@ class FeedsOfflineDataSource {
 		const val TRANSITOUS_FILE = "transitous"
 		const val GEOCODING_FILE = "geocoding"
 		const val NO_GEOCODING_DATA_SHOWN = "no_geocoding_data_shown"
+		const val DIRECTORY = "feeds_settings"
 	}
 
 	private fun readFile(settingsFile: File): Flow<Pair<String, FeedSettings>> = flow {
@@ -64,27 +65,42 @@ class FeedsOfflineDataSource {
 	}
 
 	fun getFeeds(serverID: String, context: Context): Map<String, FeedSettings> {
-		return readFileList(File(context.filesDir, serverID))
+		return readFileList(File(File(context.filesDir, DIRECTORY), serverID))
 	}
 
 	fun getTransitous(context: Context): FeedSettings? {
-		return readFileSingle(File(context.filesDir, TRANSITOUS_FILE))
+		return readFileSingle(File(File(context.filesDir, DIRECTORY), TRANSITOUS_FILE))
 	}
 
 	fun getGeocoding(context: Context): FeedSettings? {
-		return readFileSingle(File(context.filesDir, GEOCODING_FILE))
+		return readFileSingle(File(File(context.filesDir, DIRECTORY), GEOCODING_FILE))
 	}
 
 	fun setFeeds(serverID: String, settings: FeedsSettings, context: Context) {
-		writeFile(File(context.filesDir, serverID), settings)
+		val dir = File(context.filesDir, DIRECTORY)
+		val dirMade = dir.mkdirs()
+		if (!dirMade && !dir.exists()) {
+			throw IllegalStateException("cannot mkdir ${context.filesDir}/$DIRECTORY")
+		}
+		writeFile(File(dir, serverID), settings)
 	}
 
 	fun setTransitous(settings: FeedSettings, context: Context) {
-		writeFileSingle(File(context.filesDir, TRANSITOUS_FILE), settings)
+		val dir = File(context.filesDir, DIRECTORY)
+		val dirMade = dir.mkdirs()
+		if (!dirMade && !dir.exists()) {
+			throw IllegalStateException("cannot mkdir ${context.filesDir}/$DIRECTORY")
+		}
+		writeFileSingle(File(dir, TRANSITOUS_FILE), settings)
 	}
 
 	fun setGeocoding(settings: FeedSettings, context: Context) {
-		writeFileSingle(File(context.filesDir, GEOCODING_FILE), settings)
+		val dir = File(context.filesDir, DIRECTORY)
+		val dirMade = dir.mkdirs()
+		if (!dirMade && !dir.exists()) {
+			throw IllegalStateException("cannot mkdir ${context.filesDir}/$DIRECTORY")
+		}
+		writeFileSingle(File(dir, GEOCODING_FILE), settings)
 	}
 
 	fun getGeocodingInfoShown(context: Context): Boolean {

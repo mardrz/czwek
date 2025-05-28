@@ -8,7 +8,9 @@ import android.os.Parcelable
 import android.util.Log
 import kotlinx.parcelize.Parcelize
 import org.yaml.snakeyaml.Yaml
+import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.structs.VehicleStatusV1
+import xyz.apiote.bimba.czwek.data.exceptions.ClientException
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
 import java.time.OffsetDateTime
@@ -19,10 +21,16 @@ import kotlin.reflect.KClass
 
 class TrafficFormatException(override val message: String) : IllegalArgumentException()
 class UnknownResourceVersionException(resource: String, val version: ULong) :
-	Exception("unknown version $version of $resource")
+	ClientException(
+		"unknown version $version for $resource",
+		Error(0, R.string.error_406, R.drawable.error_app)
+	)
 
 class UnknownResourceException(resource: String, cls: KClass<*>) :
-	Exception("unknown class $cls for $resource")
+	ClientException(
+		"unknown class $cls for $resource",
+		Error(0, R.string.error_406, R.drawable.error_app)
+	)
 
 data class BimbaInfo(
 	val contact: Map<String, String>,
@@ -192,8 +200,15 @@ data class Time(
 		fun fromOffsetTime(t: OffsetDateTime, zone: ZoneId): Time {
 			val now = ZonedDateTime.now()
 			val zonedTime = t.atZoneSameInstant(zone)
-			return Time(zonedTime.hour.toUInt(), zonedTime.minute.toUInt(), zonedTime.second.toUInt(), Period.between(now.toLocalDate(), zonedTime.toLocalDate()).days.toByte(), zone.id)
+			return Time(
+				zonedTime.hour.toUInt(),
+				zonedTime.minute.toUInt(),
+				zonedTime.second.toUInt(),
+				Period.between(now.toLocalDate(), zonedTime.toLocalDate()).days.toByte(),
+				zone.id
+			)
 		}
+
 		fun unmarshal(stream: InputStream): Time {
 			val reader = Reader(stream)
 			return Time(
@@ -208,7 +223,7 @@ data class Time(
 }
 
 @Parcelize
-data class ColourV1(val R: UByte, val G: UByte, val B: UByte): Parcelable {
+data class ColourV1(val R: UByte, val G: UByte, val B: UByte) : Parcelable {
 	companion object {
 		fun unmarshal(stream: InputStream): ColourV1 {
 			val reader = Reader(stream)
@@ -340,7 +355,7 @@ data class VehicleV3(
 @Parcelize
 data class LineStubV1(
 	val name: String, val kind: LineTypeV1, val colour: ColourV1
-):Parcelable {
+) : Parcelable {
 	companion object {
 		fun unmarshal(stream: InputStream): LineStubV1 {
 			val reader = Reader(stream)
@@ -509,7 +524,17 @@ data class DepartureV5(
 			}
 			val exact = reader.readBoolean()
 			val terminusArrival = reader.readBoolean()
-			return DepartureV5(id, time, status, isRealtime, vehicle, boarding, alerts, exact, terminusArrival)
+			return DepartureV5(
+				id,
+				time,
+				status,
+				isRealtime,
+				vehicle,
+				boarding,
+				alerts,
+				exact,
+				terminusArrival
+			)
 		}
 	}
 }

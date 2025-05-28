@@ -9,6 +9,8 @@ import androidx.core.content.edit
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import xyz.apiote.bimba.czwek.data.FeedInfoFlowItem
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.QrLocation
 import java.time.LocalDate
@@ -17,18 +19,17 @@ import java.time.format.DateTimeFormatter
 class FeedInfoOfflineDataSource {
 	companion object {
 		const val KEY_ID = "id"
-		const val KEY_NAME = "id"
-		const val KEY_ATTR = "id"
-		const val KEY_DESC = "id"
-		const val KEY_LAST_UPDATE = "id"
-		const val KEY_QR_HOST = "id"
-		const val KEY_QR_LOC = "id"
-		const val KEY_QR_SEL = "id"
-		const val KEY_VALID_S = "id"
-		const val KEY_VALID_T = "id"
-		const val KEY_CACHED = "id"
-		const val KEY_IS_ONLINE = "id"
-		const val KEY_IS_OFFLINE = "id"
+		const val KEY_NAME = "name"
+		const val KEY_ATTR = "attr"
+		const val KEY_DESC = "desc"
+		const val KEY_LAST_UPDATE = "last_update"
+		const val KEY_QR_HOST = "qr_host"
+		const val KEY_QR_LOC = "qr_loc"
+		const val KEY_QR_SEL = "qr_sel"
+		const val KEY_VALID_S = "valid_since"
+		const val KEY_VALID_T = "valid_till"
+		const val KEY_IS_ONLINE = "is_online"
+		const val KEY_IS_OFFLINE = "is_offline"
 		const val KEY_FEED_INFOS = "feed_infos"
 
 		private fun formatDate(date: LocalDate?): String {
@@ -56,7 +57,6 @@ class FeedInfoOfflineDataSource {
 			putString(KEY_QR_SEL, f.qrSelector)
 			putString(KEY_VALID_S, formatDate(f.validSince))
 			putString(KEY_VALID_T, formatDate(f.validTill))
-			putBoolean(KEY_CACHED, f.cached)
 			putBoolean(KEY_IS_ONLINE, f.isOnline)
 			putBoolean(KEY_IS_OFFLINE, f.isOffline)
 		}
@@ -81,7 +81,6 @@ class FeedInfoOfflineDataSource {
 			val qrSel = it.getString(KEY_QR_SEL, null)!!
 			val validSince = parseDate(it.getString(KEY_VALID_S, null) ?: "NULL")
 			val validTill = parseDate(it.getString(KEY_VALID_T, null) ?: "NULL")
-			val isCached = it.getBoolean(KEY_CACHED, true)
 			val isOnline = it.getBoolean(KEY_IS_ONLINE, true)
 			val isOffline = it.getBoolean(KEY_IS_OFFLINE, false)
 
@@ -96,7 +95,7 @@ class FeedInfoOfflineDataSource {
 				qrSel,
 				validSince,
 				validTill,
-				isCached,
+				true,
 				isOnline,
 				isOffline
 			)
@@ -115,19 +114,23 @@ class FeedInfoOfflineDataSource {
 
 	}
 
-	fun getFeedInfos(context: Context): Flow<List<FeedInfo>> = flow {
+	fun getFeedInfos(context: Context): Flow<FeedInfoFlowItem> = flow {
 		val savedFeedInfos = PreferenceManager.getDefaultSharedPreferences(context).getStringSet(
 			KEY_FEED_INFOS, emptySet()
 		) ?: emptySet()
 
-		emit(savedFeedInfos.mapNotNull { id ->
-			val feedInfo = getFeedInfo(id, context)
-			if (feedInfo == null) {
-				removeFeedInfo(id, context)
-				null
-			} else {
-				feedInfo
+		savedFeedInfos.mapNotNull { id ->
+			try {
+				val feedInfo = getFeedInfo(id, context)
+				if (feedInfo == null) {
+					removeFeedInfo(id, context)
+					null
+				} else {
+					feedInfo
+				}
+			} catch (e: BimbaException) {
+				e
 			}
-		})
+		}.map { emit(it) }
 	}
 }

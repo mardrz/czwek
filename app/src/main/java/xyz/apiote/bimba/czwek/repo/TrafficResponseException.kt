@@ -5,14 +5,10 @@
 package xyz.apiote.bimba.czwek.repo
 
 import xyz.apiote.bimba.czwek.api.Error
-import xyz.apiote.bimba.czwek.api.mapHttpError
+import xyz.apiote.bimba.czwek.network.mapError
 
 class TrafficResponseException(code: Int, msg: String, val error: Error) :
 	Exception("Error response with code $code: $msg") {
 
-	constructor(code: Int) : this(
-		code,
-		"",
-		Error(code, mapHttpError(code).first, mapHttpError(code).second)
-	)
+	constructor(code: Int) : this(code, "", mapError(code, null).cause)
 }

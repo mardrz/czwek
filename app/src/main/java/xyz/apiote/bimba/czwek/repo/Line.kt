@@ -10,6 +10,7 @@ import android.graphics.drawable.Drawable
 import xyz.apiote.bimba.czwek.api.LineV1
 import xyz.apiote.bimba.czwek.api.LineV2
 import xyz.apiote.bimba.czwek.api.LineV3
+import xyz.apiote.bimba.czwek.data.ResultFlowItem
 
 data class Line(
 	val id: String,
@@ -19,7 +20,7 @@ data class Line(
 	val feedID: String,
 	val headsigns: List<List<String>>,
 	val graphs: List<LineGraph>,
-) : Queryable, LineAbstract {
+) : Queryable, LineAbstract, ResultFlowItem {
 
 	constructor(line: LineV1) : this(
 		line.name,

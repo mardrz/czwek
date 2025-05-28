@@ -92,9 +92,9 @@ class BimbaFeedInfoAdapter(
 
 		override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
 			val oldItem = oldFeeds[oldItemPosition]
-			val oldSetting = oldSettings.settings[oldItem.id]
+			val oldSetting = oldSettings[oldItem.id]
 			val newItem = newFeeds[newItemPosition]
-			val newSetting = newSettings.settings[newItem.id]
+			val newSetting = newSettings[newItem.id]
 			return oldItem.cached == newItem.cached && oldItem.name == newItem.name && oldSetting?.enabled == newSetting?.enabled
 		}
 	}
@@ -108,7 +108,7 @@ class BimbaFeedInfoAdapter(
 		val feed = feeds[position]
 		BimbaFeedInfoViewHolder.bind(
 			feed,
-			feedsSettings.settings[feed.id],
+			feedsSettings[feed.id],
 			holder,
 			onClickListener,
 			onEnabledChangedListener
@@ -139,6 +139,8 @@ class BimbaFeedInfoAdapter(
 			diff.dispatchUpdatesTo(this)
 		}
 	}
+
+	fun isNullOrEmpty(): Boolean = feeds.isEmpty()
 }
 
 class FeedBottomSheet(
@@ -161,7 +163,7 @@ class FeedBottomSheet(
 	): View {
 		val content = inflater.inflate(R.layout.feed_bottom_sheet, container, false)
 		val feed = feeds[feedID]!!
-		var settings = feedsSettings.settings[feedID]
+		var settings = feedsSettings[feedID]
 		content.findViewById<MaterialTextView>(R.id.feed_name).text = feed.name
 		content.findViewById<MaterialTextView>(R.id.description).text = feed.description
 		content.findViewById<MaterialTextView>(R.id.outdated_info_warning).visibility =
@@ -205,19 +207,25 @@ class FeedBottomSheet(
 				isEnabled = false
 			}
 			content.findViewById<MaterialTextView>(R.id.updateButtonLabel).visibility = View.VISIBLE
-			content.findViewById<MaterialSwitch>(R.id.updateButton).visibility = View.VISIBLE
+			content.findViewById<MaterialButton>(R.id.updateButton).visibility = View.VISIBLE
+			content.findViewById<MaterialTextView>(R.id.lastDownload).visibility = View.VISIBLE
+			content.findViewById<View>(R.id.onlineOfflineDivider).visibility = View.VISIBLE
 		} else {
 			content.findViewById<MaterialTextView>(R.id.offlineSwitchLabel).visibility = View.GONE
 			content.findViewById<MaterialSwitch>(R.id.offlineSwitch).visibility = View.GONE
 			content.findViewById<MaterialTextView>(R.id.autoUpdateSwitchLabel).visibility = View.GONE
 			content.findViewById<MaterialSwitch>(R.id.autoUpdateSwitch).visibility = View.GONE
 			content.findViewById<MaterialTextView>(R.id.updateButtonLabel).visibility = View.GONE
-			content.findViewById<MaterialSwitch>(R.id.updateButton).visibility = View.GONE
+			content.findViewById<MaterialButton>(R.id.updateButton).visibility = View.GONE
+			content.findViewById<MaterialTextView>(R.id.lastDownload).visibility = View.GONE
+			content.findViewById<View>(R.id.onlineOfflineDivider).visibility = View.GONE
 		}
 
 		content.findViewById<MaterialSwitch>(R.id.offlineSwitch).apply {
 			isChecked = settings?.useOffline == true
 			setOnCheckedChangeListener { _, isChecked ->
+				content.findViewById<MaterialSwitch>(R.id.autoUpdateSwitch).isEnabled = isChecked
+				content.findViewById<MaterialButton>(R.id.updateButton).isEnabled = isChecked
 				settings = settings?.copy(useOffline = isChecked) ?: FeedSettings(
 					enabled = true,
 					useOnline = false,
@@ -243,7 +251,7 @@ class FeedBottomSheet(
 		}
 
 		content.findViewById<MaterialButton>(R.id.updateButton).apply {
-			isEnabled = !DownloadCitiesWorker.isWorkScheduled(context, "download_cities")
+			isEnabled = settings?.useOffline == true && !DownloadCitiesWorker.isWorkScheduled(context, "download_cities")
 			setOnClickListener {
 				val request = OneTimeWorkRequestBuilder<DownloadCitiesWorker>()
 					.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
