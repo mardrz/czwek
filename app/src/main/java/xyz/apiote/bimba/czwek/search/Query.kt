@@ -10,7 +10,6 @@ import android.os.Parcelable
 import android.util.Log
 import com.google.openlocationcode.OpenLocationCode
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
 import kotlinx.parcelize.Parcelize

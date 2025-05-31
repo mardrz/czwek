@@ -61,7 +61,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stops_nearby">Fermate vicine</string>
 	<string name="results_for">Risultati per «%1$s»</string>
 	<string name="bimba_server_address_hint">Server</string>
-	<string name="bimba_server_token_hint">Gettone</string>
 	<string name="realtime_content_description">la partenza è in tempo reale</string>
 	<string name="wheelchair_content_description">il veicolo è accessibile alle sedie a rotelle</string>
 	<string name="air_condition_content_description">climatizzazione</string>
@@ -73,8 +72,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="open_in_maps_app">Apri nell’app cartine</string>
 	<string name="stop_content_description">fermata</string>
 	<string name="seatbelts_everyone">Allacciate le cinture!</string>
-	<string name="onboarding_question">Come comminciamo?</string>
-	<string name="onboarding_simple">Semplicemente</string>
 	<string name="onboarding_simple_action">scegli località</string>
 	<string name="onboarding_advanced">Avanzato</string>
 	<string name="onboarding_advanced_action">scegli server</string>

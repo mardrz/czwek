@@ -78,22 +78,6 @@ data class Bimba(
 		}
 	}
 
-	fun isPrivate(): Boolean {
-		return security.size == 1 && security[0]["api_key"] != null
-	}
-
-	fun isRateLimited(): Boolean {
-		val items = security.foldRight(0b00) { map, acc ->
-			acc or when {
-				map.containsKey("api_key") -> 0b10
-				map.isEmpty() -> 0b01
-				else -> 0b00
-			}
-		}
-		Log.i("Rate limited", "${this}, $items")
-		return security.size == 2 && items == 0b11
-	}
-
 	private fun validate() {
 		if (servers.isEmpty() || servers[0]["url"] == null) {
 			throw TrafficFormatException("no server in info")

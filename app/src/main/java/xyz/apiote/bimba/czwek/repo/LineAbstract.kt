@@ -19,6 +19,7 @@ import xyz.apiote.bimba.czwek.dpToPixelI
 import kotlin.math.abs
 import kotlin.math.cbrt
 import kotlin.math.pow
+import androidx.core.graphics.createBitmap
 
 interface LineAbstract {
 	fun textColour(c: Colour): Int {
@@ -48,9 +49,7 @@ interface LineAbstract {
 	}
 
 	fun icon(context: Context, type: LineType, colour: Colour, scale: Float): Bitmap {
-		val drawingBitmap = Bitmap.createBitmap(
-			dpToPixelI(24f / scale), dpToPixelI(24f / scale), Bitmap.Config.ARGB_8888
-		)
+		val drawingBitmap = createBitmap(dpToPixelI(24f / scale), dpToPixelI(24f / scale))
 		val canvas = Canvas(drawingBitmap)
 
 		canvas.drawPath(getSquirclePath(

@@ -64,7 +64,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="stops_nearby">Przystanki w pobliżu</string>
     <string name="results_for">Wyniki dla „%1$s”</string>
     <string name="bimba_server_address_hint">Serwer</string>
-    <string name="bimba_server_token_hint">Żeton</string>
     <string name="realtime_content_description">odjazd w czasie rzeczywistym</string>
     <string name="schedule_content_description">czas odjazdu jest z rozkładu</string>
     <string name="wheelchair_content_description">pojazd ma niską podłogę</string>
@@ -77,8 +76,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="open_in_maps_app">Otwórz w aplikacji map</string>
     <string name="stop_content_description">przystanek</string>
     <string name="seatbelts_everyone">Zajmujcie miejsca!</string>
-    <string name="onboarding_question">Jak zaczynamy?</string>
-    <string name="onboarding_simple">Prosto</string>
     <string name="onboarding_simple_action">wybór lokalizacji</string>
     <string name="onboarding_advanced">Zaawansowane</string>
     <string name="onboarding_advanced_action">wybór serwerów</string>
