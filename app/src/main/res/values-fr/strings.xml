@@ -33,7 +33,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="line_headsigns_content_description">entre %1$s et %2$s</string>
     <string name="line_headsign_content_description">vers %1$s</string>
     <string name="line_headsigns">%1$s «» %2$s</string>
-    <string name="bimba_server_token_hint">Jeton d’identification</string>
     <string name="tickets_sold_content_description">Tickets vendus à bord</string>
     <string name="usb_charging_content_description">Recharge USB</string>
     <string name="voice_announcements_content_description">Annonces vocales</string>
@@ -109,7 +108,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="onboarding_simple_action">Choisir la localité</string>
     <string name="no_location_access">Accès à la position non autorisé</string>
     <string name="seatbelts_everyone">En voiture tout le monde !</string>
-    <string name="onboarding_simple">Simple</string>
     <string name="occupancy_wont_let">Embarquement refusé</string>
     <string name="choose_server">Choix du type de serveur</string>
     <string name="distance_in_m">%1$s m</string>
@@ -190,7 +188,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <item quantity="other">%1$d milles par heure</item>
     </plurals>
     <string name="congestion_stop_and_go">en accordéon</string>
-    <string name="onboarding_question">Comment souhaitez-vous commencer ?</string>
     <string name="rate_limit">Taux limite</string>
     <string name="error_traffic_spec">Impossible de vérifier le serveur</string>
     <string name="error_url">URL fournie non conforme</string>

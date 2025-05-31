@@ -27,12 +27,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="line_headsigns">%1$s «» %2$s</string>
     <string name="line_headsigns_content_description">zwischen %1$s und %2$s</string>
     <string name="bimba_server_address_hint">Server</string>
-    <string name="bimba_server_token_hint">Token</string>
     <string name="bicycles_allowed_content_description">Fahrräder erlaubt</string>
     <string name="voice_announcements_content_description">Sprachansagen</string>
     <string name="usb_charging_content_description">USB-Aufladen</string>
     <string name="open_in_maps_app">In Karten-App öffnen</string>
-    <string name="onboarding_simple">Einfach</string>
     <string name="onboarding_advanced_action">Server auswählen</string>
     <string name="cancel">Abbrechen</string>
     <string name="last_update">Letzte Aktualisierung: %1$s</string>
@@ -176,7 +174,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="show_departures">Abfahrten anzeigen</string>
     <string name="rate_limit">Ratenlimit</string>
     <string name="seatbelts_everyone">Legt die Gurte an!</string>
-    <string name="onboarding_question">Wie möchtest du beginnen?</string>
     <string name="units_locale_based">Systembasiert</string>
     <string name="units_title">Einheitensystem</string>
     <string name="units_tgm12">TGM (basis 12)</string>

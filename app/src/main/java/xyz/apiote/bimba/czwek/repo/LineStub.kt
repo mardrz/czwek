@@ -12,7 +12,6 @@ import android.text.Annotation
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.StyleSpan
-import android.util.Log
 import androidx.core.graphics.drawable.toDrawable
 import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.RoundedBackgroundSpan

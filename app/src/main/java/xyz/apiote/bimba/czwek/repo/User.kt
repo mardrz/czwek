@@ -17,7 +17,6 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.preference.PreferenceManager
 import com.auth0.android.jwt.JWT
 import com.github.jershell.kbson.KBson
-import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch

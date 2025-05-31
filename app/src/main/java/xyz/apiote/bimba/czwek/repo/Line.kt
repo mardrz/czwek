@@ -11,6 +11,7 @@ import xyz.apiote.bimba.czwek.api.LineV1
 import xyz.apiote.bimba.czwek.api.LineV2
 import xyz.apiote.bimba.czwek.api.LineV3
 import xyz.apiote.bimba.czwek.data.ResultFlowItem
+import androidx.core.graphics.drawable.toDrawable
 
 data class Line(
 	val id: String,
@@ -52,7 +53,7 @@ data class Line(
 	)
 
 	fun icon(context: Context, scale: Float = 1f): Drawable {
-		return BitmapDrawable(context.resources, super.icon(context, type, colour, scale))
+		return super.icon(context, type, colour, scale).toDrawable(context.resources)
 	}
 
 	override fun location(): Position? {

@@ -175,7 +175,7 @@ class DeparturesActivity : AppCompatActivity() {
 			val departures = viewModel.departures.value?.events ?: emptyList()
 			updateItems(departures
 				.filter { d ->
-					it.values.all { !it } or (it[d.vehicle.Line.name] ?: false)
+					it.values.all { !it } or (it[d.vehicle.Line.name] == true)
 				}
 				.filter { d ->
 					viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
@@ -197,8 +197,8 @@ class DeparturesActivity : AppCompatActivity() {
 			items.addAll(stopDepartures.events
 				.filter { d ->
 					viewModel.linesFilter.value?.let { filter ->
-						filter.values.all { !it } or (filter[d.vehicle.Line.name] ?: false)
-					} ?: true
+						filter.values.all { !it } or (filter[d.vehicle.Line.name] == true)
+					} != false
 				}
 				.filter { d ->
 					viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
@@ -222,7 +222,7 @@ class DeparturesActivity : AppCompatActivity() {
 				}
 			}.toSet().toTypedArray()
 			val selections =
-				lines.map { viewModel.linesFilter.value?.getOrDefault(it, false) ?: false }.toBooleanArray()
+				lines.map { viewModel.linesFilter.value?.getOrDefault(it, false) == true }.toBooleanArray()
 
 			linePicker?.setMultiChoiceItems(lines, selections) { _, which, checked ->
 				linesFilterTemporary[lines[which]] = checked
@@ -232,7 +232,7 @@ class DeparturesActivity : AppCompatActivity() {
 			showError(it)
 		}
 
-		binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(false)
+		binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).isEnabled = false
 
 		// TODO async esp. with Online
 		if (runBlocking {
@@ -250,7 +250,7 @@ class DeparturesActivity : AppCompatActivity() {
 			viewModel.date = null
 			viewModel.startTime = LocalTime.MIN
 			viewModel.endTime = LocalTime.MAX
-			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(false)
+			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).isEnabled = false
 			getDepartures(true)
 		}
 		datePicker.addOnPositiveButtonClickListener {
@@ -260,7 +260,7 @@ class DeparturesActivity : AppCompatActivity() {
 			}
 			viewModel.date = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())
 				.toLocalDate()
-			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(true)
+			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).isEnabled = true
 			getDepartures(true)
 		}
 

@@ -145,9 +145,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="stops_nearby">Stops nearby</string>
     <string name="results_for">Results for ‘%1$s’</string>
     <string name="bimba_server_address_hint">Server</string>
-    <string name="bimba_server_token_hint">Token</string>
     <string name="realtime_content_description">departure is realtime</string>
-    <!-- cf timepoint field in https://gtfs.org/schedule/reference/#stop_timestxt -->
+	<!-- cf timepoint field in https://gtfs.org/schedule/reference/#stop_timestxt -->
 	<string name="schedule_content_description">departure time is from schedule</string>
     <string name="wheelchair_content_description">vehicle is wheelchair accessible</string>
     <string name="air_condition_content_description">air conditioning</string>
@@ -160,8 +159,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="stop_content_description">stop</string>
     <!-- taken from ‘Magic School Bus’. Should be translated like in the series. It’s the first words of the intro song -->
 	<string name="seatbelts_everyone">Seatbelts, everyone!</string>
-    <string name="onboarding_question">How would you like to start?</string>
-    <string name="onboarding_simple">Simple</string>
     <string name="onboarding_simple_action">choose localities</string>
     <string name="onboarding_advanced">Advanced</string>
     <string name="onboarding_advanced_action">choose server</string>

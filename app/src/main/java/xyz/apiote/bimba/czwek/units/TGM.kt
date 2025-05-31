@@ -182,6 +182,7 @@ fun Double.toString(radix: Int, precision: Int): String {
 }
 
 fun Int.toDozenalString(context: Context): String {
+	@Suppress("KotlinConstantConditions")
 	if (this == 0) {
 		return context.resources.getStringArray(R.array.dozenal_digits)[0]
 	}

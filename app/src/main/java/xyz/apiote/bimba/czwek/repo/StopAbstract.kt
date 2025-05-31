@@ -16,6 +16,7 @@ import androidx.core.graphics.drawable.toBitmap
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dpToPixelI
 import java.util.zip.Adler32
+import androidx.core.graphics.drawable.toDrawable
 
 interface StopAbstract{
 	fun icon(context: Context, nodeName: String, scale: Float): Drawable {
@@ -38,9 +39,7 @@ interface StopAbstract{
 		val bg = AppCompatResources.getDrawable(context, R.drawable.stop)!!.mutate().apply {
 			setTint(ColorUtils.HSLToColor(floatArrayOf(h, s, l)))
 		}
-		return BitmapDrawable(
-			context.resources,
-			bg.toBitmap(dpToPixelI(24f / scale), dpToPixelI(24f / scale), Bitmap.Config.ARGB_8888)
-		)
+		return bg.toBitmap(dpToPixelI(24f / scale), dpToPixelI(24f / scale), Bitmap.Config.ARGB_8888)
+			.toDrawable(context.resources)
 	}
 }
