@@ -203,7 +203,7 @@ class DeparturesActivity : AppCompatActivity() {
 					.filter { d ->
 						viewModel.linesFilter.value?.let { filter ->
 							filter.values.all { !it } or (filter[d.vehicle.Line.name] == true)
-						} != false
+					} != false
 					}
 					.filter { d ->
 						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
