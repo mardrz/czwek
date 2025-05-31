@@ -44,6 +44,7 @@ import com.google.openlocationcode.OpenLocationCode
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.DashboardViewModel
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.data.exceptions.GeocodingFailedException
 import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.databinding.FragmentJourneyBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
@@ -379,7 +380,11 @@ class JourneyFragment : Fragment(), LocationListener {
 			dashboard.viewModel.textInputs[source]!!.text.toString()
 				.replace(dashboard.viewModel.spans[source]!!, "").trim()
 		)
-		q.parse(requireContext())
+		try {
+			q.parse(requireContext())
+		} catch (_: GeocodingFailedException) {
+		}
+
 		Log.i("Query", "${q.mode}, ‘${q.raw}’")
 		if (q.mode in arrayOf(Mode.POSITION, Mode.LOCATION_PLUS_CODE)) {
 			val chip = layoutInflater.inflate(R.layout.chip_suggestion, suggestions, false) as Chip

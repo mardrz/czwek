@@ -104,7 +104,7 @@ data class FeedsSettings(
 
 @Serializable
 data class FeedSettings(
-	val enabled: Boolean, val useOnline: Boolean, val useOffline: Boolean, val autoUpdate: Boolean
+	val enabled: Boolean, val useOnline: Boolean, val useOffline: Boolean = false, val autoUpdate: Boolean = false
 )
 
 fun migrateFeedsSettings(context: Context, server: Server = Server.get(context)) {
