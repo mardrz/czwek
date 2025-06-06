@@ -30,7 +30,6 @@ import com.google.android.material.shape.MaterialShapeDrawable
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.transition.MaterialFade
 import kotlinx.coroutines.launch
-import org.acra.ktx.sendSilentlyWithAcra
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.account.AccountActivity
 import xyz.apiote.bimba.czwek.api.Error
@@ -224,7 +223,10 @@ class FeedChooserActivity : AppCompatActivity() {
 			val intent = Intent(this, MainActivity::class.java)
 			startActivity(intent)
 		}
-		if (viewModel.settings.value?.geocoding?.autoUpdate == true && DownloadCitiesWorker.shouldUpdate(this)) {
+		if (viewModel.settings.value?.geocoding?.autoUpdate == true && DownloadCitiesWorker.shouldUpdate(
+				this
+			)
+		) {
 			WorkManager.getInstance(this)
 				.enqueue(OneTimeWorkRequest.from(DownloadCitiesWorker::class.java))
 		}
@@ -248,22 +250,19 @@ class FeedChooserActivity : AppCompatActivity() {
 			setText(error.stringResource)
 		}
 
-		// TODO report button
-		// TODO more info button
+		binding.moreButton.apply {
+			visibility = View.VISIBLE
+			setOnClickListener {
+				BimbaException.showDialog(this@FeedChooserActivity, exceptions)
+			}
+		}
 	}
 
 	private fun showErrorSnackbar(error: Error, exceptions: List<BimbaException>) {
 		val snackbar = Snackbar.make(binding.root, error.stringResource, Snackbar.LENGTH_LONG)
-		if (exceptions.size == 1 && exceptions[0].isReportable()) {
-			snackbar.setAction(R.string.send_a_report) {
-				exceptions[0].sendSilentlyWithAcra()
-				snackbar.dismiss()
-			}
-		}
-		/* TODO show more info on exceptions
 		snackbar.setAction(R.string.more_info) {
-			BimbaException.showDialog(exceptions)
-		}*/
+			BimbaException.showDialog(this, exceptions)
+		}
 		snackbar.show()
 	}
 

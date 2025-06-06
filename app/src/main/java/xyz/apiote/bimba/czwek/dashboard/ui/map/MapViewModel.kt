@@ -51,7 +51,7 @@ class MapViewModel : ViewModel() {
 	private val mutableLocatables = MutableStateFlow(listOf<Locatable>())
 	val locatables: StateFlow<List<Locatable>> = mutableLocatables
 
-	private val errors: MutableList<BimbaException> = mutableListOf()
+	private val errors: MutableSet<BimbaException> = mutableSetOf()
 	var finished = false
 		private set
 
