@@ -76,8 +76,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="open_in_maps_app">Otwórz w aplikacji map</string>
     <string name="stop_content_description">przystanek</string>
     <string name="seatbelts_everyone">Zajmujcie miejsca!</string>
-    <string name="onboarding_simple_action">wybór lokalizacji</string>
-    <string name="onboarding_advanced">Zaawansowane</string>
+	<string name="onboarding_advanced">Zaawansowane</string>
     <string name="onboarding_advanced_action">wybór serwerów</string>
     <string name="cancel">Anuluj</string>
     <string name="error">Błąd</string>

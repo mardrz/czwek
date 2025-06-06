@@ -116,7 +116,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_content_description">stop</string>
 	<string name="seatbelts_everyone">Seatbelts, everyone!</string>
 	<!-- taken from ‘Magic School Bus’. Should be translated like in the series. It’s the first words of the intro song -->
-    <string name="onboarding_simple_action">choose localities</string>
     <string name="onboarding_advanced">Advanced</string>
     <string name="onboarding_advanced_action">choose server</string>
     <string name="cancel">Cancel</string>
@@ -309,7 +308,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="use_as_destination">use as destination</string>
     <string name="here">here</string>
 	<string name="log_out">Log out</string>
-	<string name="use_default_server">Use default server</string>
+	<string name="use_default_server">Use the default TRAFFIC server</string>
 	<string name="error_while_logging_in">Error while logging in</string>
 	<string name="send_a_report">Send a report</string>
 	<string name="forbidden">Forbidden</string>
@@ -345,4 +344,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="more_info">More info</string>
 	<string name="missing_data_source">All data sources unavailable</string>
 	<string name="cities_list_uptodate">Cities list is up-to-date</string>
+	<string name="what_is_a_traffic_server">What is a TRAFFIC server?</string>
+	<string name="server_info"><![CDATA[<p>A TRAFFIC server collects timetables from agencies and provides them to applications. The production variant of the default implementation, szczanieckiej, is hosted at <a href="https://bimba.apiote.xyz/api">https://bimba.apiote.xyz/api</a>, and its source code is available at <a href="https://git.apiote.xyz/szczanieckiej.git">https://git.apiote.xyz/szczanieckiej.git</a>.</p><p>For information on how to add an additional timetables, head to <a href="https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go">https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go</a>, or contact the server’s maintainers.</p>]]></string>
 </resources>

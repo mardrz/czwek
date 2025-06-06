@@ -72,7 +72,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="open_in_maps_app">Apri nell’app cartine</string>
 	<string name="stop_content_description">fermata</string>
 	<string name="seatbelts_everyone">Allacciate le cinture!</string>
-    <string name="onboarding_simple_action">scegli località</string>
     <string name="onboarding_advanced">Avanzato</string>
     <string name="onboarding_advanced_action">scegli server</string>
     <string name="cancel">Anulla</string>
