@@ -37,6 +37,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="8dp"
+		android:labelFor="@+id/defaultServerSwitch"
 		android:text="@string/use_default_server"
 		android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
 		app:layout_constraintBottom_toTopOf="@+id/guideline40"
@@ -81,6 +82,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			tools:text="bimba.app" />
 
 	</com.google.android.material.textfield.TextInputLayout>
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/server_info_button"
+		style="@style/Widget.Material3.Button.TextButton"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="16dp"
+		android:layout_marginStart="16dp"
+		android:text="@string/what_is_a_traffic_server"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/server" />
 
 	<androidx.constraintlayout.widget.Guideline
 		android:id="@+id/guideline75"

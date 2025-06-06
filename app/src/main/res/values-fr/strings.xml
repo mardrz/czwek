@@ -105,8 +105,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="error_400">L’application a effectué une requête mal formulée</string>
     <string name="error_404">Non trouvé</string>
     <string name="error_429">Limite dépassée. Réessayez plus tard</string>
-    <string name="onboarding_simple_action">Choisir la localité</string>
-    <string name="no_location_access">Accès à la position non autorisé</string>
+	<string name="no_location_access">Accès à la position non autorisé</string>
     <string name="seatbelts_everyone">En voiture tout le monde !</string>
     <string name="occupancy_wont_let">Embarquement refusé</string>
     <string name="choose_server">Choix du type de serveur</string>

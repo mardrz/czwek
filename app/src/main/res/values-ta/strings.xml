@@ -142,7 +142,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="open_in_maps_app">வரைபட பயன்பாட்டில் திறக்கவும்</string>
     <string name="stop_content_description">நிறுத்து</string>
     <string name="seatbelts_everyone">சீட் பெல்ட்ச், எல்லோரும்!</string>
-    <string name="onboarding_simple_action">வட்டாரங்களைத் தேர்வுசெய்க</string>
     <string name="onboarding_advanced">மேம்பட்ட</string>
     <string name="onboarding_advanced_action">சேவையகத்தைத் தேர்வுசெய்க</string>
     <string name="cancel">ரத்துசெய்</string>

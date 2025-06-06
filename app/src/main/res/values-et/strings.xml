@@ -157,8 +157,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="air_condition_content_description">kliimaseade</string>
     <string name="show_departures">Näita väljumisi</string>
     <string name="stop_content_description">peatus</string>
-    <string name="onboarding_simple_action">vali piirkonnad</string>
-    <string name="onboarding_advanced_action">vali server</string>
+	<string name="onboarding_advanced_action">vali server</string>
     <string name="last_update">Viimane uuendus: %1$s</string>
     <string name="title_feeds">Sõiduplaanid</string>
     <string name="error_url">Sisestatud võrguaadress on vigane</string>

@@ -7,12 +7,17 @@ package xyz.apiote.bimba.czwek.account.fragments
 import android.content.Context
 import android.content.Context.MODE_PRIVATE
 import android.content.SharedPreferences
+import android.os.Build
 import android.os.Bundle
+import android.text.Html
+import android.text.method.LinkMovementMethod
 import android.util.Log
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
@@ -22,6 +27,7 @@ import androidx.core.view.updatePadding
 import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -119,6 +125,28 @@ class LoginFragment : Fragment() {
 			} else {
 				View.VISIBLE
 			}
+		}
+
+		binding.serverInfoButton.setOnClickListener {
+			val dialog = MaterialAlertDialogBuilder(_context)
+				.setIcon(
+					AppCompatResources.getDrawable(
+						_context,
+						R.drawable.info
+					)
+				)
+				.setTitle(R.string.what_is_a_traffic_server)
+				.setMessage(
+					if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+						Html.fromHtml(getString(R.string.server_info), 0)
+					} else {
+						@Suppress("DEPRECATION")
+						Html.fromHtml(getString(R.string.server_info))
+					}
+				)
+				.setPositiveButton(R.string.ok) { _, _ -> }
+				.show()
+			dialog.findViewById<TextView>(android.R.id.message)?.movementMethod = LinkMovementMethod.getInstance()
 		}
 
 		binding.reportButton.setOnClickListener {

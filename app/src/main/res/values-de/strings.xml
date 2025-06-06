@@ -188,8 +188,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="use_online_feed">Verwende Online-Feed</string>
     <string name="current_timetable_validity">Aktueller Fahrplan gültig: %1$s bis %2$s</string>
     <string name="information_may_be_outdated">Informationen könnten veraltet sein</string>
-    <string name="onboarding_simple_action">Orte wählen</string>
-    <string name="saving_cities_list">Speichere Städteliste</string>
+	<string name="saving_cities_list">Speichere Städteliste</string>
     <string name="filtered_stop_question">Willst du einen Favoriten mit den ausgewählten Linien gefiltert speichern?</string>
     <string name="congestion_stop_and_go">Stop and Go</string>
     <string name="error_400">Die Anwendung hat eine fehlerhafte Anfrage gestellt</string>
