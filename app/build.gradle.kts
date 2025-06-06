@@ -31,7 +31,7 @@ android {
 		versionName = "3.9.0"
 
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-		resourceConfigurations += listOf("en", "de", "en-rGB", "en-rUS", "et", "fr", "it", "pl", "ru", "ta")
+		resourceConfigurations += listOf("ar", "en", "de", "en-rGB", "en-rUS", "et", "fr", "it", "pl", "ru", "ta")
 		manifestPlaceholders["appAuthRedirectScheme"] = "bimba"
 	}
 
