@@ -28,7 +28,7 @@ class FeedsViewModel : ViewModel() {
 
 	private var notifyRecycler = true
 
-	private val errors: MutableList<BimbaException> = mutableListOf()
+	private val errors: MutableSet<BimbaException> = mutableSetOf()
 
 	var finishedGettingFeeds = false
 		private set

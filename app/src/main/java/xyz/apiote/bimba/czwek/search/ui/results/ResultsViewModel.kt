@@ -31,7 +31,7 @@ class ResultsViewModel : ViewModel() {
 	var startedSearching: Boolean = false
 		private set
 
-	private val errors: MutableList<BimbaException> = mutableListOf()
+	private val errors: MutableSet<BimbaException> = mutableSetOf()
 
 	fun consumeErrors(): List<BimbaException> {
 		val errors = this.errors.map { it }

@@ -16,17 +16,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<com.google.android.material.appbar.AppBarLayout
 		android:id="@+id/app_bar_layout"
 		android:layout_width="match_parent"
-		app:liftOnScroll="true"
+		android:layout_height="wrap_content"
 		android:fitsSystemWindows="true"
-		android:layout_height="wrap_content">
+		app:liftOnScroll="true">
 
-			<com.google.android.material.appbar.MaterialToolbar
-				android:id="@+id/topAppBar"
-				android:layout_width="match_parent"
-				android:layout_height="wrap_content"
-				android:minHeight="?attr/actionBarSize"
-				app:menu="@menu/feeds_menu"
-				app:title="@string/title_cities" />
+		<com.google.android.material.appbar.MaterialToolbar
+			android:id="@+id/topAppBar"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:minHeight="?attr/actionBarSize"
+			app:menu="@menu/feeds_menu"
+			app:title="@string/title_cities" />
 
 		<com.google.android.material.textfield.TextInputEditText
 			android:id="@+id/filter_input"
@@ -35,8 +35,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:layout_marginStart="15dp"
 			android:layout_marginEnd="15dp"
 			android:hint="@string/filter_feeds"
-			tools:visibility="visible"
-			android:visibility="gone" />
+			android:visibility="gone"
+			tools:visibility="visible" />
 
 	</com.google.android.material.appbar.AppBarLayout>
 
@@ -45,11 +45,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="match_parent"
 		android:layout_height="match_parent"
 		android:layout_marginStart="8dp"
+		android:layout_marginEnd="8dp"
+		android:clipToPadding="false"
 		android:paddingTop="8dp"
 		android:paddingBottom="8dp"
-		android:layout_marginEnd="8dp"
 		android:visibility="gone"
-		android:clipToPadding="false"
 		app:layout_behavior="@string/appbar_scrolling_view_behavior"
 		tools:visibility="visible" />
 
@@ -108,6 +108,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:layout_constraintStart_toStartOf="parent"
 			app:layout_constraintTop_toBottomOf="@+id/error_image"
 			tools:text="No connection" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/more_button"
+			style="@style/Widget.Material3.Button.TextButton"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="16dp"
+			android:text="@string/more_info"
+			android:visibility="gone"
+			app:layout_constraintEnd_toEndOf="@+id/error_text"
+			app:layout_constraintTop_toBottomOf="@+id/error_text" />
 	</androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

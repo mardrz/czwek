@@ -37,7 +37,6 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.openlocationcode.OpenLocationCode
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.launch
-import org.acra.ktx.sendSilentlyWithAcra
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
@@ -286,25 +285,20 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 
 		binding.errorImage.visibility = View.VISIBLE
 		binding.errorText.visibility = View.VISIBLE
+		binding.moreButton.visibility = View.VISIBLE
 
 		binding.errorText.text = getString(error.stringResource)
 		binding.errorImage.setImageDrawable(AppCompatResources.getDrawable(this, error.imageResource))
-		// TODO report button
-		// TODO more info button
+		binding.moreButton.setOnClickListener {
+			BimbaException.showDialog(this, exceptions)
+		}
 	}
 
 	private fun showErrorSnackbar(error: Error, exceptions: List<BimbaException>) {
 		val snackbar = Snackbar.make(binding.root, error.stringResource, Snackbar.LENGTH_LONG)
-		if (exceptions.size == 1 && exceptions[0].isReportable()) {
-			snackbar.setAction(R.string.send_a_report) {
-				exceptions[0].sendSilentlyWithAcra()
-				snackbar.dismiss()
-			}
-		}
-		/* TODO show more info on exceptions
 		snackbar.setAction(R.string.more_info) {
-			BimbaException.showDialog(exceptions)
-		}*/
+			BimbaException.showDialog(this, exceptions)
+		}
 		snackbar.show()
 	}
 
