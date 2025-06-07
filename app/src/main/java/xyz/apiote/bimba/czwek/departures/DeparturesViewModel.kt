@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.api.Error
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.network.mapError
 import xyz.apiote.bimba.czwek.repo.FeedInfo
@@ -76,6 +77,11 @@ class DeparturesViewModel : ViewModel() {
 			} catch (e: TrafficResponseException) {
 				if (!departures.isInitialized || force) {
 					_error.value = e.error
+				}
+				Log.w("Departures", "$e")
+			} catch (e: BimbaException) {
+				if (!departures.isInitialized || force) {
+					_error.value = e.cause
 				}
 				Log.w("Departures", "$e")
 			} catch (e: ServerException) {

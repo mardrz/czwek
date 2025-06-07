@@ -130,6 +130,10 @@ class HomeViewModel : ViewModel() {
 					} catch (e: ServerException) {
 						Log.w("DeparturesForFavourite", "Transitous returned ${e.statusCode}, ${e.message}")
 						Pair(favourite.feedID + favourite.stopCode, Optional.empty())
+					} catch (e: BimbaException) {
+						Log.w("DeparturesForFavourite", "$e")
+						// TODO do something better with exceptions in favourites on dashboard
+						Pair(favourite.feedID + favourite.stopCode, Optional.empty())
 					}
 				}
 			}.awaitAll().associate { it }
