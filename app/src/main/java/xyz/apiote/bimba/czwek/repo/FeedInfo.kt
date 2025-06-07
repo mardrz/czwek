@@ -4,9 +4,13 @@
 
 package xyz.apiote.bimba.czwek.repo
 
+import android.content.Context
+import android.util.Log
+import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.structs.FeedInfoV1
 import xyz.apiote.bimba.czwek.api.structs.FeedInfoV2
 import xyz.apiote.bimba.czwek.api.structs.QrLocationV1
+import xyz.apiote.bimba.czwek.data.FeedInfoFlowItem
 import xyz.apiote.fruchtfleisch.Reader
 import xyz.apiote.fruchtfleisch.Writer
 import java.io.InputStream
@@ -16,10 +20,51 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-class FeedInfoPrev {
+data class FeedInfoPrev(
+	val id: String,
+	val name: String,
+	val attribution: String,
+	val description: String,
+	val lastUpdate: LocalDate,
+	val qrHost: String,
+	val qrIn: QrLocation,
+	val qrSelector: String,
+	val validSince: LocalDate?,
+	val validTill: LocalDate?,
+	val cached: Boolean
+) {
 	companion object {
-		fun unmarshal(@Suppress("UNUSED_PARAMETER") stream: InputStream): FeedInfo {
-			return FeedInfo(FeedInfoPrev())
+		private fun parseDate(dateString: String) =
+			LocalDate.parse(dateString, DateTimeFormatter.ISO_LOCAL_DATE)
+
+		fun unmarshal(stream: InputStream): FeedInfo {
+			val reader = Reader(stream)
+			val id = reader.readString()
+			val name = reader.readString()
+			val attribution = reader.readString()
+			val description = reader.readString()
+			val lastUpdate = parseDate(reader.readString())
+			val qrHost = reader.readString()
+			val qrIn = QrLocation.of(QrLocationV1.of(reader.readUInt().toULong().toUInt()))
+			val qrSelector = reader.readString()
+			val validSince = reader.readString()
+			val validTill = reader.readString()
+
+			return FeedInfo(
+				FeedInfoPrev(
+					id,
+					name,
+					attribution,
+					description,
+					lastUpdate,
+					qrHost,
+					qrIn,
+					qrSelector,
+					if (validSince != "") parseDate(validSince) else null,
+					if (validTill != "") parseDate(validTill) else null,
+					true
+				)
+			)
 		}
 	}
 }
@@ -35,10 +80,47 @@ data class FeedInfo(
 	val qrSelector: String,
 	val validSince: LocalDate?,
 	val validTill: LocalDate?,
-	val cached: Boolean
-) {
+	val cached: Boolean,
+	val isOnline: Boolean,
+	val isOffline: Boolean
+): FeedInfoFlowItem {
 	companion object {
-		const val VERSION = 100u
+		const val VERSION = 101u
+		const val ID_TRANSITOUS = "transitous"
+		const val ID_GEOCODING = "geocoding"
+
+		fun getTransitous(context: Context) = FeedInfo(
+			ID_TRANSITOUS,
+			context.getString(R.string.transitous),
+			context.getString(R.string.transitous_description),
+			context.getString(R.string.transitous_attribution),
+			LocalDate.now(),
+			"",
+			QrLocation.NONE,
+			"",
+			null,
+			null,
+			cached=false,
+			isOnline=true,
+			isOffline=false
+		)
+		
+		fun getGeocoding(context: Context) = FeedInfo(
+			ID_GEOCODING,
+			context.getString(R.string.geocoding),
+			context.getString(R.string.geocoding_description),
+			context.getString(R.string.geocoding_attribution),
+			LocalDate.now(),
+			"",
+			QrLocation.NONE,
+			"",
+			null,
+			null,
+			cached=false,
+			isOnline=true,
+			isOffline=true
+		)
+
 		private fun parseDate(dateString: String) =
 			LocalDate.parse(dateString, DateTimeFormatter.ISO_LOCAL_DATE)
 
@@ -55,6 +137,8 @@ data class FeedInfo(
 			val qrSelector = reader.readString()
 			val validSince = reader.readString()
 			val validTill = reader.readString()
+			val isOnline = reader.readString() == "true"
+			val isOffline = reader.readString() == "true"
 
 			return FeedInfo(
 				id,
@@ -67,7 +151,9 @@ data class FeedInfo(
 				qrSelector,
 				if (validSince != "") parseDate(validSince) else null,
 				if (validTill != "") parseDate(validTill) else null,
-				true
+				true,
+				isOnline,
+				isOffline
 			)
 		}
 	}
@@ -83,7 +169,9 @@ data class FeedInfo(
 		f.qrSelector,
 		f.validSince,
 		f.validTill,
-		cached
+		cached,
+		true,
+		false
 	)
 
 	constructor(f: FeedInfoV1, cached: Boolean = false) : this(
@@ -97,20 +185,24 @@ data class FeedInfo(
 		"",
 		null,
 		null,
-		cached
+		cached,
+		true,
+		false
 	)
 
-	constructor(@Suppress("UNUSED_PARAMETER") f: FeedInfoPrev) : this(
-		"",
-		"",
-		"",
-		"",
-		LocalDate.MIN,
-		"",
-		QrLocation.UNKNOWN,
-		"",
-		null,
-		null,
+	constructor(f: FeedInfoPrev) : this(
+		f.id,
+		f.name,
+		f.attribution,
+		f.description,
+		f.lastUpdate,
+		f.qrHost,
+		f.qrIn,
+		f.qrSelector,
+		f.validSince,
+		f.validTill,
+		true,
+		true,
 		false
 	)
 
@@ -126,6 +218,8 @@ data class FeedInfo(
 		writer.writeString(qrSelector)
 		writer.writeString(if (validSince == null) "" else formatDateMarshal(validSince))
 		writer.writeString(if (validTill == null) "" else formatDateMarshal(validTill))
+		writer.writeString(if (isOnline) "true" else "false")
+		writer.writeString(if (isOffline) "true" else "false")
 	}
 
 	private fun formatDateMarshal(date: LocalDate): String {
@@ -136,6 +230,35 @@ data class FeedInfo(
 		return lastUpdate.format(
 			DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(Locale.getDefault())
 		)
+	}
+
+	fun sortGroup(): String {
+		return when (id) {
+			ID_GEOCODING -> "0"
+			ID_TRANSITOUS -> "0"
+			else -> "1"
+		}
+	}
+}
+
+fun joinFeeds(
+	feeds1: Map<String, FeedInfo>?,
+	feeds2: Map<String, FeedInfo>?
+): Map<String, FeedInfo> {
+	Log.i("joinFeeds", "f1: $feeds1, f2: $feeds2")
+	if (feeds1.isNullOrEmpty() && feeds2.isNullOrEmpty()) {
+		return emptyMap()
+	}
+
+	if (feeds1.isNullOrEmpty()) {
+		return feeds2!!
+	}
+	if (feeds2.isNullOrEmpty()) {
+		return feeds1
+	}
+
+	return feeds1.keys.union(feeds2.keys).associateWith {
+		feeds1[it].join(feeds2[it])
 	}
 }
 
@@ -160,6 +283,8 @@ fun FeedInfo?.join(other: FeedInfo?): FeedInfo {
 		if (other.validTill == null || (validTill
 				?: LocalDate.MIN).isAfter(other.validTill)
 		) validTill else other.validTill,
-		this.cached && other.cached
+		this.cached && other.cached,
+		this.isOnline && other.isOnline,
+		this.isOffline && other.isOffline
 	)
 }

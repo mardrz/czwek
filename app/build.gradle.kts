@@ -20,18 +20,19 @@ plugins {
 android {
 	namespace = "xyz.apiote.bimba.czwek"
 	// NOTE apksigner with `--alignment-preserved` https://gitlab.com/fdroid/fdroiddata/-/issues/3299#note_1989808414
-	compileSdk = 35
-	buildToolsVersion = "35.0.1"
+	compileSdk = 36
+	buildToolsVersion = "36.0.0"
 
 	defaultConfig {
 		applicationId = "xyz.apiote.bimba.czwek"
 		minSdk = 21
-		targetSdk = 35
-		versionCode = 37
-		versionName = "3.9.0"
+		targetSdk = 36
+		versionCode = 38
+		versionName = "3.10.0-alpha"
 
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-		resourceConfigurations += listOf("en", "de", "en-rGB", "en-rUS", "et", "fr", "it", "pl", "ru", "ta")
+		resourceConfigurations += listOf("ar", "en", "de", "en-rGB", "en-rUS", "et", "fr", "it", "pl", "ru", "ta")
+		manifestPlaceholders["appAuthRedirectScheme"] = "bimba"
 	}
 
 	buildTypes {
@@ -95,35 +96,41 @@ tasks.withType<ExtractDeepLinksTask> {
 }
 
 dependencies {
-	implementation("androidx.core:core-ktx:1.15.0")
+	implementation("androidx.core:core-ktx:1.16.0")
 	implementation("androidx.appcompat:appcompat:1.7.0")
-	implementation("com.google.android.material:material:1.12.0")
+	// TODO move to stable
+	implementation("com.google.android.material:material:1.13.0-alpha13")
 	implementation("androidx.constraintlayout:constraintlayout:2.2.1")
-	implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.8.7")
-	implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
-	implementation("androidx.navigation:navigation-fragment-ktx:2.8.8")
-	implementation("androidx.navigation:navigation-ui-ktx:2.8.8")
+	implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.9.0")
+	implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.0")
+	implementation("androidx.navigation:navigation-fragment-ktx:2.9.0")
+	implementation("androidx.navigation:navigation-ui-ktx:2.9.0")
 	implementation("androidx.legacy:legacy-support-v4:1.0.0")
 	implementation("androidx.core:core-splashscreen:1.0.1")
 	implementation("com.google.openlocationcode:openlocationcode:1.0.4")
 	implementation("org.osmdroid:osmdroid-android:6.1.20")
 	implementation("org.yaml:snakeyaml:2.4")
+	implementation("com.charleskorn.kaml:kaml:0.77.0")
 	implementation("androidx.activity:activity-ktx:1.10.1")
 	implementation("com.otaliastudios:zoomlayout:1.9.0")
 	implementation("dev.bandb.graphview:graphview:0.8.1")
-	implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.0")
+	implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
 	implementation("com.github.jershell:kbson:0.5.0")
 	implementation("androidx.preference:preference-ktx:1.2.1")
-	implementation("androidx.work:work-runtime-ktx:2.10.0")
+	implementation("androidx.work:work-runtime-ktx:2.10.1")
 	implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.10.0")
-	implementation("commons-io:commons-io:2.18.0")
-	implementation("com.google.guava:guava:33.4.0-android")
+	implementation("commons-io:commons-io:2.19.0")
+	implementation("com.google.guava:guava:33.4.8-android")
 	implementation(project(":fruchtfleisch"))
 	implementation("ch.acra:acra-http:5.12.0")
 	implementation("ch.acra:acra-notification:5.12.0")
 	implementation("com.squareup.okhttp3:okhttp:4.12.0")
 	implementation("com.squareup.moshi:moshi-kotlin:1.15.2")
 	implementation("androidx.activity:activity:1.10.1")
+	implementation("net.openid:appauth:0.11.1")
+	implementation("com.auth0.android:jwtdecode:2.0.2")
+	implementation("androidx.fragment:fragment-ktx:1.8.7")
+	implementation("org.minidns:minidns-hla:1.1.1")
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 

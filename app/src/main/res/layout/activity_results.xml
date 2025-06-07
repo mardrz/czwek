@@ -32,10 +32,24 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="match_parent"
 		android:layout_height="match_parent">
 
-		<com.google.android.material.progressindicator.CircularProgressIndicator
+		<com.google.android.material.loadingindicator.LoadingIndicator
+			android:id="@+id/results_loading"
+			style="@style/Widget.Material3.LoadingIndicator.Contained"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="64dp"
+			android:contentDescription="@string/loading_additional_results"
+			android:visibility="gone"
+			app:indicatorSize="24dp"
+			app:layout_constraintEnd_toEndOf="parent"
+			app:layout_constraintStart_toStartOf="parent"
+			app:layout_constraintTop_toTopOf="parent" />
+
+		<com.google.android.material.loadingindicator.LoadingIndicator
 			android:id="@+id/results_progress"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
+			android:contentDescription="@string/loading_results"
 			android:indeterminate="true"
 			app:layout_constraintBottom_toBottomOf="parent"
 			app:layout_constraintEnd_toEndOf="parent"
@@ -68,6 +82,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:layout_constraintStart_toStartOf="parent"
 			app:layout_constraintTop_toBottomOf="@+id/error_image"
 			tool:text="No connection" />
+
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/more_button"
+			style="@style/Widget.Material3.Button.TextButton"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="16dp"
+			android:text="@string/more_info"
+			android:visibility="gone"
+			app:layout_constraintEnd_toEndOf="@+id/error_text"
+			app:layout_constraintTop_toBottomOf="@+id/error_text" />
 
 	</androidx.constraintlayout.widget.ConstraintLayout>
 

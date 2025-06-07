@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.transitous.api.TimetableApi
+import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Event
@@ -45,11 +46,11 @@ suspend fun getTransitousDepartures(
 		}
 		val times = TimetableApi().stoptimes(stop, limit ?: 12, datetime)
 		var stopName = ""
-		var latitude: BigDecimal = BigDecimal(0)
-		var longitude: BigDecimal = BigDecimal(0)
+		var latitude = BigDecimal(0)
+		var longitude = BigDecimal(0)
 		val departures = times.stopTimes.filter {
 			!exact || stop == it.place.stopId
-		}.map {
+		}.mapNotNull {
 			if ((it.place.departure ?: it.place.arrival) == null) {
 				null
 			} else {
@@ -86,7 +87,7 @@ suspend fun getTransitousDepartures(
 					terminusArrival = it.place.departure == null
 				)
 			}
-		}.filterNotNull()
+		}
 		StopEvents(
 			departures,
 			Stop(

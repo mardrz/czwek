@@ -65,11 +65,11 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				val legView = inflater.inflate(R.layout.journey_leg, null, false)
 
 				val legOrigin = legView.findViewById<TextView>(R.id.leg_origin)
-				if (it.origin.stop.name.isBlank() || it.origin.stop.name in arrayOf("START", "END")) {
+				if (it.origin.getName().isBlank() || it.origin.getName() in arrayOf("START", "END")) {
 					legOrigin.visibility = View.GONE
 				} else {
 					legOrigin.apply {
-						text = it.origin.stop.name
+						text = it.origin.getName()
 						visibility = View.VISIBLE
 					}
 				}
@@ -115,7 +115,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				}
 
 				val legDestination = legView.findViewById<TextView>(R.id.leg_destination)
-				if (it.destination.stop.name.isBlank() || it.destination.stop.name in arrayOf(
+				if (it.destination.getName().isBlank() || it.destination.getName() in arrayOf(
 						"START",
 						"END"
 					)
@@ -123,7 +123,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 					legDestination.visibility = View.GONE
 				} else {
 					legDestination.apply {
-						text = it.destination.stop.name
+						text = it.destination.getName()
 						visibility = View.VISIBLE
 					}
 				}

@@ -37,17 +37,19 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.toSet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
-import xyz.apiote.bimba.czwek.api.Server
+import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_GREY_OUT
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_HIDE
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_SHOWING_KEY
 import xyz.apiote.bimba.czwek.repo.EventItem
 import xyz.apiote.bimba.czwek.repo.Favourite
+import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.units.Second
@@ -72,7 +74,7 @@ class DeparturesActivity : AppCompatActivity() {
 			name: String,
 			feedID: String,
 			exact: Boolean = false,
-		)  = Intent(context, DeparturesActivity::class.java).apply {
+		) = Intent(context, DeparturesActivity::class.java).apply {
 			putExtra(CODE_PARAM, code)
 			putExtra(NAME_PARAM, name)
 			putExtra(FEED_PARAM, feedID)
@@ -173,17 +175,18 @@ class DeparturesActivity : AppCompatActivity() {
 		viewModel.linesFilter.observe(this) {
 			// TODO if is before we got departures, do nothing
 			val departures = viewModel.departures.value?.events ?: emptyList()
-			updateItems(departures
-				.filter { d ->
-					it.values.all { !it } or (it[d.vehicle.Line.name] ?: false)
-				}
-				.filter { d ->
-					viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
-				}
-				.filter { d ->
-					val t = LocalTime.of(d.filterTime().Hour.toInt(), d.filterTime().Minute.toInt())
-					t >= viewModel.startTime && t <= viewModel.endTime
-				}.map { EventItem(it) },
+			updateItems(
+				departures
+					.filter { d ->
+						it.values.all { !it } or (it[d.vehicle.Line.name] == true)
+					}
+					.filter { d ->
+						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
+					}
+					.filter { d ->
+						val t = LocalTime.of(d.filterTime().Hour.toInt(), d.filterTime().Minute.toInt())
+						t >= viewModel.startTime && t <= viewModel.endTime
+					}.map { EventItem(it) },
 				null,
 				true
 			)
@@ -194,19 +197,20 @@ class DeparturesActivity : AppCompatActivity() {
 			if (stopDepartures.alerts.isNotEmpty()) {
 				items.add(EventItem(stopDepartures.alerts))
 			}
-			items.addAll(stopDepartures.events
-				.filter { d ->
-					viewModel.linesFilter.value?.let { filter ->
-						filter.values.all { !it } or (filter[d.vehicle.Line.name] ?: false)
-					} ?: true
-				}
-				.filter { d ->
-					viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
-				}
-				.filter { d ->
-					val t = LocalTime.of(d.filterTime().Hour.toInt(), d.filterTime().Minute.toInt())
-					t >= viewModel.startTime && t <= viewModel.endTime
-				}.map { EventItem(it) })
+			items.addAll(
+				stopDepartures.events
+					.filter { d ->
+						viewModel.linesFilter.value?.let { filter ->
+							filter.values.all { !it } or (filter[d.vehicle.Line.name] == true)
+						} != false
+					}
+					.filter { d ->
+						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
+					}
+					.filter { d ->
+						val t = LocalTime.of(d.filterTime().Hour.toInt(), d.filterTime().Minute.toInt())
+						t >= viewModel.startTime && t <= viewModel.endTime
+					}.map { EventItem(it) })
 			updateItems(items, stopDepartures.stop)
 			viewModel.openBottomSheet?.departureID()?.let { adapter.get(it) }
 				?.let { it.event?.let { departure -> viewModel.openBottomSheet?.update(departure) } }
@@ -222,7 +226,7 @@ class DeparturesActivity : AppCompatActivity() {
 				}
 			}.toSet().toTypedArray()
 			val selections =
-				lines.map { viewModel.linesFilter.value?.getOrDefault(it, false) ?: false }.toBooleanArray()
+				lines.map { viewModel.linesFilter.value?.getOrDefault(it, false) == true }.toBooleanArray()
 
 			linePicker?.setMultiChoiceItems(lines, selections) { _, which, checked ->
 				linesFilterTemporary[lines[which]] = checked
@@ -232,7 +236,7 @@ class DeparturesActivity : AppCompatActivity() {
 			showError(it)
 		}
 
-		binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(false)
+		binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).isEnabled = false
 
 		// TODO async esp. with Online
 		if (runBlocking {
@@ -250,7 +254,7 @@ class DeparturesActivity : AppCompatActivity() {
 			viewModel.date = null
 			viewModel.startTime = LocalTime.MIN
 			viewModel.endTime = LocalTime.MAX
-			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(false)
+			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).isEnabled = false
 			getDepartures(true)
 		}
 		datePicker.addOnPositiveButtonClickListener {
@@ -260,7 +264,7 @@ class DeparturesActivity : AppCompatActivity() {
 			}
 			viewModel.date = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())
 				.toLocalDate()
-			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).setEnabled(true)
+			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).isEnabled = true
 			getDepartures(true)
 		}
 
@@ -376,7 +380,12 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 
 		binding.departuresRecycler.layoutManager = LinearLayoutManager(this)
-		binding.departuresRecycler.addItemDecoration(DividerItemDecoration(this, DividerItemDecoration.VERTICAL))
+		binding.departuresRecycler.addItemDecoration(
+			DividerItemDecoration(
+				this,
+				DividerItemDecoration.VERTICAL
+			)
+		)
 		binding.departuresRecycler.itemAnimator = null
 		binding.departuresRecycler.addOnScrollListener(
 			object : RecyclerView.OnScrollListener() {
@@ -543,7 +552,7 @@ class DeparturesActivity : AppCompatActivity() {
 		countdown.start()
 		adapter.update(departures, viewModel.date != null, true, leaveAlert)
 		binding.collapsingLayout.apply {
-			stop?.let { title = it.name }
+			stop?.let { title = it.stopName }
 		}
 		if (departures.isEmpty()) {
 			binding.errorImage.visibility = View.VISIBLE
@@ -578,12 +587,25 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 		binding.departuresAppBar.menu.findItem(R.id.favourite).setIcon(R.drawable.favourite_full)
 		MainScope().launch {
-			val repo = OfflineRepository(context)
-			val feedName = repo.getFeeds(context, Server.get(context))?.get(feedID)?.name
+			val feedName = SettingsRepository()
+				.getFeedInfos(this@DeparturesActivity)
+				.toSet()
+				.mapNotNull { feedInfoItem ->
+					when (feedInfoItem) {
+						is FeedInfo -> {
+							feedInfoItem
+						}
+
+						else -> null
+					}
+				}
+				.find { it.id == feedID }
+				?.name
 			if (feedName == null) {
 				Toast.makeText(context, R.string.cannot_save_favourite, Toast.LENGTH_LONG).show()
 				return@launch
 			}
+			val repo = OfflineRepository(this@DeparturesActivity)
 			val favourite = (repo.getFavourite(code) ?: Favourite(
 				null,
 				feedID,

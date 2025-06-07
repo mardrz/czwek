@@ -16,10 +16,6 @@ enum class LineType {
 		return this == WALK
 	}
 
-	fun isPasive(): Boolean {
-		return !isActive()
-	}
-
 	companion object {
 		fun of(t: LineTypeV1): LineType {
 			return when (t) {

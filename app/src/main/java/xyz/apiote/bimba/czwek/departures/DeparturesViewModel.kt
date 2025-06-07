@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.departures
 
 import android.app.Activity
-import xyz.apiote.bimba.czwek.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -14,15 +13,17 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.api.Error
-import xyz.apiote.bimba.czwek.api.mapHttpError
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
+import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
+import xyz.apiote.bimba.czwek.network.mapError
 import xyz.apiote.bimba.czwek.repo.FeedInfo
-import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.QrLocation
-import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.StopEvents
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import java.time.LocalDate
@@ -69,14 +70,18 @@ class DeparturesViewModel : ViewModel() {
 					)
 				stopDepartures?.let {
 					if (stopDepartures.events.isEmpty()) {
-						val (string, image) = mapHttpError(44)
-						throw TrafficResponseException(44, "", Error(44, string, image))
+						throw mapError(44, null)
 					}
 					_departures.value = it
 				}
 			} catch (e: TrafficResponseException) {
 				if (!departures.isInitialized || force) {
 					_error.value = e.error
+				}
+				Log.w("Departures", "$e")
+			} catch (e: BimbaException) {
+				if (!departures.isInitialized || force) {
+					_error.value = e.cause
 				}
 				Log.w("Departures", "$e")
 			} catch (e: ServerException) {
@@ -90,32 +95,26 @@ class DeparturesViewModel : ViewModel() {
 
 	private suspend fun getFeed(context: Context): FeedInfo {
 		val intent = (context as Activity).intent
-		val repository = OfflineRepository(context)
-		var feeds = repository.getFeeds(context)
-		if (feeds.isNullOrEmpty()) {
-			feeds = OnlineRepository().getFeeds(context)
-			if (feeds != null) {
-				repository.saveFeedCache(context, feeds)
-			}
-		}
-		repository.close()
+
+		val feeds =
+			SettingsRepository().getCachedFeedInfos(context).filter {
+				it is FeedInfo
+			}.toList().associate { Pair((it as FeedInfo).id, it) }
+
 		return when (intent.action) {
 			Intent.ACTION_VIEW -> {
-				val feed = feeds?.values?.find { it.qrHost == intent.data?.host }
-				if (feed == null) {
-					if (feeds?.values?.all { it.qrIn == QrLocation.UNKNOWN } == true) {
-						return getFeedOld(intent.data?.host, feeds) ?: throw TrafficResponseException(41)
+				val feed = feeds.values.find { it.qrHost == intent.data?.host }
+				return feed
+					?: if (feeds.values.all { it.qrIn == QrLocation.UNKNOWN } == true) {
+						getFeedOld(intent.data?.host, feeds) ?: throw TrafficResponseException(41)
 					} else {
 						throw TrafficResponseException(41)
 					}
-				} else {
-					return feed
-				}
 			}
 
 			null -> {
 				val feedID = intent.extras?.getString(DeparturesActivity.FEED_PARAM)
-				feeds?.get(feedID) ?: throw TrafficResponseException(41)
+				feeds[feedID] ?: throw TrafficResponseException(41)
 			}
 
 			else -> throw TrafficResponseException(41)

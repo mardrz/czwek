@@ -15,19 +15,29 @@ import androidx.core.content.edit
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
+import kotlinx.coroutines.runBlocking
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.account.AccountActivity
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.data.sources.Server
 import xyz.apiote.bimba.czwek.repo.migrateDB
 import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
+import xyz.apiote.bimba.czwek.settings.feeds.migrateFeedInfoCache
 import xyz.apiote.bimba.czwek.settings.feeds.migrateFeedsSettings
+import xyz.apiote.bimba.czwek.settings.feeds.migrateGeocodingSettings
 
 class FirstRunActivity : AppCompatActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
 		installSplashScreen()
 		super.onCreate(savedInstanceState)
 
-		migrateFeedsSettings(this)
-		migrateDB(this)
+		runBlocking {
+			Server.get(this@FirstRunActivity).getTraffic(this@FirstRunActivity)
+			migrateFeedsSettings(this@FirstRunActivity)
+			migrateDB(this@FirstRunActivity)
+			migrateGeocodingSettings(this@FirstRunActivity)
+			migrateFeedInfoCache(this@FirstRunActivity)
+		}
 		createNotificationChannels()
 
 		if (DownloadCitiesWorker.shouldUpdate(this)) {
@@ -36,7 +46,7 @@ class FirstRunActivity : AppCompatActivity() {
 		}
 
 		val intent = if (getFirstRun(this)) {
-			Intent(this, OnboardingActivity::class.java)
+			Intent(this, AccountActivity::class.java)
 		} else {
 			Intent(this, MainActivity::class.java)
 		}

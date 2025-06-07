@@ -2,7 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-package xyz.apiote.bimba.czwek.search
+package xyz.apiote.bimba.czwek.search.ui.results
 
 import android.content.Context
 import android.content.Intent
@@ -17,9 +17,10 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.Parcelable
 import android.util.Log
 import android.view.View
-import android.view.ViewGroup.MarginLayoutParams
+import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
@@ -27,46 +28,51 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.snackbar.Snackbar
 import com.google.openlocationcode.OpenLocationCode
-import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.launch
-import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
+import xyz.apiote.bimba.czwek.data.exceptions.GeocodingFailedException
+import xyz.apiote.bimba.czwek.data.exceptions.TransientException
+import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.databinding.ActivityResultsBinding
-import xyz.apiote.bimba.czwek.repo.OfflineRepository
-import xyz.apiote.bimba.czwek.repo.OnlineRepository
-import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
-import xyz.apiote.bimba.czwek.repo.Stop
-import xyz.apiote.bimba.czwek.repo.TrafficResponseException
-import xyz.apiote.bimba.czwek.search.Query.Mode
-import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
+import xyz.apiote.bimba.czwek.search.Query
 
 class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListener {
 	companion object {
 		const val QUERY_KEY = "query"
 		const val RETURN_KEY = "ret"
-		const val FEED_KEY = "feed"
+		private const val FEED_KEY = "feed"
+		const val GEOCODING_KEY = "geocoding"
 		fun getIntent(
 			context: Context,
 			query: Query,
 			ret: Boolean = false,
-			feedID: String? = null
+			feedID: String? = null,
+			withGeocoding: Boolean = false
 		) =
 			Intent(context, ResultsActivity::class.java).apply {
 				putExtra(QUERY_KEY, query)
 				putExtra(RETURN_KEY, ret)
 				putExtra(FEED_KEY, feedID)
+				putExtra(GEOCODING_KEY, withGeocoding)
 			}
 	}
 
 	private var _binding: ActivityResultsBinding? = null
 	private val binding get() = _binding!!
+	private lateinit var viewModel: ResultsViewModel
 
 	private lateinit var adapter: BimbaResultsAdapter
 
@@ -76,17 +82,19 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 	private var geomagnetic: FloatArray? = null
 	private var shortOLC: OpenLocationCode? = null
 	private lateinit var query: Query
+	private var location: Position? = null
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		_binding = ActivityResultsBinding.inflate(layoutInflater)
 		setContentView(binding.root)
+		viewModel = ViewModelProvider(this)[ResultsViewModel::class.java]
 
 		ViewCompat.setOnApplyWindowInsetsListener(binding.resultsRecycler) { v, windowInsets ->
 
 			windowInsets.displayCutout?.safeInsetLeft?.let {
-				v.updateLayoutParams<MarginLayoutParams> {
+				v.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 					leftMargin = it
 				}
 			}
@@ -112,46 +120,79 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			intent.getParcelableExtra(QUERY_KEY)!!
 		}
 
+		lifecycleScope.launch {
+			repeatOnLifecycle(Lifecycle.State.STARTED) {
+				viewModel.results.collect {
+					if (!viewModel.startedSearching) {
+						return@collect
+					}
+
+					val location = if (query.mode in setOf(
+							Query.Mode.LOCATION,
+							Query.Mode.LOCATION_PLUS_CODE,
+							Query.Mode.POSITION
+						)
+					) {
+						this@ResultsActivity.location?.toLocation()
+					} else {
+						null
+					}
+					updateItems(it, location, query.mode == Query.Mode.LOCATION)
+				}
+			}
+		}
+
+		lifecycleScope.launch {
+			repeatOnLifecycle(Lifecycle.State.STARTED) {
+				viewModel.finished.collect {
+					if (it) {
+						afterFinishSearch()
+					}
+				}
+			}
+		}
+
 		useQuery()
 	}
 
 	private fun useQuery() {
 		when (query.mode) {
-			Mode.LOCATION -> {
+			Query.Mode.LOCATION -> {
 				binding.topAppBar.title = getString(R.string.stops_nearby)
 				locate()
 			}
 
-			Mode.LOCATION_PLUS_CODE -> {
+			Query.Mode.LOCATION_PLUS_CODE -> {
 				binding.topAppBar.title = getString(R.string.stops_near_code, query.raw)
 				shortOLC = OpenLocationCode(query.raw)
 				locate()
 			}
 
-			Mode.UNKNOWN -> {
+			Query.Mode.UNKNOWN -> {
 				try {
 					query.parse(this)
-					if (query.mode != Mode.UNKNOWN) {
+					if (query.mode != Query.Mode.UNKNOWN) {
 						useQuery()
 					} else {
-						showError(Error(0, R.string.error_unknown, R.drawable.error_other))
+						showError(Error(0, R.string.error_unknown, R.drawable.error_other), emptyList())
 					}
-				} catch (_: GeocodingException) {
-					showError(Error(0, R.string.error_geocoding, R.drawable.geocoding))
+				} catch (e: GeocodingFailedException) {
+					showError(e.cause, listOf(e))
 				}
 			}
 
-			Mode.POSITION -> {
+			Query.Mode.POSITION -> {
 				binding.topAppBar.title = getString(R.string.stops_near_code, query.raw)
-				getQueryablesByLocation(Location(null).apply {
-					latitude = query.position!!.latitude
-					longitude = query.position!!.longitude
-				}, this)
+				viewModel.locate(query.position!!, this)
 			}
 
-			Mode.NAME -> {
+			Query.Mode.NAME -> {
 				binding.topAppBar.title = getString(R.string.results_for, query.raw)
-				getQueryablesByQuery(query.raw, this)
+				if (intent.getBooleanExtra(GEOCODING_KEY, false)) {
+					viewModel.geocode(query.raw, this)
+				} else {
+					viewModel.query(query.raw, this)
+				}
 			}
 		}
 	}
@@ -166,13 +207,17 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 		sensorManager.registerListener(this, magnetometer, SensorManager.SENSOR_DELAY_NORMAL)
 
 		try {
-			val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+			val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
 			locationManager.requestLocationUpdates(
 				LocationManager.GPS_PROVIDER, 1000 * 60 * 10, 100f, this
 			)
 			handler.removeCallbacks(runnable)
 			runnable = Runnable {
-				showError(Error(0, R.string.error_gps, R.drawable.error_gps))
+				val exception = TransientException(
+					"timeout waiting for location",
+					Error(0, R.string.error_gps, R.drawable.error_gps)
+				)
+				showError(exception.cause, listOf(exception))
 			}
 			handler.postDelayed(runnable, 60 * 1000)
 			locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
@@ -187,14 +232,12 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 
 	override fun onLocationChanged(location: Location) {
 		handler.removeCallbacks(runnable)
-		val area = shortOLC?.recover(location.latitude, location.longitude)?.decode()
-		if (area != null) {
-			getQueryablesByLocation(Location(null).apply {
-				latitude = area.centerLatitude
-				longitude = area.centerLongitude
-			}, this, false)
+		if (shortOLC != null) {
+			val area = shortOLC!!.recover(location.latitude, location.longitude).decode()
+			viewModel.locate(Position(area.centerLatitude, area.centerLongitude), this)
 		} else {
-			getQueryablesByLocation(location, this, true)
+			this.location = Position(location)
+			viewModel.locate(Position(location), this)
 		}
 	}
 
@@ -215,14 +258,14 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 
 	override fun onResume() {
 		super.onResume()
-		if (query.mode == Mode.LOCATION) {
+		if (query.mode == Query.Mode.LOCATION) {
 			locate()
 		}
 	}
 
 	override fun onPause() {
 		super.onPause()
-		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+		val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
 		locationManager.removeUpdates(this)
 		handler.removeCallbacks(runnable)
 		val sensorManager = getSystemService(SENSOR_SERVICE) as SensorManager
@@ -231,100 +274,73 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 
 	override fun onDestroy() {
 		super.onDestroy()
-		val locationManager = getSystemService(Context.LOCATION_SERVICE) as LocationManager
+		val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
 		locationManager.removeUpdates(this)
 		handler.removeCallbacks(runnable)
 	}
 
-	private suspend fun getFeeds() {
-		if (adapter.feeds.isNullOrEmpty()) {
-			val repository = OfflineRepository(this)
-			adapter.feeds = repository.getFeeds(this)
-			repository.close()
-		}
-		if (adapter.feedsSettings == null) {
-			adapter.feedsSettings = FeedsSettings.load(this)
-		}
-	}
-
-	private fun getQueryablesByQuery(query: String, context: Context) {
-		MainScope().launch {
-			try {
-				val repository = OnlineRepository()
-				val result = repository.queryQueryables(query, context, intent.getStringExtra(FEED_KEY))
-				getFeeds()
-				updateItems(result, null, false)
-			} catch (e: TrafficResponseException) {
-				Log.w("Suggestion", "$e")
-				showError(e.error)
-			} catch (e: ServerException) {
-				Log.w("Suggestion", "Transitous returned: ${e.statusCode}, ${e.message}")
-				showError(Error.fromTransitous(e))
-			}
-		}
-	}
-
-	private fun getQueryablesByLocation(
-		position: Location,
-		context: Context,
-		showArrow: Boolean = false
-	) {
-		MainScope().launch {
-			try {
-				val repository = OnlineRepository()
-				val result =
-					repository.locateQueryables(Position(position.latitude, position.longitude), context)
-				getFeeds()
-				updateItems(result, position, showArrow)
-			} catch (e: TrafficResponseException) {
-				Log.w("Suggestion", "$e")
-				showError(e.error)
-			} catch (e: ServerException) {
-				Log.w("Suggestion", "Transitous returned: ${e.statusCode}, ${e.message}")
-				showError(Error.fromTransitous(e))
-			}
-		}
-	}
-
-	private fun showError(error: Error) {
+	private fun showError(error: Error, exceptions: List<BimbaException>) {
 		binding.resultsProgress.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.GONE
+
 		binding.errorImage.visibility = View.VISIBLE
 		binding.errorText.visibility = View.VISIBLE
+		binding.moreButton.visibility = View.VISIBLE
 
 		binding.errorText.text = getString(error.stringResource)
 		binding.errorImage.setImageDrawable(AppCompatResources.getDrawable(this, error.imageResource))
+		binding.moreButton.setOnClickListener {
+			BimbaException.showDialog(this, exceptions)
+		}
+	}
+
+	private fun showErrorSnackbar(error: Error, exceptions: List<BimbaException>) {
+		val snackbar = Snackbar.make(binding.root, error.stringResource, Snackbar.LENGTH_LONG)
+		snackbar.setAction(R.string.more_info) {
+			BimbaException.showDialog(this, exceptions)
+		}
+		snackbar.show()
 	}
 
 	private fun updateItems(queryables: List<Queryable>?, position: Location?, showArrow: Boolean) {
 		binding.resultsProgress.visibility = View.GONE
+		binding.resultsOverlay.visibility = View.GONE
+		binding.errorImage.visibility = View.GONE
+		binding.errorText.visibility = View.GONE
+		binding.resultsRecycler.visibility = View.VISIBLE
 		adapter.update(queryables, position, showArrow)
-		if (queryables.isNullOrEmpty()) {
-			binding.errorImage.visibility = View.VISIBLE
-			binding.errorText.visibility = View.VISIBLE
-			binding.resultsRecycler.visibility = View.GONE
+		binding.resultsLoading.visibility = View.VISIBLE
+	}
 
-			binding.errorText.text = getString(R.string.error_404)
-			binding.errorImage.setImageDrawable(
-				AppCompatResources.getDrawable(
-					this,
-					R.drawable.error_search
-				)
-			)
-		} else {
-			if (queryables.size == 1 && query.mode == Query.Mode.NAME && !getReturnResults()) {
-				adapter.click(0)
+	private fun afterFinishSearch() {
+		binding.resultsLoading.visibility = View.GONE
+		val searchingErrors = viewModel.consumeErrors()
+
+		val error = when (searchingErrors.size) {
+			0 -> null
+			1 -> searchingErrors[0].cause
+			else -> Error(0, R.string.error_multiple, R.drawable.error_other)
+		}
+
+		if (adapter.isNullOrEmpty()) {
+			showError(error ?: Error(0, R.string.error_404, R.drawable.error_search), searchingErrors)
+		} else if (error != null) {
+			if (adapter.size() == 1) {
+				if (query.mode == Query.Mode.NAME && !getReturnResults()) {
+					adapter.click(0)
+					// TODO can we show error?
+				} else {
+					showErrorSnackbar(error, searchingErrors)
+				}
+			} else {
+				showErrorSnackbar(error, searchingErrors)
 			}
-			binding.resultsOverlay.visibility = View.GONE
-			binding.errorImage.visibility = View.GONE
-			binding.errorText.visibility = View.GONE
-			binding.resultsRecycler.visibility = View.VISIBLE
 		}
 	}
 
-	fun returnResult(stop: Stop) {
+	fun returnResult(place: Place) {
 		setResult(RESULT_OK, Intent(this, MainActivity::class.java).apply {
-			putExtra("PLACE", Place(stop))
+			putExtra("PLACE", place as Parcelable)
 		})
 		finish()
 	}

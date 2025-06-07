@@ -19,19 +19,20 @@ import xyz.apiote.bimba.czwek.api.StopV2
 import xyz.apiote.bimba.czwek.api.StopV3
 import xyz.apiote.bimba.czwek.api.transitous.model.Match
 import xyz.apiote.bimba.czwek.api.transitous.model.Place
+import xyz.apiote.bimba.czwek.data.ResultFlowItem
 
 
 @Parcelize
 data class Stop(
 	val code: String,
-	val name: String,
+	val stopName: String,
 	val nodeName: String,
 	val zone: String,
 	val feedID: String?,
-	val position: Position,
+	val stopPosition: Position,
 	val changeOptions: List<ChangeOption>,
 	val description: String?
-) : Queryable, Locatable, StopAbstract, Parcelable {
+) : Queryable, Locatable, StopAbstract, Parcelable, xyz.apiote.bimba.czwek.data.traffic.Place, ResultFlowItem {
 	companion object {
 		fun distanceComparator(centre: Position) = object : Comparator<Stop> {
 			override fun compare(
@@ -50,7 +51,7 @@ data class Stop(
 
 	override fun id(): String = code
 
-	override fun location(): Position = position
+	override fun location(): Position = stopPosition
 
 	constructor(s: StopV1) : this(
 		s.code,
@@ -179,8 +180,22 @@ data class Stop(
 		}.joinToString("; ")
 
 	override fun toString(): String {
-		return "$name ($code) [$zone] $position\n${changeOptionsString()}"
+		return "$stopName ($code) [$zone] $stopPosition\n${changeOptionsString()}"
 	}
+
+	override fun getName() = stopName
+
+	override fun getDescription(context: Context, decoration: LineDecoration) = changeOptions(context, decoration).first.toString()
+
+	override fun getLatitude() = location().positionLatitude
+
+	override fun getLongitude() = location().positionLongitude
+
+	override fun getJourneyID() = code
+
+	override fun getShortName() = stopName
+
+	override fun getPosition() = stopPosition
 
 	enum class LineDecoration {
 		NONE, ITALICS, COLOUR;

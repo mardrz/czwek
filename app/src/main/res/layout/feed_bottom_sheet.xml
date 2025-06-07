@@ -65,6 +65,99 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:dividerInsetStart="16dp"
 		app:layout_constraintTop_toBottomOf="@+id/onlineSwitch" />
 
+	<com.google.android.material.materialswitch.MaterialSwitch
+		android:id="@+id/offlineSwitch"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginEnd="16dp"
+		app:layout_constraintBottom_toBottomOf="@+id/offlineSwitchLabel"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/offlineSwitchLabel" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/offlineSwitchLabel"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="16dp"
+		android:layout_marginTop="16dp"
+		android:layout_marginEnd="8dp"
+		android:labelFor="@id/offlineSwitch"
+		android:text="@string/use_offline_feed"
+		android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
+		app:layout_constraintEnd_toStartOf="@+id/offlineSwitch"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/onlineOfflineDivider" />
+
+	<com.google.android.material.materialswitch.MaterialSwitch
+		android:id="@+id/autoUpdateSwitch"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginEnd="16dp"
+		app:layout_constraintBottom_toBottomOf="@+id/autoUpdateSwitchLabel"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/autoUpdateSwitchLabel" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/autoUpdateSwitchLabel"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="16dp"
+		android:layout_marginTop="16dp"
+		android:layout_marginEnd="8dp"
+		android:labelFor="@id/autoUpdateSwitch"
+		android:text="@string/auto_update_offline_feed"
+		android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
+		app:layout_constraintEnd_toStartOf="@+id/autoUpdateSwitch"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/offlineSwitchLabel" />
+
+	<Button
+		android:id="@+id/updateButton"
+		style="?attr/materialIconButtonFilledStyle"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginEnd="16dp"
+		app:icon="@drawable/download"
+		app:layout_constraintBottom_toBottomOf="@+id/updateButtonLabel"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/updateButtonLabel" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/updateButtonLabel"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="16dp"
+		android:layout_marginTop="16dp"
+		android:layout_marginEnd="8dp"
+		android:labelFor="@id/updateButton"
+		android:text="@string/update_now"
+		android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
+		app:layout_constraintEnd_toStartOf="@+id/updateButton"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/autoUpdateSwitchLabel" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/lastDownload"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="16dp"
+		android:layout_marginTop="8dp"
+		android:layout_marginEnd="8dp"
+		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		tool:text="Last download: 2024-01-01"
+		app:layout_constraintEnd_toEndOf="@+id/updateButtonLabel"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/updateButtonLabel" />
+
+	<com.google.android.material.divider.MaterialDivider
+		android:id="@+id/offlineInfoDivider"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="16dp"
+		app:dividerInsetEnd="16dp"
+		app:dividerInsetStart="16dp"
+		app:layout_constraintTop_toBottomOf="@+id/lastDownload" />
+
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/outdated_info_warning"
 		android:layout_width="wrap_content"
@@ -75,7 +168,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:textStyle="italic"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/onlineOfflineDivider" />
+		app:layout_constraintTop_toBottomOf="@+id/offlineInfoDivider" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/description"

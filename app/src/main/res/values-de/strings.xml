@@ -27,12 +27,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="line_headsigns">%1$s «» %2$s</string>
     <string name="line_headsigns_content_description">zwischen %1$s und %2$s</string>
     <string name="bimba_server_address_hint">Server</string>
-    <string name="bimba_server_token_hint">Token</string>
     <string name="bicycles_allowed_content_description">Fahrräder erlaubt</string>
     <string name="voice_announcements_content_description">Sprachansagen</string>
     <string name="usb_charging_content_description">USB-Aufladen</string>
     <string name="open_in_maps_app">In Karten-App öffnen</string>
-    <string name="onboarding_simple">Einfach</string>
     <string name="onboarding_advanced_action">Server auswählen</string>
     <string name="cancel">Abbrechen</string>
     <string name="last_update">Letzte Aktualisierung: %1$s</string>
@@ -176,7 +174,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="show_departures">Abfahrten anzeigen</string>
     <string name="rate_limit">Ratenlimit</string>
     <string name="seatbelts_everyone">Legt die Gurte an!</string>
-    <string name="onboarding_question">Wie möchtest du beginnen?</string>
     <string name="units_locale_based">Systembasiert</string>
     <string name="units_title">Einheitensystem</string>
     <string name="units_tgm12">TGM (basis 12)</string>
@@ -191,8 +188,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="use_online_feed">Verwende Online-Feed</string>
     <string name="current_timetable_validity">Aktueller Fahrplan gültig: %1$s bis %2$s</string>
     <string name="information_may_be_outdated">Informationen könnten veraltet sein</string>
-    <string name="onboarding_simple_action">Orte wählen</string>
-    <string name="saving_cities_list">Speichere Städteliste</string>
+	<string name="saving_cities_list">Speichere Städteliste</string>
     <string name="filtered_stop_question">Willst du einen Favoriten mit den ausgewählten Linien gefiltert speichern?</string>
     <string name="congestion_stop_and_go">Stop and Go</string>
     <string name="error_400">Die Anwendung hat eine fehlerhafte Anfrage gestellt</string>
@@ -286,4 +282,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="no_email_app">Keine E-Mail-App ist installiert</string>
     <string name="about_time">ungefähr %1$02d:%2$02d</string>
     <string name="error_406">App-Version ist nicht mit dem Server kompatibel</string>
+    <string name="destination_input_hint">Ziel</string>
+    <string name="depart_after">Losfahren nach</string>
+    <string name="today">Heute</string>
+    <string name="wheelchair_accessible">Rollstuhlgerecht</string>
+    <string name="bike_transport">Fahrradmitnahme</string>
+    <string name="go">Los</string>
+    <string name="end_of_journey_s_leg">Ende der Teilstrecke</string>
+    <string name="time">%1$02d:%2$02d</string>
+    <string name="use_as_destination">Als Ziel verwenden</string>
+    <string name="no_journeys_found">keine Fahren gefunden</string>
+    <string name="title_select_date_journey">Datum der Fahrt auswählen</string>
+    <plurals name="number_stops">
+        <item quantity="one">%1$d Halt</item>
+        <item quantity="other">%1$d Halte</item>
+    </plurals>
+    <string name="now">Jetzt</string>
+    <string name="arrow">Nach oben zeigender Pfeil</string>
+    <string name="use_as_origin">Als Start verwenden</string>
+    <string name="origin_input_hint">Start</string>
+    <string name="beginning_of_journey_s_leg">Beginn der Teilstrecke</string>
+    <string name="other_options">Andere Optionen</string>
+    <string name="arrive_by">Ankommen um</string>
+    <string name="here">hier</string>
+    <string name="title_select_time_journey">Zeit der Fahrt auswählen</string>
+    <string name="journey_stops_headsign">%1$s (» %2$s)</string>
 </resources>

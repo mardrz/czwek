@@ -44,16 +44,17 @@ import com.google.openlocationcode.OpenLocationCode
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.DashboardViewModel
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.data.exceptions.GeocodingFailedException
+import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.databinding.FragmentJourneyBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.journeys.JourneysActivity
 import xyz.apiote.bimba.czwek.repo.JourneyParams
-import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.TimeReference
 import xyz.apiote.bimba.czwek.search.Query
 import xyz.apiote.bimba.czwek.search.Query.Mode
-import xyz.apiote.bimba.czwek.search.ResultsActivity
+import xyz.apiote.bimba.czwek.search.ui.results.ResultsActivity
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -78,9 +79,7 @@ class JourneyFragment : Fragment(), LocationListener {
 				@Suppress("DEPRECATION")
 				it.data?.extras?.getParcelable(PLACE_KEY)
 			}
-			place?.let {
-				dashboard.viewModel.set(viewModel.searchRequester!!, it)
-			}
+			place?.let { dashboard.viewModel.set(viewModel.searchRequester!!, it) }
 		}
 
 	override fun onCreateView(
@@ -379,9 +378,14 @@ class JourneyFragment : Fragment(), LocationListener {
 
 		val q = Query(
 			dashboard.viewModel.textInputs[source]!!.text.toString()
-				.replace(dashboard.viewModel.spans[source]!!, "")
+				.replace(dashboard.viewModel.spans[source]!!, "").trim()
 		)
-		q.parse(requireContext())
+		try {
+			q.parse(requireContext())
+		} catch (_: GeocodingFailedException) {
+		}
+
+		Log.i("Query", "${q.mode}, ‘${q.raw}’")
 		if (q.mode in arrayOf(Mode.POSITION, Mode.LOCATION_PLUS_CODE)) {
 			val chip = layoutInflater.inflate(R.layout.chip_suggestion, suggestions, false) as Chip
 			chip.text = q.toString()
@@ -392,7 +396,7 @@ class JourneyFragment : Fragment(), LocationListener {
 				if (q.mode == Mode.POSITION) {
 					dashboard.viewModel.set(
 						source,
-						Place(q.position!!.latitude, q.position!!.longitude)
+						q.position!!
 					)
 					initSuggestions(source)
 				} else {
@@ -404,7 +408,7 @@ class JourneyFragment : Fragment(), LocationListener {
 			}
 			initSuggestions(source)
 			suggestions.addView(chip)
-		} else if (q.mode == Mode.NAME) {
+		} else if (q.mode == Mode.NAME && q.raw != "") {
 			val chip = layoutInflater.inflate(R.layout.chip_suggestion, suggestions, false) as Chip
 			chip.text = q.toString()
 			chip.isCheckable = false
@@ -450,7 +454,8 @@ class JourneyFragment : Fragment(), LocationListener {
 				requireContext(),
 				Query(text),
 				true,
-				"transitous"
+				"transitous",
+				true
 			)
 		)
 	}
@@ -477,7 +482,7 @@ class JourneyFragment : Fragment(), LocationListener {
 		val otherSource = DashboardViewModel.otherSource(source)
 		if (place != null) {
 			chipify(place, source)
-			dashboard.viewModel.spans[source] = place.shortString()
+			dashboard.viewModel.spans[source] = place.getShortName()
 			if (dashboard.viewModel.data[otherSource]!!.value != null && isDestinationClean()) {
 				binding.goButton.isEnabled = true
 			}
@@ -492,7 +497,7 @@ class JourneyFragment : Fragment(), LocationListener {
 		val otherSource = DashboardViewModel.otherSource(source)
 		if (place != null) {
 			chipify(place, source)
-			dashboard.viewModel.spans[source] = place.shortString()
+			dashboard.viewModel.spans[source] = place.getShortName()
 			if (dashboard.viewModel.data[otherSource]!!.value != null && isOriginClean()) {
 				binding.goButton.isEnabled = true
 			}
@@ -504,7 +509,7 @@ class JourneyFragment : Fragment(), LocationListener {
 
 	private fun chipify(place: Place, source: String) {
 		val textView = dashboard.viewModel.textInputs[source]!!
-		val text = place.shortString()
+		val text = place.getShortName()
 		textView.setText(text)
 		var chip: ChipDrawable? = ChipDrawable.createFromResource(requireContext(), R.xml.journey_chip)
 		chip!!.text = text
@@ -607,7 +612,7 @@ class JourneyFragment : Fragment(), LocationListener {
 			}
 			dashboard.viewModel.set(
 				it,
-				Place(position.latitude, position.longitude)
+				position
 			)
 			dashboard.viewModel.positionQueries[it] = null
 			initSuggestions(it)

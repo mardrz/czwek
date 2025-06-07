@@ -45,7 +45,7 @@ class BimbaFavouritesAdapter(
 		override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
 			oldFavourites[oldItemPosition].feedID + oldFavourites[oldItemPosition].stopCode == newFavourites[newItemPosition].feedID + newFavourites[newItemPosition].stopCode
 
-		@Suppress("KotlinConstantConditions", "UNNECESSARY_NOT_NULL_ASSERTION")
+		@Suppress("UNNECESSARY_NOT_NULL_ASSERTION")
 		override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
 			val oldFav = oldFavourites[oldItemPosition]
 			val newFav = newFavourites[newItemPosition]

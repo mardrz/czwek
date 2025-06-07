@@ -11,6 +11,8 @@ import android.content.res.TypedArray
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
@@ -34,18 +36,21 @@ import androidx.navigation.ui.setupWithNavController
 import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.openlocationcode.OpenLocationCode
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.AboutActivity
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.account.AccountActivity
 import xyz.apiote.bimba.czwek.dashboard.ui.home.HomeFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.journey.JourneyFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
+import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.databinding.ActivityMainBinding
 import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
+import xyz.apiote.bimba.czwek.repo.OfflineRepository
+import xyz.apiote.bimba.czwek.repo.User
 import xyz.apiote.bimba.czwek.search.Query
-import xyz.apiote.bimba.czwek.search.ResultsActivity
-import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
-import xyz.apiote.bimba.czwek.settings.ServerChooserActivity
+import xyz.apiote.bimba.czwek.search.ui.results.ResultsActivity
 import xyz.apiote.bimba.czwek.settings.SettingsActivity
 import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity
 
@@ -109,12 +114,10 @@ class MainActivity : AppCompatActivity() {
 			override fun onDrawerStateChanged(newState: Int) {}
 		})
 
+		setUpDrawerHeader()
+
 		binding.navigationDrawer.setNavigationItemSelectedListener {
 			when (it.itemId) {
-				R.id.drawer_servers -> {
-					startActivity(Intent(this, ServerChooserActivity::class.java))
-				}
-
 				R.id.drawer_cities -> {
 					startActivity(Intent(this, FeedChooserActivity::class.java))
 				}
@@ -140,8 +143,8 @@ class MainActivity : AppCompatActivity() {
 			ActivityResultContracts.RequestMultiplePermissions()
 		) { permissions ->
 			when {
-				permissions[Manifest.permission.ACCESS_FINE_LOCATION] ?: false ||
-					permissions[Manifest.permission.ACCESS_COARSE_LOCATION] ?: false -> {
+				permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
+						permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true -> {
 					when (permissionAsker) {
 						is HomeFragment -> {
 							showResults(Query(Query.Mode.LOCATION))
@@ -190,6 +193,11 @@ class MainActivity : AppCompatActivity() {
 		}
 	}
 
+	override fun onResume() {
+		super.onResume()
+		setUpDrawerHeader()
+	}
+
 	fun onNavigationClicked() {
 		if (binding.container.isDrawerOpen(binding.navigationDrawer)) {
 			binding.container.closeDrawer(binding.navigationDrawer)
@@ -234,33 +242,32 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	fun onSearchClicked(text: CharSequence) {
-		if (OpenLocationCode.isValidCode(text.toString().trim().split(" ").first().trim(',').trim())) {
-			if (PreferenceManager.getDefaultSharedPreferences(applicationContext)
-					.getLong(DownloadCitiesWorker.LAST_UPDATE_KEY, -1) < 0
-			) {
-				if (!PreferenceManager.getDefaultSharedPreferences(applicationContext)
-						.getBoolean(NO_GEOCODING_DATA_SHOWN, false)
-				) {
-					MaterialAlertDialogBuilder(this)
-						.setIcon(R.drawable.geocoding)
-						.setTitle(R.string.no_geocoding_data)
-						.setMessage(R.string.no_geocoding_data_description)
-						.setPositiveButton(R.string.ok) { _, _ ->
-							showResults(Query(text.toString(), Query.Mode.NAME))
-						}
-						.show()
-					PreferenceManager.getDefaultSharedPreferences(applicationContext).edit {
-						putBoolean(NO_GEOCODING_DATA_SHOWN, true)
+		val settingsRepository = SettingsRepository()
+		val geocodingSettings = settingsRepository.getGeocoding(this)
+
+		val query = Query(text.toString())
+		if (query.willNeedGeocoding() &&
+			geocodingSettings?.useOnline != true &&
+			(geocodingSettings?.useOffline != true /* || !offlineDownloaded*/)
+		) {
+			if (!settingsRepository.getGeocodingInfoShown(this)) {
+				MaterialAlertDialogBuilder(this)
+					.setIcon(R.drawable.geocoding)
+					.setTitle(R.string.no_geocoding_data)
+					.setMessage(R.string.no_geocoding_data_description)
+					.setPositiveButton(R.string.ok) { _, _ ->
+						showResults(Query(text.toString(), Query.Mode.NAME))
 					}
-				} else {
-					showResults(Query(text.toString(), Query.Mode.NAME))
-				}
+					.show()
+				settingsRepository.setGeocodingInfoShown(true, this)
+
+				return
 			} else {
-				showResults(Query(text.toString()))
+				query.mode = Query.Mode.NAME
 			}
-		} else {
-			showResults(Query(text.toString()))
 		}
+
+		showResults(query)
 	}
 
 	private fun showResults(query: Query) {
@@ -272,8 +279,9 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	fun showBadge(complete: Boolean = false) {
+		// FIXME is always called w/ default args
 		val colourID = if (complete) {
-			com.google.android.material.R.attr.colorPrimary
+			android.R.attr.colorPrimary
 		} else {
 			com.google.android.material.R.attr.colorOnSurfaceVariant
 		}
@@ -322,8 +330,30 @@ class MainActivity : AppCompatActivity() {
 		}
 	}
 
+	private fun setUpDrawerHeader() {
+		binding.navigationDrawer.getHeaderView(0).let {
+			val user = User.load(this)
+			it.findViewById<TextView>(R.id.display_name).text = user.getDisplayName(this)
+			it.findViewById<TextView>(R.id.sub_header).apply {
+				text =
+					user.emailAddress ?: getString(R.string.anonymous_sub_header)
+				visibility =
+					if (OfflineRepository(this@MainActivity).getSuperUser()) {
+						View.VISIBLE
+					} else {
+						View.GONE
+					}
+			}
+			MainScope().launch {
+				it.findViewById<ImageView>(R.id.avatar).setImageDrawable(user.getAvatar(this@MainActivity))
+			}
+			it.setOnClickListener {
+				startActivity(Intent(this, AccountActivity::class.java))
+			}
+		}
+	}
+
 	companion object {
 		const val NOTIFICATION_PERMISSION_ASKED = "notificationPermissionAsked"
-		const val NO_GEOCODING_DATA_SHOWN = "no_geocoding_data_shown"
 	}
 }

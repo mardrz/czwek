@@ -82,7 +82,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="open_in_maps_app">Ava kaardirakenduses</string>
     <string name="onboarding_advanced">Keerukamalt</string>
     <string name="seatbelts_everyone">Palun kinnitage turvavööd!</string>
-    <string name="onboarding_simple">Lihtsalt</string>
     <string name="error">Viga</string>
     <string name="cancel">Katkesta</string>
     <string name="rate_limit">Päringute piir</string>
@@ -154,14 +153,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="line_headsign_content_description">suunaga %1$s</string>
     <string name="line_headsigns_content_description">%1$s ja %2$s vahel</string>
     <string name="stops_nearby">Peatub läheduses</string>
-    <string name="bimba_server_token_hint">Ligipääsutunnus</string>
     <string name="wheelchair_content_description">sõidukisse pääseb ratastooliga</string>
     <string name="air_condition_content_description">kliimaseade</string>
     <string name="show_departures">Näita väljumisi</string>
     <string name="stop_content_description">peatus</string>
-    <string name="onboarding_question">Kuidas sa soovid alustada?</string>
-    <string name="onboarding_simple_action">vali piirkonnad</string>
-    <string name="onboarding_advanced_action">vali server</string>
+	<string name="onboarding_advanced_action">vali server</string>
     <string name="last_update">Viimane uuendus: %1$s</string>
     <string name="title_feeds">Sõiduplaanid</string>
     <string name="error_url">Sisestatud võrguaadress on vigane</string>
@@ -286,4 +282,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="arrival_approximate">umbk. saabum.</string>
     <string name="departure">väljumine</string>
     <string name="approximately">hinnanguliselt</string>
+    <string name="time">%1$02d:%2$02d</string>
+    <string name="arrow">Nool täitab peatuse suunas</string>
+    <string name="origin_input_hint">Lähtepunkt</string>
+    <string name="destination_input_hint">Sihtpunkt</string>
+    <string name="depart_after">Väljumine peale</string>
+    <string name="arrive_by">Saabumine alates</string>
+    <string name="today">Täna</string>
+    <string name="now">Kohe</string>
+    <string name="bike_transport">Jalgrataste vedu</string>
+    <string name="wheelchair_accessible">Ligipääsetav ratastooliga</string>
+    <string name="go">Läksime</string>
+    <string name="beginning_of_journey_s_leg">teekonna lõigu algus</string>
+    <string name="end_of_journey_s_leg">teekonna lõigu lõpp</string>
+    <plurals name="number_stops">
+        <item quantity="one">%1$d peatus</item>
+        <item quantity="other">%1$d peatust</item>
+    </plurals>
+    <string name="use_as_origin">kasuta lähtepunktina</string>
+    <string name="use_as_destination">kasuta sihtpunktina</string>
+    <string name="here">siin</string>
+    <string name="no_journeys_found">Teekondasid ei leidu</string>
+    <string name="journey_stops_headsign">%1$s (» %2$s)</string>
+    <string name="other_options">Muud valikud</string>
+    <string name="title_select_date_journey">Teekonna koostamiseks vali kuupäev</string>
+    <string name="title_select_time_journey">Vali teekonna aeg</string>
 </resources>

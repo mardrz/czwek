@@ -14,14 +14,21 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import org.openapitools.client.infrastructure.ServerException
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
+import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
+import xyz.apiote.bimba.czwek.data.traffic.TrafficRepository
 import xyz.apiote.bimba.czwek.repo.Event
 import xyz.apiote.bimba.czwek.repo.Favourite
-import xyz.apiote.bimba.czwek.repo.FeedInfo
+import xyz.apiote.bimba.czwek.repo.FeedInfo.Companion.ID_TRANSITOUS
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Queryable
@@ -31,9 +38,8 @@ import java.sql.SQLException
 import java.util.Optional
 
 class HomeViewModel : ViewModel() {
-	private val mutableQueryables = MutableLiveData<List<Queryable>>()
-	val queryables: LiveData<List<Queryable>> = mutableQueryables
-	var feeds: Map<String, FeedInfo>? = null
+	private val mutableQueryables = MutableStateFlow(emptyList<Queryable>())
+	val queryables: StateFlow<List<Queryable>> = mutableQueryables
 	var feedsSettings: FeedsSettings? = null
 	private val mutableFavourites = MutableLiveData<List<Favourite>>()
 	val favourites: LiveData<List<Favourite>> = mutableFavourites
@@ -41,17 +47,24 @@ class HomeViewModel : ViewModel() {
 	val departures: LiveData<Map<String, Optional<Event>>> = mutableDepartures
 
 	fun getQueryables(query: String, context: Context) {
-		viewModelScope.launch {
-			try {
-				getFeeds(context)
-				mutableQueryables.value = OnlineRepository().queryQueryables(query, context) ?: emptyList()
-			} catch (e: TrafficResponseException) {
-				// XXX intentionally no error showing in suggestions
-				Log.e("Suggestion", "$e")
-			} catch (e: ServerException) {
-				// XXX intentionally no error showing in suggestions
-				Log.e("Suggestion", "$e")
-			}
+		viewModelScope.launch(Dispatchers.IO) {
+			TrafficRepository()
+				.queryQueryables(query, context)
+				.onStart {
+					mutableQueryables.value = emptyList<Queryable>()
+				}
+				.collect { flowResult ->
+					when (flowResult) {
+						is BimbaException -> {
+							// XXX intentionally no error showing in suggestions
+							Log.e("Suggestion", "queryQueryables threw $flowResult")
+						}
+
+						is Queryable -> {
+							mutableQueryables.value = mutableQueryables.value.plus(flowResult)//.sortedBy {  }
+						}
+					}
+				}
 		}
 	}
 
@@ -60,8 +73,12 @@ class HomeViewModel : ViewModel() {
 			try {
 				getFeeds(context)
 				val repository = OfflineRepository(context)
-				mutableFavourites.value =
-					repository.getFavourites(feedsSettings?.activeFeeds() ?: emptySet())
+				val activeFeeds = (feedsSettings?.activeFeeds() ?: emptySet()).apply {
+					if (feedsSettings?.transitous?.enabled == true) {
+						plus(ID_TRANSITOUS)
+					}
+				}
+				mutableFavourites.value = repository.getFavourites(activeFeeds)
 				repository.close()
 			} catch (e: SQLException) {
 				Log.w("FavouritesForFavourite", "$e")
@@ -113,17 +130,18 @@ class HomeViewModel : ViewModel() {
 					} catch (e: ServerException) {
 						Log.w("DeparturesForFavourite", "Transitous returned ${e.statusCode}, ${e.message}")
 						Pair(favourite.feedID + favourite.stopCode, Optional.empty())
+					} catch (e: BimbaException) {
+						Log.w("DeparturesForFavourite", "$e")
+						// TODO do something better with exceptions in favourites on dashboard
+						Pair(favourite.feedID + favourite.stopCode, Optional.empty())
 					}
 				}
 			}.awaitAll().associate { it }
 		}
 	}
 
-	private suspend fun getFeeds(context: Context) {
-		val repository = OfflineRepository(context)
-		feeds = repository.getFeeds(context)
-		repository.close()
-		feedsSettings = FeedsSettings.load(context)
+	private fun getFeeds(context: Context) {
+		feedsSettings = SettingsRepository().getAllFeeds(context)
 	}
 
 	fun saveFavourites(newFavourites: List<Favourite>, context: Context) {

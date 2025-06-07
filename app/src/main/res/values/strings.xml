@@ -148,7 +148,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stops_nearby">Stops nearby</string>
 	<string name="results_for">Results for ‘%1$s’</string>
 	<string name="bimba_server_address_hint">Server</string>
-	<string name="bimba_server_token_hint">Token</string>
 	<string name="realtime_content_description">departure is realtime</string>
 	<!-- cf timepoint field in https://gtfs.org/schedule/reference/#stop_timestxt -->
 	<string name="schedule_content_description">departure time is from schedule</string>
@@ -163,9 +162,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_content_description">stop</string>
 	<!-- taken from ‘Magic School Bus’. Should be translated like in the series. It’s the first words of the intro song -->
 	<string name="seatbelts_everyone">Seatbelts, everyone!</string>
-	<string name="onboarding_question">How would you like to start?</string>
-	<string name="onboarding_simple">Simple</string>
-	<string name="onboarding_simple_action">choose localities</string>
 	<string name="onboarding_advanced">Advanced</string>
 	<string name="onboarding_advanced_action">choose server</string>
 	<string name="cancel">Cancel</string>
@@ -175,7 +171,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="server_private_question">This server is private and no token was given</string>
 	<string name="last_update">Last update: %1$s</string>
 	<string name="title_feeds">Timetables</string>
-	<string name="title_servers">Servers</string>
+	<string name="title_servers">Server Flavours</string>
 	<string name="title_cities">Localities</string>
 	<string name="error_url">Malformed URL provided</string>
 	<string name="error_traffic_spec">Cannot verify server</string>
@@ -319,4 +315,44 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="journey_stops_headsign">%1$s (» %2$s)</string>
 	<string name="origin_input_hint">Origin</string>
 	<string name="here">here</string>
+	<string name="log_in_or_sign_up">Log in or Sign up</string>
+	<string name="continue_without_account">Continue without account</string>
+	<string name="open_browser_to_edit_identity">open browser to edit identity</string>
+	<string name="log_out">Log out</string>
+	<string name="use_default_server">Use the default TRAFFIC server</string>
+	<string name="error_while_logging_in">Error while logging in</string>
+	<string name="send_a_report">Send a report</string>
+	<string name="forbidden">Forbidden</string>
+	<string name="forbidden_server_message">You don’t have permission to access this server</string>
+	<string name="title_select_server_flavour">Select server flavour</string>
+	<string name="filter_feeds">Filter feeds</string>
+	<!-- private passenger is an anonymous passenger; this should be a witty phrase in which words start with the same letter, doesn’t have to be -->
+	<string name="anonymous_display_name">private passenger</string>
+	<string name="anonymous_sub_header">log in to an account</string>
+	<string name="greeting">%1$s,\nway to go</string>
+	<string name="email_address_label">email address</string>
+	<string name="email_verified">email verified</string>
+	<string name="matrix_id_label">Matrix ID</string>
+	<string name="matrix_verified">matrix verified</string>
+	<string name="seat">Seat</string>
+	<string name="edit_profile">Edit profile</string>
+	<string name="report_sent">Report sent</string>
+	<string name="point_of_interest">Point of interest</string>
+	<string name="geocoding_description">Enables searching for point of interest and addresses</string>
+	<string name="geocoding_attribution">Online geocoding data from Transitous (https://transitous.org); Offline geocoding data from GeoNames (https://geonames.org) under CC BY licence</string>
+	<string name="use_offline_feed">Use offline feed</string>
+	<string name="auto_update_offline_feed">Keep offline feed up-to-date</string>
+	<string name="update_now">Update offline feed now</string>
+	<string name="never">Not yet downloaded</string>
+	<string name="transitous">Transitous</string>
+	<string name="geocoding">Geocoding</string>
+	<string name="no_feeds_selected">No feeds selected</string>
+	<string name="loading_results">loading results</string>
+	<string name="loading_additional_results">loading_additional_results</string>
+	<string name="error_multiple">Multiple errors</string>
+	<string name="more_info">More info</string>
+	<string name="missing_data_source">All data sources unavailable</string>
+	<string name="cities_list_uptodate">Cities list is up-to-date</string>
+	<string name="what_is_a_traffic_server">What is a TRAFFIC server?</string>
+	<string name="server_info"><![CDATA[A TRAFFIC server collects timetables from agencies and provides them to applications. The production variant of the default implementation, szczanieckiej, is hosted at <a href="https://bimba.apiote.xyz/api">https://bimba.apiote.xyz/api</a>, and its source code is available at <a href="https://git.apiote.xyz/szczanieckiej.git">https://git.apiote.xyz/szczanieckiej.git</a>.\n\nFor information on how to add an additional timetables, head to <a href="https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go">https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go</a>, or contact the server’s maintainers.]]></string>
 </resources>

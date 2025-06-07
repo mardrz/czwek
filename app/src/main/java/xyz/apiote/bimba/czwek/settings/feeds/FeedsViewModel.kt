@@ -5,101 +5,96 @@
 package xyz.apiote.bimba.czwek.settings.feeds
 
 import android.content.Context
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import kotlinx.coroutines.MainScope
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import xyz.apiote.bimba.czwek.api.Error
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
+import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
+import xyz.apiote.bimba.czwek.data.sources.Server
 import xyz.apiote.bimba.czwek.repo.FeedInfo
-import xyz.apiote.bimba.czwek.repo.OfflineRepository
-import xyz.apiote.bimba.czwek.repo.OnlineRepository
-import xyz.apiote.bimba.czwek.repo.TrafficResponseException
-import xyz.apiote.bimba.czwek.repo.join
+import xyz.apiote.bimba.czwek.repo.joinFeeds
 
 class FeedsViewModel : ViewModel() {
 	private val _settings = MutableLiveData<FeedsSettings>()
 	val settings: LiveData<FeedsSettings> = _settings
 
-	private val _feeds = MutableLiveData<Map<String, FeedInfo>>()
-	val feeds: LiveData<Map<String, FeedInfo>> = _feeds
+	private val mutableFeeds = MutableStateFlow(mapOf<String, FeedInfo>())
+	val feeds: StateFlow<Map<String, FeedInfo>> = mutableFeeds
 
-	private val _error = MutableLiveData<Error>()
-	val error: LiveData<Error> = _error
+	private var notifyRecycler = true
 
-	fun loadSettings(context: Context) {
-		_settings.value = FeedsSettings.load(context)
+	private val errors: MutableSet<BimbaException> = mutableSetOf()
+
+	var finishedGettingFeeds = false
+		private set
+
+	lateinit var server: Server
+
+	fun consumeErrors(): List<BimbaException> {
+		val errors = this.errors.map { it }
+		this.errors.clear()
+		return errors
+	}
+
+	fun consumeNotifyRecycler(): Boolean {
+		val value = notifyRecycler
+		notifyRecycler = true
+		return value
+	}
+
+	fun getServer(context: Context) {
+		server = Server.get(context)
+		viewModelScope.launch {
+			server.getTraffic(context)
+			migrateFeedsSettings(context)
+			loadSettings(context)
+			loadFeeds(context)
+		}
+	}
+
+	private fun loadSettings(context: Context) {
+		_settings.value = SettingsRepository().getAllFeeds(context)
 	}
 
 	fun setSettings(feedID: String, feedSettings: FeedSettings) {
-		val feedsSettings = _settings.value ?: FeedsSettings(mutableMapOf())
-		feedsSettings.settings[feedID] = feedSettings
-		_settings.value = feedsSettings
+		val feedsSettings = _settings.value ?: FeedsSettings.EMPTY
+		_settings.value = feedsSettings.with(feedID, feedSettings)
 	}
 
 	fun setEnabled(feedID: String, enabled: Boolean) {
-		val feedSettings = (_settings.value ?: FeedsSettings(mutableMapOf())).settings[feedID]
-		setSettings(feedID, feedSettings?.copy(enabled = enabled) ?: FeedSettings(enabled, true))
+		val feedsSettings = _settings.value ?: FeedsSettings.EMPTY
+		notifyRecycler = false
+		_settings.value = feedsSettings.setEnabled(feedID, enabled)
 	}
 
-	fun loadFeeds(context: Context) {
-		var offlineFeeds: Map<String, FeedInfo>? = null
-		var onlineFeeds: Map<String, FeedInfo>? = null
-		var error: Error? = null
-		MainScope().launch {
-			withContext(coroutineContext) {
-				launch {
-					val repository = OfflineRepository(context)
-					offlineFeeds =
-						repository.getFeeds(context)
-					repository.close()
-					if (!offlineFeeds.isNullOrEmpty()) {
-						_feeds.value = offlineFeeds!!
+	private suspend fun loadFeeds(context: Context) {
+		finishedGettingFeeds = false
+		mutableFeeds.value = emptyMap<String, FeedInfo>()
+		val repo = SettingsRepository()
+
+		repo.getFeedInfos(context)
+			.onCompletion {
+				finishedGettingFeeds = true
+			}
+			.collect { feedInfoFlowItem ->
+				when (feedInfoFlowItem) {
+					is FeedInfo -> {
+						joinFeeds(mutableFeeds.value, mapOf(feedInfoFlowItem.id to feedInfoFlowItem)).let {
+							mutableFeeds.value = it
+
+							repo.saveFeedInfos(it, context)
+						}
 					}
-				}
-				launch {
-					try {
-						val repository = OnlineRepository()
-						onlineFeeds =
-							repository.getFeeds(context)
-					} catch (e: TrafficResponseException) {
-						error = e.error
-						Log.e("Feeds", "$e")
+
+					is BimbaException -> {
+						errors.add(feedInfoFlowItem)
 					}
 				}
 			}
-			if (offlineFeeds.isNullOrEmpty() && error != null) {
-				_error.value = error!!
-			} else {
-				joinFeeds(offlineFeeds, onlineFeeds).let { joinedFeeds ->
-					_feeds.value = joinedFeeds
-					val repository = OfflineRepository(context)
-					repository.saveFeedCache(context, joinedFeeds)
-					repository.close()
-				}
-			}
-		}
-	}
-
-	private fun joinFeeds(
-		feeds1: Map<String, FeedInfo>?,
-		feeds2: Map<String, FeedInfo>?
-	): Map<String, FeedInfo> {
-		if (feeds1.isNullOrEmpty() && feeds2.isNullOrEmpty()) {
-			return emptyMap()
-		}
-
-		if (feeds1.isNullOrEmpty()) {
-			return feeds2!!
-		}
-		if (feeds2.isNullOrEmpty()) {
-			return feeds1
-		}
-
-		return feeds1.keys.union(feeds2.keys).associateWith {
-			feeds1[it].join(feeds2[it])
-		}
 	}
 }

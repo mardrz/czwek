@@ -4,13 +4,12 @@
 
 package xyz.apiote.bimba.czwek.dashboard.ui.map
 
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,48 +19,76 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.widget.TooltipCompat
-import androidx.lifecycle.MutableLiveData
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import org.osmdroid.views.MapView
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.DashboardViewModel
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
+import xyz.apiote.bimba.czwek.data.traffic.Place
+import xyz.apiote.bimba.czwek.data.traffic.TrafficRepository
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Locatable
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
-import xyz.apiote.bimba.czwek.repo.OnlineRepository
-import xyz.apiote.bimba.czwek.repo.Place
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
-import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.Vehicle
 import xyz.apiote.bimba.czwek.units.UnitSystem
 
 
 class MapViewModel : ViewModel() {
 
-	private val _locatables = MutableLiveData<List<Locatable>>()
-	val locatables: MutableLiveData<List<Locatable>> = _locatables
+	private val mutableLocatables = MutableStateFlow(listOf<Locatable>())
+	val locatables: StateFlow<List<Locatable>> = mutableLocatables
+
+	private val errors: MutableSet<BimbaException> = mutableSetOf()
+	var finished = false
+		private set
+
+	fun consumeErrors(): List<BimbaException> {
+		val errors = this.errors.map { it }
+		this.errors.clear()
+		return errors
+	}
 
 	fun getLocatablesIn(bl: Position, tr: Position, context: Context) {
-		viewModelScope.launch {
-			viewModelScope.launch {
-				try {
-					val repository = OnlineRepository()
-					_locatables.value = repository.getLocatablesIn(context, bl, tr) ?: emptyList()
-				} catch (e: TrafficResponseException) {
-					Log.w("Map", "$e")
+		viewModelScope.launch(Dispatchers.IO) {
+			TrafficRepository().getLocatablesIn(bl, tr, context)
+				.onStart {
+					finished = false
 				}
-			}
+				.onCompletion { finished = true }
+				.collect { flowResult ->
+					when (flowResult) {
+						is BimbaException -> {
+							errors.add(flowResult)
+						}
+
+						is Locatable -> {
+							mutableLocatables.value = mutableLocatables.value.plus(flowResult).filter {
+								it.location().isInside(bl, tr)
+							}
+						}
+					}
+				}
 		}
 	}
 }
 
-class PlaceBottomSheet(private val context: Context, private val place: Place, private val onDismiss: (Boolean) -> Unit) : BottomSheetDialogFragment() {
+class PlaceBottomSheet(
+	private val place: Place,
+	private val onDismiss: (Boolean) -> Unit
+) : BottomSheetDialogFragment() {
 	companion object {
 		const val TAG = "PlaceBottomSheet"
 	}
@@ -74,7 +101,9 @@ class PlaceBottomSheet(private val context: Context, private val place: Place, p
 		savedInstanceState: Bundle?
 	): View {
 		val view = inflater.inflate(R.layout.place_bottom_sheet, container, false)
-		view.findViewById<TextView>(R.id.coordinates).text = "${place.latitude}, ${place.longitude}"
+		@SuppressLint("SetTextI18n")
+		view.findViewById<TextView>(R.id.coordinates).text =
+			"${place.getLatitude()}, ${place.getLongitude()}"
 		view.findViewById<Button>(R.id.use_as_origin).setOnClickListener {
 			(activity as MainActivity).viewModel.set(DashboardViewModel.ORIGIN_KEY, place)
 			positionUsed = true
@@ -204,13 +233,13 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 
 	private fun showStop(content: View, stop: Stop) {
 		context?.let { ctx ->
-			content.findViewById<TextView>(R.id.stop_name).text = stop.name
+			content.findViewById<TextView>(R.id.stop_name).text = stop.stopName
 			content.findViewById<Button>(R.id.departures_button).setOnClickListener {
 				startActivity(
 					DeparturesActivity.getIntent(
 						requireContext(),
 						stop.code,
-						stop.name,
+						stop.stopName,
 						stop.feedID!!,
 						true
 					)
@@ -221,7 +250,7 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 					startActivity(
 						Intent(
 							Intent.ACTION_VIEW,
-							Uri.parse("geo:${stop.location().latitude},${stop.location().longitude}")
+							"geo:${stop.location().positionLatitude},${stop.location().positionLongitude}".toUri()
 						)
 					)
 				} catch (_: ActivityNotFoundException) {
@@ -230,13 +259,13 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 			}
 
 			content.findViewById<Button>(R.id.use_as_origin).setOnClickListener {
-				(activity as MainActivity).viewModel.set(DashboardViewModel.ORIGIN_KEY, Place(stop, stop.location().latitude, stop.location().longitude))
+				(activity as MainActivity).viewModel.set(DashboardViewModel.ORIGIN_KEY, stop)
 				(ctx as MainActivity).showBadge()
 				dismiss()
 			}
 
 			content.findViewById<Button>(R.id.use_as_destination).setOnClickListener {
-				(activity as MainActivity).viewModel.set(DashboardViewModel.DEST_KEY, Place(stop, stop.location().latitude, stop.location().longitude))
+				(activity as MainActivity).viewModel.set(DashboardViewModel.DEST_KEY, stop)
 				(ctx as MainActivity).showBadge()
 				dismiss()
 			}

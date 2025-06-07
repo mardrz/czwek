@@ -4,6 +4,7 @@
 
 package xyz.apiote.bimba.czwek.repo
 
+import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
 import xyz.apiote.bimba.czwek.api.structs.QrLocationV1
 
 
@@ -17,6 +18,16 @@ enum class QrLocation {
 				QrLocationV1.NONE -> NONE
 				QrLocationV1.PATH -> PATH
 				QrLocationV1.QUERY -> QUERY
+			}
+		}
+
+		fun of(q: Int): QrLocation {
+			return when (q) {
+				0 -> UNKNOWN
+				1 -> NONE
+				2 -> PATH
+				3 -> QUERY
+				else -> throw UnknownResourceVersionException("QrLocation", q.toULong())
 			}
 		}
 	}
