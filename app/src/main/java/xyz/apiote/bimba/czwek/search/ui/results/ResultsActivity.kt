@@ -209,7 +209,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 		try {
 			val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
 			locationManager.requestLocationUpdates(
-				LocationManager.GPS_PROVIDER, 1000 * 60 * 10, 100f, this
+				LocationManager.GPS_PROVIDER, 1000 * 10, 100f, this
 			)
 			handler.removeCallbacks(runnable)
 			runnable = Runnable {

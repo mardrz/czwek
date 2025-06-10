@@ -105,7 +105,7 @@ class DeparturesViewModel : ViewModel() {
 			Intent.ACTION_VIEW -> {
 				val feed = feeds.values.find { it.qrHost == intent.data?.host }
 				return feed
-					?: if (feeds.values.all { it.qrIn == QrLocation.UNKNOWN } == true) {
+					?: if (feeds.values.all { it.qrIn == QrLocation.UNKNOWN }) {
 						getFeedOld(intent.data?.host, feeds) ?: throw TrafficResponseException(41)
 					} else {
 						throw TrafficResponseException(41)
