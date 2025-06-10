@@ -40,7 +40,7 @@ class ResultsViewModel : ViewModel() {
 	}
 
 	fun query(q: String, context: Context) {
-		viewModelScope.launch {
+		viewModelScope.launch(Dispatchers.IO) {
 			TrafficRepository()
 				.queryQueryables(q, context)
 				.onStart { startedSearching = true }
@@ -83,10 +83,15 @@ class ResultsViewModel : ViewModel() {
 	}
 
 	fun locate(p: Position, context: Context) {
-		viewModelScope.launch {
+		startedSearching = false
+		finishedSearching.value = false
+		mutableResults.value = emptyList()
+		viewModelScope.launch(Dispatchers.IO) {
 			TrafficRepository()
 				.locateQueryables(p, context)
-				.onStart { startedSearching = true }
+				.onStart {
+					startedSearching = true
+				}
 				.onCompletion { finishedSearching.value = true }
 				.collect { flowResult ->
 					when (flowResult) {
@@ -97,6 +102,7 @@ class ResultsViewModel : ViewModel() {
 						is Queryable -> {
 							mutableResults.value = mutableResults.value
 								.plus(flowResult)
+								.toSet()
 								.sortedBy {
 									it.location()
 										?.distanceTo(p) /* TODO these are both queryables and locatables, they *must* have a position*/
