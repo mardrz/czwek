@@ -245,7 +245,6 @@ fun joinFeeds(
 	feeds1: Map<String, FeedInfo>?,
 	feeds2: Map<String, FeedInfo>?
 ): Map<String, FeedInfo> {
-	Log.i("joinFeeds", "f1: $feeds1, f2: $feeds2")
 	if (feeds1.isNullOrEmpty() && feeds2.isNullOrEmpty()) {
 		return emptyMap()
 	}
