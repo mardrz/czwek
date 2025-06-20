@@ -12,6 +12,7 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.transitous.api.RoutingApi
 import xyz.apiote.bimba.czwek.api.transitous.model.PedestrianProfile
 import xyz.apiote.bimba.czwek.data.traffic.Place
+import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
@@ -33,6 +34,7 @@ import xyz.apiote.bimba.czwek.units.Second
 import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import javax.net.ssl.X509TrustManager
 
 suspend fun getJourney(
 	from: Place,
@@ -45,7 +47,10 @@ suspend fun getJourney(
 	}
 
 	return withContext(Dispatchers.IO) {
+		val ssl = getSslWithNewLetsEncryptRoot(context)
+
 		val client = OkHttpClient.Builder()
+			.sslSocketFactory(ssl.first, ssl.second as X509TrustManager)
 			.addNetworkInterceptor { chain ->
 				chain.proceed(
 					chain

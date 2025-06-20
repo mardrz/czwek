@@ -13,6 +13,14 @@ import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.exceptions.ClientException
 import xyz.apiote.bimba.czwek.data.exceptions.TransientException
+import java.security.KeyStore
+import java.security.cert.CertificateFactory
+import java.security.cert.X509Certificate
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocketFactory
+import javax.net.ssl.TrustManager
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509TrustManager
 
 fun isNetworkAvailable(context: Context): Boolean {
 	val connectivityManager =
@@ -95,5 +103,53 @@ fun mapError(code: Int, message: String?): BimbaException {
 		else -> ClientException(
 			message ?: "unknown exception", Error(code, R.string.error_unknown, R.drawable.error_other)
 		)
+	}
+}
+
+fun getSslWithNewLetsEncryptRoot(context: Context): Pair<SSLSocketFactory, TrustManager> {
+	val trustStore = KeyStore.getInstance(KeyStore.getDefaultType())
+	trustStore.load(null, null)
+
+	trustStore.setCertificateEntry(
+		"let_s_encrypt_x1", CertificateFactory.getInstance("X509")
+			.generateCertificate(context.resources.openRawResource(R.raw.isrgrootx1)) as X509Certificate?
+	)
+	trustStore.setCertificateEntry(
+		"let_s_encrypt_x2", CertificateFactory.getInstance("X509")
+			.generateCertificate(context.resources.openRawResource(R.raw.isrgrootx2)) as X509Certificate?
+	)
+
+	addDefaultRootCaCertificates(trustStore)
+	return createSslSocketFactory(trustStore)
+}
+
+private fun createSslSocketFactory(trustStore: KeyStore?): Pair<SSLSocketFactory, TrustManager> {
+	val trustManagers =
+		TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply {
+			init(trustStore)
+		}.trustManagers
+
+	return Pair(
+		SSLContext.getInstance("SSL").apply {
+			init(
+				null,
+				trustManagers,
+				null
+			)
+		}.socketFactory,
+		trustManagers[0]
+	)
+}
+
+private fun addDefaultRootCaCertificates(trustStore: KeyStore) {
+	for (trustManager in TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
+		.apply {
+			init(null as KeyStore?)
+		}.trustManagers) {
+		if (trustManager is X509TrustManager) {
+			for (acceptedIssuer in trustManager.acceptedIssuers) {
+				trustStore.setCertificateEntry(acceptedIssuer.subjectDN.name, acceptedIssuer)
+			}
+		}
 	}
 }

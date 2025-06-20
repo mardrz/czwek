@@ -18,12 +18,14 @@ import xyz.apiote.bimba.czwek.api.transitous.model.Match
 import xyz.apiote.bimba.czwek.data.ResultFlowItem
 import xyz.apiote.bimba.czwek.data.exceptions.TransientException
 import xyz.apiote.bimba.czwek.data.traffic.PointOfInterest
+import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.units.DistanceUnit
 import xyz.apiote.bimba.czwek.units.Km
 import xyz.apiote.bimba.czwek.units.Metre
 import java.util.Locale
+import javax.net.ssl.X509TrustManager
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -33,8 +35,10 @@ class Transitous {
 		val MetresPerDegreeLatitude = Metre(111320.0)
 	}
 
-	private fun client(context: Context): OkHttpClient {
+	fun client(context: Context): OkHttpClient {
+		val ssl = getSslWithNewLetsEncryptRoot(context)
 		return OkHttpClient.Builder()
+			.sslSocketFactory(ssl.first, ssl.second as X509TrustManager)
 			.addNetworkInterceptor { chain ->
 				chain.proceed(
 					chain

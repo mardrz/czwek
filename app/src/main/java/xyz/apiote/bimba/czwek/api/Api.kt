@@ -28,6 +28,9 @@ import java.net.URL
 import java.net.URLEncoder
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import javax.net.ssl.HttpsURLConnection
+import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
+
 
 // todo [3.2] constants
 // todo [3.2] split api files to classes files
@@ -108,7 +111,8 @@ suspend fun rawRequest(
 	url: URL, context: Context, responseVersion: Array<UInt>
 ): Result { // TODO InputStream
 	return withContext(Dispatchers.IO) {
-		val c = (url.openConnection() as HttpURLConnection).apply {
+		val c = (url.openConnection() as HttpsURLConnection).apply {
+			setSSLSocketFactory(getSslWithNewLetsEncryptRoot(context).first)
 			setRequestProperty(
 				"User-Agent",
 				"${context.getString(R.string.applicationId)}/${context.getString(R.string.versionName)} (${Build.VERSION.SDK_INT})"
