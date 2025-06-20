@@ -16,7 +16,9 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
+import okio.IOException
 import org.openapitools.client.infrastructure.ServerException
+import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
@@ -26,6 +28,7 @@ import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.QrLocation
 import xyz.apiote.bimba.czwek.repo.StopEvents
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
+import java.net.UnknownHostException
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -89,6 +92,16 @@ class DeparturesViewModel : ViewModel() {
 					_error.value = Error.fromTransitous(e)
 				}
 				Log.w("Departures", "Transitous returned ${e.statusCode}, ${e.message}")
+			} catch (e: UnknownHostException) {
+				if (!departures.isInitialized || force) {
+					_error.value = Error(0, R.string.error_offline, R.drawable.error_net)
+				}
+				Log.w("Departures", "UnknownHostException, ${e.message}")
+			} catch (e: IOException) {
+				if (!departures.isInitialized || force) {
+					_error.value = Error(0, R.string.error_50x, R.drawable.error_server)
+				}
+				Log.w("Departures", "IOException, ${e.message}")
 			}
 		}
 	}

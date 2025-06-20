@@ -24,6 +24,8 @@ import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.units.DistanceUnit
 import xyz.apiote.bimba.czwek.units.Km
 import xyz.apiote.bimba.czwek.units.Metre
+import java.io.IOException
+import java.net.UnknownHostException
 import java.util.Locale
 import javax.net.ssl.X509TrustManager
 import kotlin.math.PI
@@ -98,7 +100,22 @@ class Transitous {
 					Error(e.statusCode, R.string.error, R.drawable.error_app)
 				)
 			)
+		} catch (e: UnknownHostException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_offline, R.drawable.error_net)
+				)
+			)
+		} catch (e: IOException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_50x, R.drawable.error_server)
+				)
+			)
 		}
+
 	}
 
 	fun queryStops(
@@ -125,6 +142,20 @@ class Transitous {
 				xyz.apiote.bimba.czwek.data.exceptions.ClientException(
 					e.message,
 					Error(e.statusCode, R.string.error, R.drawable.error_app)
+				)
+			)
+		} catch (e: UnknownHostException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_offline, R.drawable.error_net)
+				)
+			)
+		} catch (e: IOException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_50x, R.drawable.error_server)
 				)
 			)
 		}
@@ -179,6 +210,20 @@ class Transitous {
 					Error(e.statusCode, R.string.error, R.drawable.error_app)
 				)
 			)
+		} catch (e: UnknownHostException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_offline, R.drawable.error_net)
+				)
+			)
+		} catch (e: IOException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_50x, R.drawable.error_server)
+				)
+			)
 		}
 	}
 
@@ -202,6 +247,20 @@ class Transitous {
 				xyz.apiote.bimba.czwek.data.exceptions.ClientException(
 					e.message,
 					Error(e.statusCode, R.string.error, R.drawable.error_app)
+				)
+			)
+		} catch (e: UnknownHostException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_offline, R.drawable.error_net)
+				)
+			)
+		} catch (e: IOException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_50x, R.drawable.error_server)
 				)
 			)
 		}
