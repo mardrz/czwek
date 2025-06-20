@@ -11,7 +11,6 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.location.Location
-import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
@@ -24,6 +23,7 @@ import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.location.LocationListenerCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -49,7 +49,8 @@ import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.search.Query
 
-class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListener {
+// NOTE LocationListener for R and above
+class ResultsActivity : AppCompatActivity(), LocationListenerCompat, SensorEventListener {
 	companion object {
 		const val QUERY_KEY = "query"
 		const val RETURN_KEY = "ret"

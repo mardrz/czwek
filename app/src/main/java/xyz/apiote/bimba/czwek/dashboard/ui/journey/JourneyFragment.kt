@@ -10,7 +10,6 @@ import android.content.res.Configuration
 import android.graphics.RectF
 import android.graphics.drawable.LayerDrawable
 import android.location.Location
-import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
@@ -28,6 +27,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.location.LocationListenerCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -60,7 +60,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
-class JourneyFragment : Fragment(), LocationListener {
+// NOTE LocationListener for R and above
+class JourneyFragment : Fragment(), LocationListenerCompat {
 	companion object {
 		const val PLACE_KEY = "PLACE"
 	}
