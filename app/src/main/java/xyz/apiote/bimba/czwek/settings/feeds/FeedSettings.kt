@@ -74,6 +74,10 @@ data class FeedsSettings(
 
 	}
 
+	fun isEmpty(): Boolean {
+		return settings.isEmpty() && geocoding == null && transitous == null
+	}
+
 	companion object {
 		val EMPTY: FeedsSettings = FeedsSettings(emptyMap(), null, null)
 		private const val PREFERENCES_NAME = "feeds_settings"
@@ -104,7 +108,10 @@ data class FeedsSettings(
 
 @Serializable
 data class FeedSettings(
-	val enabled: Boolean, val useOnline: Boolean, val useOffline: Boolean = false, val autoUpdate: Boolean = false
+	val enabled: Boolean,
+	val useOnline: Boolean,
+	val useOffline: Boolean = false,
+	val autoUpdate: Boolean = false
 )
 
 fun migrateFeedsSettings(context: Context, server: Server = Server.get(context)) {

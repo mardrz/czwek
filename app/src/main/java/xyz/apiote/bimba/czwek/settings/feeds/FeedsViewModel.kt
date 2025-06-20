@@ -5,10 +5,9 @@
 package xyz.apiote.bimba.czwek.settings.feeds
 
 import android.content.Context
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.onCompletion
@@ -20,8 +19,8 @@ import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.joinFeeds
 
 class FeedsViewModel : ViewModel() {
-	private val _settings = MutableLiveData<FeedsSettings>()
-	val settings: LiveData<FeedsSettings> = _settings
+	private val _settings = MutableStateFlow<FeedsSettings>(FeedsSettings.EMPTY)
+	val settings: StateFlow<FeedsSettings> = _settings
 
 	private val mutableFeeds = MutableStateFlow(mapOf<String, FeedInfo>())
 	val feeds: StateFlow<Map<String, FeedInfo>> = mutableFeeds
@@ -49,7 +48,7 @@ class FeedsViewModel : ViewModel() {
 
 	fun getServer(context: Context) {
 		server = Server.get(context)
-		viewModelScope.launch {
+		viewModelScope.launch(Dispatchers.IO) {
 			server.getTraffic(context)
 			migrateFeedsSettings(context)
 			loadSettings(context)
@@ -62,12 +61,12 @@ class FeedsViewModel : ViewModel() {
 	}
 
 	fun setSettings(feedID: String, feedSettings: FeedSettings) {
-		val feedsSettings = _settings.value ?: FeedsSettings.EMPTY
+		val feedsSettings = _settings.value
 		_settings.value = feedsSettings.with(feedID, feedSettings)
 	}
 
 	fun setEnabled(feedID: String, enabled: Boolean) {
-		val feedsSettings = _settings.value ?: FeedsSettings.EMPTY
+		val feedsSettings = _settings.value
 		notifyRecycler = false
 		_settings.value = feedsSettings.setEnabled(feedID, enabled)
 	}

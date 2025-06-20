@@ -85,8 +85,16 @@ class FeedChooserActivity : AppCompatActivity() {
 
 		setUpRecycler()
 
-		viewModel.settings.observe(this) {
-			updateItems(null, it, viewModel.consumeNotifyRecycler())
+		lifecycleScope.launch {
+			repeatOnLifecycle(Lifecycle.State.STARTED) {
+				viewModel.settings.collect { settings ->
+					if (settings.isEmpty()) {
+						return@collect
+					}
+
+					updateItems(null, settings, viewModel.consumeNotifyRecycler())
+				}
+			}
 		}
 
 		lifecycleScope.launch {
@@ -181,7 +189,7 @@ class FeedChooserActivity : AppCompatActivity() {
 		FeedBottomSheet(
 			feedID,
 			viewModel.feeds.value,
-			viewModel.settings.value ?: FeedsSettings(mutableMapOf(), null, null)
+			viewModel.settings.value
 		) { settings ->
 			if (settings != null) {
 				val fade = MaterialFade().apply {
@@ -223,7 +231,7 @@ class FeedChooserActivity : AppCompatActivity() {
 			val intent = Intent(this, MainActivity::class.java)
 			startActivity(intent)
 		}
-		if (viewModel.settings.value?.geocoding?.autoUpdate == true && DownloadCitiesWorker.shouldUpdate(
+		if (viewModel.settings.value.geocoding?.autoUpdate == true && DownloadCitiesWorker.shouldUpdate(
 				this
 			)
 		) {
