@@ -77,7 +77,7 @@ class FeedChooserActivity : AppCompatActivity() {
 			windowInsets
 		}
 
-		binding.progress.visibility = View.VISIBLE
+		binding.loading.loading.visibility = View.VISIBLE
 		binding.resultsRecycler.visibility = View.GONE
 
 		viewModel = ViewModelProvider(this)[FeedsViewModel::class.java]
@@ -242,7 +242,7 @@ class FeedChooserActivity : AppCompatActivity() {
 	}
 
 	private fun showError(error: Error, exceptions: List<BimbaException>) {
-		binding.progress.visibility = View.GONE
+		binding.loading.loading.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.GONE
 		binding.errorImage.apply {
 			visibility = View.VISIBLE
@@ -275,7 +275,7 @@ class FeedChooserActivity : AppCompatActivity() {
 	}
 
 	private fun refreshFeeds() {
-		binding.progress.visibility = View.VISIBLE
+		binding.loading.loading.visibility = View.VISIBLE
 		binding.resultsRecycler.visibility = View.GONE
 		viewModel.getServer(this)
 	}

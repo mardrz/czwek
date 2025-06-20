@@ -72,15 +72,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="match_parent"
 		tools:visibility="gone">
 
-		<com.google.android.material.progressindicator.CircularProgressIndicator
-			android:id="@+id/progress"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"
-			android:indeterminate="true"
-			app:layout_constraintBottom_toBottomOf="parent"
-			app:layout_constraintEnd_toEndOf="parent"
-			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toTopOf="parent" />
+		<include
+			android:id="@+id/loading"
+			layout="@layout/loading" />
 
 		<ImageView
 			android:id="@+id/error_image"

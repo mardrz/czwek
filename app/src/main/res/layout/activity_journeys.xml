@@ -12,9 +12,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<org.osmdroid.views.MapView
 		android:id="@+id/map"
-		android:layout_marginBottom="200dp"
 		android:layout_width="match_parent"
-		android:layout_height="match_parent" />
+		android:layout_height="match_parent"
+		android:layout_marginBottom="200dp" />
 
 	<androidx.constraintlayout.widget.ConstraintLayout
 		android:id="@+id/journeys_bottom_sheet"
@@ -42,15 +42,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:layout_behavior="@string/appbar_scrolling_view_behavior"
 			app:layout_constraintTop_toBottomOf="@+id/drag_handle" />
 
-		<com.google.android.material.progressindicator.CircularProgressIndicator
-			android:id="@+id/journeys_progress"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"
-			android:layout_marginTop="48dp"
-			android:indeterminate="true"
-			app:layout_constraintEnd_toEndOf="parent"
-			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toBottomOf="@+id/drag_handle" />
+		<include
+			android:id="@+id/loading"
+			layout="@layout/loading" />
 
 		<ImageView
 			android:id="@+id/empty_image"

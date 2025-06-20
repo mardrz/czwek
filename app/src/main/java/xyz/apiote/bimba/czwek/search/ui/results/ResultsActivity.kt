@@ -92,6 +92,7 @@ class ResultsActivity : AppCompatActivity(), LocationListenerCompat, SensorEvent
 		setContentView(binding.root)
 		viewModel = ViewModelProvider(this)[ResultsViewModel::class.java]
 
+		// TODO bottom navigation bar inset
 		ViewCompat.setOnApplyWindowInsetsListener(binding.resultsRecycler) { v, windowInsets ->
 
 			windowInsets.displayCutout?.safeInsetLeft?.let {
@@ -281,7 +282,7 @@ class ResultsActivity : AppCompatActivity(), LocationListenerCompat, SensorEvent
 	}
 
 	private fun showError(error: Error, exceptions: List<BimbaException>) {
-		binding.resultsProgress.visibility = View.GONE
+		binding.loading.loading.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.GONE
 
 		binding.errorImage.visibility = View.VISIBLE
@@ -304,17 +305,17 @@ class ResultsActivity : AppCompatActivity(), LocationListenerCompat, SensorEvent
 	}
 
 	private fun updateItems(queryables: List<Queryable>?, position: Location?, showArrow: Boolean) {
-		binding.resultsProgress.visibility = View.GONE
+		binding.loading.loading.visibility = View.GONE
 		binding.resultsOverlay.visibility = View.GONE
 		binding.errorImage.visibility = View.GONE
 		binding.errorText.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.VISIBLE
 		adapter.update(queryables, position, showArrow)
-		binding.resultsLoading.visibility = View.VISIBLE
+		binding.loadingSmall.loading.visibility = View.VISIBLE
 	}
 
 	private fun afterFinishSearch() {
-		binding.resultsLoading.visibility = View.GONE
+		binding.loadingSmall.loading.visibility = View.GONE
 		val searchingErrors = viewModel.consumeErrors()
 
 		val error = when (searchingErrors.size) {

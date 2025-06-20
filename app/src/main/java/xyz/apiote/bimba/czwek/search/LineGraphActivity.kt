@@ -74,7 +74,7 @@ class LineGraphActivity : AppCompatActivity() {
 	}
 
 	private fun showError(e: xyz.apiote.bimba.czwek.api.Error) {
-		binding.lineProgress.visibility = View.GONE
+		binding.loading.loading.visibility = View.GONE
 		binding.errorImage.visibility = View.VISIBLE
 		binding.errorText.visibility = View.VISIBLE
 		binding.errorText.text = getString(e.stringResource)

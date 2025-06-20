@@ -124,7 +124,7 @@ class JourneysActivity : AppCompatActivity() {
 		val params = getJourneyParams()
 
 		journeysViewModel.journeys.observe(this) {
-			binding.journeysProgress.visibility = View.GONE
+			binding.loading.loading.visibility = View.GONE
 			if (it.isEmpty()) {
 				binding.emptyText.visibility = View.VISIBLE
 				binding.emptyImage.visibility = View.VISIBLE
