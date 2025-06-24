@@ -123,10 +123,10 @@
     <plurals name="number_stops">
         <item quantity="zero">%1$d محطة</item>
         <item quantity="one">%1$d محطات</item>
-        <item quantity="two"></item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="two"/>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <string name="use_as_origin">استخدام كأصل</string>
     <string name="use_as_destination">استخدام كوجهة</string>
@@ -140,17 +140,17 @@
         <item quantity="zero">%1$d متر</item>
         <item quantity="one">%1$d أمتار</item>
         <item quantity="two">مترين</item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <plurals name="distance_in_ft_cd">
         <item quantity="zero">%1$d قدم</item>
         <item quantity="one">%1$d أقدام</item>
         <item quantity="two">قدمين</item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <string name="app_name">بمبا</string>
     <string name="title_home">الرئيسية</string>
@@ -179,20 +179,20 @@
     <plurals name="distance_in_km_cd">
         <item quantity="zero">%1$d كيلومتر</item>
         <item quantity="one">%1$d كيلومترات</item>
-        <item quantity="two"></item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="two"/>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <string name="distance_in_two_units_cd">%1$s و%2$s</string>
     <string name="distance_in_yd">%1$s ياردة</string>
     <plurals name="distance_in_yd_cd">
         <item quantity="zero">%1$d ياردة</item>
         <item quantity="one">%1$d ياردات</item>
-        <item quantity="two"></item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="two"/>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <string name="distance_in_ft">%1$s قدم</string>
     <string name="distance_in_mi">%1$s ميل</string>
@@ -200,43 +200,43 @@
         <item quantity="zero">%1$d ميل</item>
         <item quantity="one">%1$d أميال</item>
         <item quantity="two">ميلان</item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <string name="distance_in_gf">%1$s %2$sجرافوت</string>
     <plurals name="distance_in_gf_cd">
         <item quantity="zero">%1$d جرافوت</item>
         <item quantity="one">%1$d جرافوتات</item>
-        <item quantity="two"></item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="two"/>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <plurals name="distance_in_3gf_12_cd">
         <item quantity="zero">%1$s تريناجرافوت</item>
         <item quantity="one">%1$s تريناجرافوتات</item>
-        <item quantity="two"></item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="two"/>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <plurals name="distance_in_gf_12_cd">
         <item quantity="zero">%1$s جرافوت</item>
         <item quantity="one">%1$s جرافوتات</item>
-        <item quantity="two"></item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="two"/>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <string name="time_in_s">%1$s ث</string>
     <plurals name="time_in_s_cd">
         <item quantity="zero">%1$d ثانية</item>
         <item quantity="one">%1$d ثوانٍ</item>
-        <item quantity="two"></item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="two"/>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <string name="time_in_tm">%1$s %2$sتيم</string>
     <string name="time_in_tm_past">%1$s %2$sتيم مضت</string>
@@ -251,18 +251,18 @@
     <plurals name="time_in_4tm_12_cd">
         <item quantity="zero">%1$s كوادراتيم</item>
         <item quantity="one">%1$s كوادراتيمات</item>
-        <item quantity="two"></item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="two"/>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <plurals name="time_in_2tm_12_cd">
         <item quantity="zero">%1$s دوناتيم</item>
         <item quantity="one">%1$s دوناتيمات</item>
-        <item quantity="two"></item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="two"/>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <string name="speed_in_km_per_h">%1$s كم/س</string>
     <string name="speed_in_m_per_s">%1$s م/ث</string>
@@ -271,42 +271,42 @@
     <plurals name="speed_in_m_per_s_cd">
         <item quantity="zero">%1$d متر في الثانية</item>
         <item quantity="one">%1$d أمتار في الثانية</item>
-        <item quantity="two"></item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="two"/>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <plurals name="speed_in_km_per_h_cd">
         <item quantity="zero">%1$d كيلومتر في الساعة</item>
         <item quantity="one">%1$d كيلومترات في الساعة</item>
-        <item quantity="two"></item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="two"/>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <plurals name="speed_in_mi_per_h_cd">
         <item quantity="zero">%1$d ميل في الساعة</item>
         <item quantity="one">%1$d أميال في الساعة</item>
-        <item quantity="two"></item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="two"/>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <plurals name="speed_in_vl_cd">
         <item quantity="zero">%1$d فلوس</item>
         <item quantity="one">%1$d فلوس</item>
-        <item quantity="two"></item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="two"/>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <plurals name="speed_in_vl_12_cd">
         <item quantity="zero">%1$s فلوس</item>
         <item quantity="one">%1$s فلوس</item>
-        <item quantity="two"></item>
-        <item quantity="few"></item>
-        <item quantity="many"></item>
-        <item quantity="other"></item>
+        <item quantity="two"/>
+        <item quantity="few"/>
+        <item quantity="many"/>
+        <item quantity="other"/>
     </plurals>
     <string name="congestion_unknown">غير معروف</string>
     <string name="congestion_stop_and_go">توقف وانطلق</string>
