@@ -126,8 +126,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="more">Więcej</string>
     <string name="alert_header">Komunikaty</string>
     <string name="map_attribution"><![CDATA[© kontrubutorzy <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>]]></string>
-	<string name="vehicle_headsign_no_headsign">linia <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
-	<string name="distance_in_m">%1$s m</string>
+    <string name="vehicle_headsign_no_headsign">linia <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
+    <string name="distance_in_m">%1$s m</string>
     <string name="distance_in_km">%1$s km</string>
     <string name="distance_in_two_units_cd">%1$s i %2$s</string>
     <string name="distance_in_yd">%1$s yd</string>
@@ -242,6 +242,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <item quantity="one">%1$d tim</item>
         <item quantity="few">%1$d timy</item>
         <item quantity="many">%1$d timów</item>
+        <item quantity="other">%1$d timów</item>
     </plurals>
     <plurals name="time_in_4tm_12_cd">
         <item quantity="one">%1$s kwedratim</item>
