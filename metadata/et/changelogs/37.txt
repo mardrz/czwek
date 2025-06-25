@@ -1,0 +1,3 @@
+* lisandus Transitousel põhinev reisi kavandamine
+* peidame Transitousest laaditud mittesaadaval liiniteabe
+* lisasime tõlkeid kaasautoritelt: Arkadiusz, ArnaudDvs, Jonah Brüchert, Kemal Oktay Aktoğan, Priit Jõerüüt, Xapitonov, தமிழ்நேரம்
