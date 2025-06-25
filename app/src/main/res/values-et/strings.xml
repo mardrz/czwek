@@ -35,7 +35,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <item quantity="other">%1$s dunatimmi</item>
     </plurals>
     <string name="speed_in_m_per_s">%1$s m/s</string>
-    <string name="time_in_tm">%1$s %2$sTm</string>
+    <string name="time_in_tm">%1$s %2$sTm pärast</string>
     <string name="speed_in_km_per_h">%1$s km/h</string>
     <plurals name="speed_in_vl_cd">
         <item quantity="one">%1$d vlos</item>
@@ -127,8 +127,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="time_in_s">%1$s sek</string>
     <string name="time_in_tm_past">%1$s %2$sTm tagasi</string>
     <plurals name="time_in_tm_cd">
-        <item quantity="one">%1$d tim</item>
-        <item quantity="other">%1$d timmi</item>
+        <item quantity="one">%1$d timmi pärast</item>
+        <item quantity="other">%1$d timmi pärast</item>
     </plurals>
     <plurals name="time_in_4tm_12_cd">
         <item quantity="one">%1$s kvadratim</item>
@@ -311,4 +311,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="other_options">Muud valikud</string>
     <string name="title_select_date_journey">Teekonna koostamiseks vali kuupäev</string>
     <string name="title_select_time_journey">Vali teekonna aeg</string>
+    <string name="vehicle_headsign_no_headsign">liin <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
+    <string name="vehicle_headsign_content_description_no_headsign">liin %1$s</string>
 </resources>
