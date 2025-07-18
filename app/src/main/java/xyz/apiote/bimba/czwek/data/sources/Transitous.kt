@@ -186,9 +186,8 @@ class Transitous {
 		tl: Position,
 		comparator: Comparator<Stop>? = null
 	): Flow<ResultFlowItem> = flow {
-		val stops = locateStops(context, br, tl)
-
 		try {
+			val stops = locateStops(context, br, tl)
 			if (comparator != null) {
 				stops.sortedWith(comparator)
 			} else {
@@ -232,8 +231,8 @@ class Transitous {
 		br: Position,
 		tl: Position
 	): Flow<ResultFlowItem> = flow {
-		val stops = locateStops(context, br, tl)
 		try {
+			val stops = locateStops(context, br, tl)
 			stops.forEach { emit(it) }
 		} catch (e: ServerException) {
 			emit(
