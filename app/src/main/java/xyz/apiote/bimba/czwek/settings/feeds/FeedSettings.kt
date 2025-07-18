@@ -29,7 +29,7 @@ data class FeedsSettings(
 ) {
 	fun activeFeedsCount() = settings.count { it.value.enabled && it.value.useOnline }
 	fun activeFeedsCountAll() =
-		activeFeedsCount() + if (transitous?.enabled == true && transitous.useOnline == true) {
+		activeFeedsCount() + if (transitous?.enabled == true && transitous.useOnline) {
 			1
 		} else {
 			0
@@ -39,7 +39,7 @@ data class FeedsSettings(
 	fun getBimbaSelection() = activeFeeds().joinToString(",")
 	fun bimbaEnabled() = activeFeeds().isNotEmpty()
 	fun ids(): Set<String> {
-		return if (transitous?.enabled == true && transitous.useOnline == true) {
+		return if (transitous?.enabled == true && transitous.useOnline) {
 			activeFeeds().plus(ID_TRANSITOUS)
 		} else {
 			activeFeeds()
@@ -122,7 +122,7 @@ fun migrateFeedsSettings(context: Context, server: Server = Server.get(context))
 
 	val apiPath = server.getSelectedServer().id()
 	val shp = context.getSharedPreferences(apiPath, MODE_PRIVATE)
-	if (!shp.all.isEmpty()) {
+	if (shp.all.isNotEmpty()) {
 		val settings = mutableMapOf<String, FeedSettings>()
 		var transitous: FeedSettings? = null
 		shp.all.forEach { (feedID, enabled) ->
@@ -145,7 +145,7 @@ fun migrateFeedsSettings(context: Context, server: Server = Server.get(context))
 
 	@Suppress("DEPRECATION") val feedsSettings = FeedsSettings.load(context)
 	if (feedsSettings.settings.isNotEmpty()) {
-		var transitous = feedsSettings.settings[ID_TRANSITOUS]
+		val transitous = feedsSettings.settings[ID_TRANSITOUS]
 		val settings = feedsSettings.settings.minus(ID_TRANSITOUS)
 		SettingsRepository().saveFeedsSettings(FeedsSettings(settings, transitous, null), context)
 		@Suppress("DEPRECATION")
@@ -161,7 +161,7 @@ fun migrateGeocodingSettings(context: Context) {
 		remove("autoupdate_cities_list")
 	}
 
-	if (autoUpdate == false) {
+	if (!autoUpdate) {
 		return
 	}
 

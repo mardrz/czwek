@@ -28,7 +28,6 @@ import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.data.traffic.TrafficRepository
 import xyz.apiote.bimba.czwek.repo.Event
 import xyz.apiote.bimba.czwek.repo.Favourite
-import xyz.apiote.bimba.czwek.repo.FeedInfo.Companion.ID_TRANSITOUS
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Queryable
@@ -75,11 +74,7 @@ class HomeViewModel : ViewModel() {
 			try {
 				getFeeds(context)
 				val repository = OfflineRepository(context)
-				val activeFeeds = (feedsSettings?.activeFeeds() ?: emptySet()).apply {
-					if (feedsSettings?.transitous?.enabled == true) {
-						plus(ID_TRANSITOUS)
-					}
-				}
+				val activeFeeds = (feedsSettings?.ids() ?: emptySet())
 				mutableFavourites.value = repository.getFavourites(activeFeeds)
 				repository.close()
 			} catch (e: SQLException) {
