@@ -18,8 +18,10 @@ import xyz.apiote.bimba.czwek.data.exceptions.TransientException
 import xyz.apiote.bimba.czwek.data.exceptions.UserException
 import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.data.sources.Server
+import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.network.mapError
+import xyz.apiote.bimba.czwek.repo.User
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
@@ -28,7 +30,6 @@ import java.net.URLEncoder
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import javax.net.ssl.HttpsURLConnection
-import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 
 
 // todo [3.2] constants
@@ -116,7 +117,9 @@ suspend fun rawRequest(
 				"User-Agent",
 				"${context.getString(R.string.applicationId)}/${context.getString(R.string.versionName)} (${Build.VERSION.SDK_INT})"
 			)
-			// TODO plusA put token in authorization
+			User.load(context).authState?.accessToken?.let{
+				addRequestProperty("Authorization", "Bearer $it")
+			}
 			responseVersion.forEach { addRequestProperty("Accept", "application/$it+bare") }
 		}
 		val (responseCode, error) = try {
