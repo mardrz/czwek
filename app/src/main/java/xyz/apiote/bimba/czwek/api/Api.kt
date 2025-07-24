@@ -8,7 +8,6 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.os.Build
-import android.util.Log
 import androidx.core.graphics.drawable.toDrawable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -120,18 +119,36 @@ suspend fun rawRequest(
 			// TODO plusA put token in authorization
 			responseVersion.forEach { addRequestProperty("Accept", "application/$it+bare") }
 		}
-		try {
-			if (c.responseCode == 200) {
-				Result(c.inputStream, null)
-			} else {
-				Log.e("Request", c.inputStream.bufferedReader().use { it.readText() })
-				throw mapError(c.responseCode, null)
-			}
+		val (responseCode, error) = try {
+			Pair(c.responseCode, null)
 		} catch (e: IOException) {
-			throw TransientException(
-				e.message,
-				Error(0, R.string.error_connecting, R.drawable.error_server)
-			)
+			Pair(0, e)
+		}
+
+		when (responseCode) {
+			0 ->
+				throw TransientException(
+					error!!.message,
+					Error(0, R.string.error_connecting, R.drawable.error_server)
+				)
+			200 -> {
+				try {
+					Result(c.inputStream, null)
+				} catch (e: IOException) {
+					throw TransientException(
+						e.message,
+						Error(0, R.string.error_connecting, R.drawable.error_server)
+					)
+				}
+			}
+			else -> {
+				val message = try {
+					c.inputStream.bufferedReader().use { it.readText() }
+				} catch (e: IOException) {
+					null
+				}
+				throw mapError(c.responseCode, message)
+			}
 		}
 	}
 }
