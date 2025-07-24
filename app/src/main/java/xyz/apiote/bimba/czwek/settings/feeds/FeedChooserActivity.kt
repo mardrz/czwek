@@ -4,7 +4,6 @@
 
 package xyz.apiote.bimba.czwek.settings.feeds
 
-import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -12,7 +11,6 @@ import android.view.View
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -31,13 +29,10 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.transition.MaterialFade
 import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.account.AccountActivity
 import xyz.apiote.bimba.czwek.api.Error
-import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.databinding.ActivityFeedChooserBinding
-import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.User
 import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
@@ -46,10 +41,6 @@ import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
 // TODO swipe to refresh?
 
 class FeedChooserActivity : AppCompatActivity() {
-	companion object {
-		const val PREFERENCES_NAME = "shp"
-	}
-
 	private lateinit var viewModel: FeedsViewModel
 	private var _binding: ActivityFeedChooserBinding? = null
 	private val binding get() = _binding!!
@@ -223,14 +214,6 @@ class FeedChooserActivity : AppCompatActivity() {
 		viewModel.server.save(this)
 		SettingsRepository().saveFeedsSettings(viewModel.settings.value, this)
 
-		val preferences = getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
-		preferences.edit(true) {
-			putBoolean(AccountActivity.IN_FEEDS_TRANSACTION, false)
-		}
-		if (FirstRunActivity.getFirstRun(this)) {
-			val intent = Intent(this, MainActivity::class.java)
-			startActivity(intent)
-		}
 		if (viewModel.settings.value.geocoding?.autoUpdate == true && DownloadCitiesWorker.shouldUpdate(
 				this
 			)
