@@ -131,7 +131,7 @@ class FeedChooserActivity : AppCompatActivity() {
 		// TODO plusA test server flavours
 		val user = User.load(this)
 		binding.topAppBar.menu.findItem(R.id.server).isVisible =
-			(viewModel.server.traffic?.servers?.filter { user.seat.name in it.seatsRequired }?.size
+			(viewModel.server.traffic?.servers?.filter { user.seat.toString() in it.seatsRequired }?.size
 				?: 0) > 1
 
 		binding.topAppBar.setOnMenuItemClickListener { menuItem ->
@@ -139,7 +139,7 @@ class FeedChooserActivity : AppCompatActivity() {
 				R.id.server -> {
 					viewModel.server.traffic?.let { traffic ->
 						val availableFlavours =
-							traffic.servers.filter { user.seat.name in it.seatsRequired }.map { it.description }
+							traffic.servers.filter { user.seat.toString() in it.seatsRequired }.map { it.description }
 								.toTypedArray()
 						val selected = availableFlavours.toList()
 							.indexOf(traffic.servers[traffic.selectedServer].description)
@@ -149,6 +149,7 @@ class FeedChooserActivity : AppCompatActivity() {
 							.setSingleChoiceItems(availableFlavours, selected) { _, which ->
 								if (which != -1) {
 									viewModel.server.traffic?.selectedServer = which
+									viewModel.server.save(this)
 									refreshFeeds()
 								}
 							}
@@ -260,7 +261,7 @@ class FeedChooserActivity : AppCompatActivity() {
 	private fun refreshFeeds() {
 		binding.loading.loading.visibility = View.VISIBLE
 		binding.resultsRecycler.visibility = View.GONE
-		viewModel.getServer(this)
+		viewModel.refresh(this)
 	}
 
 	private fun updateItems(
