@@ -157,6 +157,7 @@ suspend fun getJourney(
 The following piece of code © Google, Apache License, Version 2.0
 from https://github.com/googlemaps/android-maps-utils/blob/main/library/src/main/java/com/google/maps/android/PolyUtil.java
 with changes to decode with precision 7
+with fix to shift right with 0 and not sign bit
 */
 fun decode(encodedPath: String): MutableList<Position> {
 	val len = encodedPath.length
@@ -175,7 +176,7 @@ fun decode(encodedPath: String): MutableList<Position> {
 			result += b shl shift
 			shift += 5
 		} while (b >= 0x1f)
-		lat += if ((result and 1) != 0) (result shr 1).inv() else (result shr 1)
+		lat += if ((result and 1) != 0) (result ushr 1).inv() else (result ushr 1)
 
 		result = 1
 		shift = 0
@@ -184,7 +185,7 @@ fun decode(encodedPath: String): MutableList<Position> {
 			result += b shl shift
 			shift += 5
 		} while (b >= 0x1f)
-		lng += if ((result and 1) != 0) (result shr 1).inv() else (result shr 1)
+		lng += if ((result and 1) != 0) (result ushr 1).inv() else (result ushr 1)
 
 		path.add(Position(lat * 1e-7, lng * 1e-7))
 	}
