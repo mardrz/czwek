@@ -247,10 +247,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<plurals name="time_in_tm_cd">
 		<item quantity="zero">%1$d تيم</item>
 		<item quantity="one">%1$d تيمات</item>
-		<item quantity="two"></item>
-		<item quantity="few"></item>
-		<item quantity="many"></item>
-		<item quantity="other"></item>
+		<item quantity="two" />
+		<item quantity="few" />
+		<item quantity="many" />
+		<item quantity="other" />
 	</plurals>
 	<plurals name="time_in_4tm_12_cd">
 		<item quantity="zero">%1$s كوادراتيم</item>
