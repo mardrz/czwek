@@ -311,4 +311,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="here">hier</string>
     <string name="title_select_time_journey">Zeit der Fahrt auswählen</string>
     <string name="journey_stops_headsign">%1$s (» %2$s)</string>
+    <string name="vehicle_headsign_no_headsign">Linie <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
 </resources>
