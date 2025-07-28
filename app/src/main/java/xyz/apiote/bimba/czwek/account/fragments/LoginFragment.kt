@@ -5,8 +5,6 @@
 package xyz.apiote.bimba.czwek.account.fragments
 
 import android.content.Context
-import android.content.Context.MODE_PRIVATE
-import android.content.SharedPreferences
 import android.os.Build
 import android.os.Bundle
 import android.text.Html
@@ -18,7 +16,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -37,7 +34,6 @@ import net.openid.appauth.AuthorizationRequest
 import net.openid.appauth.AuthorizationResponse
 import net.openid.appauth.AuthorizationService
 import net.openid.appauth.AuthorizationServiceConfiguration
-import net.openid.appauth.AuthorizationServiceConfiguration.RetrieveConfigurationCallback
 import net.openid.appauth.ClientSecretPost
 import net.openid.appauth.RegistrationRequest
 import net.openid.appauth.RegistrationResponse
@@ -57,7 +53,6 @@ import kotlin.math.max
 class LoginFragment : Fragment() {
 	private var _binding: FragmentLoginBinding? = null
 	private val binding get() = _binding!!
-	private lateinit var preferences: SharedPreferences
 	private lateinit var authState: AuthState
 	private lateinit var server: Server
 	private var authError: Exception? = null
@@ -66,7 +61,6 @@ class LoginFragment : Fragment() {
 	private var client: Client? = null
 
 	companion object {
-		const val PREFERENCES_NAME = "shp"
 		val CALLBACK = "bimba://callback".toUri()
 		const val SCOPES = "openid offline_access email profile"
 		const val CLIENT_NAME = "Bimba app (czwek)"
@@ -76,10 +70,6 @@ class LoginFragment : Fragment() {
 
 	@Suppress("unused")
 	private val viewModel: LoginViewModel by viewModels()
-
-	override fun onCreate(savedInstanceState: Bundle?) {
-		super.onCreate(savedInstanceState)
-	}
 
 	override fun onCreateView(
 		inflater: LayoutInflater, container: ViewGroup?,
@@ -102,12 +92,6 @@ class LoginFragment : Fragment() {
 			val b = max(windowInsets.displayCutout?.safeInsetBottom ?: 0, insets.bottom)
 			v.updatePadding(left = l, right = r, top = t, bottom = b)
 			windowInsets
-		}
-
-		preferences = _context.getSharedPreferences(PREFERENCES_NAME, MODE_PRIVATE)
-
-		preferences.edit(true) {
-			putBoolean(AccountActivity.IN_FEEDS_TRANSACTION, true)
 		}
 
 		binding.server.editText!!.addTextChangedListener { editable ->
@@ -227,11 +211,10 @@ class LoginFragment : Fragment() {
 			)
 
 			AuthorizationServiceConfiguration.fetchFromIssuer(
-				server.traffic!!.authEndpoint.toUri(),
-				RetrieveConfigurationCallback { serviceConfiguration, ex ->
-					onRetrieveConfiguration(serviceConfiguration, ex)
-				}
-			)
+				server.traffic!!.authEndpoint.toUri()
+			) { serviceConfiguration, ex ->
+				onRetrieveConfiguration(serviceConfiguration, ex)
+			}
 		}
 	}
 

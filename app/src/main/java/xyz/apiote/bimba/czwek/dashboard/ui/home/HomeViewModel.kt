@@ -28,12 +28,13 @@ import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.data.traffic.TrafficRepository
 import xyz.apiote.bimba.czwek.repo.Event
 import xyz.apiote.bimba.czwek.repo.Favourite
-import xyz.apiote.bimba.czwek.repo.FeedInfo.Companion.ID_TRANSITOUS
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
+import java.io.IOException
+import java.net.UnknownHostException
 import java.sql.SQLException
 import java.util.Optional
 
@@ -73,11 +74,7 @@ class HomeViewModel : ViewModel() {
 			try {
 				getFeeds(context)
 				val repository = OfflineRepository(context)
-				val activeFeeds = (feedsSettings?.activeFeeds() ?: emptySet()).apply {
-					if (feedsSettings?.transitous?.enabled == true) {
-						plus(ID_TRANSITOUS)
-					}
-				}
+				val activeFeeds = (feedsSettings?.ids() ?: emptySet())
 				mutableFavourites.value = repository.getFavourites(activeFeeds)
 				repository.close()
 			} catch (e: SQLException) {
@@ -131,6 +128,14 @@ class HomeViewModel : ViewModel() {
 						Log.w("DeparturesForFavourite", "Transitous returned ${e.statusCode}, ${e.message}")
 						Pair(favourite.feedID + favourite.stopCode, Optional.empty())
 					} catch (e: BimbaException) {
+						Log.w("DeparturesForFavourite", "$e")
+						// TODO do something better with exceptions in favourites on dashboard
+						Pair(favourite.feedID + favourite.stopCode, Optional.empty())
+					} catch (e: UnknownHostException) {
+						Log.w("DeparturesForFavourite", "$e")
+						// TODO do something better with exceptions in favourites on dashboard
+						Pair(favourite.feedID + favourite.stopCode, Optional.empty())
+					} catch (e: IOException) {
 						Log.w("DeparturesForFavourite", "$e")
 						// TODO do something better with exceptions in favourites on dashboard
 						Pair(favourite.feedID + favourite.stopCode, Optional.empty())

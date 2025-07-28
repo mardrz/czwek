@@ -8,8 +8,9 @@ plugins {
 }
 
 dependencies {
-    testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.13.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-engine:1.13.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.13.4")
 
     //implementation("org.jetbrains.kotlin:kotlin-reflect:1.8.10")
 }

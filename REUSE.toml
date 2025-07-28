@@ -48,3 +48,15 @@ path = "app/src/main/res/mipmap-xxxhdpi/**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2024 Adam Evyčędo <bimba@apiote.xyz>"
 SPDX-License-Identifier = "GPL-3.0-or-later"
+
+[[annotations]]
+path = "app/src/main/res/raw/isrgrootx1.pem"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2025 Internet Security Research Group"
+SPDX-License-Identifier = "CC0-1.0"
+
+[[annotations]]
+path = "app/src/main/res/raw/isrgrootx2.pem"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2025 Internet Security Research Group"
+SPDX-License-Identifier = "CC0-1.0"

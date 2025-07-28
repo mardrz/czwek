@@ -9,6 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.transitous.api.TimetableApi
+import xyz.apiote.bimba.czwek.data.sources.Transitous
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
@@ -44,7 +45,7 @@ suspend fun getTransitousDepartures(
 		val datetime = date?.let {
 			OffsetDateTime.of(date.atStartOfDay(), ZoneId.systemDefault().rules.getOffset(Instant.now()))
 		}
-		val times = TimetableApi().stoptimes(stop, limit ?: 12, datetime)
+		val times = TimetableApi(client=Transitous().client(context)).stoptimes(stop, limit ?: 12, datetime)
 		var stopName = ""
 		var latitude = BigDecimal(0)
 		var longitude = BigDecimal(0)

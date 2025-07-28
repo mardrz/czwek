@@ -65,7 +65,7 @@ class SettingsRepository {
 	}
 
 	fun getCachedFeedInfos(context: Context): Flow<FeedInfoFlowItem> {
-		return feedInfosOfflineDataSource.getFeedInfos(context)
+		return listOf(feedInfosOfflineDataSource.getFeedInfos(context), flowOf(FeedInfo.getTransitous(context))).merge()
 	}
 
 	fun saveFeedsSettings(settings: FeedsSettings?, context: Context) {

@@ -95,6 +95,7 @@ data class Server(
 	}
 
 	suspend fun getTraffic(context: Context, force: Boolean = false) {
+		// TODO force but it's ok if there's no connectivity
 		if (traffic != null && !force) {
 			save(context)
 			return

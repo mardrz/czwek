@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+SPDX-FileCopyrightText: Adam Evyčędo
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<View xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:id="@+id/loading"
+	android:layout_width="24dp"
+	android:layout_height="24dp"
+	android:layout_marginTop="64dp"
+	android:contentDescription="@string/loading_additional_results"
+	android:visibility="gone"
+	app:layout_constraintEnd_toEndOf="parent"
+	app:layout_constraintStart_toStartOf="parent"
+	app:layout_constraintTop_toTopOf="parent">
+
+</View>

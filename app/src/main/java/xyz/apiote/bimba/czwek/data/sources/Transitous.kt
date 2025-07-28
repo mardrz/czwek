@@ -18,12 +18,16 @@ import xyz.apiote.bimba.czwek.api.transitous.model.Match
 import xyz.apiote.bimba.czwek.data.ResultFlowItem
 import xyz.apiote.bimba.czwek.data.exceptions.TransientException
 import xyz.apiote.bimba.czwek.data.traffic.PointOfInterest
+import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.units.DistanceUnit
 import xyz.apiote.bimba.czwek.units.Km
 import xyz.apiote.bimba.czwek.units.Metre
+import java.io.IOException
+import java.net.UnknownHostException
 import java.util.Locale
+import javax.net.ssl.X509TrustManager
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -33,8 +37,10 @@ class Transitous {
 		val MetresPerDegreeLatitude = Metre(111320.0)
 	}
 
-	private fun client(context: Context): OkHttpClient {
+	fun client(context: Context): OkHttpClient {
+		val ssl = getSslWithNewLetsEncryptRoot(context)
 		return OkHttpClient.Builder()
+			.sslSocketFactory(ssl.first, ssl.second as X509TrustManager)
 			.addNetworkInterceptor { chain ->
 				chain.proceed(
 					chain
@@ -94,7 +100,22 @@ class Transitous {
 					Error(e.statusCode, R.string.error, R.drawable.error_app)
 				)
 			)
+		} catch (e: UnknownHostException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_offline, R.drawable.error_net)
+				)
+			)
+		} catch (e: IOException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_50x, R.drawable.error_server)
+				)
+			)
 		}
+
 	}
 
 	fun queryStops(
@@ -121,6 +142,20 @@ class Transitous {
 				xyz.apiote.bimba.czwek.data.exceptions.ClientException(
 					e.message,
 					Error(e.statusCode, R.string.error, R.drawable.error_app)
+				)
+			)
+		} catch (e: UnknownHostException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_offline, R.drawable.error_net)
+				)
+			)
+		} catch (e: IOException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_50x, R.drawable.error_server)
 				)
 			)
 		}
@@ -151,9 +186,8 @@ class Transitous {
 		tl: Position,
 		comparator: Comparator<Stop>? = null
 	): Flow<ResultFlowItem> = flow {
-		val stops = locateStops(context, br, tl)
-
 		try {
+			val stops = locateStops(context, br, tl)
 			if (comparator != null) {
 				stops.sortedWith(comparator)
 			} else {
@@ -175,6 +209,20 @@ class Transitous {
 					Error(e.statusCode, R.string.error, R.drawable.error_app)
 				)
 			)
+		} catch (e: UnknownHostException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_offline, R.drawable.error_net)
+				)
+			)
+		} catch (e: IOException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_50x, R.drawable.error_server)
+				)
+			)
 		}
 	}
 
@@ -183,8 +231,8 @@ class Transitous {
 		br: Position,
 		tl: Position
 	): Flow<ResultFlowItem> = flow {
-		val stops = locateStops(context, br, tl)
 		try {
+			val stops = locateStops(context, br, tl)
 			stops.forEach { emit(it) }
 		} catch (e: ServerException) {
 			emit(
@@ -198,6 +246,20 @@ class Transitous {
 				xyz.apiote.bimba.czwek.data.exceptions.ClientException(
 					e.message,
 					Error(e.statusCode, R.string.error, R.drawable.error_app)
+				)
+			)
+		} catch (e: UnknownHostException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_offline, R.drawable.error_net)
+				)
+			)
+		} catch (e: IOException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_50x, R.drawable.error_server)
 				)
 			)
 		}
