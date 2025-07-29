@@ -18,17 +18,11 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.account.fragments.AccountFragment
 import xyz.apiote.bimba.czwek.account.fragments.LoginFragment
 import xyz.apiote.bimba.czwek.data.sources.Server
-import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
 import xyz.apiote.bimba.czwek.repo.User
-import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity
 
 
 class AccountActivity : AppCompatActivity() {
-	companion object {
-		const val IN_FEEDS_TRANSACTION = "inFeedsTransaction"
-	}
-
-	var currentFragment: Fragment? = null
+	private var currentFragment: Fragment? = null
 
 	private val authLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -69,7 +63,8 @@ class AccountActivity : AppCompatActivity() {
 	fun moveOn(user: User, server: Server) {
 		var move = true
 
-		if (server.traffic!!.servers.all { it.seatsRequired.indexOf(user.seat.toString()) == -1 }) {
+		// TODO does it wait?
+		if (!server.traffic.isEmpty() && server.traffic.servers.all { it.seatsRequired.indexOf(user.seat.toString()) == -1 }) {
 			MaterialAlertDialogBuilder(this).setIcon(
 				AppCompatResources.getDrawable(
 					this,
@@ -84,17 +79,14 @@ class AccountActivity : AppCompatActivity() {
 		}
 
 		if (move) {
-			if (FirstRunActivity.getFirstRun(this)) {
-				startActivity(Intent(this, FeedChooserActivity::class.java))
+			if (user.isAuthenticated()) {
+				currentFragment = AccountFragment.newInstance()
+				supportFragmentManager.beginTransaction()
+					.replace(R.id.container, currentFragment!!)
+					.commitNow()
 			} else {
-				if (user.isAuthenticated()) {
-					currentFragment = AccountFragment.newInstance()
-					supportFragmentManager.beginTransaction()
-						.replace(R.id.container, currentFragment!!)
-						.commitNow()
-				} else {
-					finish()
-				}
+				setResult(RESULT_OK)
+				finish()
 			}
 		}
 	}
@@ -105,14 +97,5 @@ class AccountActivity : AppCompatActivity() {
 
 	fun launchLogin(authIntent: Intent) {
 		authLauncher.launch(authIntent)
-	}
-
-	override fun onResume() {
-		super.onResume()
-
-		// TODO flashes on back from dashboard; should be e.g. start-activity-for-result
-		if (!FirstRunActivity.getFirstRun(this)) {
-			finish()
-		}
 	}
 }

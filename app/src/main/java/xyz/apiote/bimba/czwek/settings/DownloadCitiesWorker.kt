@@ -5,7 +5,9 @@
 package xyz.apiote.bimba.czwek.settings
 
 import android.Manifest
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.database.sqlite.SQLiteConstraintException
 import android.database.sqlite.SQLiteDatabase
@@ -14,17 +16,20 @@ import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 import androidx.core.database.sqlite.transaction
 import androidx.preference.PreferenceManager
+import androidx.work.ForegroundInfo
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.github.doyaaaaaken.kotlincsv.dsl.csvReader
-import org.apache.commons.io.input.BoundedInputStream
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.dashboard.MainActivity
 import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
+import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
@@ -36,6 +41,7 @@ import java.util.UUID
 import java.util.concurrent.ExecutionException
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
+import javax.net.ssl.HttpsURLConnection
 
 // FIXME doesn't work on older versions of Android
 class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) :
@@ -54,7 +60,8 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 			val (updatesEnabled, weekPassed) = arrayOf(
 				SettingsRepository().getGeocoding(context)?.autoUpdate == true,
 				Instant.ofEpochSecond(
-					PreferenceManager.getDefaultSharedPreferences(context).getLong(LAST_UPDATE_KEY, 0)).plus(7, ChronoUnit.DAYS)
+					PreferenceManager.getDefaultSharedPreferences(context).getLong(LAST_UPDATE_KEY, 0)
+				).plus(7, ChronoUnit.DAYS)
 					.isBefore(Instant.now())
 			)
 			return updatesEnabled && weekPassed
@@ -81,6 +88,30 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 		}
 	}
 
+	override fun getForegroundInfo(): ForegroundInfo {
+		// TODO can we use existing notification?
+		val notification = NotificationCompat.Builder(applicationContext, NOTIFICATION_CHANNEL)
+			.setContentIntent(
+				PendingIntent.getActivity(
+					applicationContext,
+					0,
+					Intent(applicationContext, MainActivity::class.java),
+					PendingIntent.FLAG_IMMUTABLE
+				)
+			)
+			.setSmallIcon(R.drawable.geocoding)
+			.setOngoing(true)
+			.setAutoCancel(true)
+			.setOnlyAlertOnce(true)
+			.setPriority(NotificationCompat.PRIORITY_MIN)
+			.setContentTitle(applicationContext.getString(R.string.app_name))
+			.setLocalOnly(true)
+			.setVisibility(NotificationCompat.VISIBILITY_SECRET)
+			.setContentText(applicationContext.getString(R.string.downloading_cities_list))
+			.build()
+		return ForegroundInfo(1, notification)
+	}
+
 	override fun doWork(): Result {
 		val notificationBuilder = NotificationCompat.Builder(applicationContext, NOTIFICATION_CHANNEL)
 			.setSmallIcon(R.drawable.geocoding)
@@ -97,12 +128,18 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 				NotificationManagerCompat.from(applicationContext).notify(0, notificationBuilder.build())
 			}
 
-			val db = SQLiteDatabase.openOrCreateDatabase(
-				applicationContext.getDatabasePath(DATABASE_NAME).path,
-				null
-			)
+			val dbPath = applicationContext.getDatabasePath(DATABASE_NAME)
+			// XXX Android 6 (API 23)
+			if (dbPath.exists() && dbPath.isDirectory) {
+				dbPath.deleteRecursively()
+			}
+			dbPath.parentFile?.mkdirs()
+			// XXX Android 6 (API 23) END
+			val db = SQLiteDatabase.openOrCreateDatabase(dbPath.path, null)
 			val url = URL(CITIES_URL)
-			val connection = url.openConnection()
+			val connection = (url.openConnection() as HttpsURLConnection).apply {
+				setSSLSocketFactory(getSslWithNewLetsEncryptRoot(applicationContext).first)
+			}
 			var length = connection.contentLength.toLong()
 			val connectionEtag = connection.getHeaderField(ETAG_HEADER_NAME)
 			val savedEtag = PreferenceManager.getDefaultSharedPreferences(applicationContext)
@@ -115,7 +152,10 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 				) {
 					NotificationManagerCompat.from(applicationContext).cancel(0)
 				}
-				Toast.makeText(applicationContext, R.string.cities_list_uptodate, Toast.LENGTH_LONG).show()
+				ContextCompat.getMainExecutor(applicationContext).execute {
+					Toast.makeText(applicationContext, R.string.cities_list_uptodate, Toast.LENGTH_LONG)
+						.show()
+				}
 				return Result.success()
 			}
 
@@ -124,9 +164,7 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 			db.execSQL("create table places2(id text primary key, lat real, lon real)")
 			db.execSQL("create table place_names2(id text references places(id), name text primary key)")
 
-			var countingStream =
-				BoundedInputStream.Builder()
-					.setInputStream(BufferedInputStream(connection.getInputStream())).get()
+			var countingStream = CountingInputStream(connection.inputStream)
 			val zipFileStream = BufferedOutputStream(
 				File(
 					applicationContext.noBackupFilesDir.path,
@@ -168,9 +206,7 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 			}
 			val zipFile = File(applicationContext.noBackupFilesDir.path, RESULT_ZIP_FILE)
 			length = zipFile.length()
-			countingStream =
-				BoundedInputStream.Builder().setInputStream(BufferedInputStream(zipFile.inputStream()))
-					.get()
+			countingStream = CountingInputStream(BufferedInputStream(zipFile.inputStream()))
 			val stream = ZipInputStream(countingStream)
 			var entry: ZipEntry? = stream.nextEntry
 			while (entry != null) {

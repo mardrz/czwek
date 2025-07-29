@@ -29,7 +29,7 @@ data class FeedsSettings(
 ) {
 	fun activeFeedsCount() = settings.count { it.value.enabled && it.value.useOnline }
 	fun activeFeedsCountAll() =
-		activeFeedsCount() + if (transitous?.enabled == true && transitous.useOnline == true) {
+		activeFeedsCount() + if (transitous?.enabled == true && transitous.useOnline) {
 			1
 		} else {
 			0
@@ -39,7 +39,7 @@ data class FeedsSettings(
 	fun getBimbaSelection() = activeFeeds().joinToString(",")
 	fun bimbaEnabled() = activeFeeds().isNotEmpty()
 	fun ids(): Set<String> {
-		return if (transitous?.enabled == true && transitous.useOnline == true) {
+		return if (transitous?.enabled == true && transitous.useOnline) {
 			activeFeeds().plus(ID_TRANSITOUS)
 		} else {
 			activeFeeds()
@@ -74,6 +74,10 @@ data class FeedsSettings(
 
 	}
 
+	fun isEmpty(): Boolean {
+		return settings.isEmpty() && geocoding == null && transitous == null
+	}
+
 	companion object {
 		val EMPTY: FeedsSettings = FeedsSettings(emptyMap(), null, null)
 		private const val PREFERENCES_NAME = "feeds_settings"
@@ -104,18 +108,21 @@ data class FeedsSettings(
 
 @Serializable
 data class FeedSettings(
-	val enabled: Boolean, val useOnline: Boolean, val useOffline: Boolean = false, val autoUpdate: Boolean = false
+	val enabled: Boolean,
+	val useOnline: Boolean,
+	val useOffline: Boolean = false,
+	val autoUpdate: Boolean = false
 )
 
 fun migrateFeedsSettings(context: Context, server: Server = Server.get(context)) {
-	if (server.traffic == null) {
-		Log.w("migrateFeedsSetting", "server.traffic is null, not migrating")
+	if (server.traffic.isEmpty()) {
+		Log.w("migrateFeedsSetting", "server.traffic is empty, not migrating")
 		return
 	}
 
 	val apiPath = server.getSelectedServer().id()
 	val shp = context.getSharedPreferences(apiPath, MODE_PRIVATE)
-	if (!shp.all.isEmpty()) {
+	if (shp.all.isNotEmpty()) {
 		val settings = mutableMapOf<String, FeedSettings>()
 		var transitous: FeedSettings? = null
 		shp.all.forEach { (feedID, enabled) ->
@@ -138,7 +145,7 @@ fun migrateFeedsSettings(context: Context, server: Server = Server.get(context))
 
 	@Suppress("DEPRECATION") val feedsSettings = FeedsSettings.load(context)
 	if (feedsSettings.settings.isNotEmpty()) {
-		var transitous = feedsSettings.settings[ID_TRANSITOUS]
+		val transitous = feedsSettings.settings[ID_TRANSITOUS]
 		val settings = feedsSettings.settings.minus(ID_TRANSITOUS)
 		SettingsRepository().saveFeedsSettings(FeedsSettings(settings, transitous, null), context)
 		@Suppress("DEPRECATION")
@@ -154,7 +161,7 @@ fun migrateGeocodingSettings(context: Context) {
 		remove("autoupdate_cities_list")
 	}
 
-	if (autoUpdate == false) {
+	if (!autoUpdate) {
 		return
 	}
 
@@ -167,6 +174,11 @@ fun migrateGeocodingSettings(context: Context) {
 }
 
 fun migrateFeedInfoCache(context: Context) {
+	if (Server.get(context).traffic.isEmpty()) {
+		Log.w("migrateFeedInfoCache", "server.traffic is empty, not migrating")
+		return
+	}
+
 	val file = File(context.filesDir, Server.get(context).getSelectedServer().id())
 	if (!file.exists()) {
 		return

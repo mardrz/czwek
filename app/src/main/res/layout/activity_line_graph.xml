@@ -37,15 +37,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="match_parent"
 		android:layout_height="match_parent">
 
-		<com.google.android.material.progressindicator.CircularProgressIndicator
-			android:id="@+id/line_progress"
-			android:layout_width="wrap_content"
-			android:layout_height="wrap_content"
-			android:indeterminate="true"
-			app:layout_constraintBottom_toBottomOf="parent"
-			app:layout_constraintEnd_toEndOf="parent"
-			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toTopOf="parent" />
+		<include
+			android:id="@+id/loading"
+			layout="@layout/loading" />
 
 		<ImageView
 			android:id="@+id/error_image"
@@ -77,8 +71,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<androidx.viewpager.widget.ViewPager
 		android:id="@+id/view_pager"
-		android:visibility="gone"
 		android:layout_width="match_parent"
 		android:layout_height="match_parent"
+		android:visibility="gone"
 		app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

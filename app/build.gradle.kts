@@ -27,8 +27,8 @@ android {
 		applicationId = "xyz.apiote.bimba.czwek"
 		minSdk = 21
 		targetSdk = 36
-		versionCode = 39
-		versionName = "3.10.0-alpha.1"
+		versionCode = 40
+		versionName = "3.10.0-rc.1"
 
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 		resourceConfigurations += listOf("ar", "en", "de", "en-rGB", "en-rUS", "et", "fr", "it", "pl", "ru", "ta")
@@ -97,12 +97,12 @@ tasks.withType<ExtractDeepLinksTask> {
 
 dependencies {
 	implementation("androidx.core:core-ktx:1.16.0")
-	implementation("androidx.appcompat:appcompat:1.7.0")
+	implementation("androidx.appcompat:appcompat:1.7.1")
 	// TODO move to stable
-	implementation("com.google.android.material:material:1.13.0-alpha13")
+	implementation("com.google.android.material:material:1.13.0-alpha14")
 	implementation("androidx.constraintlayout:constraintlayout:2.2.1")
-	implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.9.0")
-	implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.0")
+	implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.9.1")
+	implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.1")
 	implementation("androidx.navigation:navigation-fragment-ktx:2.9.0")
 	implementation("androidx.navigation:navigation-ui-ktx:2.9.0")
 	implementation("androidx.legacy:legacy-support-v4:1.0.0")
@@ -117,9 +117,8 @@ dependencies {
 	implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
 	implementation("com.github.jershell:kbson:0.5.0")
 	implementation("androidx.preference:preference-ktx:1.2.1")
-	implementation("androidx.work:work-runtime-ktx:2.10.1")
+	implementation("androidx.work:work-runtime-ktx:2.10.2")
 	implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.10.0")
-	implementation("commons-io:commons-io:2.19.0")
 	implementation("com.google.guava:guava:33.4.8-android")
 	implementation(project(":fruchtfleisch"))
 	implementation("ch.acra:acra-http:5.12.0")
@@ -129,10 +128,12 @@ dependencies {
 	implementation("androidx.activity:activity:1.10.1")
 	implementation("net.openid:appauth:0.11.1")
 	implementation("com.auth0.android:jwtdecode:2.0.2")
-	implementation("androidx.fragment:fragment-ktx:1.8.7")
+	implementation("androidx.fragment:fragment-ktx:1.8.8")
 	implementation("org.minidns:minidns-hla:1.1.1")
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+
+	testImplementation("junit:junit:4.13.2")
 
 	androidTestImplementation("androidx.test.ext:junit:1.2.1")
 	androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")

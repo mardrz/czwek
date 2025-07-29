@@ -63,7 +63,7 @@ class AccountFragment : Fragment() {
 			startActivity(
 				Intent(
 					Intent.ACTION_VIEW,
-					Server.get(_context).traffic!!.accountEndpoint.toUri()
+					Server.get(_context).traffic.accountEndpoint.toUri()
 				)
 			)
 		}

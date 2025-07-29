@@ -7,10 +7,10 @@ package xyz.apiote.bimba.czwek.dashboard.ui.journey
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.TypedArray
 import android.graphics.RectF
 import android.graphics.drawable.LayerDrawable
 import android.location.Location
-import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
@@ -28,6 +28,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.location.LocationListenerCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -60,7 +61,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 
-class JourneyFragment : Fragment(), LocationListener {
+// NOTE LocationListener for R and above
+class JourneyFragment : Fragment(), LocationListenerCompat {
 	companion object {
 		const val PLACE_KEY = "PLACE"
 	}
@@ -72,12 +74,12 @@ class JourneyFragment : Fragment(), LocationListener {
 	private lateinit var viewModel: JourneyViewModel
 
 	private val activityLauncher =
-		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
 			val place = if (Build.VERSION.SDK_INT > Build.VERSION_CODES.TIRAMISU) {
-				it.data?.extras?.getParcelable(PLACE_KEY, Place::class.java)
+				result.data?.extras?.getParcelable(PLACE_KEY, Place::class.java)
 			} else {
 				@Suppress("DEPRECATION")
-				it.data?.extras?.getParcelable(PLACE_KEY)
+				result.data?.extras?.getParcelable(PLACE_KEY)
 			}
 			place?.let { dashboard.viewModel.set(viewModel.searchRequester!!, it) }
 		}
@@ -184,7 +186,7 @@ class JourneyFragment : Fragment(), LocationListener {
 			chipifyDestination(it)
 		}
 
-		binding.origin.setOnKeyListener { v, keyCode, event ->
+		binding.origin.setOnKeyListener { _, keyCode, event ->
 			when (keyCode) {
 				KeyEvent.KEYCODE_ENTER -> {
 					if (event.action == KeyEvent.ACTION_UP) {
@@ -199,7 +201,7 @@ class JourneyFragment : Fragment(), LocationListener {
 			}
 		}
 
-		binding.destination.setOnKeyListener { v, keyCode, event ->
+		binding.destination.setOnKeyListener { _, keyCode, event ->
 			when (keyCode) {
 				KeyEvent.KEYCODE_ENTER -> {
 					if (event.action == KeyEvent.ACTION_UP) {
@@ -235,8 +237,8 @@ class JourneyFragment : Fragment(), LocationListener {
 		})
 
 		setTimeReference(dashboard.viewModel.timeReference.id())
-		binding.chipTimeReference.setOnClickListener {
-			val menu = PopupMenu(requireContext(), it)
+		binding.chipTimeReference.setOnClickListener { view ->
+			val menu = PopupMenu(requireContext(), view)
 			menu.menu.add(
 				Menu.NONE,
 				TimeReference.DEPART_AFTER.id(),
@@ -424,7 +426,7 @@ class JourneyFragment : Fragment(), LocationListener {
 		}
 	}
 
-	fun initSuggestions(source: String) {
+	private fun initSuggestions(source: String) {
 		val suggestions = dashboard.viewModel.suggestions[source]!!
 		suggestions.removeAllViews()
 		val chip = layoutInflater.inflate(R.layout.chip_suggestion, suggestions, false) as Chip
@@ -469,12 +471,16 @@ class JourneyFragment : Fragment(), LocationListener {
 	}
 
 	private fun isOtherClean(source: String): Boolean =
-		if (source == DashboardViewModel.ORIGIN_KEY) {
-			isDestinationClean()
-		} else if (source == DashboardViewModel.DEST_KEY) {
-			isOriginClean()
-		} else {
-			throw IllegalArgumentException("source must be one of ${DashboardViewModel.ORIGIN_KEY}, ${DashboardViewModel.DEST_KEY}. found $source")
+		when (source) {
+			DashboardViewModel.ORIGIN_KEY -> {
+				isDestinationClean()
+			}
+			DashboardViewModel.DEST_KEY -> {
+				isOriginClean()
+			}
+			else -> {
+				throw IllegalArgumentException("source must be one of ${DashboardViewModel.ORIGIN_KEY}, ${DashboardViewModel.DEST_KEY}. found $source")
+			}
 		}
 
 	private fun chipifyOrigin(place: Place?) {
@@ -507,6 +513,7 @@ class JourneyFragment : Fragment(), LocationListener {
 		}
 	}
 
+	@SuppressLint("ClickableViewAccessibility")
 	private fun chipify(place: Place, source: String) {
 		val textView = dashboard.viewModel.textInputs[source]!!
 		val text = place.getShortName()
@@ -515,11 +522,10 @@ class JourneyFragment : Fragment(), LocationListener {
 		chip!!.text = text
 		val ld = LayerDrawable(arrayOf(chip)).apply {
 			setLayerInset(0, dpToPixelI(4f), 0, dpToPixelI(4f), 0)
-			setBounds(0, 0, chip.intrinsicWidth + 24, chip.intrinsicHeight)
+			setBounds(0, 0, chip!!.intrinsicWidth + 24, chip!!.intrinsicHeight)
 		}
 		val span = ImageSpan(ld)
 		textView.text?.setSpan(span, 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-		@SuppressLint("ClickableViewAccessibility")
 		textView.setOnTouchListener { v, e ->
 			v.performClick()
 			if (chip != null) {
@@ -599,8 +605,8 @@ class JourneyFragment : Fragment(), LocationListener {
 	}
 
 	override fun onLocationChanged(location: Location) {
-		viewModel.hereChipRequester?.let {
-			val query = dashboard.viewModel.positionQueries[it]
+		viewModel.hereChipRequester?.let { requester ->
+			val query = dashboard.viewModel.positionQueries[requester]
 			val position = if (query != null && query.mode == Mode.LOCATION_PLUS_CODE) {
 				OpenLocationCode(query.raw).recover(location.latitude, location.longitude).decode().let {
 					viewModel.loadingChip?.setChipIconResource(R.drawable.position)
@@ -611,11 +617,11 @@ class JourneyFragment : Fragment(), LocationListener {
 				Position(location.latitude, location.longitude)
 			}
 			dashboard.viewModel.set(
-				it,
+				requester,
 				position
 			)
-			dashboard.viewModel.positionQueries[it] = null
-			initSuggestions(it)
+			dashboard.viewModel.positionQueries[requester] = null
+			initSuggestions(requester)
 		}
 		viewModel.hereChipRequester = null
 	}
@@ -623,6 +629,12 @@ class JourneyFragment : Fragment(), LocationListener {
 	private fun setChipProgress(chip: Chip) {
 		viewModel.loadingChip = chip
 		chip.chipIcon = CircularProgressDrawable(requireContext()).apply {
+			val a: TypedArray? = activity?.theme?.obtainStyledAttributes(
+				R.style.Theme_Bimba, intArrayOf(com.google.android.material.R.attr.colorOnSurface)
+			)
+			val colour = a?.getColor(0, 0)
+			a?.recycle()
+			colour?.let { setColorSchemeColors(it) }
 			setStyle(CircularProgressDrawable.DEFAULT)
 			start()
 		}

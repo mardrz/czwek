@@ -37,11 +37,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="usb_charging_content_description">Recharge USB</string>
     <string name="voice_announcements_content_description">Annonces vocales</string>
     <string name="stop_content_description">Arrêt</string>
-    <string name="onboarding_advanced">Avancé</string>
-    <string name="title_feeds">Horaires</string>
     <string name="error">Erreur</string>
-    <string name="onboarding_advanced_action">Choisir un serveur</string>
-    <string name="server_private_question">Ce serveur est privé et aucun jeton n’a été fourni</string>
     <string name="stops_near_code">Arrêts à proximité de %1$s</string>
     <string name="vehicle_headsign_content_description">%1$s vers %2$s</string>
     <string name="title_about">À propos</string>
@@ -95,7 +91,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="app_description">Assistant de transport public libre ; une fiche horaire dans votre poche.</string>
     <string name="error_41">Cette localité n’est pas couverte par le serveur</string>
     <string name="current_timetable_validity">Horaires valides : du %1$s au %2$s</string>
-    <string name="filter_localities">Filtrer les localités</string>
     <string name="stop_from_qr_code">Code QR d’arrêt</string>
     <string name="title_filter_byline">Filtrer par ligne</string>
     <string name="title_filter_bytime">Filtrer par horaire</string>
@@ -105,10 +100,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="error_400">L’application a effectué une requête mal formulée</string>
     <string name="error_404">Non trouvé</string>
     <string name="error_429">Limite dépassée. Réessayez plus tard</string>
-	<string name="no_location_access">Accès à la position non autorisé</string>
+    <string name="no_location_access">Accès à la position non autorisé</string>
     <string name="seatbelts_everyone">En voiture tout le monde !</string>
     <string name="occupancy_wont_let">Embarquement refusé</string>
-    <string name="choose_server">Choix du type de serveur</string>
     <string name="distance_in_m">%1$s m</string>
     <plurals name="distance_in_km_cd">
         <item quantity="one">%1$d kilomètre</item>
@@ -147,7 +141,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="local_time">heure locale</string>
     <string name="speed_in_m_per_s">%1$s m/s</string>
     <string name="speed_in_mi_per_h">%1$s mph</string>
-    <string name="server_rate_limited_question">Ce serveur est à taux limité et aucun jeton n’a été fourni. Voulez-vous continuer ?</string>
     <string name="no_geocoding_data">Pas de données de géocodage</string>
     <string name="error_geocoding">Ville introuvable</string>
     <string name="four">quatre</string>
@@ -187,8 +180,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <item quantity="other">%1$d milles par heure</item>
     </plurals>
     <string name="congestion_stop_and_go">en accordéon</string>
-    <string name="rate_limit">Taux limite</string>
-    <string name="error_traffic_spec">Impossible de vérifier le serveur</string>
     <string name="error_url">URL fournie non conforme</string>
     <string name="clear_date_selection">Effacer</string>
     <string name="alert_header">Mise à jour du statut</string>

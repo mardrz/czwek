@@ -4,7 +4,6 @@ SPDX-FileCopyrightText: Adam Evyčędo and contributors using Weblate
 
 SPDX-License-Identifier: GPL-3.0-or-later
 --><resources>
-    <string name="filter_localities">Örtlichkeiten filtern</string>
     <string name="title_map">Karte</string>
     <string name="home_fab_description">GPS-Symbol</string>
     <string name="title_activity_results">Ergebnisse</string>
@@ -31,10 +30,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="voice_announcements_content_description">Sprachansagen</string>
     <string name="usb_charging_content_description">USB-Aufladen</string>
     <string name="open_in_maps_app">In Karten-App öffnen</string>
-    <string name="onboarding_advanced_action">Server auswählen</string>
     <string name="cancel">Abbrechen</string>
     <string name="last_update">Letzte Aktualisierung: %1$s</string>
-    <string name="title_feeds">Fahrpläne</string>
     <string name="title_cities">Örtlichkeiten</string>
     <string name="ok">OK</string>
     <string name="departure_headsign">» %1$s</string>
@@ -172,7 +169,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="no_departures">Keine Abfahrten</string>
     <string name="departure_headsign_content_description">zu %1$s</string>
     <string name="show_departures">Abfahrten anzeigen</string>
-    <string name="rate_limit">Ratenlimit</string>
     <string name="seatbelts_everyone">Legt die Gurte an!</string>
     <string name="units_locale_based">Systembasiert</string>
     <string name="units_title">Einheitensystem</string>
@@ -188,7 +184,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="use_online_feed">Verwende Online-Feed</string>
     <string name="current_timetable_validity">Aktueller Fahrplan gültig: %1$s bis %2$s</string>
     <string name="information_may_be_outdated">Informationen könnten veraltet sein</string>
-	<string name="saving_cities_list">Speichere Städteliste</string>
+    <string name="saving_cities_list">Speichere Städteliste</string>
     <string name="filtered_stop_question">Willst du einen Favoriten mit den ausgewählten Linien gefiltert speichern?</string>
     <string name="congestion_stop_and_go">Stop and Go</string>
     <string name="error_400">Die Anwendung hat eine fehlerhafte Anfrage gestellt</string>
@@ -210,11 +206,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="on_boarding">Nur Einstieg</string>
     <string name="wheelchair_content_description">Fahrzeug ist Rollstuhlgerecht</string>
     <string name="tickets_sold_content_description">Tickets werden an Bord verkauft</string>
-    <string name="server_rate_limited_question">Dieser Server ist ratenbeschränkt und es wurde kein Token angegeben. Möchten Sie fortfahren?</string>
-    <string name="server_private_question">Dieser Server ist privat und kein Token wurde angegeben</string>
     <string name="error_url">Fehlerhafte URL angegeben</string>
-    <string name="error_traffic_spec">Kann Server nicht überprüfen</string>
-    <string name="choose_server">Server-Variante wählen</string>
     <string name="no_location_access">Standortzugriff nicht erlaubt</string>
     <string name="no_location_message">Standortzugriff ist notwendig um Stationen in der Nähe zu finden und die aktuelle Position auf der Karte anzuzeigen. Die anderen Funktionen funktionieren auch ohne ihn. Er kann später in den Systemeinstellungen aktiviert und deaktiviert werden.</string>
     <string name="stop_from_qr_code">QR-Code Halt</string>
@@ -248,7 +240,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="arrival_approximate">ungefähre Ankunft</string>
     <string name="approximately">ungefähr</string>
     <string name="schedule_content_description">Abfahrtszeit ist aus Fahrplan</string>
-    <string name="onboarding_advanced">Fortgeschritten</string>
     <string name="vehicle_headsign_content_description">%1$s nach %2$s</string>
     <string name="stop_stub_on_demand">Halt auf Wunsch</string>
     <string name="stop_stub_on_demand_in_zone">Halt auf Wunsch in Zone %1$s</string>
@@ -307,4 +298,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="here">hier</string>
     <string name="title_select_time_journey">Zeit der Fahrt auswählen</string>
     <string name="journey_stops_headsign">%1$s (» %2$s)</string>
+    <string name="vehicle_headsign_no_headsign">Linie <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
 </resources>

@@ -12,6 +12,7 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.transitous.api.RoutingApi
 import xyz.apiote.bimba.czwek.api.transitous.model.PedestrianProfile
 import xyz.apiote.bimba.czwek.data.traffic.Place
+import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
@@ -33,6 +34,7 @@ import xyz.apiote.bimba.czwek.units.Second
 import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import javax.net.ssl.X509TrustManager
 
 suspend fun getJourney(
 	from: Place,
@@ -45,7 +47,10 @@ suspend fun getJourney(
 	}
 
 	return withContext(Dispatchers.IO) {
+		val ssl = getSslWithNewLetsEncryptRoot(context)
+
 		val client = OkHttpClient.Builder()
+			.sslSocketFactory(ssl.first, ssl.second as X509TrustManager)
 			.addNetworkInterceptor { chain ->
 				chain.proceed(
 					chain
@@ -152,6 +157,7 @@ suspend fun getJourney(
 The following piece of code © Google, Apache License, Version 2.0
 from https://github.com/googlemaps/android-maps-utils/blob/main/library/src/main/java/com/google/maps/android/PolyUtil.java
 with changes to decode with precision 7
+with fix to shift right with 0 and not sign bit
 */
 fun decode(encodedPath: String): MutableList<Position> {
 	val len = encodedPath.length
@@ -170,7 +176,7 @@ fun decode(encodedPath: String): MutableList<Position> {
 			result += b shl shift
 			shift += 5
 		} while (b >= 0x1f)
-		lat += if ((result and 1) != 0) (result shr 1).inv() else (result shr 1)
+		lat += if ((result and 1) != 0) (result ushr 1).inv() else (result ushr 1)
 
 		result = 1
 		shift = 0
@@ -179,7 +185,7 @@ fun decode(encodedPath: String): MutableList<Position> {
 			result += b shl shift
 			shift += 5
 		} while (b >= 0x1f)
-		lng += if ((result and 1) != 0) (result shr 1).inv() else (result shr 1)
+		lng += if ((result and 1) != 0) (result ushr 1).inv() else (result ushr 1)
 
 		path.add(Position(lat * 1e-7, lng * 1e-7))
 	}

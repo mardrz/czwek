@@ -14,6 +14,35 @@ and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Version
 * Travel planning
 * Offline timetable
 
+== [3.10.0-rc.1] – 2025-07-29
+
+== Fixed
+
+* Trust Let’s Encrypt certificates on older Android phones
+* Location Listener on older Android phones
+* Move network requests from main thread
+* New loading indicators are used on Android phones which support it
+* Catch connectivity exceptions
+* Fix errors in worker that downloads geocoding data
+* Catch Transitous errors
+* Colour chip loading location depending on day/night
+* Favourites no longer ignore active feeds
+* Show specific errors from server
+* Onboarding flow no longer flashes first activity when closing app
+* Feeds are refreshed when changing server flavour
+* Polylines are correctly decoded
+* Create databases paths if one doesn’t exist on Android 6
+
+== Added
+
+* Put authorization header if logged in
+* Arabic translations
+
+== Changed
+
+* Missing info from TRAFFIC server doesn’t stop Bimba from working
+
+
 == [3.10.0-alpha.1] – 2025-06-10
 
 == Fixed

@@ -132,6 +132,7 @@ class DeparturesActivity : AppCompatActivity() {
 		_binding = ActivityDeparturesBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
+		// TODO bottom navigation bar inset
 		ViewCompat.setOnApplyWindowInsetsListener(binding.departuresRecycler) { v, windowInsets ->
 			windowInsets.displayCutout?.safeInsetRight?.let { v.updatePadding(right = it) }
 			windowInsets.displayCutout?.safeInsetLeft?.let { v.updatePadding(left = it) }
@@ -509,7 +510,7 @@ class DeparturesActivity : AppCompatActivity() {
 	}
 
 	private fun showError(error: Error) {
-		binding.departuresProgress.visibility = View.GONE
+		binding.loading.loading.visibility = View.GONE
 		binding.departuresRecycler.visibility = View.GONE
 		binding.departuresUpdatesProgress.visibility = View.GONE
 		binding.errorImage.visibility = View.VISIBLE
@@ -526,7 +527,7 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private fun showLoading() {
 		binding.departuresOverlay.visibility = View.VISIBLE
-		binding.departuresProgress.visibility = View.VISIBLE
+		binding.loading.loading.visibility = View.VISIBLE
 		binding.errorImage.visibility = View.GONE
 		binding.errorText.visibility = View.GONE
 	}
@@ -540,7 +541,7 @@ class DeparturesActivity : AppCompatActivity() {
 		if (adapter.itemCount == 0) {
 			binding.departuresRecycler.scrollToPosition(0)
 		}
-		binding.departuresProgress.visibility = View.GONE
+		binding.loading.loading.visibility = View.GONE
 		// TODO [elizabeth] max, progress from header Cache-Control max-age
 		binding.departuresUpdatesProgress.apply {
 			visibility = View.VISIBLE

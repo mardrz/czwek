@@ -8,6 +8,7 @@ import android.content.Context
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.merge
+import xyz.apiote.bimba.czwek.api.Traffic
 import xyz.apiote.bimba.czwek.data.FeedInfoFlowItem
 import xyz.apiote.bimba.czwek.data.sources.Server
 import xyz.apiote.bimba.czwek.data.sources.feeds.FeedInfoOfflineDataSource
@@ -22,18 +23,26 @@ class SettingsRepository {
 
 	fun getAllFeeds(
 		context: Context,
-		serverID: String = Server.get(context).getSelectedServer().id()
+		serverID: String? = Server.get(context).getSelectedServer().id()
 	): FeedsSettings {
-		return getServerFeeds(context, serverID)
+		return if (serverID == null) {
+			FeedsSettings.EMPTY
+		} else {
+			getServerFeeds(context, serverID)
+		}
 			.copy(transitous = getTransitous(context))
 			.copy(geocoding = getGeocoding(context))
 	}
 
 	fun getServerFeeds(
 		context: Context,
-		serverID: String = Server.get(context).getSelectedServer().id()
+		serverID: String? = Server.get(context).getSelectedServer().id()
 	): FeedsSettings {
-		return FeedsSettings(feedsSettingsOfflineDataSource.getFeeds(serverID, context), null, null)
+		return if (serverID == null) {
+			FeedsSettings.EMPTY
+		} else {
+			FeedsSettings(feedsSettingsOfflineDataSource.getFeeds(serverID, context), null, null)
+		}
 	}
 
 	fun getTransitous(context: Context): FeedSettings? {
@@ -65,7 +74,10 @@ class SettingsRepository {
 	}
 
 	fun getCachedFeedInfos(context: Context): Flow<FeedInfoFlowItem> {
-		return listOf(feedInfosOfflineDataSource.getFeedInfos(context), flowOf(FeedInfo.getTransitous(context))).merge()
+		return listOf(
+			feedInfosOfflineDataSource.getFeedInfos(context),
+			flowOf(FeedInfo.getTransitous(context))
+		).merge()
 	}
 
 	fun saveFeedsSettings(settings: FeedsSettings?, context: Context) {
@@ -74,7 +86,9 @@ class SettingsRepository {
 		}
 
 		val serverID = Server.get(context).getSelectedServer().id()
-		feedsSettingsOfflineDataSource.setFeeds(serverID, settings, context)
+		if (serverID != Traffic.EMPTY_SERVER_ID) {
+			feedsSettingsOfflineDataSource.setFeeds(serverID, settings, context)
+		}
 		settings.transitous?.let { feedsSettingsOfflineDataSource.setTransitous(it, context) }
 		settings.geocoding?.let { feedsSettingsOfflineDataSource.setGeocoding(it, context) }
 	}

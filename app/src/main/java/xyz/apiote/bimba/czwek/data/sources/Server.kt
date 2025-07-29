@@ -66,7 +66,7 @@ import java.net.URL
 @Serializable
 data class Server(
 	var host: String,
-	var traffic: Traffic?
+	var traffic: Traffic
 ) {
 	companion object {
 		const val DEFAULT = "bimba.app"
@@ -78,7 +78,7 @@ data class Server(
 			val savedServer = preferences.getString(SERVER_KEY, null)
 			return savedServer?.let {
 				KBson().load(serializer(), Base64.decode(it, Base64.DEFAULT))
-			} ?: Server(DEFAULT, null)
+			} ?: Server(DEFAULT, Traffic.EMPTY)
 		}
 	}
 
@@ -91,11 +91,11 @@ data class Server(
 	}
 
 	fun getSelectedServer(): TrafficServer {
-		return traffic!!.servers[traffic!!.selectedServer]
+		return traffic.servers[traffic.selectedServer]
 	}
 
 	suspend fun getTraffic(context: Context, force: Boolean = false) {
-		if (traffic != null && !force) {
+		if (!traffic.isEmpty() && !force) {
 			save(context)
 			return
 		}
@@ -105,12 +105,15 @@ data class Server(
 			)
 		} catch (_: MalformedURLException) {
 			Result(null, Error(0, R.string.error_url, R.drawable.error_url))
+		} catch (e: BimbaException) {
+			Result(null, e.cause)
 		}
 		if (result.error != null) {
 			Log.e("Server", "while getting traffic: ${result.error}")
+			this.traffic = Traffic.EMPTY
 		} else {
 			val traffic = Yaml.default.decodeFromStream<Traffic>(result.stream!!)
-			if (this.traffic == null) {
+			if (this.traffic.isEmpty()) {
 				this.traffic = traffic
 			} else {
 				val servers = traffic.servers.mapIndexed { i, server ->
@@ -253,7 +256,11 @@ data class Server(
 	}
 
 	fun getFeedInfos(context: Context): Flow<FeedInfoFlowItem> = flow {
-		var result: Result
+		if (traffic.isEmpty()) {
+			return@flow
+		}
+
+		val result: Result
 		try {
 			result = rawRequest(
 				URL(getSelectedServer().url), context, arrayOf(1u, 2u)
@@ -279,8 +286,6 @@ data class Server(
 			is FeedsResponseDev -> response.feeds.map { emit(FeedInfo(it)) }
 			is FeedsResponseV2 -> response.feeds.map { emit(FeedInfo(it)) }
 			is FeedsResponseV1 -> response.feeds.map { emit(FeedInfo(it)) }
-
-			else -> null
 		}
 	}
 

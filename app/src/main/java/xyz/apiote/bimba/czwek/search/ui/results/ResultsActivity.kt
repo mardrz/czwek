@@ -11,7 +11,6 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.location.Location
-import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
@@ -24,6 +23,7 @@ import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.location.LocationListenerCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -49,7 +49,8 @@ import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.search.Query
 
-class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListener {
+// NOTE LocationListener for R and above
+class ResultsActivity : AppCompatActivity(), LocationListenerCompat, SensorEventListener {
 	companion object {
 		const val QUERY_KEY = "query"
 		const val RETURN_KEY = "ret"
@@ -91,6 +92,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 		setContentView(binding.root)
 		viewModel = ViewModelProvider(this)[ResultsViewModel::class.java]
 
+		// TODO bottom navigation bar inset
 		ViewCompat.setOnApplyWindowInsetsListener(binding.resultsRecycler) { v, windowInsets ->
 
 			windowInsets.displayCutout?.safeInsetLeft?.let {
@@ -280,7 +282,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 	}
 
 	private fun showError(error: Error, exceptions: List<BimbaException>) {
-		binding.resultsProgress.visibility = View.GONE
+		binding.loading.loading.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.GONE
 
 		binding.errorImage.visibility = View.VISIBLE
@@ -303,17 +305,17 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 	}
 
 	private fun updateItems(queryables: List<Queryable>?, position: Location?, showArrow: Boolean) {
-		binding.resultsProgress.visibility = View.GONE
+		binding.loading.loading.visibility = View.GONE
 		binding.resultsOverlay.visibility = View.GONE
 		binding.errorImage.visibility = View.GONE
 		binding.errorText.visibility = View.GONE
 		binding.resultsRecycler.visibility = View.VISIBLE
 		adapter.update(queryables, position, showArrow)
-		binding.resultsLoading.visibility = View.VISIBLE
+		binding.loadingSmall.loading.visibility = View.VISIBLE
 	}
 
 	private fun afterFinishSearch() {
-		binding.resultsLoading.visibility = View.GONE
+		binding.loadingSmall.loading.visibility = View.GONE
 		val searchingErrors = viewModel.consumeErrors()
 
 		val error = when (searchingErrors.size) {
@@ -322,7 +324,7 @@ class ResultsActivity : AppCompatActivity(), LocationListener, SensorEventListen
 			else -> Error(0, R.string.error_multiple, R.drawable.error_other)
 		}
 
-		if (adapter.isNullOrEmpty()) {
+		if (adapter.isNullOrEmpty()) { // TODO and not another error
 			showError(error ?: Error(0, R.string.error_404, R.drawable.error_search), searchingErrors)
 		} else if (error != null) {
 			if (adapter.size() == 1) {

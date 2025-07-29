@@ -8,7 +8,6 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import android.graphics.drawable.BitmapDrawable
 import android.os.Build
-import android.util.Log
 import androidx.core.graphics.drawable.toDrawable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -19,8 +18,11 @@ import xyz.apiote.bimba.czwek.data.exceptions.TransientException
 import xyz.apiote.bimba.czwek.data.exceptions.UserException
 import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.data.sources.Server
+import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.network.mapError
+import xyz.apiote.bimba.czwek.repo.Seat
+import xyz.apiote.bimba.czwek.repo.User
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
@@ -28,6 +30,8 @@ import java.net.URL
 import java.net.URLEncoder
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import javax.net.ssl.HttpsURLConnection
+
 
 // todo [3.2] constants
 // todo [3.2] split api files to classes files
@@ -47,7 +51,16 @@ data class Traffic(
 	val accountEndpoint: String,
 	val servers: List<TrafficServer>,
 	var selectedServer: Int = 0
-)
+) {
+	fun isEmpty(): Boolean {
+		return servers.size == 1 && servers[0].url == EMPTY_SERVER_ID
+	}
+
+	companion object {
+		const val EMPTY_SERVER_ID = "empty"
+		val EMPTY = Traffic("", "", listOf(TrafficServer(EMPTY_SERVER_ID, "", Seat.ALL)), 0)
+	}
+}
 
 data class Result(val stream: InputStream?, val error: Error?)
 
@@ -108,26 +121,47 @@ suspend fun rawRequest(
 	url: URL, context: Context, responseVersion: Array<UInt>
 ): Result { // TODO InputStream
 	return withContext(Dispatchers.IO) {
-		val c = (url.openConnection() as HttpURLConnection).apply {
+		val c = (url.openConnection() as HttpsURLConnection).apply {
+			setSSLSocketFactory(getSslWithNewLetsEncryptRoot(context).first)
 			setRequestProperty(
 				"User-Agent",
 				"${context.getString(R.string.applicationId)}/${context.getString(R.string.versionName)} (${Build.VERSION.SDK_INT})"
 			)
-			// TODO plusA put token in authorization
+			User.load(context).authState?.accessToken?.let{
+				addRequestProperty("Authorization", "Bearer $it")
+			}
 			responseVersion.forEach { addRequestProperty("Accept", "application/$it+bare") }
 		}
-		try {
-			if (c.responseCode == 200) {
-				Result(c.inputStream, null)
-			} else {
-				Log.e("Request", c.inputStream.bufferedReader().use { it.readText() })
-				throw mapError(c.responseCode, null)
-			}
+		val (responseCode, error) = try {
+			Pair(c.responseCode, null)
 		} catch (e: IOException) {
-			throw TransientException(
-				e.message,
-				Error(0, R.string.error_connecting, R.drawable.error_server)
-			)
+			Pair(0, e)
+		}
+
+		when (responseCode) {
+			0 ->
+				throw TransientException(
+					error!!.message,
+					Error(0, R.string.error_connecting, R.drawable.error_server)
+				)
+			200 -> {
+				try {
+					Result(c.inputStream, null)
+				} catch (e: IOException) {
+					throw TransientException(
+						e.message,
+						Error(0, R.string.error_connecting, R.drawable.error_server)
+					)
+				}
+			}
+			else -> {
+				val message = try {
+					c.inputStream.bufferedReader().use { it.readText() }
+				} catch (e: IOException) {
+					null
+				}
+				throw mapError(c.responseCode, message)
+			}
 		}
 	}
 }

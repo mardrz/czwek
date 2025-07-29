@@ -76,21 +76,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="open_in_maps_app">Otwórz w aplikacji map</string>
     <string name="stop_content_description">przystanek</string>
     <string name="seatbelts_everyone">Zajmujcie miejsca!</string>
-	<string name="onboarding_advanced">Zaawansowane</string>
-    <string name="onboarding_advanced_action">wybór serwerów</string>
     <string name="cancel">Anuluj</string>
     <string name="error">Błąd</string>
-    <string name="rate_limit">Limit żądań</string>
-    <string name="server_rate_limited_question">Nie podano żetona, a serwer limituje żądania. Czy chcesz kontynuować?</string>
-    <string name="server_private_question">Nie podano żetona, a serwer jest prywatny</string>
     <string name="last_update">Ostatnia aktualizacja: %1$s</string>
-    <string name="title_feeds">Rozkłady</string>
     <string name="title_servers">Serwery</string>
     <string name="title_cities">Lokalizacje</string>
     <string name="error_url">Podano błędny URL</string>
-    <string name="error_traffic_spec">Nie można zweryfikować serwera</string>
     <string name="stops_near_code">Przystanki w pobliżu %1$s</string>
-    <string name="choose_server">Wybierz rodzaj serwera</string>
     <string name="ok">OK</string>
     <string name="no_location_access">Brak uprawnień do lokalizacji</string>
     <string name="no_location_message">Uprawnienia do używania lokalizacji są wymagane, aby znaleźć przystanki w pobliżu i pokazać aktualną pozycję na mapie. Pozostałe funkcje będą działały bez tych uprawnień. Mogą być one w każdym momencie nadane i odebrane w ustawieniach systemowych.</string>
@@ -108,7 +100,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="information_may_be_outdated">Informacje mogą być nieaktualne</string>
     <string name="current_timetable_validity">Aktualny rozkład ważny: %1$s do %2$s</string>
     <string name="error_406">Wersja aplikacji jest niekompatybilna z serwerem</string>
-    <string name="filter_localities">filtruj lokalizacje</string>
     <string name="error_41">Ta lokalizacja nie jest obsługiwana przez serwer</string>
     <string name="stop_from_qr_code">Przystanek z kodem QR</string>
     <string name="title_select_date">Wybierz dzień odjazdów</string>
@@ -122,8 +113,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="more">Więcej</string>
     <string name="alert_header">Komunikaty</string>
     <string name="map_attribution"><![CDATA[© kontrubutorzy <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>]]></string>
-	<string name="vehicle_headsign_no_headsign">linia <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
-	<string name="distance_in_m">%1$s m</string>
+    <string name="vehicle_headsign_no_headsign">linia <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
+    <string name="distance_in_m">%1$s m</string>
     <string name="distance_in_km">%1$s km</string>
     <string name="distance_in_two_units_cd">%1$s i %2$s</string>
     <string name="distance_in_yd">%1$s yd</string>
@@ -238,6 +229,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <item quantity="one">%1$d tim</item>
         <item quantity="few">%1$d timy</item>
         <item quantity="many">%1$d timów</item>
+        <item quantity="other">%1$d timów</item>
     </plurals>
     <plurals name="time_in_4tm_12_cd">
         <item quantity="one">%1$s kwedratim</item>
@@ -328,5 +320,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="use_as_origin">Użyj jako początek</string>
     <string name="use_as_destination">Użyj jako cel</string>
     <string name="here">tutaj</string>
-	<string name="cities_list_uptodate">Lista miast jest aktualna</string>
+    <string name="cities_list_uptodate">Lista miast jest aktualna</string>
 </resources>
