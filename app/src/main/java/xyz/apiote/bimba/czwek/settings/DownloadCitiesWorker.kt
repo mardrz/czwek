@@ -128,10 +128,14 @@ class DownloadCitiesWorker(appContext: Context, workerParams: WorkerParameters) 
 				NotificationManagerCompat.from(applicationContext).notify(0, notificationBuilder.build())
 			}
 
-			val db = SQLiteDatabase.openOrCreateDatabase(
-				applicationContext.getDatabasePath(DATABASE_NAME).path,
-				null
-			)
+			val dbPath = applicationContext.getDatabasePath(DATABASE_NAME)
+			// XXX Android 6 (API 23)
+			if (dbPath.exists() && dbPath.isDirectory) {
+				dbPath.deleteRecursively()
+			}
+			dbPath.parentFile?.mkdirs()
+			// XXX Android 6 (API 23) END
+			val db = SQLiteDatabase.openOrCreateDatabase(dbPath.path, null)
 			val url = URL(CITIES_URL)
 			val connection = (url.openConnection() as HttpsURLConnection).apply {
 				setSSLSocketFactory(getSslWithNewLetsEncryptRoot(applicationContext).first)
