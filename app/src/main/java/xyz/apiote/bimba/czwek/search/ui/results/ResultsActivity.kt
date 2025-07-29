@@ -324,7 +324,7 @@ class ResultsActivity : AppCompatActivity(), LocationListenerCompat, SensorEvent
 			else -> Error(0, R.string.error_multiple, R.drawable.error_other)
 		}
 
-		if (adapter.isNullOrEmpty()) {
+		if (adapter.isNullOrEmpty()) { // TODO and not another error
 			showError(error ?: Error(0, R.string.error_404, R.drawable.error_search), searchingErrors)
 		} else if (error != null) {
 			if (adapter.size() == 1) {

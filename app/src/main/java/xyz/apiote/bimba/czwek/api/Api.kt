@@ -21,6 +21,7 @@ import xyz.apiote.bimba.czwek.data.sources.Server
 import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.network.mapError
+import xyz.apiote.bimba.czwek.repo.Seat
 import xyz.apiote.bimba.czwek.repo.User
 import java.io.IOException
 import java.io.InputStream
@@ -50,7 +51,16 @@ data class Traffic(
 	val accountEndpoint: String,
 	val servers: List<TrafficServer>,
 	var selectedServer: Int = 0
-)
+) {
+	fun isEmpty(): Boolean {
+		return servers.size == 1 && servers[0].url == EMPTY_SERVER_ID
+	}
+
+	companion object {
+		const val EMPTY_SERVER_ID = "empty"
+		val EMPTY = Traffic("", "", listOf(TrafficServer(EMPTY_SERVER_ID, "", Seat.ALL)), 0)
+	}
+}
 
 data class Result(val stream: InputStream?, val error: Error?)
 

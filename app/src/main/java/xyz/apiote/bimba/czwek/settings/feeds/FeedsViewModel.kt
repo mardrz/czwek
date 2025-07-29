@@ -53,7 +53,7 @@ class FeedsViewModel : ViewModel() {
 
 	fun refresh(context: Context) {
 		viewModelScope.launch(Dispatchers.IO) {
-			server.getTraffic(context)  // TODO force
+			server.getTraffic(context, true)
 			migrateFeedsSettings(context)
 			loadSettings(context)
 			loadFeeds(context)

@@ -22,7 +22,7 @@ import xyz.apiote.bimba.czwek.repo.User
 
 
 class AccountActivity : AppCompatActivity() {
-	var currentFragment: Fragment? = null
+	private var currentFragment: Fragment? = null
 
 	private val authLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -63,7 +63,8 @@ class AccountActivity : AppCompatActivity() {
 	fun moveOn(user: User, server: Server) {
 		var move = true
 
-		if (server.traffic!!.servers.all { it.seatsRequired.indexOf(user.seat.toString()) == -1 }) {
+		// TODO does it wait?
+		if (!server.traffic.isEmpty() && server.traffic.servers.all { it.seatsRequired.indexOf(user.seat.toString()) == -1 }) {
 			MaterialAlertDialogBuilder(this).setIcon(
 				AppCompatResources.getDrawable(
 					this,

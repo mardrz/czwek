@@ -115,8 +115,8 @@ data class FeedSettings(
 )
 
 fun migrateFeedsSettings(context: Context, server: Server = Server.get(context)) {
-	if (server.traffic == null) {
-		Log.w("migrateFeedsSetting", "server.traffic is null, not migrating")
+	if (server.traffic.isEmpty()) {
+		Log.w("migrateFeedsSetting", "server.traffic is empty, not migrating")
 		return
 	}
 
@@ -174,6 +174,11 @@ fun migrateGeocodingSettings(context: Context) {
 }
 
 fun migrateFeedInfoCache(context: Context) {
+	if (Server.get(context).traffic.isEmpty()) {
+		Log.w("migrateFeedInfoCache", "server.traffic is empty, not migrating")
+		return
+	}
+
 	val file = File(context.filesDir, Server.get(context).getSelectedServer().id())
 	if (!file.exists()) {
 		return

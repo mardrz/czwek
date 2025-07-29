@@ -64,6 +64,9 @@ enum class Seat {
 	}
 
 	companion object {
+		val ALL =
+			listOf<Seat>(PLATFORM, BACK, WINDOW, FRONT, DRIVER, PILOT, GARAGE).map { it.toString() }
+
 		fun fromString(name: String?): Seat {
 			return when (name) {
 				"platform" -> PLATFORM
