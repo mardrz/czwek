@@ -73,18 +73,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="line_headsigns">%1$s «» %2$s</string>
     <string name="results_for">Otsingutulemused: „%1$s“</string>
     <string name="bimba_server_address_hint">Server</string>
-    <string name="server_rate_limited_question">See server kasutab päringumahu piiranguid ning ligipääsutunnus on sisestamata. Kas sa soovid jätkata?</string>
-    <string name="server_private_question">See on privaatne server ning ligipääsutunnus on sisestamata</string>
     <string name="realtime_content_description">väljumine on reaalajas</string>
     <string name="voice_announcements_content_description">kasutusel on häälteated</string>
     <string name="tickets_sold_content_description">transpordivahendis müüakse sõidupileteid</string>
     <string name="usb_charging_content_description">USB-põhised laadimispordid on olemas</string>
     <string name="open_in_maps_app">Ava kaardirakenduses</string>
-    <string name="onboarding_advanced">Keerukamalt</string>
     <string name="seatbelts_everyone">Palun kinnitage turvavööd!</string>
     <string name="error">Viga</string>
     <string name="cancel">Katkesta</string>
-    <string name="rate_limit">Päringute piir</string>
     <string name="title_servers">Serverid</string>
     <string name="title_cities">Piirkonnad</string>
     <string name="app_name">Bimba</string>
@@ -157,11 +153,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="air_condition_content_description">kliimaseade</string>
     <string name="show_departures">Näita väljumisi</string>
     <string name="stop_content_description">peatus</string>
-    <string name="onboarding_advanced_action">vali server</string>
     <string name="last_update">Viimane uuendus: %1$s</string>
-    <string name="title_feeds">Sõiduplaanid</string>
     <string name="error_url">Sisestatud võrguaadress on vigane</string>
-    <string name="error_traffic_spec">Serveri verifitseerimine ei õnnestu</string>
     <string name="stops_near_code">Peatub %1$s lähedal</string>
     <string name="stop_stub_on_demand_in_zone">Nõudepeatus tsoonis %1$s</string>
     <string name="stop_stub_on_demand">Nõudepeatus</string>
@@ -172,7 +165,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="continue_">Jätka</string>
     <string name="error_400">Rakendus tegi vigase päringu</string>
     <string name="bicycles_allowed_content_description">jalgrattaid võib kaasa võtta</string>
-    <string name="choose_server">Vali serveri variant</string>
     <string name="ok">Sobib</string>
     <string name="no_location_access">Puudub ligipääs asukohale</string>
     <string name="no_location_message">Õigus tuvastada asukohta on vajalik lähimate peatuste leidmiseks ja praeguse asukoha näitamiseks kaardil. Kõik muud funktsionaalsused toimivad ka ilma asukohta teadmata. Sa võid süsteemi seadistustest alati asukoha kasutamise õiguse sisse või välja lülitada - just nii nagu sulle oluline on.</string>
@@ -180,7 +172,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="code_button_description">lähtekoodi link</string>
     <string name="use_online_feed">Kasuta veebipõhist andmevoogu</string>
     <string name="current_timetable_validity">Praeguse sõiduplaani kehtivus: %1$s kuni %2$s</string>
-    <string name="filter_localities">filtreeri piirkondi</string>
     <string name="title_select_line">Vali liin</string>
     <string name="more">Veel</string>
     <string name="units_locale_based">Lokaadikohased</string>

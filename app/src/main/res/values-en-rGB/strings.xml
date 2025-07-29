@@ -159,22 +159,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="stop_content_description">stop</string>
     <!-- taken from ‘Magic School Bus’. Should be translated like in the series. It’s the first words of the intro song -->
 	<string name="seatbelts_everyone">Seatbelts, everyone!</string>
-    <string name="onboarding_advanced">Advanced</string>
-    <string name="onboarding_advanced_action">choose server</string>
-    <string name="cancel">Cancel</string>
+	<string name="cancel">Cancel</string>
     <string name="error">Error</string>
-    <string name="rate_limit">Rate limit</string>
-    <string name="server_rate_limited_question">This server is rate-limited and no token was given. Do you want to continue?</string>
-    <string name="server_private_question">This server is private and no token was given</string>
-    <string name="last_update">Last update: %1$s</string>
-    <string name="title_feeds">Timetables</string>
-    <string name="title_servers">Servers</string>
+	<string name="last_update">Last update: %1$s</string>
+	<string name="title_servers">Servers</string>
     <string name="title_cities">Localities</string>
     <string name="error_url">Malformed URL provided</string>
-    <string name="error_traffic_spec">Cannot verify server</string>
-    <string name="stops_near_code">Stops near %1$s</string>
-    <string name="choose_server">Choose server flavour</string>
-    <string name="ok">OK</string>
+	<string name="stops_near_code">Stops near %1$s</string>
+	<string name="ok">OK</string>
     <string name="no_location_access">Location access not given</string>
     <string name="no_location_message">Permission to use location is needed to find nearby stops and show current position on map. Other features will work without it. It can be enabled and disabled in system settings any time.</string>
     <string name="stop_stub_on_demand_in_zone">Stop on demand in zone %1$s</string>
@@ -194,8 +186,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="information_may_be_outdated">Information may be outdated</string>
     <string name="current_timetable_validity">Current timetable valid: %1$s to %2$s</string>
     <string name="error_406">App version is not compatible with the server</string>
-    <string name="filter_localities">filter localities</string>
-    <string name="error_41">This locality is not supported by the server</string>
+	<string name="error_41">This locality is not supported by the server</string>
     <string name="stop_from_qr_code">QR code stop</string>
     <string name="title_select_date">Select day of departures</string>
     <string name="title_select_line">Select line</string>
@@ -327,8 +318,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="edit_profile">Edit profile</string>
     <string name="log_in_or_sign_up">Log in or Sign up</string>
     <string name="continue_without_account">Continue without account</string>
-    <string name="open_browser_to_edit_identity">open browser to edit identity</string>
-    <string name="report_sent">Report sent</string>
+	<string name="report_sent">Report sent</string>
     <string name="point_of_interest">Point of interest</string>
     <string name="geocoding_description">Enables searching for point of interest and addresses</string>
     <string name="geocoding_attribution">Online geocoding data from Transitous (https://transitous.org); Offline geocoding data from GeoNames (https://geonames.org) under CC BY licence</string>

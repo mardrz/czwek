@@ -137,13 +137,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="ten">десять</string>
     <string name="acra_notification_channel_description">Уведомления о сбоях и возможность отправки отчетов о сбоях</string>
     <string name="last_update">Последнее обновление: %1$s</string>
-    <string name="title_feeds">Расписания</string>
     <string name="title_servers">Серверы</string>
     <string name="title_cities">Населенные пункты</string>
     <string name="error_url">Введенный сетевой адрес неверен</string>
-    <string name="error_traffic_spec">Невозможно проверить сервер</string>
     <string name="stops_near_code">Остановился возле %1$s</string>
-    <string name="choose_server">Выберите тип сервера</string>
     <string name="ok">ОК</string>
     <string name="no_location_access">Доступ к местоположению не предоставлен</string>
     <string name="no_location_message">Разрешение на использование местоположения необходимо для поиска ближайших остановок и отображения текущего положения на карте. Другие функции будут работать без него. Его можно включить и выключить в системных настройках в любое время.</string>
