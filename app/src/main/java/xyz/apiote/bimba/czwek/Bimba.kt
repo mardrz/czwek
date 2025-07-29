@@ -42,6 +42,7 @@ class Bimba : android.app.Application() {
 				uri = "https://bimba.apiote.xyz/acra/send"
 				httpMethod = HttpSender.Method.POST
 				tlsProtocols = listOf(TLS.V1_3, TLS.V1_2)
+				resCertificate = R.raw.isrgrootx1
 			}
 
 			notification {
