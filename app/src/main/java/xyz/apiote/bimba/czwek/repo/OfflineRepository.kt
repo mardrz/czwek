@@ -139,6 +139,13 @@ class OfflineRepository(val context: Context) : Repository {
 
 
 fun migrateDB(context: Context) {
-	val db = SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath("favourites").path, null)
+	val dbPath = context.getDatabasePath("favourites")
+	// XXX Android 6 (API 23)
+	if (dbPath.exists() && dbPath.isDirectory) {
+		dbPath.deleteRecursively()
+	}
+	dbPath.parentFile?.mkdirs()
+	// XXX Android 6 (API 23) END
+	val db = SQLiteDatabase.openOrCreateDatabase(dbPath.path, null)
 	db.execSQL("create table if not exists favourites(sequence integer, feed_id text, feed_name text, stop_code text, stop_name text, lines text, primary key(feed_id, stop_code))")
 }
