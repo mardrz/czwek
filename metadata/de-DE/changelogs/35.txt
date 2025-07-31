@@ -1,0 +1,2 @@
+* Auf Transitous basierte Reiseplanung hinzugefügt
+* Übersetzungen von ArnaudDvs, Jonah Brüchert, Kemal Oktay Aktoğan, Priit Jõerüüt, Xapitonov und தமிழ்நேரம் hinzugefügt
