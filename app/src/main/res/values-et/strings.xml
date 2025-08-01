@@ -85,7 +85,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="error">Viga</string>
     <string name="cancel">Katkesta</string>
     <string name="rate_limit">Päringute piir</string>
-    <string name="title_servers">Serverid</string>
+    <string name="title_servers">Serverite variandid</string>
     <string name="title_cities">Piirkonnad</string>
     <string name="app_name">Bimba</string>
     <string name="title_home">Avaleht</string>
@@ -309,4 +309,43 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="title_select_time_journey">Vali teekonna aeg</string>
     <string name="vehicle_headsign_no_headsign">liin <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
     <string name="vehicle_headsign_content_description_no_headsign">liin %1$s</string>
+    <string name="log_in_or_sign_up">Logi sisse või liitu</string>
+    <string name="continue_without_account">Jätka ilma kasutajakontota</string>
+    <string name="open_browser_to_edit_identity">identiteedi muutmiseks ava brauser</string>
+    <string name="log_out">Logi välja</string>
+    <string name="use_default_server">Kasuta vaikimisi TRAFFIC-serverit</string>
+    <string name="error_while_logging_in">Viga sisselogimisel</string>
+    <string name="send_a_report">Koosta veateade</string>
+    <string name="forbidden">Keelatud</string>
+    <string name="forbidden_server_message">Sul puudub ligipääs siia serverisse</string>
+    <string name="title_select_server_flavour">Vali serveri liik</string>
+    <string name="filter_feeds">Filtreeri andmevooge</string>
+    <string name="use_offline_feed">Kasuta vallasrežiimis andmevoogu</string>
+    <string name="auto_update_offline_feed">Hoia vallasrežiimis andmevoogu uuendatuna</string>
+    <string name="update_now">Uuenda vallasrežiimis andmevoogu kohe</string>
+    <string name="no_feeds_selected">Ükski andmevoog pole valitud</string>
+    <string name="server_info"><![CDATA[A TRAFFIC serverkogu sõiduplaane teenusepakkujatelt ja jagab neid rakendustele. Kasutuses olev serveri vaikimisi implementatsioon, szczanieckiej, on nähtav <a href="https://bimba.apiote.xyz/api">https://bimba.apiote.xyz/api</a> võrguaadressil ning tema lähtekood leidub <a href="https://git.apiote.xyz/szczanieckiej.git">https://git.apiote.xyz/szczanieckiej.git</a> lehel.\n\nLeidmaks teavet täiendavate sõiduplaanide lisamiseks ava <a href="https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go">https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go</a> või võta ühendust serveri haldajatega.]]></string>
+    <string name="anonymous_display_name">erareisija</string>
+    <string name="anonymous_sub_header">logi sisse kasutajakontoga</string>
+    <string name="greeting">%1$s,\nsõidame nüüd</string>
+    <string name="email_address_label">e-posti aadress</string>
+    <string name="email_verified">e-posti aadress on kinnitatud</string>
+    <string name="matrix_id_label">Matrixi kasutajatunnus</string>
+    <string name="matrix_verified">matrix on kinnitatud</string>
+    <string name="seat">Koht</string>
+    <string name="edit_profile">Muuda profiili</string>
+    <string name="report_sent">Teade on saadetud</string>
+    <string name="point_of_interest">Huvipunkt</string>
+    <string name="geocoding_description">Võimaldab huvipunktide ja aadresside otsingut</string>
+    <string name="geocoding_attribution">Võrgupõhise geokodeerimise tagab Transitous (https://transitous.org); vallasrežiimis geokodeerimise tagab CC BY litsentsi alusel avaldatud GeoNames (https://geonames.org)</string>
+    <string name="never">Pole veel allalaaditud</string>
+    <string name="transitous">Transitous</string>
+    <string name="geocoding">Geokoodeerimine</string>
+    <string name="loading_results">laadin tulemusi</string>
+    <string name="loading_additional_results">laadin täiendavaid tulemusi</string>
+    <string name="error_multiple">Mitu viga</string>
+    <string name="more_info">Lisateave</string>
+    <string name="missing_data_source">Ühtegi andmeallikat pole saadaval</string>
+    <string name="cities_list_uptodate">Linnade loend on uuendatud</string>
+    <string name="what_is_a_traffic_server">Mis on TRAFFIC server?</string>
 </resources>
