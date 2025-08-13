@@ -14,9 +14,22 @@ and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Version
 * Travel planning
 * Offline timetable
 
+== [3.10.0-rc.2] – 2025-08-13
+
+=== Changed
+
+* Raised max zoom level in line graphs
+* Changed non-Material-You-Dynamic colours to consisten style
+* Made active legs shapes more dotted
+
+=== Fixed
+
+* Improved margins and paddings for 3-button navigation bar
+
+
 == [3.10.0-rc.1] – 2025-07-29
 
-== Fixed
+=== Fixed
 
 * Trust Let’s Encrypt certificates on older Android phones
 * Location Listener on older Android phones
@@ -33,19 +46,19 @@ and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Version
 * Polylines are correctly decoded
 * Create databases paths if one doesn’t exist on Android 6
 
-== Added
+=== Added
 
 * Put authorization header if logged in
 * Arabic translations
 
-== Changed
+=== Changed
 
 * Missing info from TRAFFIC server doesn’t stop Bimba from working
 
 
 == [3.10.0-alpha.1] – 2025-06-10
 
-== Fixed
+=== Fixed
 
 * Showing departures from Transitous (regression)
 * Showing unique results from locating (regression)
