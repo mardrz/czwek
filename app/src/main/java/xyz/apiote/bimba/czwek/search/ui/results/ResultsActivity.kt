@@ -92,7 +92,6 @@ class ResultsActivity : AppCompatActivity(), LocationListenerCompat, SensorEvent
 		setContentView(binding.root)
 		viewModel = ViewModelProvider(this)[ResultsViewModel::class.java]
 
-		// TODO bottom navigation bar inset
 		ViewCompat.setOnApplyWindowInsetsListener(binding.resultsRecycler) { v, windowInsets ->
 
 			windowInsets.displayCutout?.safeInsetLeft?.let {
@@ -101,7 +100,7 @@ class ResultsActivity : AppCompatActivity(), LocationListenerCompat, SensorEvent
 				}
 			}
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-			v.updatePadding(right = insets.right, left = insets.left)
+			v.updatePadding(right = insets.right, left = insets.left, bottom = insets.bottom)
 			windowInsets
 		}
 		ViewCompat.setOnApplyWindowInsetsListener(binding.topAppBar) { v, windowInsets ->

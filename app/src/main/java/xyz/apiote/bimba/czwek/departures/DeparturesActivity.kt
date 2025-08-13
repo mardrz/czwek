@@ -17,6 +17,7 @@ import android.os.CountDownTimer
 import android.text.format.DateUtils
 import android.text.format.DateUtils.MINUTE_IN_MILLIS
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -25,6 +26,7 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
 import androidx.preference.PreferenceManager
@@ -47,6 +49,7 @@ import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_GREY_OUT
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_HIDE
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_SHOWING_KEY
+import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.EventItem
 import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.FeedInfo
@@ -132,7 +135,6 @@ class DeparturesActivity : AppCompatActivity() {
 		_binding = ActivityDeparturesBinding.inflate(layoutInflater)
 		setContentView(binding.root)
 
-		// TODO bottom navigation bar inset
 		ViewCompat.setOnApplyWindowInsetsListener(binding.departuresRecycler) { v, windowInsets ->
 			windowInsets.displayCutout?.safeInsetRight?.let { v.updatePadding(right = it) }
 			windowInsets.displayCutout?.safeInsetLeft?.let { v.updatePadding(left = it) }
@@ -143,6 +145,9 @@ class DeparturesActivity : AppCompatActivity() {
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 			v.updatePadding(right = insets.right, left = insets.left)
+			binding.root.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				bottomMargin = insets.bottom
+			}
 			windowInsets
 		}
 

@@ -25,6 +25,7 @@ import xyz.apiote.bimba.czwek.account.AccountActivity
 import xyz.apiote.bimba.czwek.data.sources.Server
 import xyz.apiote.bimba.czwek.repo.User
 
+// TODO insets, edge2edge
 class AccountFragment : Fragment() {
 
 	companion object {

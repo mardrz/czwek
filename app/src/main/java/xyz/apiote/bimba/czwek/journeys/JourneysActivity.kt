@@ -167,7 +167,7 @@ class JourneysActivity : AppCompatActivity() {
 						paint.strokeCap = Cap.ROUND
 						paint.strokeJoin = Join.ROUND
 						if (leg.start.vehicle.Line.kind.isActive()) {
-							paint.pathEffect = DashPathEffect(floatArrayOf(10f, 10f), 0f)
+							paint.pathEffect = DashPathEffect(floatArrayOf(10f, 25f), 0f)
 							paint.color = Colour.getThemeColour(
 								com.google.android.material.R.attr.colorSurfaceContainer, this
 							)
