@@ -1,0 +1,9 @@
+* dodano szukanie miejsc i adresów
+* uproszczono pierwsze wrażenie
+* przeniesiono źródła nienatywne na górę listy
+* zmieniono kolory gdzie Material You nie jest wspierane
+* dodano tłumaczenia (od ArnaudDvs, Ettore Atalan, Jonah Brüchert, Nathan, Priit Jõerüüt, Xapitonov, abdelbasset jabrane, தமிழ்நேரம்)
+* dodano obsługę błędów z Transitous
+* naprawiono błedy na starszych wersjach Androida
+* naprawiono kolor na chipie „tutaj”
+* naprawiono dekodowanie kształtów podróży
