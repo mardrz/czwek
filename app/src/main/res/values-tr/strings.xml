@@ -1,6 +1,77 @@
-<?xml version="1.0" encoding="utf-8"?><!--
+<?xml version="1.0" encoding="utf-8"?>
+<!--
 SPDX-FileCopyrightText: Adam Evyčędo and contributors using Weblate
 
 SPDX-License-Identifier: GPL-3.0-or-later
--->
-<resources></resources>
+--><resources>
+    <string name="app_name">Bimba</string>
+    <string name="title_home">Ana Ekran</string>
+    <string name="title_map">Harita</string>
+    <string name="title_journey">Yolculuk</string>
+    <string name="home_fab_description">GPS simgesi</string>
+    <string name="search_placeholder">duraklar, hatlar veya açık konum kodu</string>
+    <string name="title_activity_results">Sonuçlar</string>
+    <string name="continue_">Devam et</string>
+    <string name="save">Kaydet</string>
+    <string name="error_400">Uygulama hatalı bir istek gönderdi</string>
+    <string name="error_401">Bu sunucuyu kullanmak için bir tanımlayıcı gereklidir.</string>
+    <string name="error_404">Bulunamadı</string>
+    <string name="error_429">Sınır aşıldı. Daha sonra tekrar deneyin.</string>
+    <string name="error_50x">Sunucuda bir hata oluştu. Lütfen daha sonra tekrar deneyin</string>
+    <string name="error_unknown">Bilinmeyen bir hata oluştu</string>
+    <string name="error_connecting">Sunucuya bağlanırken hata oluştu. Daha sonra tekrar deneyin</string>
+    <string name="error_offline">Çevrimdışı durumdasınız. İnternete bağlanın</string>
+    <string name="error_gps">Güncel konum alınamıyor</string>
+    <string name="no_departures">Başlangıç bulunmuyor</string>
+    <string name="waiting_position">konum bekliyor</string>
+    <string name="vehicle_headsign"><annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation> » <annotation arg="1">%2$s</annotation></string>
+    <string name="vehicle_headsign_no_headsign">hat<annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
+    <string name="distance_in_m">%1$s metre</string>
+    <plurals name="distance_in_m_cd">
+        <item quantity="one">%1$d m</item>
+        <item quantity="other">%1$d m</item>
+    </plurals>
+    <string name="distance_in_km">%1$s km</string>
+    <plurals name="distance_in_km_cd">
+        <item quantity="one">%1$d kilometre</item>
+        <item quantity="other">%1$d kilometre</item>
+    </plurals>
+    <string name="distance_in_two_units_cd">%1$s ve %2$s</string>
+    <string name="distance_in_ft">%1$s fit</string>
+    <plurals name="distance_in_ft_cd">
+        <item quantity="one">%1$d fit</item>
+        <item quantity="other">%1$d fit</item>
+    </plurals>
+    <string name="distance_in_mi">%1$s mil</string>
+    <plurals name="distance_in_mi_cd">
+        <item quantity="one">%1$d mil</item>
+        <item quantity="other">%1$d mil</item>
+    </plurals>
+    <string name="time_in_s">%1$s saniye</string>
+    <plurals name="time_in_s_cd">
+        <item quantity="one">%1$d saniye</item>
+        <item quantity="other">%1$d saniye</item>
+    </plurals>
+    <string name="time_in_tm">%1$s%2$s Terametre içinde</string>
+    <string name="time_in_tm_past">%1$s%2$sTerametre önce</string>
+    <string name="speed_in_km_per_h">%1$s m/s</string>
+    <string name="speed_in_m_per_s">%1$s m/s</string>
+    <string name="speed_in_mi_per_h">%1$s mil/saat</string>
+    <plurals name="speed_in_m_per_s_cd">
+        <item quantity="one">%1$d metre saniye</item>
+        <item quantity="other">%1$d metre saniye</item>
+    </plurals>
+    <plurals name="speed_in_km_per_h_cd">
+        <item quantity="one">%1$d kilometre saat</item>
+        <item quantity="other">%1$d kilometre saat</item>
+    </plurals>
+    <plurals name="speed_in_mi_per_h_cd">
+        <item quantity="one">%1$d mil saniye</item>
+        <item quantity="other">%1$d mil saniye</item>
+    </plurals>
+    <string name="congestion_unknown">bilinmeyen</string>
+    <string name="congestion_smooth">sorunsuz</string>
+    <string name="congestion_stop_and_go">dur ve kalk</string>
+    <string name="congestion_congestion">yoğunluk</string>
+    <string name="congestion_jams">sıkışıklık</string>
+</resources>
