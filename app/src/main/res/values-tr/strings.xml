@@ -14,7 +14,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="continue_">Devam et</string>
     <string name="save">Kaydet</string>
     <string name="error_400">Uygulama hatalı bir istek gönderdi</string>
-    <string name="error_401">Bu sunucuyu kullanmak için bir tanımlayıcı gereklidir.</string>
+    <string name="error_401">Bu sunucuyu kullanmak için bir tanımlayıcı gereklidir</string>
     <string name="error_404">Bulunamadı</string>
     <string name="error_429">Sınır aşıldı. Daha sonra tekrar deneyin.</string>
     <string name="error_50x">Sunucuda bir hata oluştu. Lütfen daha sonra tekrar deneyin</string>
@@ -28,8 +28,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="vehicle_headsign_no_headsign">hat<annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
     <string name="distance_in_m">%1$s metre</string>
     <plurals name="distance_in_m_cd">
-        <item quantity="one">%1$d m</item>
-        <item quantity="other">%1$d m</item>
+        <item quantity="one">%1$d metre</item>
+        <item quantity="other">%1$d metre</item>
     </plurals>
     <string name="distance_in_km">%1$s km</string>
     <plurals name="distance_in_km_cd">
@@ -74,4 +74,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="congestion_stop_and_go">dur ve kalk</string>
     <string name="congestion_congestion">yoğunluk</string>
     <string name="congestion_jams">sıkışıklık</string>
+    <plurals name="distance_in_yd_cd">
+        <item quantity="one">%1$d yarda</item>
+        <item quantity="other">%1$d yarda</item>
+    </plurals>
+    <plurals name="number_stops">
+        <item quantity="one">%1$d durak</item>
+        <item quantity="other">%1$d durak</item>
+    </plurals>
 </resources>
