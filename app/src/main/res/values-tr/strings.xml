@@ -84,12 +84,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
     </plurals>
     <string name="speed_in_vl">%1$s Vlos</string>
     <plurals name="speed_in_vl_cd">
-        <item quantity="one">%1$d vlos</item>
-        <item quantity="other">%1$d vlos</item>
+        <item quantity="one">%1$d vlos (hız birimi)</item>
+        <item quantity="other">%1$d vlos (hız birimi)</item>
     </plurals>
     <plurals name="speed_in_vl_12_cd">
-        <item quantity="one">%1$s vlos</item>
-        <item quantity="other">%1$s vlos</item>
+        <item quantity="one">%1$s vlos (hız birimi)</item>
+        <item quantity="other">%1$s vlos (hız birimi)</item>
     </plurals>
     <string name="occupancy_unknown">Bilinmeyen</string>
     <string name="occupancy_empty">boş</string>
@@ -311,4 +311,41 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="cities_list_uptodate">Şehirler listesi günceldir</string>
     <string name="what_is_a_traffic_server">TRAFFIC sunucusu nedir?</string>
     <string name="server_info"><![CDATA[A TRAFFIC server collects timetables from agencies and provides them to applications. The production variant of the default implementation, szczanieckiej, is hosted at <a href="https://bimba.apiote.xyz/api">https://bimba.apiote.xyz/api</a>ve kaynak kodu <a href="https://git.apiote.xyz/szczanieckiej.git">adresinde mevcuttur.https://git.apiote.xyz/szczanieckiej.git</a>.\n\nEk zaman çizelgeleri ekleme hakkında bilgi için <a href="https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go">adresine gidin.<a href="https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go">https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go</a>,veya sunucunun bakımından sorumlu kişilerle iletişime geçin.]]></string>
+    <string name="error_403">Yanlış anahtar girdiniz</string>
+    <string name="distance_in_yd">%1$s yarda</string>
+    <string name="distance_in_gf">%1$s%2$s Grafut (ondalık biriminde mesafe)</string>
+    <plurals name="distance_in_gf_cd">
+        <item quantity="one">%1$d grafut (uzunluk birimi)</item>
+        <item quantity="other">%1$d grafut (uzunluk birimi)</item>
+    </plurals>
+    <plurals name="distance_in_3gf_12_cd">
+        <item quantity="one">%1$s trinagrafut</item>
+        <item quantity="other">%1$s trinagrafut</item>
+    </plurals>
+    <plurals name="distance_in_gf_12_cd">
+        <item quantity="one">%1$s grafut (uzunluk birimi)</item>
+        <item quantity="other">%1$s grafut (uzunluk birimi)</item>
+    </plurals>
+    <plurals name="time_in_tm_cd">
+        <item quantity="one">%1$d tim (zaman birimi) içerisinde</item>
+        <item quantity="other">%1$d tim (zaman birimi) içerisinde</item>
+    </plurals>
+    <plurals name="time_in_4tm_12_cd">
+        <item quantity="one">%1$s quedratim</item>
+        <item quantity="other">%1$s quedratim</item>
+    </plurals>
+    <plurals name="time_in_2tm_12_cd">
+        <item quantity="one">%1$s dunatim</item>
+        <item quantity="other">%1$s dunatim</item>
+    </plurals>
+    <string name="on_boarding">Bu durakta sadece biniş mümkündür, iniş yapılamaz</string>
+    <string name="off_boarding">Bu durakta sadece inmek mümkündür, binmek mümkün değildir</string>
+    <string name="boarding">Bu durakta hem binme hem de inme mümkündür</string>
+    <string name="tickets_sold_content_description">biletler binişte satılmaktadır</string>
+    <string name="server_rate_limited_question">Bu sunucu hız sınırlamasına tabidir ve anahtar verilmedi. Devam etmek istiyor musunuz?</string>
+    <string name="server_private_question">Bu sunucu özeldir ve anahtar verilmemiştir</string>
+    <string name="filter_localities">konumu filtrele</string>
+    <string name="error_41">Bu konum sunucu tarafından desteklenmiyor</string>
+    <string name="acra_notification_channel">çökme bildirme bağlantısı</string>
+    <string name="matrix_button_description">Matrix kanalına bağlantı</string>
 </resources>
