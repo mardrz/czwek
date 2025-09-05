@@ -1,5 +1,5 @@
 Zmiany w wersji 3.6:
 * Opcje przesiadki mogą pokazywać linie kursywą
-* Błędy mogą być raportowane
-* Strona o Bimbie zawiera więcej możliwości kontaktu
-* Naprawiono aktualizowanie ulubionych i danych geokodowania na starszych wersjach Androida
+* Scrashowanie się aplikacji może być teraz raportowane
+* Strona O Bimbie zawiera więcej odnośników kontaktu
+* Naprawiono aktualizowanie ulubionych oraz danych geokodowania na starszych wersjach Androida

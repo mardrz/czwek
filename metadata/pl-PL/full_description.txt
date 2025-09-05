@@ -1,9 +1,9 @@
-Bimba pozwala sprawdzić rozkład jazdy transportu publicznego z odjazdami na żywo w niejednym mieście.
+Bimba pozwala sprawdzić rozkład jazdy transportu publicznego, z odjazdami pokazywanymi na żywo, w niejednym mieście.
 
-Aktualne funkcje:
-* sprawdzanie rozładu wg przystanków,
-* szukanie przystanków w pobliżu,
-* szukanie przystanków po kodach QR (w wybranych rozkładach),
-* szukanie przystanków na linii,
-* atrybuty pojazdów (w zależności od udostępnianych informacji),
+Aktualnie dostępne funkcje:
+* sprawdzanie rozkładu jazdy według przystanków,
+* wyszukiwanie przystanków w pobliżu,
+* szukanie przystanków za pomocą kodów QR (w wybranych rozkładach),
+* podgląd przystanków na wybranej linii,
+* informacje o pojazdach, takie jak dostępność dla niepełnosprawnych (w zależności od udostępnianych informacji),
 * przystanki i pojazdy na mapie w czasie rzeczywistym

@@ -1,0 +1,5 @@
+Wersja 3.0 została napisana od podstaw, za pomocą nowej architektury.
+
+* Usunięto ulubione
+* Przystanki i pojazdy są teraz widoczne na mapie
+* Interfejs został stworzony w standardzie Material 3

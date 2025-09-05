@@ -1,5 +1,5 @@
-* zaktualizowano zależności
-* przygotowano pod oddzielne czasy przyjazdu i odjazdu
-* poprawiono ostylowanie
-* dodano język estoński (Priit Jõerüüt)
-* poprawiono tłumaczenia (Lars K, Nicolas DERIVE, stormax181iq)
+* zaktualizowano zależności aplkacji
+* przygotowano aplikację pod wyświetlanie oddzielnie czasów przyjazdu i odjazdu
+* poprawiono stylistykę
+* dodano język estoński (dzięki użytkownikowi Priit Jõerüüt)
+* poprawiono tłumaczenia (dzięki użytkownikom Lars K, Nicolas DERIVE, stormax181iq)

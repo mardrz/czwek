@@ -1,0 +1,11 @@
+Wersja 3.1 zawiera:
+* monochromatyczną ikonę oraz wsparcie dla gestu "Wstecz" dla Androida 12
+* kolorystykę zgodną z Material You
+* nowy pasek wyszukiwania
+* możliwość wyszukiwania za pomocą OLC
+* gładkie przesuwanie się zamiast przeskakiwanie minimapy
+* tłumaczenie na polski oraz włoski język
+* możliwość włączenia kilku źródeł danych rozkładów jazdy
+* kody QR w Metropolii GZM
+* wyszukiwanie po linii (oraz możliwość wyboru przystanku)
+* aktualizację zależności aplikacji oraz poprawki błędów.
