@@ -1,11 +1,20 @@
 <!--
-SPDX-FileCopyrightText: Google
+SPDX-FileCopyrightText: rapideditor
 
-SPDX-License-Identifier: Apache-2.0
+SPDX-License-Identifier: CC0-1.0
+
+source: https://github.com/rapideditor/temaki
 -->
 
-<vector android:height="24dp" android:tint="#000000"
-    android:viewportHeight="24" android:viewportWidth="24"
-    android:width="24dp" xmlns:android="http://schemas.android.com/apk/res/android">
-    <path android:fillColor="@android:color/white" android:pathData="M12,2c-4,0 -8,0.5 -8,4v9.5C4,17.43 5.57,19 7.5,19L6,20.5v0.5h2.23l2,-2L14,19l2,2h2v-0.5L16.5,19c1.93,0 3.5,-1.57 3.5,-3.5L20,6c0,-3.5 -3.58,-4 -8,-4zM7.5,17c-0.83,0 -1.5,-0.67 -1.5,-1.5S6.67,14 7.5,14s1.5,0.67 1.5,1.5S8.33,17 7.5,17zM11,10L6,10L6,6h5v4zM13,10L13,6h5v4h-5zM16.5,17c-0.83,0 -1.5,-0.67 -1.5,-1.5s0.67,-1.5 1.5,-1.5 1.5,0.67 1.5,1.5 -0.67,1.5 -1.5,1.5z"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="24dp"
+  android:height="24dp"
+  android:viewportWidth="32"
+  android:viewportHeight="32">
+
+    <path
+      android:fillColor="#FF000000"
+      android:pathData="m12.666,24.572 l-0.476,0.952h7.62l-0.476,-0.952h2.858l2.381,4.762h-2.858l-0.952,-1.905h-9.525l-0.952,1.905h-2.858l2.381,-4.762zM26.477,6.475v13.335c0,2.095 -1.714,3.81 -3.81,3.81h-13.335c-2.095,0 -3.81,-1.714 -3.81,-3.81v-13.335c0,-2.095 1.714,-3.81 3.81,-3.81h13.335c2.095,0 3.81,1.714 3.81,3.81zM18.857,18.857c0,1.048 0.857,1.905 1.905,1.905s1.905,-0.857 1.905,-1.905c0,-1.048 -0.857,-1.905 -1.905,-1.905 -1.048,0 -1.905,0.857 -1.905,1.905zM13.142,18.857c0,-1.048 -0.857,-1.905 -1.905,-1.905s-1.905,0.857 -1.905,1.905c0,1.048 0.857,1.905 1.905,1.905s1.905,-0.857 1.905,-1.905zM7.427,7.427 L7.446,13.142c0,0.533 0.438,0.952 0.952,0.952h5.715c0.514,0 0.952,-0.419 0.952,-0.952l-0.038,-5.715c0,-0.533 -0.419,-0.952 -0.952,-0.952h-5.696c-0.533,0 -0.952,0.419 -0.952,0.952zM16.952,7.427 L16.971,13.142c0,0.533 0.438,0.952 0.952,0.952h5.715c0.514,0 0.952,-0.419 0.952,-0.952l-0.038,-5.715c0,-0.533 -0.419,-0.952 -0.952,-0.952h-5.696c-0.533,0 -0.952,0.419 -0.952,0.952z"
+      android:strokeWidth="1.905" />
+
 </vector>
