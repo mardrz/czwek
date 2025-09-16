@@ -75,6 +75,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="one">%1$d second</item>
 		<item quantity="other">%1$d seconds</item>
 	</plurals>
+	<string name="time_in_min">%1$s min</string>
+	<string name="time_in_h_min">%1$s h %2$s min</string>
 	<string name="time_in_tm">in %1$s %2$sTm</string>
 	<string name="time_in_tm_past">%1$s %2$sTm ago</string>
 	<plurals name="time_in_tm_cd">

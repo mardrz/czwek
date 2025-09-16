@@ -142,7 +142,7 @@ suspend fun getJourney(
 			Journey(
 				it.startTime.atZoneSameInstant(ZoneId.systemDefault()), it.endTime.atZoneSameInstant(
 					ZoneId.systemDefault()
-				), legs
+				), legs, Second(it.duration)
 			)
 		}
 		if (params.timeReference == TimeReference.ARRIVE_BY) {

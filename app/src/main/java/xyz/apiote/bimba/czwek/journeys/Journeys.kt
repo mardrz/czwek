@@ -27,6 +27,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 	val lines: TextView = itemView.findViewById(R.id.lines)
 	val endTime: TextView = itemView.findViewById(R.id.end_time)
 	val legs: LinearLayout = itemView.findViewById(R.id.legs)
+	val duration: TextView = itemView.findViewById(R.id.duration)
 
 	companion object {
 		fun bind(
@@ -58,53 +59,58 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 					acc.append(s)
 					acc
 				}
+			UnitSystem.getSelected(context).let { us ->
+				holder.duration.apply {
+					text =
+						us.toString(context, journey.duration)
+					contentDescription =
+						journey.duration.contentDescription(context, us.base)
+				}
+			}
 
 			holder.legs.removeAllViews()
-			journey.legs.forEach {
+			journey.legs.forEach { leg ->
 				@SuppressLint("InflateParams")
-				val legView = inflater.inflate(R.layout.journey_leg, null, false)
+				val legView = if (leg.start.vehicle.Line.kind.isActive()) {
+					inflater.inflate(R.layout.journey_leg_active, null, false)
+				} else {
+					inflater.inflate(R.layout.journey_leg_transit, null, false)
+				}
+
+				val legLineStart = legView.findViewById<ImageView>(R.id.leg_origin_image)
+				val legLineMiddle = legView.findViewById<ImageView>(R.id.leg_line_image)
+				val legLineEnd = legView.findViewById<ImageView>(R.id.leg_destination_image)
+				legLineStart.setColorFilter(leg.start.vehicle.Line.colour.toInt())
+				legLineMiddle.setColorFilter(leg.start.vehicle.Line.colour.toInt())
+				legLineEnd.setColorFilter(leg.start.vehicle.Line.colour.toInt())
 
 				val legOrigin = legView.findViewById<TextView>(R.id.leg_origin)
-				if (it.origin.getName().isBlank() || it.origin.getName() in arrayOf("START", "END")) {
-					legOrigin.visibility = View.GONE
-				} else {
-					legOrigin.apply {
-						text = it.origin.getName()
-						visibility = View.VISIBLE
-					}
-				}
+				legOrigin.text = leg.origin.getName()
 
 				val legOriginTime = legView.findViewById<TextView>(R.id.leg_origin_time)
 				legOriginTime.text = context.getString(
 					R.string.time,
-					it.start.departureTime!!.Hour.toInt(),
-					it.start.departureTime.Minute.toInt()
+					leg.start.departureTime!!.Hour.toInt(),
+					leg.start.departureTime.Minute.toInt()
 				)
 
 				val legModeImage = legView.findViewById<ImageView>(R.id.leg_mode_image)
-				legModeImage.setImageDrawable(it.start.vehicle.Line.icon(context))
+				legModeImage.setImageDrawable(leg.start.vehicle.Line.icon(context))
 				// TODO legModeImage.contentDescription = translate "leg mode: $mode"
 
 				val legLine = legView.findViewById<TextView>(R.id.leg_line)
-				legLine.apply {
-					if (it.start.vehicle.Line.name.isBlank()) {
-						visibility = View.GONE
-					} else {
-						visibility = View.VISIBLE
-						text = it.start.vehicle.Line.name
-					}
-				}
+				legLine.text = leg.start.vehicle.Line.name
 
 				val distance = legView.findViewById<TextView>(R.id.leg_distance)
-				distance.text = if (it.start.vehicle.Line.name.isBlank() && it.distance != null) {
+				distance.text = if (leg.start.vehicle.Line.name.isBlank() && leg.distance != null) {  // TODO test with OSM data
 					val us = UnitSystem.getSelected(context)
-					us.toString(context, it.distance)
+					us.toString(context, leg.distance)
 				} else {
-					val headsign = it.start.vehicle.Headsign
+					val headsign = leg.start.vehicle.Headsign
 					val stops = context.resources.getQuantityString(
 						R.plurals.number_stops,
-						it.intermediateStops.size + 1,
-						it.intermediateStops.size + 1
+						leg.intermediateStops.size + 1,
+						leg.intermediateStops.size + 1
 					)
 
 					if (headsign.isBlank()) {
@@ -113,27 +119,25 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 						context.getString(R.string.journey_stops_headsign, stops, headsign)
 					}
 				}
-
-				val legDestination = legView.findViewById<TextView>(R.id.leg_destination)
-				if (it.destination.getName().isBlank() || it.destination.getName() in arrayOf(
-						"START",
-						"END"
-					)
-				) {
-					legDestination.visibility = View.GONE
-				} else {
-					legDestination.apply {
-						text = it.destination.getName()
-						visibility = View.VISIBLE
+				val intermediateStops = legView.findViewById<TextView>(R.id.leg_intermediate_stops)
+				intermediateStops.text =
+					leg.intermediateStops.joinToString(separator = "\n") { place -> "${place.getName()}" }  // TODO times
+				distance.setOnClickListener {
+					if (!leg.start.vehicle.Line.kind.isActive()) {
+						val isVisible = intermediateStops.visibility
+						intermediateStops.visibility = if (isVisible == View.GONE) View.VISIBLE else View.GONE
 					}
 				}
+
+				val legDestination = legView.findViewById<TextView>(R.id.leg_destination)
+				legDestination.text = leg.destination.getName()
 
 				val legDestinationTime = legView.findViewById<TextView>(R.id.leg_destination_time)
 				legDestinationTime.text =
 					context.getString(
 						R.string.time,
-						it.end.arrivalTime!!.Hour.toInt(),
-						it.end.arrivalTime.Minute.toInt()
+						leg.end.arrivalTime!!.Hour.toInt(),
+						leg.end.arrivalTime.Minute.toInt()
 					)
 
 				holder.legs.addView(legView)

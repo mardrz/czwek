@@ -5,8 +5,11 @@
 package xyz.apiote.bimba.czwek.units
 
 import android.content.Context
+import android.icu.text.RelativeDateTimeFormatter
+import android.text.format.DateUtils
 import xyz.apiote.bimba.czwek.R
 import java.text.NumberFormat
+import java.time.Duration
 
 object Metric : UnitSystem(10) {
 
@@ -20,7 +23,24 @@ object Metric : UnitSystem(10) {
 	override fun distanceUnit(other: DistanceUnit): DistanceUnit = Km(other)
 
 	override fun toString(context: Context, s: SpeedUnit): String = s.toString(context, base)
-	override fun toString(context: Context, t: TimeUnit): String = t.toString(context, base)
+	override fun toString(context: Context, t: TimeUnit): String {
+		val h = t.milliseconds()/1000/3600
+		val m_s = (t.milliseconds()/1000)%3600
+		val m = m_s/60
+		return if (h == 0L) {
+			context.getString(
+				R.string.time_in_min,
+				NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(m)
+			)
+		} else {
+			context.getString(
+				R.string.time_in_h_min,
+				NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(h),
+				NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(m),
+			)
+		}
+	}
+
 	override fun toString(context: Context, d: DistanceUnit): String = d.toString(context, base)
 }
 
@@ -79,7 +99,7 @@ class Second(val seconds: Double) : TimeUnit {
 		)
 
 	override fun contentDescription(context: Context, base: Int): String =
-		context.resources.getQuantityString(R.plurals.time_in_s_cd, seconds.toInt(), seconds)
+		context.resources.getQuantityString(R.plurals.time_in_s_cd, seconds.toInt(), seconds.toInt())
 }
 
 class Mps(val mps: Double) : SpeedUnit {

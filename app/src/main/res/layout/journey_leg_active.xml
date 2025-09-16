@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+SPDX-FileCopyrightText: Adam Evyčędo
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  xmlns:tool="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="wrap_content"
+  android:paddingStart="8dp"
+  android:paddingTop="8dp"
+  android:paddingEnd="8dp"
+  android:paddingBottom="8dp">
+
+    <ImageView
+      android:id="@+id/leg_origin_bg"
+      android:layout_width="8dp"
+      android:layout_height="8dp"
+      android:src="@drawable/line_start"
+      app:layout_constraintBottom_toBottomOf="@id/leg_origin_time"
+      app:layout_constraintEnd_toStartOf="@id/leg_line_image"
+      app:layout_constraintTop_toTopOf="@id/leg_origin_time"
+      app:tint="?attr/colorOnSurface"
+      tool:ignore="ContentDescription" />
+
+    <ImageView
+      android:id="@+id/leg_origin_image"
+      android:layout_width="6dp"
+      android:layout_height="6dp"
+      android:src="@drawable/line_start"
+      app:layout_constraintBottom_toBottomOf="@id/leg_origin_time"
+      app:layout_constraintStart_toEndOf="@id/leg_origin_time"
+      app:layout_constraintTop_toTopOf="@id/leg_origin_time"
+      tool:ignore="ContentDescription" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/leg_origin"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+      android:visibility="gone"
+      tool:ignore="MissingConstraints" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/leg_origin_time"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      tool:text="11:25" />
+
+    <ImageView
+      android:id="@+id/leg_line_bg"
+      android:layout_width="0dp"
+      android:layout_height="8dp"
+      android:scaleType="fitXY"
+      android:src="@drawable/line_middle"
+      app:layout_constraintBottom_toBottomOf="@id/leg_origin_bg"
+      app:layout_constraintEnd_toStartOf="@id/leg_destination_image"
+      app:layout_constraintStart_toEndOf="@id/leg_origin_image"
+      app:layout_constraintTop_toTopOf="@id/leg_origin_bg"
+      app:tint="?attr/colorOnSurface"
+      tool:ignore="ContentDescription" />
+
+    <ImageView
+      android:id="@+id/leg_line_image"
+      android:layout_width="0dp"
+      android:layout_height="6dp"
+      android:scaleType="fitXY"
+      android:src="@drawable/line_middle"
+      app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
+      app:layout_constraintEnd_toStartOf="@id/leg_destination_image"
+      app:layout_constraintStart_toEndOf="@id/leg_origin_image"
+      app:layout_constraintTop_toTopOf="@id/leg_origin_image"
+      tool:ignore="ContentDescription" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/leg_line"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+      android:visibility="gone"
+      tool:ignore="MissingConstraints" />
+
+    <LinearLayout
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:orientation="horizontal"
+      app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
+      app:layout_constraintEnd_toStartOf="@id/leg_destination_image"
+      app:layout_constraintStart_toEndOf="@id/leg_origin_image"
+      app:layout_constraintTop_toTopOf="@id/leg_origin_image">
+
+        <ImageView
+          android:id="@+id/leg_mode_image"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:src="@drawable/bike"
+          tool:ignore="ContentDescription" />
+
+        <!-- TODO bg colour is ugly -->
+        <com.google.android.material.textview.MaterialTextView
+          android:id="@+id/leg_distance"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_marginStart="4dp"
+          android:background="?attr/colorSurfaceContainerLow"
+          android:padding="4dp"
+          android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+          tool:text="100 meters" />
+    </LinearLayout>
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/leg_intermediate_stops"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+      android:visibility="gone"
+      tool:ignore="MissingConstraints" />
+
+    <ImageView
+      android:id="@+id/leg_destination_bg"
+      android:layout_width="8dp"
+      android:layout_height="8dp"
+      android:src="@drawable/line_end"
+      app:layout_constraintBottom_toBottomOf="@id/leg_origin_bg"
+      app:layout_constraintStart_toEndOf="@id/leg_line_bg"
+      app:layout_constraintTop_toTopOf="@id/leg_origin_bg"
+      app:tint="?attr/colorOnSurface"
+      tool:ignore="ContentDescription" />
+
+    <ImageView
+      android:id="@+id/leg_destination_image"
+      android:layout_width="6dp"
+      android:layout_height="6dp"
+      android:src="@drawable/line_end"
+      app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
+      app:layout_constraintEnd_toStartOf="@id/leg_destination_time"
+      app:layout_constraintTop_toTopOf="@id/leg_origin_image"
+      tool:ignore="ContentDescription" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/leg_destination"
+      android:layout_width="327dp"
+      android:layout_height="wrap_content"
+      android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+      android:visibility="gone"
+      tool:ignore="MissingConstraints" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/leg_destination_time"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintTop_toTopOf="parent"
+      tool:text="11:30" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

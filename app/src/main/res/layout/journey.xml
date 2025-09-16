@@ -51,6 +51,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:layout_constraintTop_toTopOf="@+id/start_time"
 			tools:text="12:30" />
 
+		<com.google.android.material.textview.MaterialTextView
+			android:id="@+id/duration"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+			app:layout_constraintStart_toEndOf="@id/start_time"
+			app:layout_constraintEnd_toStartOf="@id/end_time"
+			app:layout_constraintTop_toTopOf="@id/start_time"
+			app:layout_constraintBottom_toBottomOf="@id/start_time"
+			tools:text="40min" />
+
 		<LinearLayout
 			android:id="@+id/legs"
 			android:visibility="gone"
