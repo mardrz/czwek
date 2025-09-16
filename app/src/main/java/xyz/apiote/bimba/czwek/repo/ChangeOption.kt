@@ -11,6 +11,6 @@ import xyz.apiote.bimba.czwek.api.ChangeOptionV2
 
 @Parcelize
 data class ChangeOption(val line: LineStub, val headsigns: List<String>): Parcelable {
-	constructor(c: ChangeOptionV1) : this(LineStub(c.line, LineType.UNKNOWN, Colour(0u,0u,0u)), listOf(c.headsign))
+	constructor(c: ChangeOptionV1) : this(LineStub(c.line, LineType.MISC, Colour(0u,0u,0u)), listOf(c.headsign))
 	constructor(c: ChangeOptionV2) : this(LineStub(c.line), c.headsigns)
 }

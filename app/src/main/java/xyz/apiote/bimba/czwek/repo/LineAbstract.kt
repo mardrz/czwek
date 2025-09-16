@@ -60,19 +60,92 @@ interface LineAbstract {
 		), Paint().apply { color = colour.toInt() })
 
 		val iconID = when (type) {
-			LineType.BUS -> R.drawable.bus_black
-			LineType.TRAM -> R.drawable.tram_black
-			LineType.TROLLEYBUS -> R.drawable.trolleybus_black
-			LineType.METRO -> R.drawable.metro_black
-			LineType.RAIL -> R.drawable.train_black
-			LineType.FERRY -> R.drawable.ferry_black
-			LineType.CABLE_TRAM -> R.drawable.cablecar_black
-			LineType.CABLE_CAR -> R.drawable.cabletram_black
-			LineType.FUNICULAR -> R.drawable.funicular_black
-			LineType.MONORAIL -> R.drawable.monorail_black
-			LineType.UNKNOWN -> R.drawable.vehicle_black
-			LineType.PLANE -> R.drawable.plane_black
 			LineType.WALK -> R.drawable.walk_black
+			LineType.MISC -> R.drawable.vehicle_black
+			LineType.TRAM -> R.drawable.tram_black
+			LineType.METRO_UNDERGROUND -> R.drawable.underground_black
+			LineType.TRAIN -> R.drawable.train_black
+			LineType.BUS -> R.drawable.bus_black
+			LineType.FERRY -> R.drawable.ferry_black
+			LineType.CABLE_TRAM -> R.drawable.cable_tram_black
+			LineType.CABLE_RAIL -> R.drawable.aerial_rail_black
+			LineType.FUNICULAR -> R.drawable.funicular_black
+			LineType.TROLLEYBUS -> R.drawable.trolleybus_black
+			LineType.MONORAIL -> R.drawable.monorail_black
+			LineType.TRAIN_RAPID -> R.drawable.train_rapid_black
+			LineType.TRAIN_DISTANCE -> R.drawable.train_distance_black
+			LineType.TRAIN_INTERREGIO -> R.drawable.train_black  // TODO
+			LineType.TRAIN_CAR_TRANSPORT -> R.drawable.train_black  // TODO
+			LineType.TRAIN_SLEEPER -> R.drawable.train_night_black
+			LineType.TRAIN_REGIO -> R.drawable.train_black  // TODO
+			LineType.TRAIN_TOURIST -> R.drawable.train_black  // TODO
+			LineType.TRAIN_SHUTTLE -> R.drawable.train_black  // TODO
+			LineType.TRAIN_SUBURBAN -> R.drawable.train_light_black
+			LineType.TRAIN_REPLACEMENT -> R.drawable.train_black  // TODO
+			LineType.TRAIN_SPECIAL -> R.drawable.train_black  // TODO
+			LineType.TRAIN_LORRY_TRANSPORT -> R.drawable.train_black  // TODO
+			LineType.TRAIN_ALL -> R.drawable.train_black  // TODO
+			LineType.TRAIN_CROSS_COUNTRY -> R.drawable.train_black  // TODO
+			LineType.TRAIN_VEHICLE_TRANSPORT -> R.drawable.train_black  // TODO
+			LineType.TRAIN_RACK -> R.drawable.train_black  // TODO
+			LineType.TRAIN_ADDITIONAL -> R.drawable.train_black  // TODO
+			LineType.AIR -> R.drawable.plane_black
+			LineType.COACH -> TODO()
+			LineType.COACH_CROSS_COUNTRY -> TODO()
+			LineType.COACH_INTERREGIO -> TODO()
+			LineType.COACH_SHUTTLE -> TODO()
+			LineType.COACH_REGIO -> TODO()
+			LineType.COACH_SPECIAL -> TODO()
+			LineType.COACH_SIGHTSEEING -> TODO()
+			LineType.COACH_TOURIST -> TODO()
+			LineType.COACH_COMMUTER -> TODO()
+			LineType.COACH_ALL -> TODO()
+			LineType.URBAN -> TODO()
+			LineType.URBAN_METRO -> TODO()
+			LineType.URBAN_UNDERGROUND -> R.drawable.underground_black
+			LineType.URBAN_RAIL -> TODO()
+			LineType.URBAN_ALL -> TODO()
+			LineType.URBAN_MONORAIL -> R.drawable.monorail_black
+			LineType.BUS_REGIO -> TODO()
+			LineType.BUS_RAPID -> TODO()
+			LineType.BUS_STOPPING -> TODO()
+			LineType.BUS_LOCAL -> TODO()
+			LineType.BUS_NIGHT -> TODO()
+			LineType.BUS_POST -> TODO()
+			LineType.BUS_SPECIAL_NEEDS -> TODO()
+			LineType.BUS_MOBILITY -> TODO()
+			LineType.BUS_MOBILITY_REGISTERED -> TODO()
+			LineType.BUS_SIGHTSEEING -> TODO()
+			LineType.BUS_SHUTTLE -> TODO()
+			LineType.BUS_SCHOOL -> TODO()
+			LineType.BUS_SCHOOL_PUBLIC_SERVICE -> TODO()
+			LineType.BUS_RAIL_REPLACEMENT -> TODO()
+			LineType.BUS_DEMAND -> TODO()
+			LineType.BUS_ALL -> TODO()
+			LineType.TRAM_CITY -> TODO()
+			LineType.TRAM_LOCAL -> TODO()
+			LineType.TRAM_REGIO -> TODO()
+			LineType.TRAM_SIGHTSEEING -> TODO()
+			LineType.TRAM_SHUTTLE -> TODO()
+			LineType.TRAM_ALL -> TODO()
+			LineType.WATER -> TODO()
+			LineType.AERIAL_LIFT -> TODO()
+			LineType.TELECABIN -> TODO()
+			LineType.CABLE_CAR -> TODO()
+			LineType.ELEVATOR -> TODO()
+			LineType.CHAIR_LIFT -> TODO()
+			LineType.DRAG_LIFT -> TODO()
+			LineType.TELECABIN_SMALL -> TODO()
+			LineType.TELECABIN_ALL -> TODO()
+			LineType.TAXI -> TODO()
+			LineType.TAXI_COMMUNAL -> TODO()
+			LineType.TAXI_WATER -> TODO()
+			LineType.TAXI_RAIL -> TODO()
+			LineType.TAXI_BIKE -> TODO()
+			LineType.TAXI_LICENSED -> TODO()
+			LineType.TAXI_PRIVATE_HIRE -> TODO()
+			LineType.TAXI_ALL -> TODO()
+			LineType.HORSE_CARIAGE -> TODO()
 		}
 		val icon = AppCompatResources.getDrawable(context, iconID)?.mutate()?.apply {
 			setTint(textColour(colour))

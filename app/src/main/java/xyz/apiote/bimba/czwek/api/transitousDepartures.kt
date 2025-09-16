@@ -75,7 +75,7 @@ suspend fun getTransitousDepartures(
 						Mps(0),
 						LineStub(
 							it.routeShortName,
-							LineType.fromTransitous2(it.mode),
+							LineType.fromTransitous2(it.mode, it.routeType),
 							Colour.fromHex(it.routeColor)
 						),
 						it.headsign,
