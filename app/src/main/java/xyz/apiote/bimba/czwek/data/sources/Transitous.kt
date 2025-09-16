@@ -14,7 +14,7 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.api.transitous.api.GeocodeApi
 import xyz.apiote.bimba.czwek.api.transitous.api.MapApi
-import xyz.apiote.bimba.czwek.api.transitous.model.Match
+import xyz.apiote.bimba.czwek.api.transitous.model.LocationType
 import xyz.apiote.bimba.czwek.data.ResultFlowItem
 import xyz.apiote.bimba.czwek.data.exceptions.TransientException
 import xyz.apiote.bimba.czwek.data.traffic.PointOfInterest
@@ -58,7 +58,7 @@ class Transitous {
 		try {
 			GeocodeApi(client = client(context)).geocode(query).mapNotNull { match ->
 				when (match.type) {
-					Match.Type.PLACE -> PointOfInterest(
+					LocationType.PLACE -> PointOfInterest(
 						match.name,
 						match.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString(),
 						Position(
@@ -68,7 +68,7 @@ class Transitous {
 					)
 
 					// TODO to constructor(Match)
-					Match.Type.ADDRESS -> PointOfInterest(
+					LocationType.ADDRESS -> PointOfInterest(
 						match.name,
 						if (match.houseNumber == null && match.street == null) {
 							match.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString()
@@ -83,7 +83,7 @@ class Transitous {
 						)
 					)
 
-					Match.Type.STOP -> null
+					LocationType.STOP -> null
 				}
 			}.forEach { emit(it) }
 		} catch (e: ServerException) {
@@ -125,7 +125,7 @@ class Transitous {
 	): Flow<ResultFlowItem> = flow {
 		try {
 			GeocodeApi(client = client(context)).geocode(query, Locale.getDefault().language)
-				.filter { it.type == Match.Type.STOP }
+				.filter { it.type == LocationType.STOP }
 				.map { Stop(it) }
 				.forEach { emit(it) }
 		} catch (e: ServerException) {

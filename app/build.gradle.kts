@@ -59,7 +59,7 @@ android {
 }
 
 tasks.register<Download>("downloadFile") {
-	src("https://bimba.app/transitous/openapi.yml")
+	src("https://bimba.app/transitous/openapi-20250908.yml")
 	dest("${layout.buildDirectory.get()}/motis2.yml")
 	overwrite(false)
 }

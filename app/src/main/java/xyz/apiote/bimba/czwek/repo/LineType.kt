@@ -70,6 +70,12 @@ enum class LineType {
 				Mode.REGIONAL_RAIL -> RAIL
 				Mode.OTHER -> UNKNOWN
 				Mode.CAR_PARKING -> UNKNOWN
+				Mode.CAR_DROPOFF -> UNKNOWN
+				Mode.ODM -> UNKNOWN // On Demand Mobility?
+				Mode.FLEX -> UNKNOWN
+				Mode.CABLE_CAR -> UNKNOWN
+				Mode.FUNICULAR -> UNKNOWN
+				Mode.AREAL_LIFT -> UNKNOWN
 			}
 		}
 	}
