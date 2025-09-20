@@ -227,7 +227,11 @@ data class Event(
 				.plus(it.DayOffset.toLong(), ChronoUnit.DAYS)
 				.let {
 					if (showAsTime) {
-						it.format(DateTimeFormatter.ofPattern("HH:mm"))
+						it.format(
+							DateTimeFormatter.ofPattern(
+								context?.getString(R.string.time_format_hm) ?: "HH:mm"
+							)
+						)
 					} else {
 						when {
 							// TODO why this condition

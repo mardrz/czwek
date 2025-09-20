@@ -76,25 +76,25 @@ suspend fun getJourney(
 			pedestrianProfile = if (params.wheelchairAccessible) PedestrianProfile.WHEELCHAIR else PedestrianProfile.FOOT,
 		)
 		val journeys = response.itineraries.map {
-			val legs: List<Leg> = it.legs.map {
+			val legs: List<Leg> = it.legs.map { leg ->
 				Leg(
 					Event(
-						it.tripId ?: "",
+						leg.tripId ?: "",
 						null,
-						Time.fromOffsetTime(it.startTime, ZoneId.systemDefault()),
+						Time.fromOffsetTime(leg.startTime, leg.from.tz),
 						0u,
-						it.realTime,
+						leg.realTime,
 						Vehicle(
-							it.tripId ?: "",
+							leg.tripId ?: "",
 							Position(0.0, 0.0),
 							0u,
 							Mps(0),
 							LineStub(
-								it.routeShortName ?: "",
-								LineType.fromTransitous2(it.mode, it.routeType),
-								Colour.fromHex(it.routeColor)
+								leg.routeShortName ?: "",
+								LineType.fromTransitous2(leg.mode, leg.routeType),
+								Colour.fromHex(leg.routeColor)
 							),
-							it.headsign ?: "",
+							leg.headsign ?: "",
 							CongestionLevel.UNKNOWN,
 							OccupancyStatus.UNKNOWN
 						),
@@ -104,22 +104,22 @@ suspend fun getJourney(
 						terminusArrival = false
 					),
 					Event(
-						it.tripId ?: "",
-						Time.fromOffsetTime(it.endTime, ZoneId.systemDefault()),
+						leg.tripId ?: "",
+						Time.fromOffsetTime(leg.endTime, leg.from.tz),
 						null,
 						0u,
-						it.realTime,
+						leg.realTime,
 						Vehicle(
-							it.tripId ?: "",
+							leg.tripId ?: "",
 							Position(0.0, 0.0),
 							0u,
 							Mps(0),
 							LineStub(
-								it.routeShortName ?: "",
-								LineType.fromTransitous2(it.mode, it.routeType),
-								Colour.fromHex(it.routeColor)
+								leg.routeShortName ?: "",
+								LineType.fromTransitous2(leg.mode, leg.routeType),
+								Colour.fromHex(leg.routeColor)
 							),
-							it.headsign ?: "",
+							leg.headsign ?: "",
 							CongestionLevel.UNKNOWN,
 							OccupancyStatus.UNKNOWN
 						),
@@ -128,13 +128,13 @@ suspend fun getJourney(
 						exact = true,
 						terminusArrival = false
 					),
-					Place.fromTransitousPlace(it.from),
-					Place.fromTransitousPlace(it.to),
-					it.agencyName,
-					it.distance?.toDouble()?.let { Metre(it) },
-					Second(it.duration),
-					(it.intermediateStops ?: emptyList()).map { Stop(it) },
-					decode(it.legGeometry.points)
+					Place.fromTransitousPlace(leg.from),
+					Place.fromTransitousPlace(leg.to),
+					leg.agencyName,
+					leg.distance?.toDouble()?.let { Metre(it) },
+					Second(leg.duration),
+					(leg.intermediateStops ?: emptyList()).map { Stop(it) },
+					decode(leg.legGeometry.points),
 					/*it.rental,
 					it.steps,*/
 				)

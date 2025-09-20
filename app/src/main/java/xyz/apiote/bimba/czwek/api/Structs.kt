@@ -4,6 +4,7 @@
 
 package xyz.apiote.bimba.czwek.api
 
+import android.content.Context
 import android.os.Parcelable
 import android.util.Log
 import kotlinx.parcelize.Parcelize
@@ -17,6 +18,7 @@ import java.time.OffsetDateTime
 import java.time.Period
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import kotlin.reflect.KClass
 
 class TrafficFormatException(override val message: String) : IllegalArgumentException()
@@ -180,7 +182,44 @@ data class AlertV1(
 data class Time(
 	val Hour: UInt, val Minute: UInt, val Second: UInt, val DayOffset: Byte, val Zone: String
 ) {
+
+	fun format(context: Context): String {
+		val format = DateTimeFormatter.ofPattern(context.getString(R.string.time_format_hm))
+		return this.toZonedTime().format(format)
+	}
+
+	fun toZonedTime(): ZonedDateTime {
+		val now = ZonedDateTime.now()
+		return ZonedDateTime.of(
+			now.year,
+			now.month.value,
+			now.dayOfMonth,
+			Hour.toInt(),
+			Minute.toInt(),
+			Second.toInt(),
+			0,
+			ZoneId.of(Zone)
+		)
+	}
+
 	companion object {
+		fun fromOffsetTime(t: OffsetDateTime, zone: String?): Time {
+			val zoneID = if (zone == null) {
+				ZoneId.systemDefault()
+			} else {
+				ZoneId.of(zone)
+			}
+			val now = ZonedDateTime.now()
+			val zonedTime = t.atZoneSameInstant(zoneID)
+			return Time(
+				zonedTime.hour.toUInt(),
+				zonedTime.minute.toUInt(),
+				zonedTime.second.toUInt(),
+				Period.between(now.toLocalDate(), zonedTime.toLocalDate()).days.toByte(),
+				zoneID.id,
+			)
+		}
+
 		fun fromOffsetTime(t: OffsetDateTime, zone: ZoneId): Time {
 			val now = ZonedDateTime.now()
 			val zonedTime = t.atZoneSameInstant(zone)
