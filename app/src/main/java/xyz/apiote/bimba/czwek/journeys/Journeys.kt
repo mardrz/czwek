@@ -102,26 +102,46 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				legLine.text = leg.start.vehicle.Line.name
 
 				val distance = legView.findViewById<TextView>(R.id.leg_distance)
-				distance.text = if (leg.start.vehicle.Line.name.isBlank() && leg.distance != null) {  // TODO test with OSM data
-					val us = UnitSystem.getSelected(context)
-					us.toString(context, leg.distance)
-				} else {
-					val headsign = leg.start.vehicle.Headsign
-					val stops = context.resources.getQuantityString(
-						R.plurals.number_stops,
-						leg.intermediateStops.size + 1,
-						leg.intermediateStops.size + 1
-					)
-
-					if (headsign.isBlank()) {
-						stops
+				distance.text =
+					if (leg.start.vehicle.Line.name.isBlank() && leg.distance != null) {  // TODO test with OSM data
+						val us = UnitSystem.getSelected(context)
+						us.toString(context, leg.distance)
 					} else {
-						context.getString(R.string.journey_stops_headsign, stops, headsign)
+						val headsign = leg.start.vehicle.Headsign
+						val stops = context.resources.getQuantityString(
+							R.plurals.number_stops,
+							leg.intermediateStops.size + 1,
+							leg.intermediateStops.size + 1
+						)
+
+						if (headsign.isBlank()) {
+							stops
+						} else {
+							context.getString(R.string.journey_stops_headsign, stops, headsign)
+						}
 					}
+				val intermediateStops = legView.findViewById<LinearLayout>(R.id.leg_intermediate_stops)
+				leg.intermediateStops.forEach { stopTime ->
+					val intermediateRow = inflater.inflate(R.layout.intermediate_row, null, false)
+					val arrival = intermediateRow.findViewById<TextView>(R.id.arrival_time)
+					stopTime.arrival?.let {
+						arrival.text = it.format(context)
+						arrival.visibility = View.VISIBLE
+					} ?: {
+						arrival.visibility = View.GONE
+					}
+					val departure = intermediateRow.findViewById<TextView>(R.id.departure_time)
+					if (stopTime.departure == null || stopTime.departure == stopTime.arrival) {
+						departure.visibility = View.GONE
+					} else {
+						departure.visibility = View.VISIBLE
+						departure.text = stopTime.departure.format(context)
+					}
+					val stopName = intermediateStops.findViewById<TextView>(R.id.stop_name)
+					stopName.text = stopTime.place.getName()
+
+					intermediateStops.addView(intermediateRow)
 				}
-				val intermediateStops = legView.findViewById<TextView>(R.id.leg_intermediate_stops)
-				intermediateStops.text =
-					leg.intermediateStops.joinToString(separator = "\n") { place -> "${place.getName()}" }  // TODO times
 				distance.setOnClickListener {
 					if (!leg.start.vehicle.Line.kind.isActive()) {
 						val isVisible = intermediateStops.visibility

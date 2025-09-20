@@ -18,7 +18,7 @@ data class Leg(
 	val agencyName: String?,
 	val distance: DistanceUnit?,
 	val duration: TimeUnit,
-	val intermediateStops: List<xyz.apiote.bimba.czwek.data.traffic.Place>,
+	val intermediateStops: List<StopTime>,
 	val shape: List<Position>,
 	/* TODO
 	val rental: Rental?,

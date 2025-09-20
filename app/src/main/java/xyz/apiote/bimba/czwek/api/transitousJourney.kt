@@ -26,6 +26,7 @@ import xyz.apiote.bimba.czwek.repo.LineType
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
+import xyz.apiote.bimba.czwek.repo.StopTime
 import xyz.apiote.bimba.czwek.repo.TimeReference
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.Vehicle
@@ -142,7 +143,7 @@ suspend fun getJourney(
 					leg.agencyName,
 					leg.distance?.toDouble()?.let { Metre(it) },
 					Second(leg.duration),
-					(leg.intermediateStops ?: emptyList()).map { Stop(it) },
+					(leg.intermediateStops ?: emptyList()).map { StopTime(it) },
 					decode(leg.legGeometry.points),
 					/*it.rental,
 					it.steps,*/
