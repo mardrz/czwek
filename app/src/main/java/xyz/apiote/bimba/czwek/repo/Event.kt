@@ -17,6 +17,8 @@ import xyz.apiote.bimba.czwek.api.DepartureV4
 import xyz.apiote.bimba.czwek.api.DepartureV5
 import xyz.apiote.bimba.czwek.api.Time
 import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
+import xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.OTHER_CAUSE
+import xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.UNKNOWN_CAUSE
 import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.TGM
 import xyz.apiote.bimba.czwek.units.UnitSystem
@@ -61,6 +63,24 @@ enum class AlertCause {
 				AlertCauseV1.MEDICAL_EMERGENCY -> valueOf("MEDICAL_EMERGENCY")
 			}
 		}
+
+		fun ofTransitous(cause: xyz.apiote.bimba.czwek.api.transitous.model.AlertCause?): AlertCause {
+			return when (cause) {
+				UNKNOWN_CAUSE -> UNKNOWN
+				OTHER_CAUSE -> OTHER
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.TECHNICAL_PROBLEM -> TECHNICAL_PROBLEM
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.STRIKE -> STRIKE
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.DEMONSTRATION -> DEMONSTRATION
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.ACCIDENT -> ACCIDENT
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.HOLIDAY -> HOLIDAY
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.WEATHER -> WEATHER
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.MAINTENANCE -> MAINTENANCE
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.CONSTRUCTION -> CONSTRUCTION
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.POLICE_ACTIVITY -> POLICE_ACTIVITY
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.MEDICAL_EMERGENCY -> MEDICAL_EMERGENCY
+				null -> UNKNOWN
+			}
+		}
 	}
 }
 
@@ -84,6 +104,23 @@ enum class AlertEffect {
 				AlertEffectV1.ACCESSIBILITY_ISSUE -> valueOf("ACCESSIBILITY_ISSUE")
 			}
 		}
+
+		fun ofTransitous(effect: xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect?): AlertEffect {
+			return return when (effect) {
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.NO_SERVICE -> NO_SERVICE
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.REDUCED_SERVICE -> REDUCED_SERVICE
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.SIGNIFICANT_DELAYS -> SIGNIFICANT_DELAYS
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.DETOUR -> DETOUR
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.ADDITIONAL_SERVICE -> ADDITIONAL_SERVICE
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.MODIFIED_SERVICE -> MODIFIED_SERVICE
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.OTHER_EFFECT -> OTHER
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.UNKNOWN_EFFECT -> UNKNOWN
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.STOP_MOVED -> STOP_MOVED
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.NO_EFFECT -> NONE
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.ACCESSIBILITY_ISSUE -> ACCESSIBILITY_ISSUE
+				null -> UNKNOWN
+			}
+		}
 	}
 }
 
@@ -100,6 +137,14 @@ data class Alert(
 		a.Url,
 		AlertCause.of(a.Cause),
 		AlertEffect.of(a.Effect)
+	)
+
+	constructor(a: xyz.apiote.bimba.czwek.api.transitous.model.Alert) : this(
+		a.headerText,
+		a.descriptionText,
+		a.url ?: "",
+		AlertCause.ofTransitous(a.cause),
+		AlertEffect.ofTransitous(a.effect)
 	)
 }
 

@@ -14,6 +14,7 @@ import xyz.apiote.bimba.czwek.api.transitous.model.PedestrianProfile
 import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
+import xyz.apiote.bimba.czwek.repo.Alert
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Event
@@ -101,7 +102,9 @@ suspend fun getJourney(
 							OccupancyStatus.UNKNOWN
 						),
 						boarding = 0xffu,
-						alerts = emptyList(),
+						alerts = leg.alerts?.map { alert ->
+							Alert(alert)
+						} ?: emptyList(),
 						exact = true,
 						terminusArrival = false
 					),
@@ -128,7 +131,9 @@ suspend fun getJourney(
 							OccupancyStatus.UNKNOWN
 						),
 						boarding = 0xffu,
-						alerts = emptyList(),
+						alerts = leg.alerts?.map { alert ->
+							Alert(alert)
+						} ?: emptyList(),
 						exact = true,
 						terminusArrival = false
 					),
