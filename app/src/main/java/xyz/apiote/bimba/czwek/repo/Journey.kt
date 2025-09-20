@@ -20,6 +20,8 @@ data class Leg(
 	val duration: TimeUnit,
 	val intermediateStops: List<StopTime>,
 	val shape: List<Position>,
+	val isScheduled: Boolean,
+	val isCanceled: Boolean,
 	/* TODO
 	val rental: Rental?,
 	val steps: List<StepInstruction>?,*/
