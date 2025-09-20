@@ -81,7 +81,9 @@ suspend fun getJourney(
 					Event(
 						leg.tripId ?: "",
 						null,
+						null,
 						Time.fromOffsetTime(leg.startTime, leg.from.tz),
+						Time.fromOffsetTime(leg.scheduledStartTime, leg.from.tz),
 						0u,
 						leg.realTime,
 						Vehicle(
@@ -106,6 +108,8 @@ suspend fun getJourney(
 					Event(
 						leg.tripId ?: "",
 						Time.fromOffsetTime(leg.endTime, leg.from.tz),
+						Time.fromOffsetTime(leg.scheduledEndTime, leg.from.tz),
+						null,
 						null,
 						0u,
 						leg.realTime,

@@ -112,7 +112,9 @@ data class StopEvents(
 data class Event(
 	val id: String,
 	val arrivalTime: Time?,
+	val scheduledArrival: Time?,
 	val departureTime: Time?,
+	val scheduledDeparture: Time?,
 	val status: ULong,
 	val isRealtime: Boolean,
 	val vehicle: Vehicle,
@@ -124,6 +126,8 @@ data class Event(
 
 	constructor(d: DepartureV1) : this(
 		d.ID,
+		d.time,
+		d.time,
 		d.time,
 		d.time,
 		d.status,
@@ -139,6 +143,8 @@ data class Event(
 		d.ID,
 		d.time,
 		d.time,
+		d.time,
+		d.time,
 		d.status,
 		d.isRealtime,
 		Vehicle(d.vehicle),
@@ -150,6 +156,8 @@ data class Event(
 
 	constructor(d: DepartureV3) : this(
 		d.ID,
+		d.time,
+		d.time,
 		d.time,
 		d.time,
 		d.status.ordinal.toULong(), // TODO VehicleStatus
@@ -165,6 +173,8 @@ data class Event(
 		d.ID,
 		d.time,
 		d.time,
+		d.time,
+		d.time,
 		d.status.ordinal.toULong(), // TODO VehicleStatus
 		d.isRealtime,
 		Vehicle(d.vehicle),
@@ -176,6 +186,8 @@ data class Event(
 
 	constructor(d: DepartureV5) : this(
 		d.ID,
+		d.time,
+		d.time,
 		d.time,
 		d.time,
 		d.status.ordinal.toULong(), // TODO VehicleStatus
