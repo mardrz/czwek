@@ -58,7 +58,10 @@ suspend fun getJourney(
 					chain
 						.request()
 						.newBuilder()
-						.header("User-Agent", "${context.getString(R.string.applicationId)}/${context.getString(R.string.versionName)} (https://bimba.app)")
+						.header(
+							"User-Agent",
+							"${context.getString(R.string.applicationId)}/${context.getString(R.string.versionName)} (https://bimba.app)"
+						)
 						.build()
 				)
 			}
