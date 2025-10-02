@@ -16,6 +16,8 @@ interface Place {
 	fun getJourneyID(): String
 	fun getShortName(): String
 	fun getPosition(): Position
+	fun getPlatform(): String?
+	fun getPlatformScheduled(): String?
 
 	companion object {
 		fun fromTransitousPlace(transitousPlace: xyz.apiote.bimba.czwek.api.transitous.model.Place): Place {

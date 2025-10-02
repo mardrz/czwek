@@ -97,7 +97,7 @@ suspend fun getJourney(
 							0u,
 							Mps(0),
 							LineStub(
-								leg.routeShortName ?: "",
+								leg.displayName ?: "",
 								LineType.fromTransitous2(leg.mode, leg.routeType),
 								Colour.fromHex(leg.routeColor)
 							),
@@ -126,7 +126,7 @@ suspend fun getJourney(
 							0u,
 							Mps(0),
 							LineStub(
-								leg.routeShortName ?: "",
+								leg.displayName ?: "",
 								LineType.fromTransitous2(leg.mode, leg.routeType),
 								Colour.fromHex(leg.routeColor)
 							),
@@ -144,12 +144,12 @@ suspend fun getJourney(
 					Place.fromTransitousPlace(leg.from),
 					Place.fromTransitousPlace(leg.to),
 					leg.agencyName,
-					leg.distance?.toDouble()?.let { Metre(it) },
+					leg.distance?.toDouble()?.let { distance -> Metre(distance) },
 					Second(leg.duration),
-					(leg.intermediateStops ?: emptyList()).map { StopTime(it) },
+					(leg.intermediateStops ?: emptyList()).map { stop -> StopTime(stop) },
 					decode(leg.legGeometry.points),
 					leg.scheduled,
-					leg.cancelled == true,
+					leg.cancelled == true
 					/*it.rental,
 					it.steps,*/
 				)
@@ -177,7 +177,7 @@ with fix to shift right with 0 and not sign bit
 fun decode(encodedPath: String): MutableList<Position> {
 	val len = encodedPath.length
 
-	val path: MutableList<Position> = ArrayList<Position>()
+	val path: MutableList<Position> = ArrayList()
 	var index = 0
 	var lat = 0
 	var lng = 0

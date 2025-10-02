@@ -6,6 +6,7 @@ package xyz.apiote.bimba.czwek.journeys
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Paint
 import android.text.SpannableStringBuilder
 import android.view.LayoutInflater
 import android.view.View
@@ -13,6 +14,7 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.appcompat.widget.TooltipCompat
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.google.android.material.card.MaterialCardView
@@ -87,6 +89,23 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				val legOrigin = legView.findViewById<TextView>(R.id.leg_origin)
 				legOrigin.text = leg.origin.getName()
 
+				val legOriginPlatform = legView.findViewById<TextView>(R.id.leg_origin_platform)
+				if (leg.origin.getPlatform() != null) {
+					legOriginPlatform.text = context.getString(R.string.platform, leg.origin.getPlatform())
+					legOriginPlatform.visibility = View.VISIBLE
+				} else {
+					legOriginPlatform.visibility = View.GONE
+				}
+
+				val legOriginPlatformScheduled = legView.findViewById<TextView>(R.id.leg_origin_platform_scheduled)
+				if (leg.origin.getPlatformScheduled() != null && leg.origin.getPlatformScheduled() != leg.origin.getPlatform()) {
+					legOriginPlatformScheduled.paintFlags = legOriginPlatformScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+					legOriginPlatformScheduled.text = leg.origin.getPlatformScheduled()
+					legOriginPlatformScheduled.visibility = View.VISIBLE
+				} else {
+					legOriginPlatformScheduled.visibility = View.GONE
+				}
+
 				val legOriginTime = legView.findViewById<TextView>(R.id.leg_origin_time)
 				legOriginTime.text = context.getString(
 					R.string.time,
@@ -94,12 +113,47 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 					leg.start.departureTime.Minute.toInt()
 				)
 
+				// TODO date
+//				val legOriginDate = legView.findViewById<TextView>(R.id.leg_origin_time_date)
+//				legOriginTime.text = context.getString(
+//					R.string.date,
+//					leg.start.departureTime.toInt(),
+//					leg.start.departureTime.Minute.toInt()
+//				)
+
+				val legOriginTimeScheduled = legView.findViewById<TextView>(R.id.leg_origin_time_scheduled)
+				if (leg.start.scheduledDeparture != null && leg.start.departureTime != leg.start.scheduledDeparture) {
+					legOriginTimeScheduled.paintFlags = legOriginTimeScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+					legOriginTimeScheduled.visibility = View.VISIBLE
+					legOriginTimeScheduled.text = context.getString(
+						R.string.time,
+						leg.start.scheduledDeparture.Hour.toInt(),
+						leg.start.scheduledDeparture.Minute.toInt()
+					)
+				} else {
+					legOriginTimeScheduled.visibility = View.GONE
+				}
+				// TODO scheduled date
+
 				val legModeImage = legView.findViewById<ImageView>(R.id.leg_mode_image)
 				legModeImage.setImageDrawable(leg.start.vehicle.Line.icon(context))
 				// TODO legModeImage.contentDescription = translate "leg mode: $mode"
 
 				val legLine = legView.findViewById<TextView>(R.id.leg_line)
 				legLine.text = leg.start.vehicle.Line.name
+
+				val additionalServiceIcon = legView.findViewById<ImageView>(R.id.additional_service_image)
+				additionalServiceIcon.visibility = if (leg.isScheduled) { View.GONE } else { View.VISIBLE }
+				TooltipCompat.setTooltipText(
+					additionalServiceIcon,
+					context.getString(R.string.additional_service)
+				)
+				val realtimeIcon = legView.findViewById<ImageView>(R.id.realtime_image)
+				realtimeIcon.visibility = if (leg.start.isRealtime) { View.VISIBLE } else { View.GONE }
+				TooltipCompat.setTooltipText(
+					realtimeIcon,
+					context.getString(R.string.realtime_content_description)
+				)
 
 				val distance = legView.findViewById<TextView>(R.id.leg_distance)
 				distance.text =
@@ -152,6 +206,23 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				val legDestination = legView.findViewById<TextView>(R.id.leg_destination)
 				legDestination.text = leg.destination.getName()
 
+				val legDestinationPlatform = legView.findViewById<TextView>(R.id.leg_destination_platform)
+				if (leg.destination.getPlatform() != null) {
+					legDestinationPlatform.text = context.getString(R.string.platform, leg.destination.getPlatform())
+					legDestinationPlatform.visibility = View.VISIBLE
+				} else {
+					legDestinationPlatform.visibility = View.GONE
+				}
+
+				val legDestinationPlatformScheduled = legView.findViewById<TextView>(R.id.leg_destination_platform_scheduled)
+				if (leg.destination.getPlatformScheduled() != null && leg.destination.getPlatformScheduled() != leg.destination.getPlatform()) {
+					legDestinationPlatformScheduled.paintFlags = legDestinationPlatformScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+					legDestinationPlatformScheduled.text = leg.destination.getPlatformScheduled()
+					legDestinationPlatformScheduled.visibility = View.VISIBLE
+				} else {
+					legDestinationPlatformScheduled.visibility = View.GONE
+				}
+
 				val legDestinationTime = legView.findViewById<TextView>(R.id.leg_destination_time)
 				legDestinationTime.text =
 					context.getString(
@@ -159,6 +230,22 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 						leg.end.arrivalTime!!.Hour.toInt(),
 						leg.end.arrivalTime.Minute.toInt()
 					)
+
+				// TODO date
+
+				val legDestinationTimeScheduled = legView.findViewById<TextView>(R.id.leg_destination_time_scheduled)
+				if (leg.start.scheduledArrival != null && leg.start.arrivalTime != leg.start.scheduledArrival) {
+					legDestinationTimeScheduled.paintFlags = legDestinationTimeScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+					legDestinationTimeScheduled.visibility = View.VISIBLE
+					legDestinationTimeScheduled.text = context.getString(
+						R.string.time,
+						leg.start.scheduledArrival.Hour.toInt(),
+						leg.start.scheduledArrival.Minute.toInt()
+					)
+				} else {
+					legDestinationTimeScheduled.visibility = View.GONE
+				}
+				// TODO scheduled date
 
 				holder.legs.addView(legView)
 			}

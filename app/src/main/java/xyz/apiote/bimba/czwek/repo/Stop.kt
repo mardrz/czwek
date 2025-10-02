@@ -31,18 +31,13 @@ data class Stop(
 	val feedID: String?,
 	val stopPosition: Position,
 	val changeOptions: List<ChangeOption>,
-	val description: String?
+	val description: String?,
+	val platform: String?,
+	val platformScheduled: String?,
 ) : Queryable, Locatable, StopAbstract, Parcelable, xyz.apiote.bimba.czwek.data.traffic.Place, ResultFlowItem {
 	companion object {
-		fun distanceComparator(centre: Position) = object : Comparator<Stop> {
-			override fun compare(
-				o1: Stop?,
-				o2: Stop?
-			): Int {
-				return Position.comparator(centre).compare(o1?.location(), o2?.location())
-			}
-
-		}
+		fun distanceComparator(centre: Position) =
+			Comparator<Stop> { o1, o2 -> Position.comparator(centre).compare(o1?.location(), o2?.location()) }
 	}
 
 	override fun icon(context: Context, scale: Float): Drawable {
@@ -61,6 +56,8 @@ data class Stop(
 		null,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
+		null,
+		null,
 		null
 	)
 
@@ -72,6 +69,8 @@ data class Stop(
 		s.feedID,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
+		null,
+		null,
 		null
 	)
 
@@ -83,6 +82,8 @@ data class Stop(
 		s.feedID,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
+		null,
+		null,
 		null
 	)
 
@@ -94,7 +95,9 @@ data class Stop(
 		"transitous",
 		Position(s.lat.toDouble(), s.lon.toDouble()),
 		emptyList(),
-		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString()
+		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString(),
+		null,
+		null
 	)
 
 	constructor(s: Place) : this(
@@ -105,7 +108,9 @@ data class Stop(
 		"transitous",
 		Position(s.lat.toDouble(), s.lon.toDouble()),
 		emptyList(),
-		""
+		"",
+		s.track,
+		s.scheduledTrack
 	)
 
 	fun changeOptions(context: Context, decoration: LineDecoration): Pair<Spannable, String> {
@@ -196,6 +201,10 @@ data class Stop(
 	override fun getShortName() = stopName
 
 	override fun getPosition() = stopPosition
+
+	override fun getPlatform() = platform
+
+	override fun getPlatformScheduled() = platformScheduled
 
 	enum class LineDecoration {
 		NONE, ITALICS, COLOUR;
