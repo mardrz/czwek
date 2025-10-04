@@ -198,15 +198,18 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 						departure.visibility = View.VISIBLE
 						departure.text = stopTime.departure.format(context)
 					}
-					val stopName = intermediateStops.findViewById<TextView>(R.id.stop_name)
+					val stopName = intermediateRow.findViewById<TextView>(R.id.stop)
 					stopName.text = stopTime.place.getName()
 
 					intermediateStops.addView(intermediateRow)
+					intermediateStops.visibility = View.GONE
 				}
-				distance.setOnClickListener {
-					if (!leg.start.vehicle.Line.kind.isActive()) {
-						val isVisible = intermediateStops.visibility
-						intermediateStops.visibility = if (isVisible == View.GONE) View.VISIBLE else View.GONE
+				if (leg.intermediateStops.size > 0) {
+					distance.setOnClickListener {
+						if (!leg.start.vehicle.Line.kind.isActive()) {
+							val isVisible = intermediateStops.visibility
+							intermediateStops.visibility = if (isVisible == View.GONE) View.VISIBLE else View.GONE
+						}
 					}
 				}
 
@@ -241,13 +244,13 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				// TODO date
 
 				val legDestinationTimeScheduled = legView.findViewById<TextView>(R.id.leg_destination_time_scheduled)
-				if (leg.start.scheduledArrival != null && leg.start.arrivalTime != leg.start.scheduledArrival) {
+				if (leg.end.scheduledArrival != null && leg.end.arrivalTime != leg.end.scheduledArrival) {
 					legDestinationTimeScheduled.paintFlags = legDestinationTimeScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
 					legDestinationTimeScheduled.visibility = View.VISIBLE
 					legDestinationTimeScheduled.text = context.getString(
 						R.string.time,
-						leg.start.scheduledArrival.Hour.toInt(),
-						leg.start.scheduledArrival.Minute.toInt()
+						leg.end.scheduledArrival.Hour.toInt(),
+						leg.end.scheduledArrival.Minute.toInt()
 					)
 				} else {
 					legDestinationTimeScheduled.visibility = View.GONE

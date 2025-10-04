@@ -16,6 +16,7 @@ import android.graphics.Paint.Join
 import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
@@ -151,6 +152,7 @@ class JourneysActivity : AppCompatActivity() {
 						val shapePoints = leg.shape.map {
 							GeoPoint(it.positionLatitude, it.positionLongitude)
 						}
+						Log.i("Shape", "${shapePoints}")
 						val contrastShape = Polyline()
 						val contrastPaint = contrastShape.outlinePaint
 						contrastPaint.strokeCap = Cap.ROUND

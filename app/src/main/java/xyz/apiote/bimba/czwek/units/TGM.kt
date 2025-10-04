@@ -22,7 +22,7 @@ class TGM(base: Int) : UnitSystem(base) {
 	override fun distanceUnit(other: DistanceUnit): DistanceUnit = Grafut(other)
 
 	override fun toString(context: Context, s: SpeedUnit): String = s.toString(context, base)
-	override fun toString(context: Context, t: TimeUnit): String = t.toString(context, base)
+	override fun toString(context: Context, t: TimeUnit): String = t.toString(context, base)  // TODO show duration in xx_x ^3TM
 	override fun toString(context: Context, d: DistanceUnit): String = d.toString(context, base)
 }
 

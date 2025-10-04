@@ -206,7 +206,7 @@ fun decode(encodedPath: String): MutableList<Position> {
 		} while (b >= 0x1f)
 		lng += if ((result and 1) != 0) (result ushr 1).inv() else (result ushr 1)
 
-		path.add(Position(lat * 1e-7, lng * 1e-7))
+		path.add(Position(lat * 1e-6, lng * 1e-6))
 	}
 
 	return path
