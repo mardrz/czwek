@@ -106,7 +106,7 @@ enum class AlertEffect {
 		}
 
 		fun ofTransitous(effect: xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect?): AlertEffect {
-			return return when (effect) {
+			return when (effect) {
 				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.NO_SERVICE -> NO_SERVICE
 				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.REDUCED_SERVICE -> REDUCED_SERVICE
 				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.SIGNIFICANT_DELAYS -> SIGNIFICANT_DELAYS

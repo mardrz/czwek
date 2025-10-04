@@ -211,6 +211,8 @@ enum class LineType {
 					Mode.CABLE_CAR -> CABLE_RAIL
 					Mode.FUNICULAR -> FUNICULAR
 					Mode.AREAL_LIFT -> AERIAL_LIFT
+					Mode.SUBURBAN -> URBAN_METRO
+					Mode.AERIAL_LIFT -> AERIAL_LIFT
 				}
 			}
 		}
