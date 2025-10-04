@@ -350,4 +350,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="time_format_hm">HH:mm</string>
     <string name="additional_service">additional service</string>
     <string name="platform">Platform: %1$s</string>
+    <string name="service_cancelled">Service cancelled</string>
 </resources>

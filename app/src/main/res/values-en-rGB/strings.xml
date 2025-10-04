@@ -339,5 +339,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="server_info"><![CDATA[<p>A TRAFFIC server collects timetables from agencies and provides them to applications. The production variant of the default implementation, szczanieckiej, is hosted at <a href="https://bimba.apiote.xyz/api">https://bimba.apiote.xyz/api</a>, and its source code is available at <a href="https://git.apiote.xyz/szczanieckiej.git">https://git.apiote.xyz/szczanieckiej.git</a>.</p><p>For information on how to add an additional timetables, head to <a href="https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go">https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go</a>, or contact the server’s maintainers.</p>]]></string>
     <string name="time_format_hm">HH:mm</string>
     <string name="additional_service">additional service</string>
-    <string name="platform">Platform: %1$s</string> <!-- TODO 24h/12h? -->
+    <string name="platform">Platform: %1$s</string>
+    <string name="service_cancelled">Service cancelled</string> <!-- TODO 24h/12h? -->
 </resources>

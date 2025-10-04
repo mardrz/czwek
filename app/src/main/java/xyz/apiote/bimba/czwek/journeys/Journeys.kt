@@ -139,8 +139,15 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				legModeImage.setImageDrawable(leg.start.vehicle.Line.icon(context))
 				// TODO legModeImage.contentDescription = translate "leg mode: $mode"
 
+				val serviceCancelled = legView.findViewById<TextView>(R.id.service_cancelled)
 				val legLine = legView.findViewById<TextView>(R.id.leg_line)
 				legLine.text = leg.start.vehicle.Line.name
+				if (leg.isCanceled) {
+					legLine.paintFlags = legLine.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+					serviceCancelled.visibility = View.VISIBLE
+				} else {
+					serviceCancelled.visibility = View.GONE
+				}
 
 				val additionalServiceIcon = legView.findViewById<ImageView>(R.id.additional_service_image)
 				additionalServiceIcon.visibility = if (leg.isScheduled) { View.GONE } else { View.VISIBLE }

@@ -174,7 +174,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        app:constraint_referenced_ids="additional_service_image,realtime_image"
+        app:constraint_referenced_ids="additional_service_image,realtime_image,service_cancelled"
         app:flow_horizontalGap="4dp"
         app:flow_horizontalStyle="packed"
         app:flow_verticalGap="4dp"
@@ -197,6 +197,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
         android:layout_height="wrap_content"
         android:contentDescription="@string/realtime_content_description"
         android:src="@drawable/radar"
+        android:visibility="gone" />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/service_cancelled"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:text="@string/service_cancelled"
+        android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+        android:textColor="?attr/colorError"
         android:visibility="gone" />
 
     <LinearLayout
