@@ -22,44 +22,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
       app:layout_constraintEnd_toStartOf="@id/leg_line_image"
       app:layout_constraintTop_toTopOf="@id/leg_origin_time"
       app:tint="?attr/colorOnSurface"
-      tool:ignore="ContentDescription" />
+      tool:ignore="ContentDescription"
+      tool:tint="@color/black" />
 
     <ImageView
       android:id="@+id/leg_origin_image"
       android:layout_width="6dp"
       android:layout_height="6dp"
+      tool:tint="@color/white"
       android:src="@drawable/line_start"
       app:layout_constraintBottom_toBottomOf="@id/leg_origin_time"
       app:layout_constraintStart_toEndOf="@id/leg_origin_time"
       app:layout_constraintTop_toTopOf="@id/leg_origin_time"
       tool:ignore="ContentDescription" />
-
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_origin"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-      android:visibility="gone"
-      tool:ignore="MissingConstraints" />
-
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_origin_platform"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:visibility="gone"
-      app:layout_constraintStart_toStartOf="@id/leg_origin_time"
-      app:layout_constraintTop_toBottomOf="@id/leg_origin_time"
-      tool:text="Platform: 4" />
-
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_origin_platform_scheduled"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:layout_marginStart="4dp"
-      android:visibility="gone"
-      app:layout_constraintStart_toEndOf="@id/leg_origin_platform"
-      app:layout_constraintTop_toBottomOf="@id/leg_origin_time"
-      tool:text="5" />
 
     <com.google.android.material.textview.MaterialTextView
       android:id="@+id/leg_origin_time"
@@ -80,82 +55,37 @@ SPDX-License-Identifier: GPL-3.0-or-later
       app:layout_constraintTop_toBottomOf="@+id/leg_origin_time"
       tool:text="22.01.2025" />
 
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_origin_time_scheduled"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:visibility="gone"
-      tool:ignore="MissingConstraints" />
-
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_origin_time_date_scheduled"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:visibility="gone"
-      tool:ignore="MissingConstraints" />
-
     <ImageView
       android:id="@+id/leg_line_bg"
       android:layout_width="0dp"
       android:layout_height="8dp"
+      android:layout_marginEnd="4dp"
       android:scaleType="fitXY"
       android:src="@drawable/line_middle"
       app:layout_constraintBottom_toBottomOf="@id/leg_origin_bg"
-      app:layout_constraintEnd_toStartOf="@id/leg_destination_image"
+      app:layout_constraintEnd_toStartOf="@id/leg_mode_group"
       app:layout_constraintStart_toEndOf="@id/leg_origin_image"
       app:layout_constraintTop_toTopOf="@id/leg_origin_bg"
       app:tint="?attr/colorOnSurface"
-      tool:ignore="ContentDescription" />
+      tool:ignore="ContentDescription"
+      tool:tint="@color/black" />
 
     <ImageView
       android:id="@+id/leg_line_image"
       android:layout_width="0dp"
       android:layout_height="6dp"
+      android:layout_marginEnd="4dp"
       android:scaleType="fitXY"
+      tool:tint="@color/white"
       android:src="@drawable/line_middle"
       app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
-      app:layout_constraintEnd_toStartOf="@id/leg_destination_image"
+      app:layout_constraintEnd_toStartOf="@id/leg_mode_group"
       app:layout_constraintStart_toEndOf="@id/leg_origin_image"
       app:layout_constraintTop_toTopOf="@id/leg_origin_image"
       tool:ignore="ContentDescription" />
 
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_line"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-      android:visibility="gone"
-      tool:ignore="MissingConstraints" />
-
-    <androidx.constraintlayout.helper.widget.Flow
-      android:id="@+id/info_icons"
-      android:layout_width="0dp"
-      android:layout_height="wrap_content"
-      android:visibility="gone"
-      tool:ignore="MissingConstraints" />
-
-    <ImageView
-      android:id="@+id/additional_service_image"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:visibility="gone"
-      tool:ignore="MissingConstraints" />
-
-    <ImageView
-      android:id="@+id/realtime_image"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:visibility="gone"
-      tool:ignore="MissingConstraints" />
-
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/service_cancelled"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:visibility="gone"
-      tool:ignore="MissingConstraints" />
-
     <LinearLayout
+      android:id="@+id/leg_mode_group"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:orientation="horizontal"
@@ -171,25 +101,42 @@ SPDX-License-Identifier: GPL-3.0-or-later
           android:src="@drawable/bike"
           tool:ignore="ContentDescription" />
 
-        <!-- TODO bg colour is ugly -->
         <com.google.android.material.textview.MaterialTextView
           android:id="@+id/leg_distance"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
           android:layout_marginStart="4dp"
-          android:background="?attr/colorSurfaceContainerLow"
           android:padding="4dp"
           android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
           tool:text="100 meters" />
     </LinearLayout>
 
-    <LinearLayout
-      android:id="@+id/leg_intermediate_stops"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-      android:visibility="gone"
-      tool:ignore="MissingConstraints" />
+    <ImageView
+      android:id="@+id/leg_line_bg2"
+      android:layout_width="0dp"
+      android:layout_height="8dp"
+      android:scaleType="fitXY"
+      android:src="@drawable/line_middle"
+      app:layout_constraintBottom_toBottomOf="@id/leg_origin_bg"
+      app:layout_constraintEnd_toStartOf="@id/leg_destination_image"
+      app:layout_constraintStart_toEndOf="@id/leg_mode_group"
+      app:layout_constraintTop_toTopOf="@id/leg_origin_bg"
+      app:tint="?attr/colorOnSurface"
+      tool:ignore="ContentDescription"
+      tool:tint="@color/black" />
+
+    <ImageView
+      android:id="@+id/leg_line_image2"
+      android:layout_width="0dp"
+      android:layout_height="6dp"
+      android:scaleType="fitXY"
+      tool:tint="@color/white"
+      android:src="@drawable/line_middle"
+      app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
+      app:layout_constraintEnd_toStartOf="@id/leg_destination_image"
+      app:layout_constraintStart_toEndOf="@id/leg_mode_group"
+      app:layout_constraintTop_toTopOf="@id/leg_origin_image"
+      tool:ignore="ContentDescription" />
 
     <ImageView
       android:id="@+id/leg_destination_bg"
@@ -197,13 +144,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
       android:layout_height="8dp"
       android:src="@drawable/line_end"
       app:layout_constraintBottom_toBottomOf="@id/leg_origin_bg"
-      app:layout_constraintStart_toEndOf="@id/leg_line_bg"
+      app:layout_constraintStart_toEndOf="@id/leg_line_bg2"
       app:layout_constraintTop_toTopOf="@id/leg_origin_bg"
       app:tint="?attr/colorOnSurface"
-      tool:ignore="ContentDescription" />
+      tool:ignore="ContentDescription"
+      tool:tint="@color/black" />
 
     <ImageView
       android:id="@+id/leg_destination_image"
+      tool:tint="@color/white"
       android:layout_width="6dp"
       android:layout_height="6dp"
       android:src="@drawable/line_end"
@@ -211,35 +160,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
       app:layout_constraintEnd_toStartOf="@id/leg_destination_time"
       app:layout_constraintTop_toTopOf="@id/leg_origin_image"
       tool:ignore="ContentDescription" />
-
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_destination"
-      android:layout_width="327dp"
-      android:layout_height="wrap_content"
-      android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-      android:visibility="gone"
-      tool:ignore="MissingConstraints" />
-
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_destination_platform"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:layout_marginEnd="4dp"
-      android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-      android:visibility="gone"
-      app:layout_constraintEnd_toStartOf="@id/leg_destination_platform_scheduled"
-      app:layout_constraintTop_toBottomOf="@id/leg_destination_time"
-      tool:text="Platform: 3" />
-
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_destination_platform_scheduled"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-      android:visibility="gone"
-      app:layout_constraintEnd_toEndOf="@id/leg_destination_time"
-      app:layout_constraintTop_toBottomOf="@id/leg_destination_time"
-      tool:text="4" />
 
     <com.google.android.material.textview.MaterialTextView
       android:id="@+id/leg_destination_time"
@@ -259,19 +179,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
       app:layout_constraintEnd_toEndOf="@id/leg_destination_time"
       app:layout_constraintTop_toBottomOf="@+id/leg_destination_time"
       tool:text="22.01.2025" />
-
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_destination_time_scheduled"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:visibility="gone"
-      tool:ignore="MissingConstraints" />
-
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_destination_time_date_scheduled"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:visibility="gone"
-      tool:ignore="MissingConstraints" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

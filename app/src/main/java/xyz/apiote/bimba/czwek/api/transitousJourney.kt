@@ -105,7 +105,7 @@ suspend fun getJourney(
 							CongestionLevel.UNKNOWN,
 							OccupancyStatus.UNKNOWN
 						),
-						boarding = 0xffu,
+						boarding = Event.boardingFromTransitous(leg.from.pickupType, leg.from.dropoffType),
 						alerts = leg.alerts?.map { alert ->
 							Alert(alert)
 						} ?: emptyList(),
@@ -136,7 +136,7 @@ suspend fun getJourney(
 							CongestionLevel.UNKNOWN,
 							OccupancyStatus.UNKNOWN
 						),
-						boarding = 0xffu,
+						boarding = Event.boardingFromTransitous(leg.to.pickupType, leg.to.dropoffType),
 						alerts = leg.alerts?.map { alert ->
 							Alert(alert)
 						} ?: emptyList(),

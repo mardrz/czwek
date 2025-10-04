@@ -351,4 +351,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="additional_service">additional service</string>
     <string name="platform">Platform: %1$s</string>
     <string name="service_cancelled">Service cancelled</string>
+    <string name="expand_intermediate_stops">Expand intermediate stops</string>
 </resources>

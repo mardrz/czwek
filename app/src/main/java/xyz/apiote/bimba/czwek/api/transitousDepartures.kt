@@ -84,7 +84,7 @@ suspend fun getTransitousDepartures(
 						CongestionLevel.UNKNOWN,
 						OccupancyStatus.UNKNOWN
 					),
-					boarding = 0xffu,
+					boarding = 0xffu,  // TODO
 					alerts = emptyList(),
 					exact = true,
 					terminusArrival = it.place.departure == null,

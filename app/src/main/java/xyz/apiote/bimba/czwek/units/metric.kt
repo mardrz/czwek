@@ -8,6 +8,7 @@ import android.content.Context
 import android.icu.text.RelativeDateTimeFormatter
 import android.text.format.DateUtils
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.units.Km
 import java.text.NumberFormat
 import java.time.Duration
 
@@ -24,9 +25,9 @@ object Metric : UnitSystem(10) {
 
 	override fun toString(context: Context, s: SpeedUnit): String = s.toString(context, base)
 	override fun toString(context: Context, t: TimeUnit): String {
-		val h = t.milliseconds()/1000/3600
-		val m_s = (t.milliseconds()/1000)%3600
-		val m = m_s/60
+		val h = t.milliseconds() / 1000 / 3600
+		val m_s = (t.milliseconds() / 1000) % 3600
+		val m = m_s / 60
 		return if (h == 0L) {
 			context.getString(
 				R.string.time_in_min,
@@ -41,7 +42,7 @@ object Metric : UnitSystem(10) {
 		}
 	}
 
-	override fun toString(context: Context, d: DistanceUnit): String = d.toString(context, base)
+	override fun toString(context: Context, d: DistanceUnit): String = Km(d).toString(context, base)
 }
 
 class Km(val km: Double) : DistanceUnit {
@@ -78,6 +79,8 @@ class Km(val km: Double) : DistanceUnit {
 }
 
 class Metre(val m: Double) : DistanceUnit {
+	constructor(other: DistanceUnit) : this(other.meters())
+
 	override fun meters(): Double = m
 
 	override fun toString(context: Context, base: Int): String =

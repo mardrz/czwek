@@ -19,6 +19,7 @@ import xyz.apiote.bimba.czwek.api.Time
 import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
 import xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.OTHER_CAUSE
 import xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.UNKNOWN_CAUSE
+import xyz.apiote.bimba.czwek.api.transitous.model.PickupDropoffType
 import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.TGM
 import xyz.apiote.bimba.czwek.units.UnitSystem
@@ -170,6 +171,20 @@ data class Event(
 	val platform: String?,
 	val platformScheduled: String?
 ) {
+
+	companion object {
+		fun boardingFromTransitous(pickup: PickupDropoffType?, dropoff: PickupDropoffType?): UByte {
+			return when (pickup) {
+				PickupDropoffType.NORMAL -> 0b0000_0001
+				PickupDropoffType.NOT_ALLOWED -> 0
+				null -> 0b0000_1111
+			}.toUByte() or when (dropoff) {
+				PickupDropoffType.NORMAL -> 0b0001_0000
+				PickupDropoffType.NOT_ALLOWED -> 0
+				null -> 0b1111_0000
+			}.toUByte()
+		}
+	}
 
 	constructor(d: DepartureV1) : this(
 		d.ID,

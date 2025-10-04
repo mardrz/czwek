@@ -11,6 +11,7 @@ import android.text.SpannableStringBuilder
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -81,29 +82,33 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 
 				val legLineStart = legView.findViewById<ImageView>(R.id.leg_origin_image)
 				val legLineMiddle = legView.findViewById<ImageView>(R.id.leg_line_image)
+				val legLineMiddle2 = legView.findViewById<ImageView?>(R.id.leg_line_image2)
 				val legLineEnd = legView.findViewById<ImageView>(R.id.leg_destination_image)
 				legLineStart.setColorFilter(leg.start.vehicle.Line.colour.toInt())
 				legLineMiddle.setColorFilter(leg.start.vehicle.Line.colour.toInt())
+				legLineMiddle2?.setColorFilter(leg.start.vehicle.Line.colour.toInt())
 				legLineEnd.setColorFilter(leg.start.vehicle.Line.colour.toInt())
 
-				val legOrigin = legView.findViewById<TextView>(R.id.leg_origin)
-				legOrigin.text = leg.origin.getName()
+				val legOrigin = legView.findViewById<TextView?>(R.id.leg_origin)
+				legOrigin?.text = leg.origin.getName()
 
-				val legOriginPlatform = legView.findViewById<TextView>(R.id.leg_origin_platform)
+				val legOriginPlatform = legView.findViewById<TextView?>(R.id.leg_origin_platform)
 				if (leg.start.platform != null) {
-					legOriginPlatform.text = context.getString(R.string.platform, leg.start.platform)
-					legOriginPlatform.visibility = View.VISIBLE
+					legOriginPlatform?.text = context.getString(R.string.platform, leg.start.platform)
+					legOriginPlatform?.visibility = View.VISIBLE
 				} else {
-					legOriginPlatform.visibility = View.GONE
+					legOriginPlatform?.visibility = View.GONE
 				}
 
-				val legOriginPlatformScheduled = legView.findViewById<TextView>(R.id.leg_origin_platform_scheduled)
+				val legOriginPlatformScheduled =
+					legView.findViewById<TextView?>(R.id.leg_origin_platform_scheduled)
 				if (leg.start.platformScheduled != null && leg.start.platformScheduled != leg.start.platform) {
-					legOriginPlatformScheduled.paintFlags = legOriginPlatformScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-					legOriginPlatformScheduled.text = leg.start.platformScheduled
-					legOriginPlatformScheduled.visibility = View.VISIBLE
+					legOriginPlatformScheduled?.paintFlags =
+						legOriginPlatformScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+					legOriginPlatformScheduled?.text = leg.start.platformScheduled
+					legOriginPlatformScheduled?.visibility = View.VISIBLE
 				} else {
-					legOriginPlatformScheduled.visibility = View.GONE
+					legOriginPlatformScheduled?.visibility = View.GONE
 				}
 
 				val legOriginTime = legView.findViewById<TextView>(R.id.leg_origin_time)
@@ -121,116 +126,162 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 //					leg.start.departureTime.Minute.toInt()
 //				)
 
-				val legOriginTimeScheduled = legView.findViewById<TextView>(R.id.leg_origin_time_scheduled)
+				val legOriginTimeScheduled = legView.findViewById<TextView?>(R.id.leg_origin_time_scheduled)
 				if (leg.start.scheduledDeparture != null && leg.start.departureTime != leg.start.scheduledDeparture) {
-					legOriginTimeScheduled.paintFlags = legOriginTimeScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-					legOriginTimeScheduled.visibility = View.VISIBLE
-					legOriginTimeScheduled.text = context.getString(
+					legOriginTimeScheduled?.paintFlags =
+						legOriginTimeScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+					legOriginTimeScheduled?.visibility = View.VISIBLE
+					legOriginTimeScheduled?.text = context.getString(
 						R.string.time,
 						leg.start.scheduledDeparture.Hour.toInt(),
 						leg.start.scheduledDeparture.Minute.toInt()
 					)
 				} else {
-					legOriginTimeScheduled.visibility = View.GONE
+					legOriginTimeScheduled?.visibility = View.GONE
 				}
-				// TODO scheduled date
+				// TODO scheduled date (nullable)
 
 				val legModeImage = legView.findViewById<ImageView>(R.id.leg_mode_image)
 				legModeImage.setImageDrawable(leg.start.vehicle.Line.icon(context))
 				// TODO legModeImage.contentDescription = translate "leg mode: $mode"
 
-				val serviceCancelled = legView.findViewById<TextView>(R.id.service_cancelled)
-				val legLine = legView.findViewById<TextView>(R.id.leg_line)
-				legLine.text = leg.start.vehicle.Line.name
+				val serviceCancelled = legView.findViewById<TextView?>(R.id.service_cancelled)
+				val legLine = legView.findViewById<TextView?>(R.id.leg_line)
+				legLine?.text = leg.start.vehicle.Line.name
 				if (leg.isCanceled) {
-					legLine.paintFlags = legLine.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-					serviceCancelled.visibility = View.VISIBLE
+					legLine?.paintFlags = legLine.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+					serviceCancelled?.visibility = View.VISIBLE
 				} else {
-					serviceCancelled.visibility = View.GONE
+					serviceCancelled?.visibility = View.GONE
 				}
 
-				val additionalServiceIcon = legView.findViewById<ImageView>(R.id.additional_service_image)
-				additionalServiceIcon.visibility = if (leg.isScheduled) { View.GONE } else { View.VISIBLE }
-				TooltipCompat.setTooltipText(
-					additionalServiceIcon,
-					context.getString(R.string.additional_service)
-				)
-				val realtimeIcon = legView.findViewById<ImageView>(R.id.realtime_image)
-				realtimeIcon.visibility = if (leg.start.isRealtime) { View.VISIBLE } else { View.GONE }
-				TooltipCompat.setTooltipText(
-					realtimeIcon,
-					context.getString(R.string.realtime_content_description)
-				)
+				val additionalServiceIcon = legView.findViewById<ImageView?>(R.id.additional_service_image)
+				additionalServiceIcon?.visibility = if (leg.isScheduled) {
+					View.GONE
+				} else {
+					View.VISIBLE
+				}
+				if (additionalServiceIcon != null) {
+					TooltipCompat.setTooltipText(
+						additionalServiceIcon,
+						context.getString(R.string.additional_service)
+					)
+				}
+				val realtimeIcon = legView.findViewById<ImageView?>(R.id.realtime_image)
+				realtimeIcon?.visibility = if (leg.start.isRealtime) {
+					View.VISIBLE
+				} else {
+					View.GONE
+				}
+				if (realtimeIcon != null) {
+					TooltipCompat.setTooltipText(
+						realtimeIcon,
+						context.getString(R.string.realtime_content_description)
+					)
+				}
 
-				val distance = legView.findViewById<TextView>(R.id.leg_distance)
-				distance.text =
-					if (leg.start.vehicle.Line.name.isBlank() && leg.distance != null) {  // TODO test with OSM data
-						val us = UnitSystem.getSelected(context)
-						us.toString(context, leg.distance)
+				val distance = legView.findViewById<TextView?>(R.id.leg_distance)
+				leg.distance?.let { distance?.text = UnitSystem.getSelected(context).toString(context, it) }
+				val stopNumber = legView.findViewById<TextView?>(R.id.leg_stop_number)
+				stopNumber?.text = Pair(
+					leg.start.vehicle.Headsign, context.resources.getQuantityString(
+						R.plurals.number_stops,
+						leg.intermediateStops.size + 1,
+						leg.intermediateStops.size + 1
+					)
+				).let { (headsign, stops) ->
+					if (headsign.isBlank()) {
+						stops
 					} else {
-						val headsign = leg.start.vehicle.Headsign
-						val stops = context.resources.getQuantityString(
-							R.plurals.number_stops,
-							leg.intermediateStops.size + 1,
-							leg.intermediateStops.size + 1
-						)
+						context.getString(R.string.journey_stops_headsign, stops, headsign)
+					}
+				}
 
-						if (headsign.isBlank()) {
-							stops
-						} else {
-							context.getString(R.string.journey_stops_headsign, stops, headsign)
+				legView.findViewById<LinearLayout?>(R.id.leg_intermediate_stops)?.let { intermediateStops ->
+					leg.intermediateStops.forEach { stopTime ->
+						val intermediateRow = inflater.inflate(R.layout.intermediate_row, null, false)
+						val arrival = intermediateRow.findViewById<TextView>(R.id.arrival_time)
+						stopTime.event.arrivalTime?.let {
+							arrival.text = it.format(context)
+							arrival.visibility = View.VISIBLE
+						} ?: {
+							arrival.visibility = View.GONE
 						}
-					}
-				val intermediateStops = legView.findViewById<LinearLayout>(R.id.leg_intermediate_stops)
-				leg.intermediateStops.forEach { stopTime ->
-					val intermediateRow = inflater.inflate(R.layout.intermediate_row, null, false)
-					val arrival = intermediateRow.findViewById<TextView>(R.id.arrival_time)
-					stopTime.arrival?.let {
-						arrival.text = it.format(context)
-						arrival.visibility = View.VISIBLE
-					} ?: {
-						arrival.visibility = View.GONE
-					}
-					val departure = intermediateRow.findViewById<TextView>(R.id.departure_time)
-					if (stopTime.departure == null || stopTime.departure == stopTime.arrival) {
-						departure.visibility = View.GONE
-					} else {
-						departure.visibility = View.VISIBLE
-						departure.text = stopTime.departure.format(context)
-					}
-					val stopName = intermediateRow.findViewById<TextView>(R.id.stop)
-					stopName.text = stopTime.place.getName()
+						val departure = intermediateRow.findViewById<TextView>(R.id.departure_time)
+						if (stopTime.event.departureTime == null || stopTime.event.departureTime == stopTime.event.arrivalTime) {
+							departure.visibility = View.GONE
+						} else {
+							departure.visibility = View.VISIBLE
+							departure.text = stopTime.event.departureTime.format(context)
+						}
+						val stopName = intermediateRow.findViewById<TextView>(R.id.stop)
+						stopName.text = stopTime.place.getName()
 
-					intermediateStops.addView(intermediateRow)
-					intermediateStops.visibility = View.GONE
-				}
-				if (leg.intermediateStops.size > 0) {
-					distance.setOnClickListener {
+						val icon = intermediateRow.findViewById<ImageView>(R.id.stop_icon)
+						icon.setColorFilter(leg.start.vehicle.Line.colour.toInt())
+						with(stopTime.event.boarding) {
+							when {
+								this and 0b0001_0001.toUByte() == 0b0001_0001.toUByte() -> {
+									icon.maxWidth = icon.width
+									icon.visibility = View.VISIBLE
+									stopName.alpha = 1f
+								}
+
+								this == 0.toUByte() -> {
+									icon.maxWidth = icon.width
+									icon.visibility = View.INVISIBLE
+									stopName.alpha = 0.66f
+								}
+
+								// TODO yyyy…
+								/*(this xor (this.toUInt().shl(4)).shr(4).toUByte()) == 1.toUByte() -> {
+									icon.maxWidth = icon.width / 2
+									icon.visibility = View.VISIBLE
+									stopName.alpha = 1f
+								}*/
+							}
+						}
+
+						intermediateStops.addView(intermediateRow)
+						intermediateStops.visibility = View.GONE
+					}
+					val f = {
 						if (!leg.start.vehicle.Line.kind.isActive()) {
 							val isVisible = intermediateStops.visibility
-							intermediateStops.visibility = if (isVisible == View.GONE) View.VISIBLE else View.GONE
+							intermediateStops.visibility =
+								if (isVisible == View.GONE) View.VISIBLE else View.GONE
 						}
+					}
+					val expandButton = legView.findViewById<Button>(R.id.expand)
+					if (leg.intermediateStops.size > 0) {
+						expandButton.visibility = View.VISIBLE
+						stopNumber?.setOnClickListener { f() }
+						expandButton.setOnClickListener { f() }
+					} else {
+						expandButton.visibility = View.GONE
 					}
 				}
 
-				val legDestination = legView.findViewById<TextView>(R.id.leg_destination)
-				legDestination.text = leg.destination.getName()
+				val legDestination = legView.findViewById<TextView?>(R.id.leg_destination)
+				legDestination?.text = leg.destination.getName()
 
-				val legDestinationPlatform = legView.findViewById<TextView>(R.id.leg_destination_platform)
+				val legDestinationPlatform = legView.findViewById<TextView?>(R.id.leg_destination_platform)
 				if (leg.end.platform != null) {
-					legDestinationPlatform.text = context.getString(R.string.platform, leg.end.platform)
-					legDestinationPlatform.visibility = View.VISIBLE
+					legDestinationPlatform?.text = context.getString(R.string.platform, leg.end.platform)
+					legDestinationPlatform?.visibility = View.VISIBLE
 				} else {
-					legDestinationPlatform.visibility = View.GONE
+					legDestinationPlatform?.visibility = View.GONE
 				}
 
-				val legDestinationPlatformScheduled = legView.findViewById<TextView>(R.id.leg_destination_platform_scheduled)
+				val legDestinationPlatformScheduled =
+					legView.findViewById<TextView?>(R.id.leg_destination_platform_scheduled)
 				if (leg.end.platformScheduled != null && leg.end.platformScheduled != leg.end.platform) {
-					legDestinationPlatformScheduled.paintFlags = legDestinationPlatformScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-					legDestinationPlatformScheduled.text = leg.end.platformScheduled
-					legDestinationPlatformScheduled.visibility = View.VISIBLE
+					legDestinationPlatformScheduled?.paintFlags =
+						legDestinationPlatformScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+					legDestinationPlatformScheduled?.text = leg.end.platformScheduled
+					legDestinationPlatformScheduled?.visibility = View.VISIBLE
 				} else {
-					legDestinationPlatformScheduled.visibility = View.GONE
+					legDestinationPlatformScheduled?.visibility = View.GONE
 				}
 
 				val legDestinationTime = legView.findViewById<TextView>(R.id.leg_destination_time)
@@ -243,19 +294,21 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 
 				// TODO date
 
-				val legDestinationTimeScheduled = legView.findViewById<TextView>(R.id.leg_destination_time_scheduled)
+				val legDestinationTimeScheduled =
+					legView.findViewById<TextView?>(R.id.leg_destination_time_scheduled)
 				if (leg.end.scheduledArrival != null && leg.end.arrivalTime != leg.end.scheduledArrival) {
-					legDestinationTimeScheduled.paintFlags = legDestinationTimeScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-					legDestinationTimeScheduled.visibility = View.VISIBLE
-					legDestinationTimeScheduled.text = context.getString(
+					legDestinationTimeScheduled?.paintFlags =
+						legDestinationTimeScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+					legDestinationTimeScheduled?.visibility = View.VISIBLE
+					legDestinationTimeScheduled?.text = context.getString(
 						R.string.time,
 						leg.end.scheduledArrival.Hour.toInt(),
 						leg.end.scheduledArrival.Minute.toInt()
 					)
 				} else {
-					legDestinationTimeScheduled.visibility = View.GONE
+					legDestinationTimeScheduled?.visibility = View.GONE
 				}
-				// TODO scheduled date
+				// TODO scheduled date (nullable)
 
 				holder.legs.addView(legView)
 			}

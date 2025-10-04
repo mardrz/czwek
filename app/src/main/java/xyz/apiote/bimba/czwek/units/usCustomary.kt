@@ -38,7 +38,7 @@ object USCustomary : UnitSystem(10) {
 			)
 		}
 	}
-	override fun toString(context: Context, d: DistanceUnit): String = d.toString(context, base)
+	override fun toString(context: Context, d: DistanceUnit): String = MiFt(d).toString(context, base)
 }
 
 class MiFt(val mi: Double) : DistanceUnit {
