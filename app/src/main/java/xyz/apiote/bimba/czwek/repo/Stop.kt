@@ -32,8 +32,6 @@ data class Stop(
 	val stopPosition: Position,
 	val changeOptions: List<ChangeOption>,
 	val description: String?,
-	val platform: String?,
-	val platformScheduled: String?,
 ) : Queryable, Locatable, StopAbstract, Parcelable, xyz.apiote.bimba.czwek.data.traffic.Place, ResultFlowItem {
 	companion object {
 		fun distanceComparator(centre: Position) =
@@ -56,8 +54,6 @@ data class Stop(
 		null,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
-		null,
-		null,
 		null
 	)
 
@@ -69,8 +65,6 @@ data class Stop(
 		s.feedID,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
-		null,
-		null,
 		null
 	)
 
@@ -82,8 +76,6 @@ data class Stop(
 		s.feedID,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
-		null,
-		null,
 		null
 	)
 
@@ -95,9 +87,7 @@ data class Stop(
 		"transitous",
 		Position(s.lat.toDouble(), s.lon.toDouble()),
 		emptyList(),
-		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString(),
-		null,
-		null
+		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString()
 	)
 
 	constructor(s: Place) : this(
@@ -108,9 +98,7 @@ data class Stop(
 		"transitous",
 		Position(s.lat.toDouble(), s.lon.toDouble()),
 		emptyList(),
-		"",
-		s.track,
-		s.scheduledTrack
+		""
 	)
 
 	fun changeOptions(context: Context, decoration: LineDecoration): Pair<Spannable, String> {
@@ -201,10 +189,6 @@ data class Stop(
 	override fun getShortName() = stopName
 
 	override fun getPosition() = stopPosition
-
-	override fun getPlatform() = platform
-
-	override fun getPlatformScheduled() = platformScheduled
 
 	enum class LineDecoration {
 		NONE, ITALICS, COLOUR;

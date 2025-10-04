@@ -68,10 +68,6 @@ data class Position(val positionLatitude: Double, val positionLongitude: Double)
 		)
 
 	override fun getPosition(): Position = this
-
-	override fun getPlatform() = null
-
-	override fun getPlatformScheduled() = null
 	fun toLocation(): Location {
 		return Location(null).apply {
 			latitude = positionLatitude

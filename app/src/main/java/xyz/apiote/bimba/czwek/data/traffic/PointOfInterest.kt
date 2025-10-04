@@ -33,9 +33,6 @@ data class PointOfInterest(
 
 	override fun getPosition() = poiPosition
 
-	override fun getPlatform() = null
-
-	override fun getPlatformScheduled() = null
 	@Suppress("RedundantNullableReturnType")
 	override fun location(): Position? = poiPosition
 }

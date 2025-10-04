@@ -87,7 +87,9 @@ suspend fun getTransitousDepartures(
 					boarding = 0xffu,
 					alerts = emptyList(),
 					exact = true,
-					terminusArrival = it.place.departure == null
+					terminusArrival = it.place.departure == null,
+					platform = it.place.track,
+					platformScheduled = it.place.scheduledTrack
 				)
 			}
 		}

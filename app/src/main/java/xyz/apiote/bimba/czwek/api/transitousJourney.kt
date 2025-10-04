@@ -110,7 +110,9 @@ suspend fun getJourney(
 							Alert(alert)
 						} ?: emptyList(),
 						exact = true,
-						terminusArrival = false
+						terminusArrival = false,
+						platform = leg.from.track,
+						platformScheduled = leg.from.scheduledTrack
 					),
 					Event(
 						leg.tripId ?: "",
@@ -139,7 +141,9 @@ suspend fun getJourney(
 							Alert(alert)
 						} ?: emptyList(),
 						exact = true,
-						terminusArrival = false
+						terminusArrival = false,
+						platform = leg.to.track,
+						platformScheduled = leg.to.scheduledTrack
 					),
 					Place.fromTransitousPlace(leg.from),
 					Place.fromTransitousPlace(leg.to),

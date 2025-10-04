@@ -166,7 +166,9 @@ data class Event(
 	val boarding: UByte,
 	val alerts: List<Alert>,
 	val exact: Boolean,
-	val terminusArrival: Boolean  // TODO origin, middle, terminus; if origin -> only departure, if terminus -> only arrival
+	val terminusArrival: Boolean,  // TODO origin, middle, terminus; if origin -> only departure, if terminus -> only arrival
+	val platform: String?,
+	val platformScheduled: String?
 ) {
 
 	constructor(d: DepartureV1) : this(
@@ -181,7 +183,9 @@ data class Event(
 		d.boarding,
 		emptyList(),
 		true,
-		false
+		false,
+		null,
+		null
 	)
 
 	constructor(d: DepartureV2) : this(
@@ -196,7 +200,9 @@ data class Event(
 		d.boarding,
 		emptyList(),
 		true,
-		false
+		false,
+		null,
+		null
 	)
 
 	constructor(d: DepartureV3) : this(
@@ -211,7 +217,9 @@ data class Event(
 		d.boarding,
 		emptyList(),
 		true,
-		false
+		false,
+		null,
+		null
 	)
 
 	constructor(d: DepartureV4) : this(
@@ -226,7 +234,9 @@ data class Event(
 		d.boarding,
 		d.alerts.map { Alert(it) },
 		true,
-		false
+		false,
+		null,
+		null
 	)
 
 	constructor(d: DepartureV5) : this(
@@ -241,7 +251,9 @@ data class Event(
 		d.boarding,
 		d.alerts.map { Alert(it) },
 		d.exact,
-		d.terminusArrival
+		d.terminusArrival,
+		null,
+		null
 	)
 
 	fun timeZone() = (arrivalTime ?: departureTime)!!.Zone

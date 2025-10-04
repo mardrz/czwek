@@ -90,17 +90,17 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				legOrigin.text = leg.origin.getName()
 
 				val legOriginPlatform = legView.findViewById<TextView>(R.id.leg_origin_platform)
-				if (leg.origin.getPlatform() != null) {
-					legOriginPlatform.text = context.getString(R.string.platform, leg.origin.getPlatform())
+				if (leg.start.platform != null) {
+					legOriginPlatform.text = context.getString(R.string.platform, leg.start.platform)
 					legOriginPlatform.visibility = View.VISIBLE
 				} else {
 					legOriginPlatform.visibility = View.GONE
 				}
 
 				val legOriginPlatformScheduled = legView.findViewById<TextView>(R.id.leg_origin_platform_scheduled)
-				if (leg.origin.getPlatformScheduled() != null && leg.origin.getPlatformScheduled() != leg.origin.getPlatform()) {
+				if (leg.start.platformScheduled != null && leg.start.platformScheduled != leg.start.platform) {
 					legOriginPlatformScheduled.paintFlags = legOriginPlatformScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-					legOriginPlatformScheduled.text = leg.origin.getPlatformScheduled()
+					legOriginPlatformScheduled.text = leg.start.platformScheduled
 					legOriginPlatformScheduled.visibility = View.VISIBLE
 				} else {
 					legOriginPlatformScheduled.visibility = View.GONE
@@ -207,17 +207,17 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				legDestination.text = leg.destination.getName()
 
 				val legDestinationPlatform = legView.findViewById<TextView>(R.id.leg_destination_platform)
-				if (leg.destination.getPlatform() != null) {
-					legDestinationPlatform.text = context.getString(R.string.platform, leg.destination.getPlatform())
+				if (leg.end.platform != null) {
+					legDestinationPlatform.text = context.getString(R.string.platform, leg.end.platform)
 					legDestinationPlatform.visibility = View.VISIBLE
 				} else {
 					legDestinationPlatform.visibility = View.GONE
 				}
 
 				val legDestinationPlatformScheduled = legView.findViewById<TextView>(R.id.leg_destination_platform_scheduled)
-				if (leg.destination.getPlatformScheduled() != null && leg.destination.getPlatformScheduled() != leg.destination.getPlatform()) {
+				if (leg.end.platformScheduled != null && leg.end.platformScheduled != leg.end.platform) {
 					legDestinationPlatformScheduled.paintFlags = legDestinationPlatformScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
-					legDestinationPlatformScheduled.text = leg.destination.getPlatformScheduled()
+					legDestinationPlatformScheduled.text = leg.end.platformScheduled
 					legDestinationPlatformScheduled.visibility = View.VISIBLE
 				} else {
 					legDestinationPlatformScheduled.visibility = View.GONE
