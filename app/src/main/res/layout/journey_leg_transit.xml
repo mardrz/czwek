@@ -99,6 +99,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
       android:layout_marginEnd="4dp"
       android:textAppearance="@style/TextAppearance.Material3.BodySmall"
       android:visibility="gone"
+        tool:visibility="visible"
       app:layout_constraintEnd_toStartOf="@id/leg_origin_time_date"
       app:layout_constraintTop_toTopOf="@+id/leg_origin_time_date"
       tool:text="22.01.2025" />
@@ -109,6 +110,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
       android:layout_height="wrap_content"
       android:textAppearance="@style/TextAppearance.Material3.BodySmall"
       android:visibility="gone"
+        tool:visibility="visible"
       app:layout_constraintEnd_toEndOf="@id/leg_origin_time"
       app:layout_constraintTop_toBottomOf="@+id/leg_origin"
       tool:text="22.01.2025" />
@@ -202,6 +204,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
       android:layout_height="wrap_content"
       android:contentDescription="@string/additional_service"
       android:src="@drawable/vehicle_black"
+        tool:visibility="visible"
       android:visibility="gone" />
 
     <ImageView
@@ -210,6 +213,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
       android:layout_height="wrap_content"
       android:contentDescription="@string/realtime_content_description"
       android:src="@drawable/radar"
+        tool:visibility="visible"
       android:visibility="gone" />
 
     <com.google.android.material.textview.MaterialTextView
@@ -217,11 +221,27 @@ SPDX-License-Identifier: GPL-3.0-or-later
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:paddingStart="8dp"
+        tool:visibility="visible"
       android:paddingEnd="8dp"
       android:text="@string/service_cancelled"
       android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
       android:textColor="?attr/colorError"
       android:visibility="gone" />
+
+    <!-- FIXME square? -->
+    <Button
+        app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small.Square"
+        style="?attr/materialIconButtonFilledStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:id="@+id/alerts"
+        android:backgroundTint="?attr/colorError"
+        android:foregroundTint="?attr/colorOnError"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/leg_origin_time_date"
+        app:layout_constraintBottom_toTopOf="@id/leg_destination"
+        android:contentDescription="@string/show_alerts_for_this_leg"
+        app:icon="@drawable/warning"/>
 
     <LinearLayout
       android:id="@+id/leg_intermediate_stops"

@@ -21,7 +21,7 @@ android {
 	namespace = "xyz.apiote.bimba.czwek"
 	// NOTE apksigner with `--alignment-preserved` https://gitlab.com/fdroid/fdroiddata/-/issues/3299#note_1989808414
 	compileSdk = 36
-	buildToolsVersion = "36.0.0"
+	buildToolsVersion = "36.1.0"
 
 	defaultConfig {
 		applicationId = "xyz.apiote.bimba.czwek"
@@ -99,7 +99,7 @@ dependencies {
 	implementation("androidx.core:core-ktx:1.16.0")
 	implementation("androidx.appcompat:appcompat:1.7.1")
 	// TODO move to stable
-	implementation("com.google.android.material:material:1.13.0-rc01")
+	implementation("com.google.android.material:material:1.14.0-alpha05")
 	implementation("androidx.constraintlayout:constraintlayout:2.2.1")
 	implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.9.2")
 	implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.2")

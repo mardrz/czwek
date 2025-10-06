@@ -19,6 +19,7 @@ import androidx.appcompat.widget.TooltipCompat
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.repo.Journey
 import xyz.apiote.bimba.czwek.repo.Stop.LineDecoration
@@ -180,6 +181,23 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 					)
 				}
 
+				val alertsButton = legView.findViewById<Button?>(R.id.alerts)
+				// FIXME alerts should be on leg, not event
+				if (leg.start.alerts.isNotEmpty()) {
+					alertsButton?.visibility= View.VISIBLE
+					alertsButton?.setOnClickListener {
+						MaterialAlertDialogBuilder(context)
+							.setTitle(R.string.alerts)
+							.setPositiveButton(R.string.ok) { _, _ -> }
+							.setMessage(leg.start.alerts.joinToString(separator="\n\n") {
+								"${it.header}:\n${it.description}"
+							})
+							.show()
+					}
+				} else {
+					alertsButton?.visibility = View.GONE
+				}
+
 				val distance = legView.findViewById<TextView?>(R.id.leg_distance)
 				leg.distance?.let { distance?.text = UnitSystem.getSelected(context).toString(context, it) }
 				val stopNumber = legView.findViewById<TextView?>(R.id.leg_stop_number)
@@ -199,6 +217,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 
 				legView.findViewById<LinearLayout?>(R.id.leg_intermediate_stops)?.let { intermediateStops ->
 					leg.intermediateStops.forEach { stopTime ->
+						@SuppressLint("InflateParams")
 						val intermediateRow = inflater.inflate(R.layout.intermediate_row, null, false)
 						val arrival = intermediateRow.findViewById<TextView>(R.id.arrival_time)
 						stopTime.event.arrivalTime?.let {
@@ -253,7 +272,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 						}
 					}
 					val expandButton = legView.findViewById<Button>(R.id.expand)
-					if (leg.intermediateStops.size > 0) {
+					if (leg.intermediateStops.isNotEmpty()) {
 						expandButton.visibility = View.VISIBLE
 						stopNumber?.setOnClickListener { f() }
 						expandButton.setOnClickListener { f() }
