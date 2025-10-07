@@ -15,6 +15,8 @@ import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.repo.Alert
+import xyz.apiote.bimba.czwek.repo.AlertCause
+import xyz.apiote.bimba.czwek.repo.AlertEffect
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Event
@@ -25,7 +27,6 @@ import xyz.apiote.bimba.czwek.repo.LineStub
 import xyz.apiote.bimba.czwek.repo.LineType
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
 import xyz.apiote.bimba.czwek.repo.Position
-import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.StopTime
 import xyz.apiote.bimba.czwek.repo.TimeReference
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException

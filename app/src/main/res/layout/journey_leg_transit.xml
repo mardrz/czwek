@@ -228,9 +228,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
       android:textColor="?attr/colorError"
       android:visibility="gone" />
 
-    <!-- FIXME square? -->
-    <Button
-        app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small.Square"
+    <com.google.android.material.button.MaterialButton
+        app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Xsmall.Square"
         style="?attr/materialIconButtonFilledStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

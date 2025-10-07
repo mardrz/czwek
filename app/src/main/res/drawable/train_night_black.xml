@@ -1,9 +1,9 @@
 <!--
-SPDX-FileCopyrightText: rapideditor
+SPDX-FileCopyrightText: Adam Evyčędo
 
-SPDX-License-Identifier: CC0-1.0
+SPDX-License-Identifier: GPL-3.0-or-later
 
-source: https://github.com/rapideditor/temaki
+source: https://github.com/rapideditor/temaki/blob/main/icons/train.svg CC0 + https://github.com/db-ui/base/blob/main/assets/icons/functional/images/feature/db_ic_night_solid_20.svg Apache 2.0
 -->
 
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

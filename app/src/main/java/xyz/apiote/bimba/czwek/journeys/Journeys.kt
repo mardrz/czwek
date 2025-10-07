@@ -8,6 +8,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Paint
 import android.text.SpannableStringBuilder
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -24,6 +25,7 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.repo.Journey
 import xyz.apiote.bimba.czwek.repo.Stop.LineDecoration
 import xyz.apiote.bimba.czwek.units.UnitSystem
+import kotlin.math.exp
 
 class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 	val root: MaterialCardView = itemView.findViewById(R.id.journey)
@@ -183,6 +185,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 
 				val alertsButton = legView.findViewById<Button?>(R.id.alerts)
 				// FIXME alerts should be on leg, not event
+				Log.i("Alerts", "alerts: ${leg.start.alerts}")
 				if (leg.start.alerts.isNotEmpty()) {
 					alertsButton?.visibility= View.VISIBLE
 					alertsButton?.setOnClickListener {

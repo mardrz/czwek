@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2025 DB Systel GmbH
 
 SPDX-License-Identifier: Apache-2.0
 
-source: https://github.com/db-ui/base/blob/main/assets/icons/functional/images/transportation/regular/db_ic_intercity_train_32.svg
+source: https://github.com/db-ui/base/blob/main/assets/icons/functional/images/transportation/regular/db_ic_intercity_train_inverted_32.svg
 -->
 
 <vector xmlns:android="http://schemas.android.com/apk/res/android"

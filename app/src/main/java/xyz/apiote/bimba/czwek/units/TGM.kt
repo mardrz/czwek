@@ -5,10 +5,12 @@
 package xyz.apiote.bimba.czwek.units
 
 import android.content.Context
+import android.util.Log
 import xyz.apiote.bimba.czwek.R
 import java.text.NumberFormat
 import kotlin.math.abs
 import kotlin.math.pow
+import kotlin.text.toString
 
 
 class TGM(base: Int) : UnitSystem(base) {
@@ -22,8 +24,40 @@ class TGM(base: Int) : UnitSystem(base) {
 	override fun distanceUnit(other: DistanceUnit): DistanceUnit = Grafut(other)
 
 	override fun toString(context: Context, s: SpeedUnit): String = s.toString(context, base)
-	override fun toString(context: Context, t: TimeUnit): String = t.toString(context, base)  // TODO show duration in xx_x ^3TM
-	override fun toString(context: Context, d: DistanceUnit): String = Grafut(d).toString(context, base)
+	override fun toString(context: Context, t: TimeUnit): String {
+		// TODO base
+		/* TODO if in/ago
+		val res = if (tims < 0) {
+			R.string.time_in_tm_past
+		} else {
+			R.string.time_in_tm
+		}
+		return if (base == 10) {
+			context.getString(
+				res,
+				NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(abs(t)),
+				"³"
+			)
+		} else {
+			context.getString(
+				res,
+				abs(t).toString(12).lowercase().replace("a", "↊").replace("b", "↋"),
+				"³"
+			)
+		}
+		 */
+		val tims = Tim(t)
+		val dunaTims = tims.tims.toDouble() / 144 / 12 % 12
+		val quedraTims = tims.tims / 144 / 12 / 12
+		return if (quedraTims > 0) {
+			quedraTims.toString(12).lowercase().replace("a", "↊").replace("b", "↋")
+		} else {
+			""
+		} + " " + dunaTims.toString(12, 2) + " ³Tm"
+	}
+
+	override fun toString(context: Context, d: DistanceUnit): String =
+		Grafut(d).toString(context, base)
 }
 
 class Tim(val tims: Long) : TimeUnit {
@@ -172,7 +206,8 @@ fun Double.toString(radix: Int, precision: Int): String {
 	var frac = (x - x.toInt())
 	var digits = 0
 	while (frac > 0 && digits < precision) {
-		if (digits == 0) result += if (radix == 12) "·" else NumberFormat.getInstance().apply { maximumFractionDigits = 1 }.format(0.5).replace(Regex("[0-9]"), "")
+		if (digits == 0) result += if (radix == 12) "·" else NumberFormat.getInstance()
+			.apply { maximumFractionDigits = 1 }.format(0.5).replace(Regex("[0-9]"), "")
 		frac *= radix
 		result += frac.toInt().toString(radix)
 		frac -= frac.toInt()

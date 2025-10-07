@@ -1,0 +1,18 @@
+<!--
+SPDX-FileCopyrightText: 2025 DB Systel GmbH
+
+SPDX-License-Identifier: Apache-2.0
+
+source: https://github.com/db-ui/base/blob/main/assets/icons/functional/images/transportation/inverted/db_ic_local_train_inverted_32.svg
+-->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="32dp"
+    android:height="32dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+  <path
+      android:fillColor="#FF000000"
+      android:pathData="m18.486,2.665c3.805,0 6.913,2.961 7.036,6.669l0.004,14.29a5.716,5.716 0,0 1,-5.478 5.711c-0.05,-0.801 -0.709,-1.234 -1.36,-1.14a18.88,18.88 0,0 1,-5.378 0c-0.652,-0.093 -1.274,0.338 -1.359,1.14a5.716,5.716 0,0 1,-5.475 -5.497l-0.004,-14.276c0,-3.738 3.032,-6.773 6.808,-6.893zM11.236,23.511c-0.653,0 -1.072,0.513 -1.072,1.065 0,0.553 0.433,1.072 1.072,1.065l1.905,0.007c0.634,0 1.072,-0.519 1.072,-1.072 0,-0.553 -0.423,-1.072 -1.072,-1.072zM18.858,23.511a1.067,1.067 0,0 0,-1.072 1.065c0,0.553 0.445,1.065 1.072,1.072h1.905a1.075,1.075 0,0 0,1.072 -1.072c0,-0.553 -0.41,-1.065 -1.072,-1.072zM19.187,5.523h-6.373c-1.397,0 -2.53,1.151 -2.53,2.568l0.562,10.413c-0.002,1.248 0.977,2.262 2.186,2.262h5.895c1.204,0 2.182,-1.008 2.186,-2.252l0.602,-10.409c0.006,-1.424 -1.128,-2.582 -2.528,-2.582z"
+      android:strokeWidth=".95267"/>
+</vector>
