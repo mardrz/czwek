@@ -60,13 +60,9 @@ suspend fun getTransitousDepartures(
 				stopName = it.place.name
 				Event(
 					it.tripId + it.source,
-					it.place.arrival?.let {
-						Time.fromOffsetTime(it, ZoneId.systemDefault()) // TODO test with it.place.tz
-					},
+					it.place.arrival?.atZoneSameInstant(ZoneId.systemDefault()),
 					null,
-					it.place.departure?.let {
-						Time.fromOffsetTime(it, ZoneId.systemDefault())
-					},
+					it.place.departure?.atZoneSameInstant(ZoneId.systemDefault()),
 					null,
 					0u,
 					it.realTime,

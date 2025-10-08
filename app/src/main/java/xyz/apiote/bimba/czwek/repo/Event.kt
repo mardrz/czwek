@@ -157,10 +157,10 @@ data class StopEvents(
 
 data class Event(
 	val id: String,
-	val arrivalTime: Time?,
-	val scheduledArrival: Time?,
-	val departureTime: Time?,
-	val scheduledDeparture: Time?,
+	val arrivalTime: ZonedDateTime?,
+	val scheduledArrival: ZonedDateTime?,
+	val departureTime: ZonedDateTime?,
+	val scheduledDeparture: ZonedDateTime?,
 	val status: ULong,
 	val isRealtime: Boolean,
 	val vehicle: Vehicle,
@@ -188,10 +188,10 @@ data class Event(
 
 	constructor(d: DepartureV1) : this(
 		d.ID,
-		d.time,
-		d.time,
-		d.time,
-		d.time,
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
 		d.status,
 		d.isRealtime,
 		Vehicle(d.vehicle),
@@ -205,10 +205,10 @@ data class Event(
 
 	constructor(d: DepartureV2) : this(
 		d.ID,
-		d.time,
-		d.time,
-		d.time,
-		d.time,
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
 		d.status,
 		d.isRealtime,
 		Vehicle(d.vehicle),
@@ -222,10 +222,10 @@ data class Event(
 
 	constructor(d: DepartureV3) : this(
 		d.ID,
-		d.time,
-		d.time,
-		d.time,
-		d.time,
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
 		d.status.ordinal.toULong(), // TODO VehicleStatus
 		d.isRealtime,
 		Vehicle(d.vehicle),
@@ -239,10 +239,10 @@ data class Event(
 
 	constructor(d: DepartureV4) : this(
 		d.ID,
-		d.time,
-		d.time,
-		d.time,
-		d.time,
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
 		d.status.ordinal.toULong(), // TODO VehicleStatus
 		d.isRealtime,
 		Vehicle(d.vehicle),
@@ -256,10 +256,10 @@ data class Event(
 
 	constructor(d: DepartureV5) : this(
 		d.ID,
-		d.time,
-		d.time,
-		d.time,
-		d.time,
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
 		d.status.ordinal.toULong(), // TODO VehicleStatus
 		d.isRealtime,
 		Vehicle(d.vehicle),
@@ -271,7 +271,7 @@ data class Event(
 		null
 	)
 
-	fun timeZone() = (arrivalTime ?: departureTime)!!.Zone
+	fun timeZone() = (arrivalTime ?: departureTime)!!.zone.id
 
 	fun filterTime() = (arrivalTime ?: departureTime)!!
 
@@ -291,24 +291,21 @@ data class Event(
 		context: Context?,
 		showAsTime: Boolean,
 		now: ZonedDateTime,
-		time: Time?,
+		time: ZonedDateTime?,
 		pastString: Int
 	): String? {
 		val r = status.toUInt()
 		return time?.let {
 			ZonedDateTime.of(
-				now.year,
-				now.monthValue,
-				now.dayOfMonth,
-				it.Hour.toInt(),
-				it.Minute.toInt(),
-				it.Second.toInt(),
+				time.year,
+				time.monthValue,
+				time.dayOfMonth,
+				it.hour,
+				it.minute,
+				it.second,
 				0,
-				ZoneId.of(
-					it.Zone
-				)
+				it.zone
 			)
-				.plus(it.DayOffset.toLong(), ChronoUnit.DAYS)
 				.let {
 					if (showAsTime) {
 						it.format(
@@ -351,26 +348,26 @@ data class Event(
 
 	fun arrivalTimeString(context: Context): String? = timeString(context, arrivalTime)
 
-	private fun timeString(context: Context, time: Time?): String? {
+	private fun timeString(context: Context, time: ZonedDateTime?): String? {
 		return when {
 			time == null -> null
 			isRealtime -> context.getString(
 				R.string.at_time_realtime,
-				time.Hour.toInt(),
-				time.Minute.toInt(),
-				time.Second.toInt()
+				time.hour,
+				time.minute,
+				time.second
 			)
 
 			exact -> context.getString(
 				R.string.at_time,
-				time.Hour.toInt(),
-				time.Minute.toInt()
+				time.hour,
+				time.minute
 			)
 
 			else -> context.getString(
 				R.string.about_time,
-				time.Hour.toInt(),
-				time.Minute.toInt()
+				time.hour,
+				time.minute
 			)
 		}
 

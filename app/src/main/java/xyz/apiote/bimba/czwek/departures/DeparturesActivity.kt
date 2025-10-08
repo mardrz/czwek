@@ -190,7 +190,7 @@ class DeparturesActivity : AppCompatActivity() {
 						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
 					}
 					.filter { d ->
-						val t = LocalTime.of(d.filterTime().Hour.toInt(), d.filterTime().Minute.toInt())
+						val t = LocalTime.of(d.filterTime().hour, d.filterTime().minute)
 						t >= viewModel.startTime && t <= viewModel.endTime
 					}.map { EventItem(it) },
 				null,
@@ -214,7 +214,7 @@ class DeparturesActivity : AppCompatActivity() {
 						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
 					}
 					.filter { d ->
-						val t = LocalTime.of(d.filterTime().Hour.toInt(), d.filterTime().Minute.toInt())
+						val t = LocalTime.of(d.filterTime().hour, d.filterTime().minute)
 						t >= viewModel.startTime && t <= viewModel.endTime
 					}.map { EventItem(it) })
 			updateItems(items, stopDepartures.stop)

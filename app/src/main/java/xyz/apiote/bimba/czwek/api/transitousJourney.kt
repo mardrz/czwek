@@ -15,8 +15,6 @@ import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.repo.Alert
-import xyz.apiote.bimba.czwek.repo.AlertCause
-import xyz.apiote.bimba.czwek.repo.AlertEffect
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Event
@@ -88,8 +86,8 @@ suspend fun getJourney(
 						leg.tripId ?: "",
 						null,
 						null,
-						Time.fromOffsetTime(leg.startTime, leg.from.tz),
-						Time.fromOffsetTime(leg.scheduledStartTime, leg.from.tz),
+						leg.startTime.atZoneSameInstant(ZoneId.of(leg.from.tz)),
+						leg.scheduledStartTime.atZoneSameInstant(ZoneId.of(leg.from.tz)),
 						0u,
 						leg.realTime,
 						Vehicle(
@@ -117,8 +115,8 @@ suspend fun getJourney(
 					),
 					Event(
 						leg.tripId ?: "",
-						Time.fromOffsetTime(leg.endTime, leg.from.tz),
-						Time.fromOffsetTime(leg.scheduledEndTime, leg.from.tz),
+						leg.endTime.atZoneSameInstant(ZoneId.of(leg.to.tz)),
+						leg.scheduledEndTime.atZoneSameInstant(ZoneId.of(leg.to.tz)),
 						null,
 						null,
 						0u,
@@ -176,7 +174,7 @@ suspend fun getJourney(
 /*
 The following piece of code © Google, Apache License, Version 2.0
 from https://github.com/googlemaps/android-maps-utils/blob/main/library/src/main/java/com/google/maps/android/PolyUtil.java
-with changes to decode with precision 7
+with changes to decode with precision 6
 with fix to shift right with 0 and not sign bit
 */
 fun decode(encodedPath: String): MutableList<Position> {

@@ -199,7 +199,7 @@ data class Time(
 			Second.toInt(),
 			0,
 			ZoneId.of(Zone)
-		)
+		).plusDays(DayOffset.toLong())
 	}
 
 	companion object {

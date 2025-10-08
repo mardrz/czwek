@@ -4,27 +4,19 @@
 
 package xyz.apiote.bimba.czwek.repo
 
-import xyz.apiote.bimba.czwek.api.Time
 import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.units.Mps
+import java.time.ZoneId
 
 data class StopTime(val place: Place, val event: Event) {
 	constructor(p: xyz.apiote.bimba.czwek.api.transitous.model.Place) : this(
 		Stop(p),
 		Event(
 			"",
-			p.arrival?.let {
-				Time.fromOffsetTime(it, p.tz)
-			},
-			p.scheduledArrival?.let {
-				Time.fromOffsetTime(it, p.tz)
-			},
-			p.departure?.let {
-				Time.fromOffsetTime(it, p.tz)
-			},
-			p.scheduledDeparture?.let {
-				Time.fromOffsetTime(it, p.tz)
-			},
+			p.arrival?.atZoneSameInstant(ZoneId.of(p.tz)),
+			p.scheduledArrival?.atZoneSameInstant(ZoneId.of(p.tz)),
+			p.departure?.atZoneSameInstant(ZoneId.of(p.tz)),
+			p.scheduledDeparture?.atZoneSameInstant(ZoneId.of(p.tz)),
 			0u,
 			false,
 			Vehicle(
@@ -39,8 +31,8 @@ data class StopTime(val place: Place, val event: Event) {
 			),
 			Event.boardingFromTransitous(p.pickupType, p.dropoffType),
 			emptyList<Alert>(),
-			true,
-			false, // TODO
+			exact=true,
+			terminusArrival=false, // TODO
 			p.track,
 			p.scheduledTrack
 		)

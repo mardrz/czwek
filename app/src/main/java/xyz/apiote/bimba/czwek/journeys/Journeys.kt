@@ -25,7 +25,9 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.repo.Journey
 import xyz.apiote.bimba.czwek.repo.Stop.LineDecoration
 import xyz.apiote.bimba.czwek.units.UnitSystem
-import kotlin.math.exp
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 	val root: MaterialCardView = itemView.findViewById(R.id.journey)
@@ -75,6 +77,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 			}
 
 			holder.legs.removeAllViews()
+			val today = ZonedDateTime.now()
 			journey.legs.forEach { leg ->
 				@SuppressLint("InflateParams")
 				val legView = if (leg.start.vehicle.Line.kind.isActive()) {
@@ -117,17 +120,18 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				val legOriginTime = legView.findViewById<TextView>(R.id.leg_origin_time)
 				legOriginTime.text = context.getString(
 					R.string.time,
-					leg.start.departureTime!!.Hour.toInt(),
-					leg.start.departureTime.Minute.toInt()
+					leg.start.departureTime!!.hour,
+					leg.start.departureTime.minute
 				)
 
-				// TODO date
-//				val legOriginDate = legView.findViewById<TextView>(R.id.leg_origin_time_date)
-//				legOriginTime.text = context.getString(
-//					R.string.date,
-//					leg.start.departureTime.toInt(),
-//					leg.start.departureTime.Minute.toInt()
-//				)
+				val legOriginDate = legView.findViewById<TextView>(R.id.leg_origin_time_date)
+				legOriginDate.text =
+					leg.start.departureTime.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT))
+				if (leg.start.departureTime.dayOfMonth == today.dayOfMonth && leg.start.departureTime.month == today.month && leg.start.departureTime.year == today.year) {
+					legOriginDate.visibility = View.GONE
+				} else {
+					legOriginDate.visibility = View.VISIBLE
+				}
 
 				val legOriginTimeScheduled = legView.findViewById<TextView?>(R.id.leg_origin_time_scheduled)
 				if (leg.start.scheduledDeparture != null && leg.start.departureTime != leg.start.scheduledDeparture) {
@@ -136,13 +140,25 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 					legOriginTimeScheduled?.visibility = View.VISIBLE
 					legOriginTimeScheduled?.text = context.getString(
 						R.string.time,
-						leg.start.scheduledDeparture.Hour.toInt(),
-						leg.start.scheduledDeparture.Minute.toInt()
+						leg.start.scheduledDeparture.hour,
+						leg.start.scheduledDeparture.minute
 					)
 				} else {
 					legOriginTimeScheduled?.visibility = View.GONE
 				}
-				// TODO scheduled date (nullable)
+
+				val legOriginDateScheduled =
+					legView.findViewById<TextView?>(R.id.leg_origin_time_date_scheduled)
+				if (leg.start.scheduledDeparture != null && leg.start.departureTime.dayOfMonth != leg.start.scheduledDeparture.dayOfMonth && leg.start.departureTime.month != leg.start.scheduledDeparture.month && leg.start.departureTime.year != leg.start.scheduledDeparture.year) {
+					legOriginDateScheduled?.paintFlags =
+						legOriginDateScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+					legOriginDateScheduled?.visibility = View.VISIBLE
+					legOriginDate.visibility = View.VISIBLE
+					legOriginDateScheduled?.text =
+						leg.start.departureTime.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT))
+				} else {
+					legOriginDateScheduled?.visibility = View.GONE
+				}
 
 				val legModeImage = legView.findViewById<ImageView>(R.id.leg_mode_image)
 				legModeImage.setImageDrawable(leg.start.vehicle.Line.icon(context))
@@ -187,12 +203,12 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				// FIXME alerts should be on leg, not event
 				Log.i("Alerts", "alerts: ${leg.start.alerts}")
 				if (leg.start.alerts.isNotEmpty()) {
-					alertsButton?.visibility= View.VISIBLE
+					alertsButton?.visibility = View.VISIBLE
 					alertsButton?.setOnClickListener {
 						MaterialAlertDialogBuilder(context)
 							.setTitle(R.string.alerts)
 							.setPositiveButton(R.string.ok) { _, _ -> }
-							.setMessage(leg.start.alerts.joinToString(separator="\n\n") {
+							.setMessage(leg.start.alerts.joinToString(separator = "\n\n") {
 								"${it.header}:\n${it.description}"
 							})
 							.show()
@@ -224,7 +240,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 						val intermediateRow = inflater.inflate(R.layout.intermediate_row, null, false)
 						val arrival = intermediateRow.findViewById<TextView>(R.id.arrival_time)
 						stopTime.event.arrivalTime?.let {
-							arrival.text = it.format(context)
+							arrival.text = it.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
 							arrival.visibility = View.VISIBLE
 						} ?: {
 							arrival.visibility = View.GONE
@@ -234,7 +250,8 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 							departure.visibility = View.GONE
 						} else {
 							departure.visibility = View.VISIBLE
-							departure.text = stopTime.event.departureTime.format(context)
+							departure.text =
+								stopTime.event.departureTime.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
 						}
 						val stopName = intermediateRow.findViewById<TextView>(R.id.stop)
 						stopName.text = stopTime.place.getName()
@@ -310,27 +327,46 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				legDestinationTime.text =
 					context.getString(
 						R.string.time,
-						leg.end.arrivalTime!!.Hour.toInt(),
-						leg.end.arrivalTime.Minute.toInt()
+						leg.end.arrivalTime!!.hour,
+						leg.end.arrivalTime.minute
 					)
 
-				// TODO date
+				val legDestinationDate = legView.findViewById<TextView>(R.id.leg_destination_time_date)
+				legDestinationDate.text =
+					leg.end.arrivalTime.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT))
+				if (leg.end.arrivalTime.dayOfMonth == today.dayOfMonth && leg.end.arrivalTime.month == today.month && leg.end.arrivalTime.year == today.year) {
+					legDestinationDate.visibility = View.GONE
+				} else {
+					legDestinationDate.visibility = View.VISIBLE
+				}
 
 				val legDestinationTimeScheduled =
 					legView.findViewById<TextView?>(R.id.leg_destination_time_scheduled)
-				if (leg.end.scheduledArrival != null && leg.end.arrivalTime != leg.end.scheduledArrival) {
+				if (leg.end.scheduledArrival != null && leg.end.arrivalTime.hour != leg.end.scheduledArrival.hour && leg.end.arrivalTime.minute != leg.end.scheduledArrival.minute) {
 					legDestinationTimeScheduled?.paintFlags =
 						legDestinationTimeScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
 					legDestinationTimeScheduled?.visibility = View.VISIBLE
 					legDestinationTimeScheduled?.text = context.getString(
 						R.string.time,
-						leg.end.scheduledArrival.Hour.toInt(),
-						leg.end.scheduledArrival.Minute.toInt()
+						leg.end.scheduledArrival.hour,
+						leg.end.scheduledArrival.minute
 					)
 				} else {
 					legDestinationTimeScheduled?.visibility = View.GONE
 				}
-				// TODO scheduled date (nullable)
+
+				val legDestinationDateScheduled =
+					legView.findViewById<TextView?>(R.id.leg_destination_time_date_scheduled)
+				if (leg.end.scheduledArrival != null && leg.end.arrivalTime.dayOfMonth != leg.end.scheduledArrival.dayOfMonth && leg.end.arrivalTime.month != leg.end.scheduledArrival.month && leg.end.arrivalTime.year != leg.end.scheduledArrival.year) {
+					legDestinationDateScheduled?.paintFlags =
+						legDestinationDateScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
+					legDestinationDateScheduled?.visibility = View.VISIBLE
+					legDestinationDate.visibility = View.VISIBLE
+					legDestinationDateScheduled?.text =
+						leg.end.arrivalTime.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT))
+				} else {
+					legDestinationDateScheduled?.visibility = View.GONE
+				}
 
 				holder.legs.addView(legView)
 			}
