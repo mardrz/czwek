@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.api
 
 import android.content.Context
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -36,6 +37,7 @@ import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import javax.net.ssl.X509TrustManager
+import kotlin.math.pow
 
 suspend fun getJourney(
 	from: Place,
@@ -150,7 +152,7 @@ suspend fun getJourney(
 					leg.distance?.toDouble()?.let { distance -> Metre(distance) },
 					Second(leg.duration),
 					(leg.intermediateStops ?: emptyList()).map { stop -> StopTime(stop) },
-					decode(leg.legGeometry.points),
+					decode(leg.legGeometry.points, leg.legGeometry.precision),
 					leg.scheduled,
 					leg.cancelled == true
 					/*it.rental,
@@ -174,10 +176,11 @@ suspend fun getJourney(
 /*
 The following piece of code © Google, Apache License, Version 2.0
 from https://github.com/googlemaps/android-maps-utils/blob/main/library/src/main/java/com/google/maps/android/PolyUtil.java
-with changes to decode with precision 6
+with changes to decode with dynamic precision
 with fix to shift right with 0 and not sign bit
 */
-fun decode(encodedPath: String): MutableList<Position> {
+fun decode(encodedPath: String, precision: Int = 6): MutableList<Position> {
+	val exp = 10.0.pow(precision)
 	val len = encodedPath.length
 
 	val path: MutableList<Position> = ArrayList()
@@ -205,7 +208,7 @@ fun decode(encodedPath: String): MutableList<Position> {
 		} while (b >= 0x1f)
 		lng += if ((result and 1) != 0) (result ushr 1).inv() else (result ushr 1)
 
-		path.add(Position(lat * 1e-6, lng * 1e-6))
+		path.add(Position(lat / exp, lng / exp))
 	}
 
 	return path
