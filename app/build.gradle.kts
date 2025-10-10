@@ -35,6 +35,10 @@ android {
 		manifestPlaceholders["appAuthRedirectScheme"] = "bimba"
 	}
 
+	/*androidResources {
+		localeFilters.addAll(listOf("ar", "en", "de", "en-rGB", "en-rUS", "et", "fr", "it", "pl", "ru", "ta"))
+	}*/
+
 	buildTypes {
 		getByName("release") {
 			isMinifyEnabled = false
@@ -96,15 +100,15 @@ tasks.withType<ExtractDeepLinksTask> {
 }
 
 dependencies {
-	implementation("androidx.core:core-ktx:1.16.0")
+	implementation("androidx.core:core-ktx:1.17.0")
 	implementation("androidx.appcompat:appcompat:1.7.1")
 	// TODO move to stable
 	implementation("com.google.android.material:material:1.14.0-alpha05")
 	implementation("androidx.constraintlayout:constraintlayout:2.2.1")
-	implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.9.2")
-	implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.2")
-	implementation("androidx.navigation:navigation-fragment-ktx:2.9.3")
-	implementation("androidx.navigation:navigation-ui-ktx:2.9.3")
+	implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.9.4")
+	implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4")
+	implementation("androidx.navigation:navigation-fragment-ktx:2.9.5")
+	implementation("androidx.navigation:navigation-ui-ktx:2.9.5")
 	implementation("androidx.legacy:legacy-support-v4:1.0.0")
 	implementation("androidx.core:core-splashscreen:1.0.1")
 	implementation("com.google.openlocationcode:openlocationcode:1.0.4")
@@ -112,6 +116,7 @@ dependencies {
 	implementation("org.yaml:snakeyaml:2.4")
 	implementation("com.charleskorn.kaml:kaml:0.85.0")
 	implementation("androidx.activity:activity-ktx:1.10.1")
+	implementation("androidx.activity:activity:1.10.1")
 	implementation("com.otaliastudios:zoomlayout:1.9.0")
 	implementation("dev.bandb.graphview:graphview:0.8.1")
 	implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
@@ -120,16 +125,16 @@ dependencies {
 	implementation("androidx.work:work-runtime-ktx:2.10.3")
 	implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.10.0")
 	implementation("com.google.guava:guava:33.4.8-android")
-	implementation(project(":fruchtfleisch"))
 	implementation("ch.acra:acra-http:5.12.0")
 	implementation("ch.acra:acra-notification:5.12.0")
 	implementation("com.squareup.okhttp3:okhttp:4.12.0")
 	implementation("com.squareup.moshi:moshi-kotlin:1.15.2")
-	implementation("androidx.activity:activity:1.10.1")
 	implementation("net.openid:appauth:0.11.1")
 	implementation("com.auth0.android:jwtdecode:2.0.2")
 	implementation("androidx.fragment:fragment-ktx:1.8.8")
 	implementation("org.minidns:minidns-hla:1.1.1")
+
+	implementation(project(":fruchtfleisch"))
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
