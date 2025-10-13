@@ -22,12 +22,14 @@ import androidx.recyclerview.widget.RecyclerView.ViewHolder
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.formatDate
+import xyz.apiote.bimba.czwek.formatTimeHM
+import xyz.apiote.bimba.czwek.isDateSame
+import xyz.apiote.bimba.czwek.isTimeSame
 import xyz.apiote.bimba.czwek.repo.Journey
 import xyz.apiote.bimba.czwek.repo.Stop.LineDecoration
 import xyz.apiote.bimba.czwek.units.UnitSystem
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 	val root: MaterialCardView = itemView.findViewById(R.id.journey)
@@ -50,10 +52,8 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 			holder.root.setOnClickListener {
 				onClickListener(journey, position)
 			}
-			holder.startTime.text =
-				context.getString(R.string.time, journey.startTime.hour, journey.startTime.minute)
-			holder.endTime.text =
-				context.getString(R.string.time, journey.endTime.hour, journey.endTime.minute)
+			holder.startTime.text = journey.startTime.formatTimeHM()
+			holder.endTime.text = journey.endTime.formatTimeHM()
 			holder.lines.text = journey.legs.filter { it.start.vehicle.Line.name.isNotBlank() }
 				.fold(SpannableStringBuilder("")) { acc, leg ->
 					if (acc.isNotBlank()) {
@@ -118,44 +118,34 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				}
 
 				val legOriginTime = legView.findViewById<TextView>(R.id.leg_origin_time)
-				legOriginTime.text = context.getString(
-					R.string.time,
-					leg.start.departureTime!!.hour,
-					leg.start.departureTime.minute
-				)
+				legOriginTime.text = leg.start.departureTime!!.formatTimeHM()
 
 				val legOriginDate = legView.findViewById<TextView>(R.id.leg_origin_time_date)
-				legOriginDate.text =
-					leg.start.departureTime.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT))
-				if (leg.start.departureTime.dayOfMonth == today.dayOfMonth && leg.start.departureTime.month == today.month && leg.start.departureTime.year == today.year) {
+				legOriginDate.text = leg.start.departureTime.formatDate()
+				if (leg.start.departureTime.isDateSame(today)) {
 					legOriginDate.visibility = View.GONE
 				} else {
 					legOriginDate.visibility = View.VISIBLE
 				}
 
 				val legOriginTimeScheduled = legView.findViewById<TextView?>(R.id.leg_origin_time_scheduled)
-				if (leg.start.scheduledDeparture != null && leg.start.departureTime != leg.start.scheduledDeparture) {
+				if (leg.start.scheduledDeparture != null && leg.start.departureTime.isTimeSame(leg.start.scheduledDeparture)) {
 					legOriginTimeScheduled?.paintFlags =
 						legOriginTimeScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
 					legOriginTimeScheduled?.visibility = View.VISIBLE
-					legOriginTimeScheduled?.text = context.getString(
-						R.string.time,
-						leg.start.scheduledDeparture.hour,
-						leg.start.scheduledDeparture.minute
-					)
+					legOriginTimeScheduled?.text = leg.start.scheduledDeparture.formatTimeHM()
 				} else {
 					legOriginTimeScheduled?.visibility = View.GONE
 				}
 
 				val legOriginDateScheduled =
 					legView.findViewById<TextView?>(R.id.leg_origin_time_date_scheduled)
-				if (leg.start.scheduledDeparture != null && leg.start.departureTime.dayOfMonth != leg.start.scheduledDeparture.dayOfMonth && leg.start.departureTime.month != leg.start.scheduledDeparture.month && leg.start.departureTime.year != leg.start.scheduledDeparture.year) {
+				if (leg.start.scheduledDeparture != null && !leg.start.departureTime.isDateSame(leg.start.scheduledDeparture)) {
 					legOriginDateScheduled?.paintFlags =
 						legOriginDateScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
 					legOriginDateScheduled?.visibility = View.VISIBLE
 					legOriginDate.visibility = View.VISIBLE
-					legOriginDateScheduled?.text =
-						leg.start.departureTime.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT))
+					legOriginDateScheduled?.text = leg.start.departureTime.formatDate()
 				} else {
 					legOriginDateScheduled?.visibility = View.GONE
 				}
@@ -240,7 +230,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 						val intermediateRow = inflater.inflate(R.layout.intermediate_row, null, false)
 						val arrival = intermediateRow.findViewById<TextView>(R.id.arrival_time)
 						stopTime.event.arrivalTime?.let {
-							arrival.text = it.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+							arrival.text = it.formatTimeHM()
 							arrival.visibility = View.VISIBLE
 						} ?: {
 							arrival.visibility = View.GONE
@@ -251,7 +241,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 						} else {
 							departure.visibility = View.VISIBLE
 							departure.text =
-								stopTime.event.departureTime.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+								stopTime.event.departureTime.formatTimeHM()
 						}
 						val stopName = intermediateRow.findViewById<TextView>(R.id.stop)
 						stopName.text = stopTime.place.getName()
@@ -324,17 +314,11 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				}
 
 				val legDestinationTime = legView.findViewById<TextView>(R.id.leg_destination_time)
-				legDestinationTime.text =
-					context.getString(
-						R.string.time,
-						leg.end.arrivalTime!!.hour,
-						leg.end.arrivalTime.minute
-					)
+				legDestinationTime.text = leg.end.arrivalTime!!.formatTimeHM()
 
 				val legDestinationDate = legView.findViewById<TextView>(R.id.leg_destination_time_date)
-				legDestinationDate.text =
-					leg.end.arrivalTime.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT))
-				if (leg.end.arrivalTime.dayOfMonth == today.dayOfMonth && leg.end.arrivalTime.month == today.month && leg.end.arrivalTime.year == today.year) {
+				legDestinationDate.text = leg.end.arrivalTime.formatDate()
+				if (leg.end.arrivalTime.isDateSame(today)) {
 					legDestinationDate.visibility = View.GONE
 				} else {
 					legDestinationDate.visibility = View.VISIBLE
@@ -342,28 +326,24 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 
 				val legDestinationTimeScheduled =
 					legView.findViewById<TextView?>(R.id.leg_destination_time_scheduled)
-				if (leg.end.scheduledArrival != null && leg.end.arrivalTime.hour != leg.end.scheduledArrival.hour && leg.end.arrivalTime.minute != leg.end.scheduledArrival.minute) {
+				if (leg.end.scheduledArrival != null && !leg.end.arrivalTime.isTimeSame(leg.end.scheduledArrival)) {
 					legDestinationTimeScheduled?.paintFlags =
 						legDestinationTimeScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
 					legDestinationTimeScheduled?.visibility = View.VISIBLE
-					legDestinationTimeScheduled?.text = context.getString(
-						R.string.time,
-						leg.end.scheduledArrival.hour,
-						leg.end.scheduledArrival.minute
-					)
+					legDestinationTimeScheduled?.text = leg.end.scheduledArrival.formatTimeHM()
 				} else {
 					legDestinationTimeScheduled?.visibility = View.GONE
 				}
 
 				val legDestinationDateScheduled =
 					legView.findViewById<TextView?>(R.id.leg_destination_time_date_scheduled)
-				if (leg.end.scheduledArrival != null && leg.end.arrivalTime.dayOfMonth != leg.end.scheduledArrival.dayOfMonth && leg.end.arrivalTime.month != leg.end.scheduledArrival.month && leg.end.arrivalTime.year != leg.end.scheduledArrival.year) {
+				if (leg.end.scheduledArrival != null && !leg.end.arrivalTime.isDateSame(leg.end.scheduledArrival)) {
 					legDestinationDateScheduled?.paintFlags =
 						legDestinationDateScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
 					legDestinationDateScheduled?.visibility = View.VISIBLE
 					legDestinationDate.visibility = View.VISIBLE
 					legDestinationDateScheduled?.text =
-						leg.end.arrivalTime.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT))
+						leg.end.arrivalTime.formatDate()
 				} else {
 					legDestinationDateScheduled?.visibility = View.GONE
 				}

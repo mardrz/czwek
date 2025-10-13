@@ -15,19 +15,20 @@ import xyz.apiote.bimba.czwek.api.DepartureV2
 import xyz.apiote.bimba.czwek.api.DepartureV3
 import xyz.apiote.bimba.czwek.api.DepartureV4
 import xyz.apiote.bimba.czwek.api.DepartureV5
-import xyz.apiote.bimba.czwek.api.Time
 import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
 import xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.OTHER_CAUSE
 import xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.UNKNOWN_CAUSE
 import xyz.apiote.bimba.czwek.api.transitous.model.PickupDropoffType
+import xyz.apiote.bimba.czwek.formatTimeAboutHM
+import xyz.apiote.bimba.czwek.formatTimeAtHM
+import xyz.apiote.bimba.czwek.formatTimeAtHMS
+import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.TGM
 import xyz.apiote.bimba.czwek.units.UnitSystem
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 
 
 class EventItem {
@@ -308,11 +309,7 @@ data class Event(
 			)
 				.let {
 					if (showAsTime) {
-						it.format(
-							DateTimeFormatter.ofPattern(
-								context?.getString(R.string.time_format_hm) ?: "HH:mm"
-							)
-						)
+						it.formatTimeHM()
 					} else {
 						when {
 							// TODO why this condition
@@ -351,24 +348,11 @@ data class Event(
 	private fun timeString(context: Context, time: ZonedDateTime?): String? {
 		return when {
 			time == null -> null
-			isRealtime -> context.getString(
-				R.string.at_time_realtime,
-				time.hour,
-				time.minute,
-				time.second
-			)
+			isRealtime -> time.formatTimeAtHMS(context)
 
-			exact -> context.getString(
-				R.string.at_time,
-				time.hour,
-				time.minute
-			)
+			exact -> time.formatTimeAtHM(context)
 
-			else -> context.getString(
-				R.string.about_time,
-				time.hour,
-				time.minute
-			)
+			else -> time.formatTimeAboutHM(context)
 		}
 
 	}

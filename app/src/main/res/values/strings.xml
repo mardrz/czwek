@@ -134,10 +134,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="departure_momentarily">momentarily</string>
 	<string name="departure_departed">departed</string>
 	<string name="departure_now">now</string>
-	<string name="time">%1$02d:%2$02d</string>
-	<string name="at_time">at %1$02d:%2$02d</string>
-	<string name="about_time">about %1$02d:%2$02d</string>
-	<string name="at_time_realtime">at %1$02d:%2$02d:%3$02d</string>
+	<string name="at_time_string">at %s</string>
+	<string name="about_time_string">about %s</string>
 	<string name="on_demand">on demand</string>
 	<string name="no_boarding">no boarding</string>
 	<string name="on_boarding">on-boarding</string>

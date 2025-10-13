@@ -12,6 +12,7 @@ import org.yaml.snakeyaml.Yaml
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.structs.VehicleStatusV1
 import xyz.apiote.bimba.czwek.data.exceptions.ClientException
+import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
 import java.time.OffsetDateTime
@@ -184,8 +185,7 @@ data class Time(
 ) {
 
 	fun format(context: Context): String {
-		val format = DateTimeFormatter.ofPattern(context.getString(R.string.time_format_hm))
-		return this.toZonedTime().format(format)
+		return this.toZonedTime().formatTimeHM()
 	}
 
 	fun toZonedTime(): ZonedDateTime {
