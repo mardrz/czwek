@@ -21,7 +21,7 @@ import xyz.apiote.bimba.czwek.api.responses.LineResponseV1
 import xyz.apiote.bimba.czwek.api.responses.LineResponseV2
 import xyz.apiote.bimba.czwek.api.responses.LineResponseV3
 import xyz.apiote.bimba.czwek.data.sources.Server
-import java.time.LocalDate
+import java.time.ZonedDateTime
 
 // todo [3.2] in Repository check if responses are BARE or HTML
 
@@ -29,7 +29,7 @@ class OnlineRepository {
 	 suspend fun getDepartures(
 		feedID: String,
 		stop: String,
-		date: LocalDate?,
+		date: ZonedDateTime?,
 		context: Context,
 		limit: Int?,
 		exact: Boolean
@@ -42,7 +42,7 @@ class OnlineRepository {
 				Server.get(context),
 				feedID,
 				stop,
-				date,
+				date?.toLocalDate(),
 				limit
 			)
 

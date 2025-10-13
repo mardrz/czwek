@@ -307,7 +307,7 @@ class BimbaResultsAdapter(
 						(newQueryable as Line).headsigns.joinToString { hsList -> hsList.joinToString { it } }
 
 					oldQueryable.name == newQueryable.name && oldQueryable.type == newQueryable.type &&
-							oldQueryable.colour == newQueryable.colour && oldHeadsigns == newHeadsigns
+						oldQueryable.colour == newQueryable.colour && oldHeadsigns == newHeadsigns
 				}
 
 				is Stop -> {
@@ -316,18 +316,18 @@ class BimbaResultsAdapter(
 					val newChangeOptions = (newQueryable as Stop).changeOptionsString()
 
 					oldQueryable.stopName == newQueryable.stopName && oldChangeOptions == newChangeOptions &&
-							oldPosition?.latitude == newPosition?.latitude &&
-							oldPosition?.longitude == newPosition?.longitude &&
-							oldHeading == newHeading &&
-							oldShowArrow == newShowArrow
+						oldPosition?.latitude == newPosition?.latitude &&
+						oldPosition?.longitude == newPosition?.longitude &&
+						oldHeading == newHeading &&
+						oldShowArrow == newShowArrow
 				}
 
 				is PointOfInterest -> {
 					assert(newQueryable is PointOfInterest)
 
 					oldQueryable.poiPosition == (newQueryable as PointOfInterest).poiPosition &&
-							oldQueryable.poiName == newQueryable.poiName &&
-							oldQueryable.poiDescription == newQueryable.poiName
+						oldQueryable.poiName == newQueryable.poiName &&
+						oldQueryable.poiDescription == newQueryable.poiName
 				}
 
 				else -> false // XXX unreachable
@@ -363,12 +363,15 @@ class BimbaResultsAdapter(
 				if (returnResult) {
 					(context as ResultsActivity).returnResult(it)
 				} else {
-					val intent = Intent(context, DeparturesActivity::class.java).apply {
-						putExtra("code", it.code)
-						putExtra("name", it.stopName)
-						putExtra("feedID", it.feedID)
-					}
-					context!!.startActivity(intent)
+					context?.startActivity(
+						DeparturesActivity.getIntent(
+							context,
+							it.code,
+							it.stopName,
+							it.feedID ?: FeedInfo.ID_TRANSITOUS,
+							it.zone,
+						)
+					)
 				}
 			}
 

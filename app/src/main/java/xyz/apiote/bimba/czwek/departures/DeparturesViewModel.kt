@@ -29,8 +29,8 @@ import xyz.apiote.bimba.czwek.repo.QrLocation
 import xyz.apiote.bimba.czwek.repo.StopEvents
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import java.net.UnknownHostException
-import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZonedDateTime
 
 class DeparturesViewModel : ViewModel() {
 	private val _departures = MutableLiveData<StopEvents>()
@@ -51,9 +51,9 @@ class DeparturesViewModel : ViewModel() {
 	var endTime: LocalTime = LocalTime.MAX
 
 	// TODO observe in activity, refreshing is not enough
-	var date: LocalDate? = null
+	var date: ZonedDateTime? = null
 
-	fun getDepartures(context: Context, date: LocalDate?, force: Boolean, exact: Boolean) {
+	fun getDepartures(context: Context, date: ZonedDateTime?, force: Boolean, exact: Boolean) {
 		MainScope().launch {
 			try {
 				if (feed == null) {

@@ -14,6 +14,7 @@ import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Event
+import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.LineStub
 import xyz.apiote.bimba.czwek.repo.LineType
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
@@ -24,31 +25,30 @@ import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.Vehicle
 import xyz.apiote.bimba.czwek.units.Mps
 import java.math.BigDecimal
-import java.time.Instant
-import java.time.LocalDate
-import java.time.OffsetDateTime
 import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.temporal.ChronoUnit
 
 suspend fun getTransitousDepartures(
 	context: Context,
 	stop: String,
-	date: LocalDate?,
+	date: ZonedDateTime?,
 	limit: Int?,
-	exact: Boolean
+	exact: Boolean,
 ): StopEvents {
 	if (!isNetworkAvailable(context)) {
 		throw TrafficResponseException(0, "", Error(0, R.string.error_offline, R.drawable.error_net))
 	}
 
 	return withContext(Dispatchers.IO) {
-		// TODO shouldn't it be start-of-day in stop's timezone?
 		val datetime = date?.let {
-			OffsetDateTime.of(date.atStartOfDay(), ZoneId.systemDefault().rules.getOffset(Instant.now()))
+			date.truncatedTo(ChronoUnit.DAYS).toOffsetDateTime()
 		}
 		val times = TimetableApi(client=Transitous().client(context)).stoptimes(stop, limit ?: 12, datetime)
 		var stopName = ""
 		var latitude = BigDecimal(0)
 		var longitude = BigDecimal(0)
+		var zone = ZoneId.systemDefault().id
 		val departures = times.stopTimes.filter {
 			!exact || stop == it.place.stopId
 		}.mapNotNull {
@@ -58,11 +58,12 @@ suspend fun getTransitousDepartures(
 				latitude = it.place.lat
 				longitude = it.place.lon
 				stopName = it.place.name
+				zone = it.place.tz
 				Event(
 					it.tripId + it.source,
-					it.place.arrival?.atZoneSameInstant(ZoneId.systemDefault()),
+					it.place.arrival?.atZoneSameInstant(ZoneId.of(zone)),
 					null,
-					it.place.departure?.atZoneSameInstant(ZoneId.systemDefault()),
+					it.place.departure?.atZoneSameInstant(ZoneId.of(zone)),
 					null,
 					0u,
 					it.realTime,
@@ -95,8 +96,8 @@ suspend fun getTransitousDepartures(
 				stop,
 				stopName,
 				stopName,
-				"",
-				"transitous",
+				zone,
+				FeedInfo.ID_TRANSITOUS,
 				Position(latitude.toDouble(), longitude.toDouble()),
 				listOf(),
 				null

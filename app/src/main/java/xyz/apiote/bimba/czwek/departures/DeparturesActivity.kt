@@ -49,7 +49,6 @@ import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_GREY_OUT
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_HIDE
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_SHOWING_KEY
-import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.EventItem
 import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.FeedInfo
@@ -70,18 +69,21 @@ class DeparturesActivity : AppCompatActivity() {
 		const val LINES_FILTER_PARAM = "linesFilter"
 		const val LINE_PARAM = "line"
 		const val EXACT_PARAM = "exact"
+		const val ZONE_PARAM = "timezone"
 
 		fun getIntent(
 			context: Context,
 			code: String,
 			name: String,
 			feedID: String,
+			timezone: String? = null,
 			exact: Boolean = false,
 		) = Intent(context, DeparturesActivity::class.java).apply {
 			putExtra(CODE_PARAM, code)
 			putExtra(NAME_PARAM, name)
 			putExtra(FEED_PARAM, feedID)
 			putExtra(EXACT_PARAM, exact)
+			putExtra(ZONE_PARAM, timezone)
 		}
 
 		fun getIntent(
@@ -89,11 +91,13 @@ class DeparturesActivity : AppCompatActivity() {
 			code: String,
 			name: String,
 			feedID: String,
-			lines: Array<String>
+			lines: Array<String>,
+			timezone: String? = null,
 		) = Intent(context, DeparturesActivity::class.java).apply {
 			putExtra(CODE_PARAM, code)
 			putExtra(NAME_PARAM, name)
 			putExtra(FEED_PARAM, feedID)
+			putExtra(ZONE_PARAM, timezone)
 			putExtra(LINES_FILTER_PARAM, lines)
 		}
 	}
@@ -268,8 +272,11 @@ class DeparturesActivity : AppCompatActivity() {
 				viewModel.startTime = LocalTime.MIN
 				viewModel.endTime = LocalTime.MAX
 			}
-			viewModel.date = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())
-				.toLocalDate()
+			viewModel.date = Instant.ofEpochMilli(it).atZone(
+				getTimezone()?.let { timezone ->
+					ZoneId.of(timezone)
+				} ?: ZoneId.systemDefault()
+			)
 			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).isEnabled = true
 			getDepartures(true)
 		}
@@ -483,6 +490,8 @@ class DeparturesActivity : AppCompatActivity() {
 	private fun getCode() = intent?.extras?.getString(CODE_PARAM)
 
 	private fun getExact() = intent?.extras?.getBoolean(EXACT_PARAM) == true
+
+	private fun getTimezone() = intent?.extras?.getString(ZONE_PARAM)
 
 	fun getDepartures(force: Boolean = false) {
 		binding.departuresUpdatesProgress.isIndeterminate = true
