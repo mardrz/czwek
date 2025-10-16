@@ -129,7 +129,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				}
 
 				val legOriginTimeScheduled = legView.findViewById<TextView?>(R.id.leg_origin_time_scheduled)
-				if (leg.start.scheduledDeparture != null && leg.start.departureTime.isTimeSame(leg.start.scheduledDeparture)) {
+				if (leg.start.scheduledDeparture != null && !leg.start.departureTime.isTimeSame(leg.start.scheduledDeparture)) {
 					legOriginTimeScheduled?.paintFlags =
 						legOriginTimeScheduled.paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
 					legOriginTimeScheduled?.visibility = View.VISIBLE
@@ -210,18 +210,17 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 				val distance = legView.findViewById<TextView?>(R.id.leg_distance)
 				leg.distance?.let { distance?.text = UnitSystem.getSelected(context).toString(context, it) }
 				val stopNumber = legView.findViewById<TextView?>(R.id.leg_stop_number)
-				stopNumber?.text = Pair(
-					leg.start.vehicle.Headsign, context.resources.getQuantityString(
-						R.plurals.number_stops,
-						leg.intermediateStops.size + 1,
-						leg.intermediateStops.size + 1
-					)
-				).let { (headsign, stops) ->
-					if (headsign.isBlank()) {
-						stops
-					} else {
-						context.getString(R.string.journey_stops_headsign, stops, headsign)
-					}
+				stopNumber?.text = context.resources.getQuantityString(
+					R.plurals.number_stops,
+					leg.intermediateStops.size + 1,
+					leg.intermediateStops.size + 1
+				)
+				val headsign = legView.findViewById<TextView?>(R.id.leg_headsign)
+				if (leg.start.vehicle.Headsign.isNotBlank()) {
+					headsign?.text = context.getString(R.string.line_headsign, leg.start.vehicle.Headsign)
+					headsign?.visibility = View.VISIBLE
+				} else {
+					headsign?.visibility = View.GONE
 				}
 
 				legView.findViewById<LinearLayout?>(R.id.leg_intermediate_stops)?.let { intermediateStops ->
@@ -274,20 +273,21 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 						intermediateStops.addView(intermediateRow)
 						intermediateStops.visibility = View.GONE
 					}
+					val expandButton = legView.findViewById<Button>(R.id.expand)
 					val f = {
 						if (!leg.start.vehicle.Line.kind.isActive()) {
 							val isVisible = intermediateStops.visibility
 							intermediateStops.visibility =
 								if (isVisible == View.GONE) View.VISIBLE else View.GONE
+							expandButton.rotation += 180
 						}
 					}
-					val expandButton = legView.findViewById<Button>(R.id.expand)
 					if (leg.intermediateStops.isNotEmpty()) {
 						expandButton.visibility = View.VISIBLE
 						stopNumber?.setOnClickListener { f() }
 						expandButton.setOnClickListener { f() }
 					} else {
-						expandButton.visibility = View.GONE
+						expandButton.visibility = View.INVISIBLE
 					}
 				}
 

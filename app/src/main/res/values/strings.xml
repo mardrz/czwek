@@ -303,7 +303,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="title_select_date_journey">Select date of the journey</string>
 	<string name="title_select_time_journey">Select journey time</string>
 	<string name="other_options">Other options</string>
-	<string name="journey_stops_headsign">%1$s (» %2$s)</string>
 	<string name="origin_input_hint">Origin</string>
 	<string name="here">here</string>
 	<string name="log_in_or_sign_up">Log in or Sign up</string>
