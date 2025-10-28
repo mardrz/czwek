@@ -40,3 +40,7 @@ fun ZonedDateTime.isDateSame(other: ZonedDateTime): Boolean {
 fun ZonedDateTime.isTimeSame(other: ZonedDateTime): Boolean {
 	return other.hour == this.hour && other.minute == this.minute
 }
+
+fun ZonedDateTime.formatDateTime(): String {
+	return format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT))
+}

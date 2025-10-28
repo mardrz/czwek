@@ -25,8 +25,12 @@ import xyz.apiote.bimba.czwek.data.sknow.InfrastructureDistortionID
 import xyz.apiote.bimba.czwek.data.sknow.SknowRepository
 import xyz.apiote.bimba.czwek.data.sknow.StopResponse
 import xyz.apiote.bimba.czwek.data.sknow.StopUpdate
+import xyz.apiote.bimba.czwek.formatDateTime
 import xyz.apiote.bimba.czwek.repo.Stop
+import java.time.Instant
+import java.time.ZoneId
 import java.time.ZonedDateTime
+import kotlin.math.max
 
 class SknowStopSheet(val stop: Stop) : BottomSheetDialogFragment() {
 	private val stops = Channel<StopResponse>(Channel.UNLIMITED)
@@ -44,11 +48,20 @@ class SknowStopSheet(val stop: Stop) : BottomSheetDialogFragment() {
 
 	private var buttonWastebasketFull: MaterialButton? = null
 	private var buttonWastebasketBroken: MaterialButton? = null
+	private var lastUpdatedWastebasket: TextView? = null
+
 	private var buttonShelterBroken: MaterialButton? = null
+	private var lastUpdatedShelter: TextView? = null
+
 	private var buttonBenchBroken: MaterialButton? = null
+	private var lastUpdatedBench: TextView? = null
+
 	private var buttonTimetableBroken: MaterialButton? = null
 	private var buttonTimetableMissing: MaterialButton? = null
+	private var lastUpdatedTimetable: TextView? = null
+
 	private var buttonRtidBroken: MaterialButton? = null
+	private var lastUpdatedRtid: TextView? = null
 
 	private suspend fun startSknow(context: Context) {
 		val repository = SknowRepository()
@@ -93,10 +106,10 @@ class SknowStopSheet(val stop: Stop) : BottomSheetDialogFragment() {
 
 			resetButton = findViewById(R.id.button_reset)
 			resetButton?.setOnClickListener {
-				Log.i("sknow", "reset: stop ${stopResponse}")
+				Log.i("sknow", "reset: stop $stopResponse")
 				applyStopToView()
 			}
-			applyButton = findViewById<MaterialButton>(R.id.button_save)
+			applyButton = findViewById(R.id.button_save)
 			applyButton?.isEnabled = false
 			applyButton?.setOnClickListener {
 				MainScope().launch {
@@ -107,27 +120,36 @@ class SknowStopSheet(val stop: Stop) : BottomSheetDialogFragment() {
 				}
 			}
 
-			buttonWastebasketFull = findViewById<MaterialButton>(R.id.wastebasket_full)
+			buttonWastebasketFull = findViewById(R.id.wastebasket_full)
+			lastUpdatedWastebasket = findViewById(R.id.wastebasket_last_update)
 			buttonWastebasketFull?.setOnClickListener { v ->
 				onInfraClick((v as MaterialButton).isChecked, InfrastructureDistortionID.BIN_FULL)
 			}
-			buttonWastebasketBroken = findViewById<MaterialButton>(R.id.wastebasket_broken)
+			buttonWastebasketBroken = findViewById(R.id.wastebasket_broken)
 			buttonWastebasketBroken?.setOnClickListener { v ->
 				onInfraClick((v as MaterialButton).isChecked, InfrastructureDistortionID.BIN_BROKEN)
 			}
-			buttonShelterBroken = findViewById<MaterialButton>(R.id.shelter_broken)
+			buttonShelterBroken = findViewById(R.id.shelter_broken)
+			lastUpdatedShelter = findViewById(R.id.shelter_last_update)
 			buttonShelterBroken?.setOnClickListener { v ->
 				onInfraClick((v as MaterialButton).isChecked, InfrastructureDistortionID.SHELTER_BROKEN)
 			}
-			buttonTimetableBroken = findViewById<MaterialButton>(R.id.timetable_broken)
+			buttonBenchBroken = findViewById(R.id.bench_broken)
+			lastUpdatedBench = findViewById(R.id.bench_last_update)
+			buttonBenchBroken?.setOnClickListener { v ->
+				onInfraClick((v as MaterialButton).isChecked, InfrastructureDistortionID.BENCH_BROKEN)
+			}
+			buttonTimetableBroken = findViewById(R.id.timetable_broken)
+			lastUpdatedTimetable = findViewById(R.id.timetable_last_update)
 			buttonTimetableBroken?.setOnClickListener { v ->
 				onInfraClick((v as MaterialButton).isChecked, InfrastructureDistortionID.TIMETABLE_BROKEN)
 			}
-			buttonTimetableMissing = findViewById<MaterialButton>(R.id.timetable_missing)
+			buttonTimetableMissing = findViewById(R.id.timetable_missing)
 			buttonTimetableMissing?.setOnClickListener { v ->
 				onInfraClick((v as MaterialButton).isChecked, InfrastructureDistortionID.TIMETABLE_MISSING)
 			}
-			buttonRtidBroken = findViewById<MaterialButton>(R.id.rtid_broken)
+			buttonRtidBroken = findViewById(R.id.rtid_broken)
+			lastUpdatedRtid = findViewById(R.id.rtid_last_update)
 			buttonRtidBroken?.setOnClickListener { v ->
 				onInfraClick(
 					(v as MaterialButton).isChecked,
@@ -166,69 +188,98 @@ class SknowStopSheet(val stop: Stop) : BottomSheetDialogFragment() {
 	}
 
 	private fun applyStopToView() {
-		// TODO fill last updated
 		buttonWastebasketFull?.isChecked =
-			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BIN_FULL)
-					?: false
-			) {
-				true
-			} else {
-				false
-			}
+			stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BIN_FULL)
+				?: false
 		buttonWastebasketBroken?.isChecked =
-			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BIN_BROKEN)
-					?: false
-			) {
-				true
+			stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BIN_BROKEN)
+				?: false
+		max(
+			stopResponse?.Infrastructure?.get(InfrastructureDistortionID.BIN_FULL)?.T ?: 0,
+			stopResponse?.Infrastructure?.get(InfrastructureDistortionID.BIN_BROKEN)?.T ?: 0
+		).takeIf { it > 0 }.let { seconds ->
+			if (seconds != null) {
+				lastUpdatedWastebasket?.text = getString(
+					R.string.last_update,
+					ZonedDateTime.ofInstant(Instant.ofEpochSecond(seconds), ZoneId.systemDefault())
+						.formatDateTime()
+				)
 			} else {
-				false
+				lastUpdatedWastebasket?.text = ""
 			}
+		}
+
 		buttonShelterBroken?.isChecked =
-			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.SHELTER_BROKEN)
-					?: false
-			) {
-				true
+			stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.SHELTER_BROKEN)
+				?: false
+		stopResponse?.Infrastructure?.get(InfrastructureDistortionID.SHELTER_BROKEN)?.T.let { seconds ->
+			if (seconds != null) {
+				lastUpdatedShelter?.text = getString(
+					R.string.last_update,
+					ZonedDateTime.ofInstant(Instant.ofEpochSecond(seconds), ZoneId.systemDefault())
+						.formatDateTime()
+				)
 			} else {
-				false
+				lastUpdatedShelter?.text = ""
 			}
+		}
+
 		buttonBenchBroken?.isChecked =
-			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BENCH_BROKEN)
-					?: false
-			) {
-				true
+			stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BENCH_BROKEN)
+				?: false
+		stopResponse?.Infrastructure?.get(InfrastructureDistortionID.BENCH_BROKEN)?.T.let { seconds ->
+			if (seconds != null) {
+				lastUpdatedBench?.text = getString(
+					R.string.last_update,
+					ZonedDateTime.ofInstant(Instant.ofEpochSecond(seconds), ZoneId.systemDefault())
+						.formatDateTime()
+				)
 			} else {
-				false
+				lastUpdatedBench?.text = ""
 			}
+		}
+
 		buttonTimetableBroken?.isChecked =
-			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.TIMETABLE_BROKEN)
-					?: false
-			) {
-				true
-			} else {
-				false
-			}
+			stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.TIMETABLE_BROKEN)
+				?: false
 		buttonTimetableMissing?.isChecked =
-			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.TIMETABLE_MISSING)
-					?: false
-			) {
-				true
+			stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.TIMETABLE_MISSING)
+				?: false
+		max(
+			stopResponse?.Infrastructure?.get(InfrastructureDistortionID.TIMETABLE_MISSING)?.T ?: 0,
+			stopResponse?.Infrastructure?.get(InfrastructureDistortionID.TIMETABLE_BROKEN)?.T ?: 0
+		).takeIf { it > 0 }.let { seconds ->
+			if (seconds != null) {
+				lastUpdatedTimetable?.text = getString(
+					R.string.last_update,
+					ZonedDateTime.ofInstant(Instant.ofEpochSecond(seconds), ZoneId.systemDefault())
+						.formatDateTime()
+				)
 			} else {
-				false
+				lastUpdatedTimetable?.text = ""
 			}
+		}
+
 		buttonRtidBroken?.isChecked =
-			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.RTID_NOT_FUNCTIONING)
-					?: false
-			) {
-				true
+			stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.RTID_NOT_FUNCTIONING)
+				?: false
+		stopResponse?.Infrastructure?.get(InfrastructureDistortionID.RTID_NOT_FUNCTIONING)?.T.let { seconds ->
+			if (seconds != null) {
+				lastUpdatedRtid?.text = getString(
+					R.string.last_update,
+					ZonedDateTime.ofInstant(Instant.ofEpochSecond(seconds), ZoneId.systemDefault())
+						.formatDateTime()
+				)
 			} else {
-				false
+				lastUpdatedRtid?.text = ""
 			}
+		}
 	}
 
 	@OptIn(DelicateCoroutinesApi::class)
 	private suspend fun receiveUpdates(context: Context) {
 		for (stop in stops) {
-			Log.i("sknow", "received: ${stop}")
+			Log.i("sknow", "received: $stop")
 			if (stop.ErrorMessage != "") {
 				applyButton?.isEnabled = true
 				Toast.makeText(
