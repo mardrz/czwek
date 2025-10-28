@@ -17,13 +17,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<com.google.android.material.textfield.TextInputLayout
 		android:id="@+id/origin_input"
-		android:layout_width="match_parent"
+		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		android:layout_marginLeft="16dp"
+		android:layout_marginStart="16dp"
 		android:layout_marginTop="16dp"
-		android:layout_marginRight="16dp"
+		android:layout_marginEnd="8dp"
 		android:hint="@string/origin_input_hint"
-		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintEnd_toStartOf="@+id/reverse"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="parent"
 		app:startIconDrawable="@drawable/origin">
@@ -35,6 +35,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:imeOptions="actionSearch"
 			android:inputType="text" />
 	</com.google.android.material.textfield.TextInputLayout>
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/reverse"
+		style="?attr/materialIconButtonFilledStyle"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginEnd="16dp"
+		android:contentDescription="@string/switch_origin_and_destination"
+		app:icon="@drawable/swap"
+		app:layout_constraintBottom_toBottomOf="@+id/origin_input"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/origin_input"
+		app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small.Square" />
 
 	<com.google.android.material.chip.ChipGroup
 		android:id="@+id/origin_suggestions"

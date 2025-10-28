@@ -64,4 +64,11 @@ class DashboardViewModel : ViewModel() {
 	var wheelchairAccessible: Boolean = false
 	var bicycle: Boolean = false
 
+	fun swapOriginDestination() {
+		val origin = data[ORIGIN_KEY]!!.value
+		val destination = data[DEST_KEY]!!.value
+		mutableData[ORIGIN_KEY]!!.value = destination
+		mutableData[DEST_KEY]!!.value = origin
+	}
+
 }
