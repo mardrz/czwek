@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.api
 
 import android.content.Context
-import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -100,7 +99,8 @@ suspend fun getJourney(
 							LineStub(
 								leg.displayName ?: "",
 								LineType.fromTransitous2(leg.mode, leg.routeType),
-								Colour.fromHex(leg.routeColor)
+								Colour.fromHex(leg.routeColor),
+								leg.routeShortName
 							),
 							leg.headsign ?: "",
 							CongestionLevel.UNKNOWN,
@@ -131,7 +131,8 @@ suspend fun getJourney(
 							LineStub(
 								leg.displayName ?: "",
 								LineType.fromTransitous2(leg.mode, leg.routeType),
-								Colour.fromHex(leg.routeColor)
+								Colour.fromHex(leg.routeColor),
+								leg.routeShortName
 							),
 							leg.headsign ?: "",
 							CongestionLevel.UNKNOWN,

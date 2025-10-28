@@ -21,7 +21,7 @@ import xyz.apiote.bimba.czwek.api.LineStubV3
 import xyz.apiote.bimba.czwek.repo.Stop.LineDecoration
 
 @Parcelize
-data class LineStub(val name: String, val kind: LineType, val colour: Colour) : LineAbstract, Parcelable {
+data class LineStub(val name: String, val kind: LineType, val colour: Colour, val shortName: String? = null) : LineAbstract, Parcelable {
 	constructor(l: LineStubV1) : this(l.name, LineType.of(l.kind), Colour(l.colour))
 	constructor(l: LineStubV2) : this(l.name, LineType.of(l.kind), Colour(l.colour))
 	constructor(l: LineStubV3) : this(l.name, LineType.of(l.kind), Colour(l.colour))

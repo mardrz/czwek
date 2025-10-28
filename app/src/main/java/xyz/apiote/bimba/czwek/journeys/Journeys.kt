@@ -60,7 +60,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 						acc.append(" ")
 					}
 					val s = leg.start.vehicle.Line.decorate(
-						SpannableStringBuilder(leg.start.vehicle.Line.name),
+						SpannableStringBuilder(leg.start.vehicle.Line.shortName ?: leg.start.vehicle.Line.name),
 						LineDecoration.COLOUR,
 						null
 					)
