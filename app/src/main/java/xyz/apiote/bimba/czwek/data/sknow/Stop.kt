@@ -4,23 +4,23 @@
 
 package xyz.apiote.bimba.czwek.data.sknow
 
-import java.time.ZonedDateTime
+import kotlinx.serialization.Serializable
 
-data class TimedBool(val t: ZonedDateTime)
+@Serializable
+data class TimedBool(val T: Long)
 
-data class TimedPeriod(val t: ZonedDateTime, val start: ZonedDateTime?, val end: ZonedDateTime?)
+@Serializable
+data class TimedPeriod(val T: Long, val Start: Long?, val End: Long?)
 
+@Serializable
 data class Stop(
-	val skidderID: String,
-	val infrastructure: Map<InfrastructureDistortionID, TimedBool>,
-	val works: Map<LongTermWorksID, TimedPeriod>,
-	val disturbance: SocialDisturbance?
-) :
-	StopResponse {
+	val Infrastructure: Map<InfrastructureDistortionID, TimedBool>,
+	val Works: Map<LongTermWorksID, TimedPeriod>,
+	val Disturbance: SocialDisturbance?
+) : StopResponse {
 	constructor(a: StopA) : this(
-		a.skidderID,
-		a.infrastructure,
-		a.works,
-		a.disturbance
+		a.Infrastructure,
+		a.Works,
+		a.Disturbance
 	)
 }

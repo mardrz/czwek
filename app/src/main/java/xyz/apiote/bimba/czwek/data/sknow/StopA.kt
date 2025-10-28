@@ -4,19 +4,21 @@
 
 package xyz.apiote.bimba.czwek.data.sknow
 
+import kotlinx.serialization.Serializable
 import net.orandja.obor.annotations.CborTag
 
 // import net.orandja.obor.annotations.CborTag
 
 @CborTag(80001)
+@Serializable
 data class StopA(
-	val skidderID: String,
-	val infrastructure: Map<InfrastructureDistortionID, TimedBool>,
-	val works: Map<LongTermWorksID, TimedPeriod>,
-	val disturbance: SocialDisturbance?
+	val Infrastructure: Map<InfrastructureDistortionID, TimedBool>,
+	val Works: Map<LongTermWorksID, TimedPeriod>,
+	val Disturbance: SocialDisturbance?
 ) : StopResponse
 
 @CborTag(80000)
-data class StopResponseMessage(val error: String, val skidderID: String) : StopResponse
+@Serializable
+data class StopResponseMessage(val ID: String, val Message: String) : StopResponse
 
 interface StopResponse

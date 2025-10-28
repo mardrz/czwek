@@ -23,4 +23,10 @@ class SknowRepository {
 			context, lat, lon, updates, stops
 		)
 	}
+
+	fun isStopRunning() = dataSource.running.value
+
+	fun stopStop() {
+		dataSource.stopStop()
+	}
 }

@@ -53,8 +53,9 @@ class DeparturesViewModel : ViewModel() {
 	val mutableLinesFilter = MutableLiveData<Map<String, Boolean>>()
 	val linesFilter: LiveData<Map<String, Boolean>> = mutableLinesFilter
 	var showingTerminusArrivals: String? = null
-	val c: Channel<StopUpdate> = Channel<StopUpdate>()
-	val d: Channel<StopResponse> = Channel<StopResponse>()
+	// TODO is UNLIMITED needed
+	val c: Channel<StopUpdate> = Channel<StopUpdate>(Channel.UNLIMITED)
+	val d: Channel<StopResponse> = Channel<StopResponse>(Channel.UNLIMITED)
 
 	// TODO observe in activity, maybe refreshing and not getting departures is enough
 	var startTime: LocalTime = LocalTime.MIN
@@ -63,27 +64,15 @@ class DeparturesViewModel : ViewModel() {
 	// TODO observe in activity, refreshing is not enough
 	var date: ZonedDateTime? = null
 
-	private suspend fun startSknow(context: Context, lat: Double, lon: Double) { // TODO stop Sknow
-		SknowRepository().startStop(context, lat, lon, c, d)
-
-		for (response in d) {
-			when (response) {
-				is StopResponseMessage -> {
-					// TODO show update error
-					// TODO show update success
-				}
-
-				is Stop -> {
-					_departures.value?.let { currentDepartures ->
-						currentDepartures.alerts
-							.filter { it.source != AlertSource.SKNOW }
-							.toMutableList()
-							.add(Alert(response, context))
-						_departures.value = currentDepartures
-					}
-				}
-			}
+	private suspend fun startSknow(context: Context, lat: Double, lon: Double) {
+		val repository = SknowRepository()
+		if (!repository.isStopRunning()) {
+			SknowRepository().startStop(context, lat, lon, c, d)
 		}
+	}
+
+	private fun stopSknow() {
+		SknowRepository().stopStop()
 	}
 
 	fun getDepartures(context: Context, date: ZonedDateTime?, force: Boolean, exact: Boolean) {

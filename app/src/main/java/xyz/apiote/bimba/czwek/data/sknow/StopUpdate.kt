@@ -4,27 +4,32 @@
 
 package xyz.apiote.bimba.czwek.data.sknow
 
+import kotlinx.serialization.Serializable
 import java.time.ZonedDateTime
 
-data class InfrastructureDistortion(val value: Boolean, val kind: InfrastructureDistortionID)
+@Serializable
+data class InfrastructureDistortion(val Value: Boolean, val Kind: InfrastructureDistortionID)
 
+@Serializable
 data class LongTermWorks(
-	val value: Boolean,
-	val kind: LongTermWorksID,
-	val start: ZonedDateTime?,
-	val end: ZonedDateTime?
+	val Value: Boolean,
+	val Kind: LongTermWorksID,
+	val Start: Long, //ZonedDateTime?,
+	val End: Long //ZonedDateTime?
 )
 
-data class SocialDisturbance(val value: Boolean, val kinds: List<SocialDisturbanceID>)
+@Serializable
+data class SocialDisturbance(val Value: Boolean, val Kinds: List<SocialDisturbanceID>)
 
+@Serializable
 data class StopUpdate(
-	val skidderID: String,
-	val t: ZonedDateTime,
-	val infrastructure: List<InfrastructureDistortion>,
-	val works: List<LongTermWorks>,
-	val disturbance: SocialDisturbance?
+	val SkidderID: String,
+	val T: Long, //ZonedDateTime,
+	val Infrastructure: List<InfrastructureDistortion>,
+	val Works: List<LongTermWorks>,
+	val Disturbance: SocialDisturbance?
 ) {
 	companion object {
-		fun empty(): StopUpdate = StopUpdate("", ZonedDateTime.now(), emptyList(), emptyList(), null)
+		fun empty(): StopUpdate = StopUpdate("", ZonedDateTime.now().toEpochSecond(), emptyList(), emptyList(), null)
 	}
 }
