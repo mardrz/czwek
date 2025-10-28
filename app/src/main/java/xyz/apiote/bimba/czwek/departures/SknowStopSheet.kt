@@ -10,9 +10,11 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import android.widget.Toast
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.textview.MaterialTextView
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.channels.Channel
@@ -35,6 +37,10 @@ class SknowStopSheet(val stop: Stop) : BottomSheetDialogFragment() {
 
 	private var resetButton: MaterialButton? = null
 	private var applyButton: MaterialButton? = null
+
+	private var stopName: TextView? = null
+	private var stopDescription: TextView? = null
+	private var stopLevel: TextView? = null
 
 	private var buttonWastebasketFull: MaterialButton? = null
 	private var buttonWastebasketBroken: MaterialButton? = null
@@ -72,7 +78,20 @@ class SknowStopSheet(val stop: Stop) : BottomSheetDialogFragment() {
 	): View? {
 		val content = inflater.inflate(R.layout.sheet_sknow_stop, container, false)
 		content.apply {
-			resetButton = findViewById<MaterialButton>(R.id.button_reset)
+			stopName = findViewById(R.id.stop_name)
+			stopName?.text = stop.stopName
+
+			stopDescription = findViewById<MaterialTextView>(R.id.stop_description)
+			stopDescription?.text = stop.description
+
+			stopLevel = findViewById<MaterialTextView>(R.id.stop_level)
+			if (stop.level != null) {
+				stopLevel?.text = context.getString(R.string.level, stop.level)
+			} else {
+				stopLevel?.text = ""
+			}
+
+			resetButton = findViewById(R.id.button_reset)
 			resetButton?.setOnClickListener {
 				Log.i("sknow", "reset: stop ${stopResponse}")
 				applyStopToView()
@@ -147,6 +166,7 @@ class SknowStopSheet(val stop: Stop) : BottomSheetDialogFragment() {
 	}
 
 	private fun applyStopToView() {
+		// TODO fill last updated
 		buttonWastebasketFull?.isChecked =
 			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BIN_FULL)
 					?: false

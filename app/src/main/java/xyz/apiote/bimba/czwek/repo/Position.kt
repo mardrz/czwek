@@ -10,9 +10,10 @@ import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.api.PositionV1
 import xyz.apiote.bimba.czwek.data.traffic.Place
+import java.math.BigDecimal
 
 @Parcelize
-data class Position(val positionLatitude: Double, val positionLongitude: Double) : Parcelable,
+data class Position(val positionLatitude: Double, val positionLongitude: Double, val level: BigDecimal? = null) : Parcelable,
 	Place {
 	init {
 		if (positionLatitude > 90 || positionLatitude < -90 || positionLongitude > 180 || positionLongitude < -180) {

@@ -23,21 +23,35 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		style="@style/TextAppearance.Material3.HeadlineLarge"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		app:layout_constraintEnd_toStartOf="@+id/button_save"
-		app:layout_constraintStart_toEndOf="@+id/button_reset"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/drag_handle"
 		tools:text="Polna" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/stop_description"
 		style="@style/TextAppearance.Material3.BodySmall"
+		android:layout_width="0dp"
+		android:layout_marginStart="8dp"
+		android:layout_marginEnd="8dp"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="4dp"
+		android:textAlignment="center"
+		app:layout_constraintEnd_toStartOf="@+id/button_save"
+		app:layout_constraintStart_toEndOf="@+id/button_reset"
+		app:layout_constraintTop_toBottomOf="@+id/stop_name"
+		tools:text="PL, Wielkopolska, Poznań" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/stop_level"
+		style="@style/TextAppearance.Material3.BodySmall"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="4dp"
 		app:layout_constraintEnd_toEndOf="@+id/stop_name"
 		app:layout_constraintStart_toStartOf="@+id/stop_name"
-		app:layout_constraintTop_toBottomOf="@+id/stop_name"
-		tools:text="PL, Wielkopolska, Poznań" />
+		app:layout_constraintTop_toBottomOf="@+id/stop_description"
+		tools:text="level: -1" />
 
 	<com.google.android.material.button.MaterialButton
 		android:id="@+id/button_reset"
@@ -50,7 +64,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:foregroundTint="?attr/colorOnError"
 		app:icon="@drawable/cancel"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/drag_handle"
+		app:layout_constraintTop_toBottomOf="@+id/stop_name"
 		app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small.Square" />
 
 	<com.google.android.material.button.MaterialButton
@@ -62,7 +76,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:contentDescription="done"
 		app:icon="@drawable/done"
 		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/drag_handle"
+		app:layout_constraintTop_toBottomOf="@+id/stop_name"
 		app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small.Square" />
 
 	<com.google.android.material.textview.MaterialTextView
@@ -74,14 +88,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_marginTop="16dp"
 		android:text="Wastebasket"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/stop_description" />
+		app:layout_constraintTop_toBottomOf="@+id/button_reset" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/wastebasket_last_update"
 		style="@style/TextAppearance.Material3.BodySmall"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		app:layout_constraintEnd_toEndOf="@id/wastebasket_buttons"
+		app:layout_constraintStart_toStartOf="@+id/wastebasket_icon"
 		app:layout_constraintTop_toBottomOf="@id/wastebasket_buttons"
 		tools:text="last updated: 12:00" />
 
@@ -138,7 +152,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		style="@style/TextAppearance.Material3.BodySmall"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		app:layout_constraintEnd_toEndOf="@+id/shelter_buttons"
+		app:layout_constraintStart_toStartOf="@+id/shelter_icon"
 		app:layout_constraintTop_toBottomOf="@+id/shelter_buttons"
 		tools:text="last updated: 12:00" />
 
@@ -192,7 +206,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		style="@style/TextAppearance.Material3.BodySmall"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		app:layout_constraintEnd_toEndOf="@id/bench_buttons"
+		app:layout_constraintStart_toStartOf="@+id/bench_icon"
 		app:layout_constraintTop_toBottomOf="@id/bench_buttons"
 		tools:text="last updated: 12:00" />
 
@@ -240,7 +254,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		style="@style/TextAppearance.Material3.BodySmall"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		app:layout_constraintEnd_toEndOf="@id/timetable_buttons"
+		app:layout_constraintStart_toStartOf="@+id/timetable_icon"
 		app:layout_constraintTop_toBottomOf="@id/timetable_buttons"
 		tools:text="last updated: 12:00" />
 
@@ -296,7 +310,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		style="@style/TextAppearance.Material3.BodySmall"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		app:layout_constraintEnd_toEndOf="@+id/rtid_buttons"
+		app:layout_constraintStart_toStartOf="@+id/rtid_icon"
 		app:layout_constraintTop_toBottomOf="@+id/rtid_buttons"
 		tools:text="last updated: 12:00" />
 

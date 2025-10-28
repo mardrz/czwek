@@ -32,6 +32,7 @@ data class Stop(
 	val stopPosition: Position,
 	val changeOptions: List<ChangeOption>,
 	val description: String?,
+	val level: String?,
 ) : Queryable, Locatable, StopAbstract, Parcelable, xyz.apiote.bimba.czwek.data.traffic.Place,
 	ResultFlowItem {
 	companion object {
@@ -57,6 +58,7 @@ data class Stop(
 		null,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
+		null,
 		null
 	)
 
@@ -68,6 +70,7 @@ data class Stop(
 		s.feedID,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
+		null,
 		null
 	)
 
@@ -79,6 +82,7 @@ data class Stop(
 		s.feedID,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
+		null,
 		null
 	)
 
@@ -87,10 +91,11 @@ data class Stop(
 		s.name,
 		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString() + s.name,
 		"",
-		"transitous",
-		Position(s.lat.toDouble(), s.lon.toDouble()),
+		FeedInfo.ID_TRANSITOUS,
+		Position(s.lat.toDouble(), s.lon.toDouble(), s.level),
 		emptyList(),
-		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString()
+		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString(),
+		s.level?.toPlainString()
 	)
 
 	constructor(s: Place) : this(
@@ -98,10 +103,11 @@ data class Stop(
 		s.name,
 		s.name,
 		"",
-		"transitous",
-		Position(s.lat.toDouble(), s.lon.toDouble()),
+		FeedInfo.ID_TRANSITOUS,
+		Position(s.lat.toDouble(), s.lon.toDouble(), s.level),
 		emptyList(),
-		""
+		s.description,
+		s.level.toPlainString()
 	)
 
 	fun changeOptions(context: Context, decoration: LineDecoration): Pair<Spannable, String> {

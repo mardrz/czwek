@@ -103,6 +103,7 @@ suspend fun getTransitousDepartures(
 				FeedInfo.ID_TRANSITOUS,
 				Position(latitude.toDouble(), longitude.toDouble()),
 				listOf(),
+				null,
 				null
 			),
 			listOf()
