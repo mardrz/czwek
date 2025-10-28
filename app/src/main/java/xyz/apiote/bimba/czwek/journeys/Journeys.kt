@@ -198,8 +198,11 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 						MaterialAlertDialogBuilder(context)
 							.setTitle(R.string.alerts)
 							.setPositiveButton(R.string.ok) { _, _ -> }
-							.setMessage(leg.start.alerts.joinToString(separator = "\n\n") {
-								"${it.header}:\n${it.description}"
+							.setMessage(leg.start.alerts.joinToString(separator = "\n\n") { alert ->
+								val description = alert.description.ifBlank {
+									context.getString(R.string.no_description)
+								}
+								"${alert.header}:\n${description}"
 							})
 							.show()
 					}

@@ -7,6 +7,7 @@ package xyz.apiote.bimba.czwek.units
 import android.content.Context
 import xyz.apiote.bimba.czwek.R
 import java.text.NumberFormat
+import kotlin.math.abs
 import kotlin.math.pow
 
 
