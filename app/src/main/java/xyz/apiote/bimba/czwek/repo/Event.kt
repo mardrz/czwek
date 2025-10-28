@@ -159,7 +159,8 @@ data class Alert(
 		a.descriptionText,
 		a.url ?: "",
 		AlertCause.ofTransitous(a.cause),
-		AlertEffect.ofTransitous(a.effect)
+		AlertEffect.ofTransitous(a.effect),
+		AlertSource.AGENCY
 	)
 }
 

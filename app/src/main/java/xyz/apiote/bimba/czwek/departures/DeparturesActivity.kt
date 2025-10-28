@@ -176,7 +176,7 @@ class DeparturesActivity : AppCompatActivity() {
 		viewModel.showingTerminusArrivals = PreferenceManager.getDefaultSharedPreferences(this)
 			.getString(TERMINUS_ARRIVAL_SHOWING_KEY, TERMINUS_ARRIVAL_GREY_OUT)
 			?: TERMINUS_ARRIVAL_GREY_OUT
-		sknowSheet = SknowStopSheet(viewModel.d, viewModel.c)
+		sknowSheet = SknowStopSheet(viewModel.d, viewModel.c, viewModel)
 
 		getLine()?.let {
 			viewModel.mutableLinesFilter.value = mapOf(Pair(it, true))
