@@ -130,7 +130,6 @@ class Sknow(
 		}
 
 		Log.i("sknow", "incoming: ${data.toHexString()}")
-		val response = codec.decodeFromByteArray<StopResponse>(data)
 		val stopResponse = when (accept) {
 			"application/x.bimba.sknow.stops.alanais+cbor" -> StopResponse(
 				codec.decodeFromByteArray<StopResponseA>(

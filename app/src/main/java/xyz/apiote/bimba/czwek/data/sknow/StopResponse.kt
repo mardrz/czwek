@@ -12,7 +12,6 @@ data class TimedBool(val T: Long)
 @Serializable
 data class TimedPeriod(val T: Long, val Start: Long?, val End: Long?)
 
-@Serializable
 data class StopResponse(
 	val SkidderID: String,
 	val ErrorMessage: String,
@@ -23,8 +22,8 @@ data class StopResponse(
 	constructor(a: StopResponseA) : this(
 		a.SkidderID,
 		a.ErrorMessage,
-		a.Infrastructure,
-		a.Works,
+		a.Infrastructure ?: emptyMap(),
+		a.Works ?: emptyMap(),
 		a.Disturbance
 	)
 }

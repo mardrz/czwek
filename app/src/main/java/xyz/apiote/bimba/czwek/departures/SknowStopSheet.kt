@@ -173,9 +173,20 @@ class SknowStopSheet(val stop: Stop) : BottomSheetDialogFragment() {
 
 	override fun onResume() {
 		super.onResume()
-		MainScope().launch {
-			context?.let {
+		start()
+	}
+
+	override fun onCreate(savedInstanceState: Bundle?) {
+		super.onCreate(savedInstanceState)
+		start()
+	}
+
+	private fun start() {
+		context?.let {
+			MainScope().launch {
 				startSknow(it)
+			}
+			MainScope().launch {
 				receiveUpdates(it)
 			}
 		}
@@ -281,13 +292,15 @@ class SknowStopSheet(val stop: Stop) : BottomSheetDialogFragment() {
 		for (stop in stops) {
 			Log.i("sknow", "received: $stop")
 			if (stop.ErrorMessage != "") {
-				applyButton?.isEnabled = true
-				Toast.makeText(
-					context,
-					getString(R.string.error_sending_update, stop.ErrorMessage), Toast.LENGTH_LONG
-				).show()
-			} else if (stop.Infrastructure.isEmpty() && stop.Works.isEmpty() && stop.Disturbance == null) {
-				Toast.makeText(context, R.string.update_sent, Toast.LENGTH_LONG).show()
+				if (stop.ErrorMessage == "success") {
+					Toast.makeText(context, R.string.update_sent, Toast.LENGTH_LONG).show()
+				} else {
+					applyButton?.isEnabled = true
+					Toast.makeText(
+						context,
+						getString(R.string.error_sending_update, stop.ErrorMessage), Toast.LENGTH_LONG
+					).show()
+				}
 			} else {
 				stopResponse = stop
 				this.listener?.let { it(stop) }

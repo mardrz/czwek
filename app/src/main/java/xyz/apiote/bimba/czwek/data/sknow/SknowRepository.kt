@@ -22,6 +22,7 @@ class SknowRepository {
 		if (!sources.contains(position)) {
 			sources[position] =
 				Sknow(context, position.positionLatitude, position.positionLongitude, updates, stops)
+			sources[position]!!.startStop()
 		}
 	}
 
