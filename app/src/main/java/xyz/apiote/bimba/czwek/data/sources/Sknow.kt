@@ -4,10 +4,7 @@
 
 package xyz.apiote.bimba.czwek.data.sources
 
-import android.R.attr.data
-import android.R.id.message
 import android.content.Context
-import android.provider.SyncStateContract.Helpers.update
 import android.util.Log
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
@@ -23,12 +20,8 @@ import kotlinx.coroutines.selects.select
 import kotlinx.serialization.decodeFromByteArray
 import kotlinx.serialization.encodeToByteArray
 import net.orandja.obor.codec.Cbor
-import net.orandja.obor.data.CborObject
-import net.orandja.obor.data.CborTagged
-import xyz.apiote.bimba.czwek.data.sknow.Stop
-import xyz.apiote.bimba.czwek.data.sknow.StopA
 import xyz.apiote.bimba.czwek.data.sknow.StopResponse
-import xyz.apiote.bimba.czwek.data.sknow.StopResponseMessage
+import xyz.apiote.bimba.czwek.data.sknow.StopResponseA
 import xyz.apiote.bimba.czwek.data.sknow.StopUpdate
 import xyz.apiote.bimba.czwek.repo.User
 import java.nio.channels.ClosedChannelException
@@ -53,6 +46,8 @@ class Sknow {
 			return sknow!!
 		}
 	}
+
+	val accept = "application/x.bimba.sknow.stops.alanais+cbor"
 
 	// TODO disallow changing underlying value
 	val running = atomic(false)
@@ -81,6 +76,7 @@ class Sknow {
 	) {
 		// TODO catch errors
 		// TODO add ping
+		// TODO preflight head and select Content-Type and Accept
 		try {
 			websocketClient!!.webSocket(
 				"wss://bimba.apiote.xyz/sknow/stops?lat=${lat}&lon=${lon}",
@@ -145,12 +141,9 @@ class Sknow {
 		}
 
 		Log.i("sknow", "incoming: ${data.toHexString()}")
-		val tag = (codec.decodeFromByteArray<CborObject>(data) as CborTagged).tag
-		val stopResponse = when (tag) {
-			StopKind.STOP_RESPONSE.tag() -> codec.decodeFromByteArray<StopResponseMessage>(data)
-
-			StopKind.STOP_A.tag() -> Stop(codec.decodeFromByteArray<StopA>(data))
-
+		val response = codec.decodeFromByteArray<StopResponse>(data)
+		val stopResponse = when (accept) {
+			"application/x.bimba.sknow.stops.alanais+cbor" -> StopResponse(codec.decodeFromByteArray<StopResponseA>(data))
 			else -> {
 				Log.i("sknow", "unsupported tag in incoming")
 				TODO("not supported")

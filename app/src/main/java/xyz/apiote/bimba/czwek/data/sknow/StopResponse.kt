@@ -13,12 +13,16 @@ data class TimedBool(val T: Long)
 data class TimedPeriod(val T: Long, val Start: Long?, val End: Long?)
 
 @Serializable
-data class Stop(
+data class StopResponse(
+	val SkidderID: String,
+	val ErrorMessage: String,
 	val Infrastructure: Map<InfrastructureDistortionID, TimedBool>,
 	val Works: Map<LongTermWorksID, TimedPeriod>,
 	val Disturbance: SocialDisturbance?
-) : StopResponse {
-	constructor(a: StopA) : this(
+) {
+	constructor(a: StopResponseA) : this(
+		a.SkidderID,
+		a.ErrorMessage,
 		a.Infrastructure,
 		a.Works,
 		a.Disturbance

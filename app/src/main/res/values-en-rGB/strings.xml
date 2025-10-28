@@ -360,4 +360,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="sknow_alerts">Alerts from community</string>
     <string name="shelter_broken">Broken</string>
     <string name="bench">Bench</string>
+    <string name="error_sending_update">Error sending update: %1$s</string>
+    <string name="update_sent">Update sent</string>
 </resources>

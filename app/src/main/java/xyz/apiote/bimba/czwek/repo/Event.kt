@@ -145,7 +145,7 @@ data class Alert(
 		AlertSource.AGENCY
 	)
 
-	constructor(s: xyz.apiote.bimba.czwek.data.sknow.Stop, context: Context) : this(
+	constructor(s: xyz.apiote.bimba.czwek.data.sknow.StopResponse, context: Context) : this(
 		context.getString(R.string.sknow_alerts),
 		"",
 		"",

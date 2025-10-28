@@ -4,11 +4,13 @@
 
 package xyz.apiote.bimba.czwek.departures
 
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -19,22 +21,16 @@ import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.data.sknow.InfrastructureDistortion
 import xyz.apiote.bimba.czwek.data.sknow.InfrastructureDistortionID
-import xyz.apiote.bimba.czwek.data.sknow.Stop
 import xyz.apiote.bimba.czwek.data.sknow.StopResponse
-import xyz.apiote.bimba.czwek.data.sknow.StopResponseMessage
 import xyz.apiote.bimba.czwek.data.sknow.StopUpdate
-import xyz.apiote.bimba.czwek.repo.Alert
-import xyz.apiote.bimba.czwek.repo.AlertSource
 import java.time.ZonedDateTime
 
 class SknowStopSheet(
 	val stops: ReceiveChannel<StopResponse>,
-	val updates: SendChannel<StopUpdate>
+	val updates: SendChannel<StopUpdate>,
+	val viewModel: DeparturesViewModel
 ) :
 	BottomSheetDialogFragment() {
-	private var stop: Stop? = null
-	private var stopUpdate: StopUpdate = StopUpdate.empty()
-
 	private var resetButton: MaterialButton? = null
 	private var applyButton: MaterialButton? = null
 
@@ -50,7 +46,7 @@ class SknowStopSheet(
 		super.onCreate(savedInstanceState)
 
 		MainScope().launch {
-			receiveUpdates()
+			receiveUpdates(context)
 		}
 	}
 
@@ -63,16 +59,16 @@ class SknowStopSheet(
 		content.apply {
 			resetButton = findViewById<MaterialButton>(R.id.button_reset)
 			resetButton?.setOnClickListener {
-				Log.i("sknow", "reset: stop $stop")
+				Log.i("sknow", "reset: stop ${viewModel.stopResponse}")
 				applyStopToView()
 			}
 			applyButton = findViewById<MaterialButton>(R.id.button_save)
 			applyButton?.isEnabled = false
 			applyButton?.setOnClickListener {
 				MainScope().launch {
-					stopUpdate = stopUpdate.copy(SkidderID = "TODO", T = ZonedDateTime.now().toEpochSecond())
-					updates.send(stopUpdate)
-					stopUpdate = StopUpdate.empty()
+					viewModel.stopUpdate = viewModel.stopUpdate.copy(SkidderID = "TODO", T = ZonedDateTime.now().toEpochSecond())
+					updates.send(viewModel.stopUpdate)
+					viewModel.stopUpdate = StopUpdate.empty()
 					applyButton?.isEnabled = false
 				}
 			}
@@ -99,7 +95,10 @@ class SknowStopSheet(
 			}
 			buttonRtidBroken = findViewById<MaterialButton>(R.id.rtid_broken)
 			buttonRtidBroken?.setOnClickListener { v ->
-				onInfraClick((v as MaterialButton).isChecked, InfrastructureDistortionID.RTID_NOT_FUNCTIONING)
+				onInfraClick(
+					(v as MaterialButton).isChecked,
+					InfrastructureDistortionID.RTID_NOT_FUNCTIONING
+				)
 			}
 		}
 		return content
@@ -107,11 +106,11 @@ class SknowStopSheet(
 
 	private fun onInfraClick(value: Boolean, kind: InfrastructureDistortionID) {
 		applyButton?.isEnabled = true
-		val infra = stopUpdate.Infrastructure.toMutableList()
+		val infra = viewModel.stopUpdate.Infrastructure.toMutableList()
 		infra.apply {
 			removeIf { it.Kind == kind }
 			add(InfrastructureDistortion(value, kind))
-			stopUpdate = stopUpdate.copy(Infrastructure = infra)
+			viewModel.stopUpdate = viewModel.stopUpdate.copy(Infrastructure = infra)
 		}
 
 	}
@@ -124,43 +123,53 @@ class SknowStopSheet(
 
 	private fun applyStopToView() {
 		buttonWastebasketFull?.isChecked =
-			if (stop?.Infrastructure?.contains(InfrastructureDistortionID.BIN_FULL) ?: false) {
+			if (viewModel.stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BIN_FULL) ?: false) {
 				true
 			} else {
 				false
 			}
 		buttonWastebasketBroken?.isChecked =
-			if (stop?.Infrastructure?.contains(InfrastructureDistortionID.BIN_BROKEN) ?: false) {
+			if (viewModel.stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BIN_BROKEN) ?: false) {
 				true
 			} else {
 				false
 			}
 		buttonShelterBroken?.isChecked =
-			if (stop?.Infrastructure?.contains(InfrastructureDistortionID.SHELTER_BROKEN) ?: false) {
+			if (viewModel.stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.SHELTER_BROKEN)
+					?: false
+			) {
 				true
 			} else {
 				false
 			}
 		buttonBenchBroken?.isChecked =
-			if (stop?.Infrastructure?.contains(InfrastructureDistortionID.BENCH_BROKEN) ?: false) {
+			if (viewModel.stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BENCH_BROKEN)
+					?: false
+			) {
 				true
 			} else {
 				false
 			}
 		buttonTimetableBroken?.isChecked =
-			if (stop?.Infrastructure?.contains(InfrastructureDistortionID.TIMETABLE_BROKEN) ?: false) {
+			if (viewModel.stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.TIMETABLE_BROKEN)
+					?: false
+			) {
 				true
 			} else {
 				false
 			}
 		buttonTimetableMissing?.isChecked =
-			if (stop?.Infrastructure?.contains(InfrastructureDistortionID.TIMETABLE_MISSING) ?: false) {
+			if (viewModel.stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.TIMETABLE_MISSING)
+					?: false
+			) {
 				true
 			} else {
 				false
 			}
 		buttonRtidBroken?.isChecked =
-			if (stop?.Infrastructure?.contains(InfrastructureDistortionID.RTID_NOT_FUNCTIONING) ?: false) {
+			if (viewModel.stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.RTID_NOT_FUNCTIONING)
+					?: false
+			) {
 				true
 			} else {
 				false
@@ -168,22 +177,21 @@ class SknowStopSheet(
 	}
 
 	@OptIn(DelicateCoroutinesApi::class)
-	private suspend fun receiveUpdates() {
+	private suspend fun receiveUpdates(context: Context?) {
 		for (stop in stops) {
 			Log.i("sknow", "received: ${stop}")
-			when (stop) {
-				is Stop -> {
-					Log.i("sknow", "received stop: $stop")
-					this.stop = stop
-					// TODO add to alerts
-					applyStopToView()
-				}
-				is StopResponseMessage -> {
-					// TODO error, success
-				}
-				else -> {
-					Log.e("sknow", "received unknown message")
-				}
+			if (stop.ErrorMessage != "") {
+				applyButton?.isEnabled = true
+				Toast.makeText(
+					context,
+					getString(R.string.error_sending_update, stop.ErrorMessage), Toast.LENGTH_LONG
+				).show()
+			} else if (stop.Infrastructure.isEmpty() && stop.Works.isEmpty() && stop.Disturbance == null) {
+				Toast.makeText(context, R.string.update_sent, Toast.LENGTH_LONG).show()
+			} else {
+				viewModel.stopResponse = stop
+				// TODO add to alerts
+				applyStopToView()
 			}
 			Log.i("sknow", "waiting for next message")
 			/*

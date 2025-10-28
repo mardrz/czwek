@@ -24,13 +24,9 @@ import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.data.sknow.SknowRepository
-import xyz.apiote.bimba.czwek.data.sknow.Stop
 import xyz.apiote.bimba.czwek.data.sknow.StopResponse
-import xyz.apiote.bimba.czwek.data.sknow.StopResponseMessage
 import xyz.apiote.bimba.czwek.data.sknow.StopUpdate
 import xyz.apiote.bimba.czwek.network.mapError
-import xyz.apiote.bimba.czwek.repo.Alert
-import xyz.apiote.bimba.czwek.repo.AlertSource
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.QrLocation
@@ -53,7 +49,7 @@ class DeparturesViewModel : ViewModel() {
 	val mutableLinesFilter = MutableLiveData<Map<String, Boolean>>()
 	val linesFilter: LiveData<Map<String, Boolean>> = mutableLinesFilter
 	var showingTerminusArrivals: String? = null
-	// TODO is UNLIMITED needed
+	// TODO is UNLIMITED needed?
 	val c: Channel<StopUpdate> = Channel<StopUpdate>(Channel.UNLIMITED)
 	val d: Channel<StopResponse> = Channel<StopResponse>(Channel.UNLIMITED)
 
@@ -63,6 +59,10 @@ class DeparturesViewModel : ViewModel() {
 
 	// TODO observe in activity, refreshing is not enough
 	var date: ZonedDateTime? = null
+
+	var stopResponse: StopResponse? = null
+	var stopUpdate: StopUpdate = StopUpdate.empty()
+
 
 	private suspend fun startSknow(context: Context, lat: Double, lon: Double) {
 		val repository = SknowRepository()
