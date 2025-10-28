@@ -5,12 +5,13 @@
 package xyz.apiote.bimba.czwek.api
 
 import android.content.Context
+import androidx.preference.PreferenceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.transitous.api.RoutingApi
 import xyz.apiote.bimba.czwek.api.transitous.model.PedestrianProfile
+import xyz.apiote.bimba.czwek.data.sources.Transitous
 import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
@@ -32,10 +33,8 @@ import xyz.apiote.bimba.czwek.repo.Vehicle
 import xyz.apiote.bimba.czwek.units.Metre
 import xyz.apiote.bimba.czwek.units.Mps
 import xyz.apiote.bimba.czwek.units.Second
-import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import javax.net.ssl.X509TrustManager
 import kotlin.math.pow
 
 suspend fun getJourney(
@@ -51,25 +50,12 @@ suspend fun getJourney(
 	return withContext(Dispatchers.IO) {
 		val ssl = getSslWithNewLetsEncryptRoot(context)
 
-		val client = OkHttpClient.Builder()
-			.sslSocketFactory(ssl.first, ssl.second as X509TrustManager)
-			.addNetworkInterceptor { chain ->
-				chain.proceed(
-					chain
-						.request()
-						.newBuilder()
-						.header(
-							"User-Agent",
-							"${context.getString(R.string.applicationId)}/${context.getString(R.string.versionName)} (https://bimba.app)"
-						)
-						.build()
-				)
-			}
-			.callTimeout(Duration.ofSeconds(60))
-			.readTimeout(Duration.ofSeconds(60))
-			.writeTimeout(Duration.ofSeconds(60))
-			.connectTimeout(Duration.ofSeconds(60)).build()
-		val response = RoutingApi(client = client).plan(
+		val response = RoutingApi(
+			basePath = PreferenceManager.getDefaultSharedPreferences(context).getString(
+				Transitous.ADDRESS_KEY, Transitous.DEFAULT_ADDRESS
+			) ?: Transitous.DEFAULT_ADDRESS,
+			client = Transitous.client(context)
+		).plan(
 			from.getJourneyID(),
 			to.getJourneyID(),
 			maxTransfers = null,

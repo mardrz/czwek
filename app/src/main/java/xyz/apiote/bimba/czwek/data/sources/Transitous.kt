@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.data.sources
 
 import android.content.Context
+import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import okhttp3.OkHttpClient
@@ -26,6 +27,7 @@ import xyz.apiote.bimba.czwek.units.Km
 import xyz.apiote.bimba.czwek.units.Metre
 import java.io.IOException
 import java.net.UnknownHostException
+import java.time.Duration
 import java.util.Locale
 import javax.net.ssl.X509TrustManager
 import kotlin.math.PI
@@ -35,28 +37,41 @@ import kotlin.math.cos
 class Transitous {
 	companion object {
 		val MetresPerDegreeLatitude = Metre(111320.0)
-	}
+		const val ADDRESS_KEY = "transitous_address"
+		const val DEFAULT_ADDRESS = "https://api.transitous.org"
 
-	fun client(context: Context): OkHttpClient {
-		val ssl = getSslWithNewLetsEncryptRoot(context)
-		return OkHttpClient.Builder()
-			.sslSocketFactory(ssl.first, ssl.second as X509TrustManager)
-			.addNetworkInterceptor { chain ->
-				chain.proceed(
-					chain
-						.request()
-						.newBuilder()
-						.header("User-Agent", context.getString(R.string.applicationId))
-						.build()
-				)
-			}
-			.build()
+		fun client(context: Context): OkHttpClient {
+			val ssl = getSslWithNewLetsEncryptRoot(context)
+			return OkHttpClient.Builder()
+				.sslSocketFactory(ssl.first, ssl.second as X509TrustManager)
+				.addNetworkInterceptor { chain ->
+					chain.proceed(
+						chain
+							.request()
+							.newBuilder()
+							.header(
+								"User-Agent",
+								"${context.getString(R.string.applicationId)}/${context.getString(R.string.versionName)} (https://bimba.app)"
+							)
+							.build()
+					)
+				}
+				.callTimeout(Duration.ofSeconds(60))
+				.readTimeout(Duration.ofSeconds(60))
+				.writeTimeout(Duration.ofSeconds(60))
+				.connectTimeout(Duration.ofSeconds(60)).build()
+		}
 	}
 
 
 	fun queryPlaces(context: Context, query: String): Flow<ResultFlowItem> = flow {
 		try {
-			GeocodeApi(client = client(context)).geocode(query).mapNotNull { match ->
+			GeocodeApi(
+				basePath = PreferenceManager.getDefaultSharedPreferences(context).getString(
+					ADDRESS_KEY, DEFAULT_ADDRESS
+				) ?: DEFAULT_ADDRESS,
+				client = client(context)
+			).geocode(query).mapNotNull { match ->
 				when (match.type) {
 					LocationType.PLACE -> PointOfInterest(
 						match.name,
@@ -124,7 +139,12 @@ class Transitous {
 		ignoreNotFound: Boolean = false
 	): Flow<ResultFlowItem> = flow {
 		try {
-			GeocodeApi(client = client(context)).geocode(query, Locale.getDefault().language)
+			GeocodeApi(
+				basePath = PreferenceManager.getDefaultSharedPreferences(context).getString(
+					ADDRESS_KEY, DEFAULT_ADDRESS
+				) ?: DEFAULT_ADDRESS,
+				client = client(context)
+			).geocode(query, Locale.getDefault().language)
 				.filter { it.type == LocationType.STOP }
 				.map { Stop(it) }
 				.forEach { emit(it) }
@@ -288,7 +308,12 @@ class Transitous {
 			Pair(br.toString(), tl.toString())
 		}
 
-		return MapApi(client = client(context)).stops(corners.first, corners.second)
+		return MapApi(
+			basePath = PreferenceManager.getDefaultSharedPreferences(context).getString(
+				ADDRESS_KEY, DEFAULT_ADDRESS
+			) ?: DEFAULT_ADDRESS,
+			client = client(context)
+		).stops(corners.first, corners.second)
 			.filter { it.stopId != null }.map { Stop(it) }
 	}
 }

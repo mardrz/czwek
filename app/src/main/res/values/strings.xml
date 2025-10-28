@@ -384,4 +384,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="update_sent">Update sent</string>
 	<string name="level">"Level: %1$s"</string>
 	<string name="switch_origin_and_destination">switch origin and destination</string>
+	<string name="appearance">Appearance</string>
+	<string name="units">Units</string>
+	<string name="transitous_address">Transitous address</string>
 </resources>

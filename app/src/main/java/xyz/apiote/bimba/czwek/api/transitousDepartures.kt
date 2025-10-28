@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.api
 
 import android.content.Context
+import androidx.preference.PreferenceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.R
@@ -46,7 +47,12 @@ suspend fun getTransitousDepartures(
 			date.truncatedTo(ChronoUnit.DAYS).toOffsetDateTime()
 		}
 		val times =
-			TimetableApi(client = Transitous().client(context)).stoptimes(stop, limit ?: 12, datetime)
+			TimetableApi(
+				basePath = PreferenceManager.getDefaultSharedPreferences(context).getString(
+					Transitous.ADDRESS_KEY, Transitous.DEFAULT_ADDRESS
+				) ?: Transitous.DEFAULT_ADDRESS,
+				client = Transitous.client(context)
+			).stoptimes(stop, limit ?: 12, datetime)
 		var stopName = ""
 		var latitude = BigDecimal(0)
 		var longitude = BigDecimal(0)
