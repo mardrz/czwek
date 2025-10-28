@@ -6,8 +6,10 @@ package xyz.apiote.bimba.czwek.units
 
 import android.content.Context
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.units.Second
+import java.lang.Long.MAX_VALUE
+import java.lang.Long.MIN_VALUE
 import java.text.NumberFormat
+import kotlin.math.abs
 
 object Metric : UnitSystem(10) {
 
@@ -21,7 +23,9 @@ object Metric : UnitSystem(10) {
 	override fun distanceUnit(other: DistanceUnit): DistanceUnit = Km(other)
 
 	override fun toString(context: Context, s: SpeedUnit): String = s.toString(context, base)
-	override fun toString(context: Context, t: TimeUnit, relative: Boolean) = FriendlyDuration(t).toString(context, base, relative)
+	override fun toString(context: Context, t: TimeUnit, relative: Boolean) =
+		FriendlyDuration(t).toString(context, base, relative)
+
 	override fun toString(context: Context, d: DistanceUnit): String = Km(d).toString(context, base)
 }
 
@@ -81,33 +85,39 @@ class Second(val seconds: Double) : TimeUnit {
 			NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(seconds)
 		)
 
-	override fun contentDescription(context: Context, base: Int): String =
+	override fun contentDescription(context: Context, base: Int, relative: Boolean): String =
 		context.resources.getQuantityString(R.plurals.time_in_s_cd, seconds.toInt(), seconds.toInt())
 }
 
 class FriendlyDuration(val minutes: Double) : TimeUnit {
-	constructor(other: TimeUnit) : this((other.milliseconds().toDouble() / 1000))
+	constructor(other: TimeUnit) : this((other.milliseconds().toDouble() / 1000 / 60))
+
 	override fun milliseconds(): Long {
-		return minutes.toLong()*60*1000
+		return minutes.toLong() * 60 * 1000
 	}
 
 	override fun toString(context: Context, base: Int, relative: Boolean): String {
-		val h = milliseconds()/1000/3600
-		val m_s = (milliseconds()/1000)%3600
-		val m = m_s/60
-		val res = if(h==0L) {
-			if (relative) {
-				if (milliseconds()<0) {
-					R.string.time_in_min_past
-				} else {
-					R.string.time_in_min_future
+		val h = abs(milliseconds() / 1000 / 3600)
+		val m_s = abs((milliseconds() / 1000) % 3600)
+		val m = m_s / 60
+		return if (h == 0L) {
+			val res = if (relative) {
+				when (milliseconds()) {
+					in MIN_VALUE..<0 -> R.string.time_in_min_past
+					in 0..<1 -> R.string.time_in_min_future_less_than_one
+					in 1..MAX_VALUE -> R.string.time_in_min_future
+					else -> throw IllegalStateException("${milliseconds()} is not real")
 				}
 			} else {
 				R.string.time_in_min
 			}
+			context.getString(
+				res,
+					NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(m)
+			)
 		} else {
-			if (relative) {
-				if (milliseconds()<0) {
+			val res = if (relative) {
+				if (milliseconds() < 0) {
 					R.string.time_in_h_min_past
 				} else {
 					R.string.time_in_h_min_future
@@ -115,21 +125,55 @@ class FriendlyDuration(val minutes: Double) : TimeUnit {
 			} else {
 				R.string.time_in_h_min
 			}
+			context.getString(
+				res,
+				NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(h),
+				NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(m)
+			)
 		}
-		return context.getString(
-			res,
-			NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(m),
-			NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(h)
-		)
 	}
 
 	override fun contentDescription(
 		context: Context,
-		base: Int
+		base: Int,
+		relative: Boolean
 	): String {
-		TODO("Not yet implemented")
+		val h = abs(milliseconds() / 1000 / 3600)
+		val m_s = abs((milliseconds() / 1000) % 3600)
+		val m = m_s / 60
+		return if (h == 0L) {
+			val res = if (relative) {
+				when (milliseconds()) {
+					in MIN_VALUE..<0 -> R.string.time_in_min_past_cd
+					in 0..<1 -> R.string.time_in_min_future_less_than_one_cd
+					in 1..MAX_VALUE -> R.string.time_in_min_future_cd
+					else -> throw IllegalStateException("${milliseconds()} is not real")
+				}
+			} else {
+				R.string.time_in_min_cd
+			}
+			context.getString(
+				res,
+				NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(m),
+			)
+		} else {
+			val res = if (relative) {
+				if (milliseconds() < 0) {
+					R.string.time_in_h_min_past_cd
+				} else {
+					R.string.time_in_h_min_future_cd
+				}
+			} else {
+				R.string.time_in_h_min_cd
+			}
+			val hoursCd = context.resources.getQuantityString(R.plurals.time_in_hours, h.toInt(), h)
+			val minutesCd = context.resources.getQuantityString(R.plurals.time_in_minutes, m.toInt(), m)
+			context.getString(
+				res,
+				hoursCd, minutesCd
+			)
+		}
 	}
-
 }
 
 class Mps(val mps: Double) : SpeedUnit {

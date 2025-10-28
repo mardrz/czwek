@@ -5,10 +5,8 @@
 package xyz.apiote.bimba.czwek.units
 
 import android.content.Context
-import android.util.Log
 import xyz.apiote.bimba.czwek.R
 import java.text.NumberFormat
-import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.text.toString
 
@@ -56,7 +54,7 @@ class Tim(val tims: Long) : TimeUnit {
 		return context.getString(res, s, "³")
 	}
 
-	override fun contentDescription(context: Context, base: Int): String {
+	override fun contentDescription(context: Context, base: Int, relative: Boolean): String {
 		return if (base == 10) {
 			context.resources.getQuantityString(
 				R.plurals.time_in_tm_cd,

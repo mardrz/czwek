@@ -21,7 +21,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="occupancy_full">voll</string>
     <string name="no_map_app">Keine Karten-App installiert</string>
     <string name="departure_now">jetzt</string>
-    <string name="at_time">um %1$02d:%2$02d</string>
     <string name="line_headsign">» %1$s</string>
     <string name="line_headsigns">%1$s «» %2$s</string>
     <string name="line_headsigns_content_description">zwischen %1$s und %2$s</string>
@@ -44,7 +43,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="title_journey">Reise</string>
     <string name="save">Speichern</string>
     <string name="error_404">Nicht gefunden</string>
-    <string name="at_time_realtime">um %1$02d:%2$02d:%3$02d</string>
     <string name="air_condition_content_description">Klimatisierung</string>
     <string name="error">Fehler</string>
     <string name="title_servers">Server</string>
@@ -271,7 +269,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="transitous_attribution">Transitous (https://transitous.org) API bereitgestellt von Spline (https://routing.spline.de). Ortsabdeckung (https://github.com/public-transport/transitous/tree/main/feeds), wird von der Gemeinschaft gepflegt.</string>
     <string name="departure">Abfahrt</string>
     <string name="no_email_app">Keine E-Mail-App ist installiert</string>
-    <string name="about_time">ungefähr %1$02d:%2$02d</string>
     <string name="error_406">App-Version ist nicht mit dem Server kompatibel</string>
     <string name="destination_input_hint">Ziel</string>
     <string name="depart_after">Losfahren nach</string>
@@ -280,7 +277,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="bike_transport">Fahrradmitnahme</string>
     <string name="go">Los</string>
     <string name="end_of_journey_s_leg">Ende der Teilstrecke</string>
-    <string name="time">%1$02d:%2$02d</string>
     <string name="use_as_destination">Als Ziel verwenden</string>
     <string name="no_journeys_found">keine Fahren gefunden</string>
     <string name="title_select_date_journey">Datum der Fahrt auswählen</string>

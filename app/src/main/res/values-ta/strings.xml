@@ -121,8 +121,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="departure_now">இப்போது</string>
     <string name="on_demand">தேவைக்கேற்ப</string>
     <string name="no_boarding">போர்டிங் இல்லை</string>
-    <string name="about_time">சுமார் %1$02d:%2$02d</string>
-    <string name="at_time_realtime">%1$02d:%2$02d:%3$02d மணிக்கு</string>
     <string name="on_boarding">ஆன்-போர்டிங்</string>
     <string name="off_boarding">ஆஃப்-போர்டிங்</string>
     <string name="boarding">போர்டில் முடியும்</string>
@@ -270,7 +268,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
         <item quantity="one">%1$s முநாக்ராஃபுட்</item>
         <item quantity="other">%1$s முநாக்ராஃபுட்கள்</item>
     </plurals>
-    <string name="at_time">%1$02d:%2$02d மணிக்கு</string>
     <string name="credits">ரயில்வே சான்ச் © கிரெக் ஃப்ளெமிங், ofl-1.1 https://github.com/davelab6/railway6/railway6/railway6/railway6/railway-sans\n\n மாச்டோடன் படவுரு (https://github.com/mastodon/joinmastodon) © மாச்டோடன் பங்களிப்பாளர்கள், agpl-3.0 அல்லது-later\n\n Https://github.com/tebriz159 ஆல் உருவாக்கப்பட்ட பிம்பா லோகோ\n\n பொருள் சின்னங்கள் © கூகிள், அப்பாச்சி -2.0\n\n வரைபட தரவு © OpenStreetMap பங்களிப்பாளர்கள் (https://www.openstreetmap.org/copyright), ODBL-1.0\n\n சியோகோடிங் சார்ட் பிளச் குறியீடுகளுக்குப் பயன்படுத்தப்படும் நகரங்கள் பட்டியல் © சியோனேம்ச் (https://geonames.org), சி.சி.\n\n மேட்ரிக்ச் லோகோ ™/® மேட்ரிக்ச்.ஆர்ச்</string>
     <string name="map_attribution"><![CDATA[© <a href="https://www.openstreetmap.org/copyright">திறந்தவெளிவரைபடம்</a> பங்களிப்பாளர்கள்]]></string>
 </resources>

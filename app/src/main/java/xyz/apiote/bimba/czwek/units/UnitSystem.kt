@@ -79,7 +79,7 @@ abstract class UnitSystem(val base: Int) {
 interface TimeUnit {
 	fun milliseconds(): Long
 	fun toString(context: Context, base: Int, relative: Boolean): String
-	fun contentDescription(context: Context, base: Int): String
+	fun contentDescription(context: Context, base: Int, relative: Boolean): String
 }
 
 interface SpeedUnit {

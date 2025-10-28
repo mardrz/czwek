@@ -333,10 +333,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="departure_momentarily">في الوقت الحالي</string>
 	<string name="departure_departed">غادر</string>
 	<string name="departure_now">الآن</string>
-	<string name="time">%1$02d:%2$02d</string>
-	<string name="at_time">في %1$02d:%2$02d</string>
-	<string name="about_time">حوالي %1$02d:%2$02d</string>
-	<string name="at_time_realtime">في %1$02d:%2$02d:%3$02d</string>
 	<string name="on_demand">عند الطلب</string>
 	<string name="no_boarding">لا يسمح بالصعود</string>
 	<string name="on_boarding">الصعود</string>

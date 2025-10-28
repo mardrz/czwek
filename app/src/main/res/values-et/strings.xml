@@ -66,7 +66,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="occupancy_many_seats">palju vabu kohti</string>
     <string name="occupancy_full">täiesti täis</string>
     <string name="occupancy_few_seats">mõned vabad kohad</string>
-    <string name="about_time">umbes %1$02d:%2$02d</string>
     <string name="departure_momentarily">just nüüd</string>
     <string name="off_boarding">mahatulek</string>
     <string name="line_headsign">» %1$s</string>
@@ -140,8 +139,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="departure_headsign_content_description">%1$s suunas</string>
     <string name="departure_departed">väljunud</string>
     <string name="departure_now">nüüd</string>
-    <string name="at_time">kell %1$02d:%2$02d</string>
-    <string name="at_time_realtime">kell %1$02d:%2$02d:%3$02d</string>
     <string name="on_demand">nõudepeatus</string>
     <string name="no_boarding">pealeminekut pole</string>
     <string name="on_boarding">pealeminek</string>
@@ -273,7 +270,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="arrival_approximate">umbk. saabum.</string>
     <string name="departure">väljumine</string>
     <string name="approximately">hinnanguliselt</string>
-    <string name="time">%1$02d:%2$02d</string>
     <string name="arrow">Nool täitab peatuse suunas</string>
     <string name="origin_input_hint">Lähtepunkt</string>
     <string name="destination_input_hint">Sihtpunkt</string>

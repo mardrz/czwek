@@ -87,10 +87,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="departure_momentarily">momentarily</string>
     <string name="departure_departed">departed</string>
     <string name="departure_now">now</string>
-    <string name="time">%1$02d:%2$02d</string>
-    <string name="at_time">at %1$02d:%2$02d</string>
-    <string name="about_time">about %1$02d:%2$02d</string>
-    <string name="at_time_realtime">at %1$02d:%2$02d:%3$02d</string>
     <string name="on_demand">on demand</string>
     <string name="no_boarding">no boarding</string>
     <string name="on_boarding">on-boarding</string>
@@ -336,10 +332,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="cities_list_uptodate">Cities list is up-to-date</string>
     <string name="what_is_a_traffic_server">What is a TRAFFIC server?</string>
     <string name="server_info"><![CDATA[<p>A TRAFFIC server collects timetables from agencies and provides them to applications. The production variant of the default implementation, szczanieckiej, is hosted at <a href="https://bimba.apiote.xyz/api">https://bimba.apiote.xyz/api</a>, and its source code is available at <a href="https://git.apiote.xyz/szczanieckiej.git">https://git.apiote.xyz/szczanieckiej.git</a>.</p><p>For information on how to add an additional timetables, head to <a href="https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go">https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go</a>, or contact the server’s maintainers.</p>]]></string>
-    <string name="time_format_hm">HH:mm</string>
     <string name="additional_service">additional service</string>
     <string name="platform">Platform: %1$s</string>
     <string name="service_cancelled">Service cancelled</string>
     <string name="expand_intermediate_stops">Expand intermediate stops</string>
-    <string name="show_alerts_for_this_leg">show alerts for this leg</string> <!-- TODO 24h/12h? -->
+    <string name="show_alerts_for_this_leg">show alerts for this leg</string>
+    <string name="time_in_min_future_less_than_one"><![CDATA[in <1 min]]></string>
 </resources>

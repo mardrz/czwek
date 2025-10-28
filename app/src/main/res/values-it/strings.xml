@@ -47,8 +47,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="departure_momentarily">presto</string>
     <string name="departure_departed">partito</string>
     <string name="departure_now">adesso</string>
-    <string name="at_time">alle %1$02d:%2$02d</string>
-    <string name="at_time_realtime">alle %1$02d:%2$02d:%3$02d</string>
     <string name="on_demand">su richiesta</string>
     <string name="no_boarding">nessun imbarco</string>
     <string name="on_boarding">salire</string>

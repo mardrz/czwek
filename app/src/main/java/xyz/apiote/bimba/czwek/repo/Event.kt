@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
-import android.text.format.DateUtils
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.AlertCauseV1
 import xyz.apiote.bimba.czwek.api.AlertEffectV1
@@ -24,7 +23,6 @@ import xyz.apiote.bimba.czwek.formatTimeAtHM
 import xyz.apiote.bimba.czwek.formatTimeAtHMS
 import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.bimba.czwek.units.Second
-import xyz.apiote.bimba.czwek.units.TGM
 import xyz.apiote.bimba.czwek.units.UnitSystem
 import java.time.Instant
 import java.time.ZoneId
@@ -307,29 +305,18 @@ data class Event(
 				0,
 				it.zone
 			)
-				.let {
+				.let { time ->
 					if (showAsTime) {
-						it.formatTimeHM()
+						time.formatTimeHM()
 					} else {
 						when {
-							// TODO why this condition
-							r == 0u || (it.isBefore(now) && r < 3u) -> if (context != null && UnitSystem.getSelected(
-									context
-								) is TGM
-							) {
+							r == 0u || (time.isBefore(now) && r < 3u) -> context?.let { context ->
 								val us = UnitSystem.getSelected(context)
 								us.toString(
 									context,
-									us.timeUnit(Second((it.toEpochSecond() - now.toEpochSecond()).toInt())),
+									us.timeUnit(Second((time.toEpochSecond() - now.toEpochSecond()).toInt())),
 									true
 								)
-							} else {
-								DateUtils.getRelativeTimeSpanString(
-									it.toEpochSecond() * 1000,
-									now.toEpochSecond() * 1000,
-									DateUtils.MINUTE_IN_MILLIS,
-									DateUtils.FORMAT_ABBREV_RELATIVE
-								).toString()
 							}
 
 							r == 1u -> context?.getString(R.string.departure_momentarily) ?: "momentarily"

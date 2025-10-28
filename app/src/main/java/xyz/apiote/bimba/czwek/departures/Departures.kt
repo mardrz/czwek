@@ -121,6 +121,7 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 				}
 			}
 
+			// TODO content description
 			val statusTexts = event.statusText(context, showAsTime)
 			if (event.arrivalTime == event.departureTime) {
 				if (!event.exact) {
@@ -387,6 +388,7 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 
 	private fun setContent(view: View, ctx: Context, updating: Boolean = false) {
 		view.apply {
+			// TODO content description
 			val arrivalStatus = findViewById<TextView>(R.id.arrival_status)
 			val arrivalTime = findViewById<TextView>(R.id.arrival_time)
 			val departureStatus = findViewById<TextView>(R.id.departure_status)
@@ -400,7 +402,7 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 				} else {
 					arrivalStatus.visibility = View.GONE
 				}
-				findViewById<TextView>(R.id.arrival_time).apply {
+				arrivalTime.apply {
 					text = event.arrivalTimeString(ctx)
 					visibility = View.VISIBLE
 				}
