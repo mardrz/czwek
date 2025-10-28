@@ -148,6 +148,10 @@ dependencies {
 	implementation("com.auth0.android:jwtdecode:2.0.2")
 	implementation("androidx.fragment:fragment-ktx:1.8.9")
 	implementation("org.minidns:minidns-hla:1.1.1")
+	implementation("io.ktor:ktor-client-core:3.1.3")
+	implementation("io.ktor:ktor-client-websocket:1.1.4")
+	implementation("io.ktor:ktor-client-cio:3.1.3")
+	implementation("net.orandja.obor:obor:2.1.3")
 
 	implementation(project(":fruchtfleisch"))
 

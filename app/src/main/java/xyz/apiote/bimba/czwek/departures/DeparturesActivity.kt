@@ -38,13 +38,27 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
+import io.ktor.client.plugins.websocket.WebSockets
+import io.ktor.client.plugins.websocket.webSocket
+import io.ktor.client.request.header
+import io.ktor.websocket.Frame
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.toSet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
+import okhttp3.Dispatcher
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
+import xyz.apiote.bimba.czwek.data.sknow.InfrastructureDistortionID
+import xyz.apiote.bimba.czwek.data.sknow.LongTermWorksID
+import xyz.apiote.bimba.czwek.data.sknow.TimedBool
+import xyz.apiote.bimba.czwek.data.sknow.TimedPeriod
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_GREY_OUT
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_HIDE
@@ -54,6 +68,7 @@ import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.Stop
+import xyz.apiote.bimba.czwek.repo.User
 import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.Tim
 import java.time.Instant
@@ -110,6 +125,7 @@ class DeparturesActivity : AppCompatActivity() {
 	private lateinit var snackbar: Snackbar
 
 	private lateinit var viewModel: DeparturesViewModel
+	private lateinit var sknowSheet: SknowStopSheet
 
 	private val datePicker =
 		MaterialDatePicker.Builder.datePicker().setTitleText(R.string.title_select_date)
@@ -133,6 +149,7 @@ class DeparturesActivity : AppCompatActivity() {
 			}
 		}
 
+	@OptIn(ExperimentalStdlibApi::class) // FIXME for hex debug
 	override fun onCreate(savedInstanceState: Bundle?) {
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
@@ -159,6 +176,7 @@ class DeparturesActivity : AppCompatActivity() {
 		viewModel.showingTerminusArrivals = PreferenceManager.getDefaultSharedPreferences(this)
 			.getString(TERMINUS_ARRIVAL_SHOWING_KEY, TERMINUS_ARRIVAL_GREY_OUT)
 			?: TERMINUS_ARRIVAL_GREY_OUT
+		sknowSheet = SknowStopSheet(viewModel.d, viewModel.c)
 
 		getLine()?.let {
 			viewModel.mutableLinesFilter.value = mapOf(Pair(it, true))
@@ -290,6 +308,12 @@ class DeparturesActivity : AppCompatActivity() {
 
 		binding.departuresAppBar.setOnMenuItemClickListener {
 			when (it.itemId) {
+				R.id.sknow -> {
+					// FIXME race: Fragment already added
+					sknowSheet.show(supportFragmentManager, "sknowStopSheet")
+					true
+				}
+
 				R.id.favourite -> {
 					if (!viewModel.linesFilter.value.isNullOrEmpty() && viewModel.linesFilter.value!!.any { filter -> filter.value }) {
 						MaterialAlertDialogBuilder(this).setIcon(

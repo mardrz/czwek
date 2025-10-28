@@ -124,19 +124,34 @@ enum class AlertEffect {
 	}
 }
 
+enum class AlertSource {
+	SKNOW, AGENCY
+}
+
 data class Alert(
 	val header: String,
 	val description: String,
 	val url: String,
 	val cause: AlertCause,
-	val effect: AlertEffect
+	val effect: AlertEffect,
+	val source: AlertSource
 ) {
 	constructor(a: AlertV1) : this(
 		a.header,
 		a.Description,
 		a.Url,
 		AlertCause.of(a.Cause),
-		AlertEffect.of(a.Effect)
+		AlertEffect.of(a.Effect),
+		AlertSource.AGENCY
+	)
+
+	constructor(s: xyz.apiote.bimba.czwek.data.sknow.Stop, context: Context) : this(
+		context.getString(R.string.sknow_alerts),
+		"",
+		"",
+		AlertCause.UNKNOWN,
+		AlertEffect.UNKNOWN,
+		AlertSource.SKNOW
 	)
 
 	constructor(a: xyz.apiote.bimba.czwek.api.transitous.model.Alert) : this(

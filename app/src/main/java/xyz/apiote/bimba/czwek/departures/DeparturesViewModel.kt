@@ -13,6 +13,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -22,7 +23,14 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
+import xyz.apiote.bimba.czwek.data.sknow.SknowRepository
+import xyz.apiote.bimba.czwek.data.sknow.Stop
+import xyz.apiote.bimba.czwek.data.sknow.StopResponse
+import xyz.apiote.bimba.czwek.data.sknow.StopResponseMessage
+import xyz.apiote.bimba.czwek.data.sknow.StopUpdate
 import xyz.apiote.bimba.czwek.network.mapError
+import xyz.apiote.bimba.czwek.repo.Alert
+import xyz.apiote.bimba.czwek.repo.AlertSource
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.QrLocation
@@ -45,6 +53,8 @@ class DeparturesViewModel : ViewModel() {
 	val mutableLinesFilter = MutableLiveData<Map<String, Boolean>>()
 	val linesFilter: LiveData<Map<String, Boolean>> = mutableLinesFilter
 	var showingTerminusArrivals: String? = null
+	val c: Channel<StopUpdate> = Channel<StopUpdate>()
+	val d: Channel<StopResponse> = Channel<StopResponse>()
 
 	// TODO observe in activity, maybe refreshing and not getting departures is enough
 	var startTime: LocalTime = LocalTime.MIN
@@ -52,6 +62,29 @@ class DeparturesViewModel : ViewModel() {
 
 	// TODO observe in activity, refreshing is not enough
 	var date: ZonedDateTime? = null
+
+	private suspend fun startSknow(context: Context, lat: Double, lon: Double) { // TODO stop Sknow
+		SknowRepository().startStop(context, lat, lon, c, d)
+
+		for (response in d) {
+			when (response) {
+				is StopResponseMessage -> {
+					// TODO show update error
+					// TODO show update success
+				}
+
+				is Stop -> {
+					_departures.value?.let { currentDepartures ->
+						currentDepartures.alerts
+							.filter { it.source != AlertSource.SKNOW }
+							.toMutableList()
+							.add(Alert(response, context))
+						_departures.value = currentDepartures
+					}
+				}
+			}
+		}
+	}
 
 	fun getDepartures(context: Context, date: ZonedDateTime?, force: Boolean, exact: Boolean) {
 		MainScope().launch {
@@ -76,6 +109,11 @@ class DeparturesViewModel : ViewModel() {
 						throw mapError(44, null)
 					}
 					_departures.value = it
+					startSknow(
+						context,
+						it.stop.stopPosition.positionLatitude,
+						it.stop.stopPosition.positionLongitude
+					)
 				}
 			} catch (e: TrafficResponseException) {
 				if (!departures.isInitialized || force) {

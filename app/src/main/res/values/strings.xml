@@ -374,4 +374,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="expand_intermediate_stops">Expand intermediate stops</string>
 	<string name="show_alerts_for_this_leg">show alerts for this leg</string>
 	<string name="no_description">No description given</string>
+  <string name="sknow_content_description">sknow</string>
+	<string name="sknow">sKnow</string>
+  <string name="sknow_alerts">Alerts from community</string>
+    <string name="shelter_broken">Broken</string>
+	<string name="wastebasket_broken">Broken</string>
+	<string name="wastebasket_full">Full</string>
+	<string name="bench_broken">Broken</string>
+	<string name="bench">Bench</string>
 </resources>

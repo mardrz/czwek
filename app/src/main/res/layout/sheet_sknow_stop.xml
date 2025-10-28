@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+SPDX-FileCopyrightText: Adam Evyčędo
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:app="http://schemas.android.com/apk/res-auto"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent">
+
+    <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+      android:id="@+id/drag_handle"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toTopOf="parent" />
+
+    <Button
+      android:id="@+id/button_reset"
+      style="@style/Widget.Material3.Button.Icon"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="16dp"
+      android:text="Reset"
+      app:icon="@drawable/arrow"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/drag_handle" />
+
+    <Button
+      android:id="@+id/button_save"
+      style="@style/Widget.Material3.Button.Icon"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginEnd="16dp"
+      android:text="Apply"
+      app:icon="@drawable/bulb"
+      app:layout_constraintEnd_toEndOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/drag_handle" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/wastebasket_label"
+      style="@style/TextAppearance.Material3.LabelLarge"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="16dp"
+      android:layout_marginTop="16dp"
+      android:text="Wastebasket"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/button_save" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/wastebasket_last_update"
+      style="@style/TextAppearance.Material3.BodySmall"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      app:layout_constraintEnd_toEndOf="@id/wastebasket_buttons"
+      app:layout_constraintTop_toBottomOf="@id/wastebasket_buttons"
+      tools:text="last updated: 12:00" />
+
+    <ImageView
+      android:id="@+id/wastebasket_icon"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="16dp"
+      android:src="@drawable/wastebasket"
+      app:layout_constraintStart_toStartOf="@id/wastebasket_label"
+      app:layout_constraintTop_toBottomOf="@id/wastebasket_label" />
+
+    <com.google.android.material.button.MaterialButtonGroup
+      android:id="@+id/wastebasket_buttons"
+      style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="8dp"
+      app:layout_constraintBottom_toBottomOf="@id/wastebasket_icon"
+      app:layout_constraintStart_toEndOf="@id/wastebasket_icon"
+      app:layout_constraintTop_toTopOf="@id/wastebasket_icon">
+
+        <com.google.android.material.button.MaterialButton
+          android:id="@+id/wastebasket_broken"
+          style="?attr/materialButtonOutlinedStyle"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:checkable="true"
+          android:text="@string/wastebasket_broken" />
+
+
+        <com.google.android.material.button.MaterialButton
+          android:id="@+id/wastebasket_full"
+          style="?attr/materialButtonOutlinedStyle"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:checkable="true"
+          android:text="@string/wastebasket_full" />
+    </com.google.android.material.button.MaterialButtonGroup>
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/shelter_label"
+      style="@style/TextAppearance.Material3.LabelLarge"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="16dp"
+      android:layout_marginTop="16dp"
+      android:text="Shelter"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/wastebasket_last_update" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/shelter_last_update"
+      style="@style/TextAppearance.Material3.BodySmall"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      app:layout_constraintEnd_toEndOf="@+id/shelter_buttons"
+      app:layout_constraintTop_toBottomOf="@+id/shelter_buttons"
+      tools:text="last updated: 12:00" />
+
+    <ImageView
+      android:id="@+id/shelter_icon"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="16dp"
+      android:src="@drawable/shelter"
+      app:layout_constraintStart_toStartOf="@id/shelter_label"
+      app:layout_constraintTop_toBottomOf="@id/shelter_label" />
+
+    <com.google.android.material.button.MaterialButtonGroup
+      android:id="@+id/shelter_buttons"
+      style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="8dp"
+      app:layout_constraintBottom_toBottomOf="@id/shelter_icon"
+      app:layout_constraintStart_toEndOf="@id/shelter_icon"
+      app:layout_constraintTop_toTopOf="@id/shelter_icon">
+
+        <com.google.android.material.button.MaterialButton
+          android:id="@+id/shelter_broken"
+          style="?attr/materialButtonOutlinedStyle"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:checkable="true"
+          android:text="@string/shelter_broken" />
+    </com.google.android.material.button.MaterialButtonGroup>
+
+    <androidx.constraintlayout.widget.Guideline
+      android:id="@+id/guide"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      app:layout_constraintGuide_percent=".5" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/bench_label"
+      style="@style/TextAppearance.Material3.LabelLarge"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="16dp"
+      android:text="@string/bench"
+      app:layout_constraintStart_toStartOf="@id/guide"
+      app:layout_constraintTop_toTopOf="@id/shelter_label" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/bench_last_update"
+      style="@style/TextAppearance.Material3.BodySmall"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      app:layout_constraintEnd_toEndOf="@id/bench_buttons"
+      app:layout_constraintTop_toBottomOf="@id/bench_buttons"
+      tools:text="last updated: 12:00" />
+
+    <ImageView
+      android:id="@+id/bench_icon"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="16dp"
+      android:src="@drawable/bench"
+      app:layout_constraintStart_toStartOf="@id/bench_label"
+      app:layout_constraintTop_toBottomOf="@id/bench_label" />
+
+    <com.google.android.material.button.MaterialButtonGroup
+      android:id="@+id/bench_buttons"
+      style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="8dp"
+      app:layout_constraintBottom_toBottomOf="@id/bench_icon"
+      app:layout_constraintStart_toEndOf="@id/bench_icon"
+      app:layout_constraintTop_toTopOf="@id/bench_icon">
+
+        <com.google.android.material.button.MaterialButton
+          android:id="@+id/bench_broken"
+          style="?attr/materialButtonOutlinedStyle"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:checkable="true"
+          android:text="@string/bench_broken" />
+    </com.google.android.material.button.MaterialButtonGroup>
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/timetable_label"
+      style="@style/TextAppearance.Material3.LabelLarge"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="16dp"
+      android:layout_marginTop="16dp"
+      android:text="Timetable"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/bench_last_update" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/timetable_last_update"
+      style="@style/TextAppearance.Material3.BodySmall"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      app:layout_constraintEnd_toEndOf="@id/timetable_buttons"
+      app:layout_constraintTop_toBottomOf="@id/timetable_buttons"
+      tools:text="last updated: 12:00" />
+
+    <ImageView
+      android:id="@+id/timetable_icon"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="16dp"
+      android:src="@drawable/bench"
+      app:layout_constraintStart_toStartOf="@id/timetable_label"
+      app:layout_constraintTop_toBottomOf="@id/timetable_label" />
+
+    <com.google.android.material.button.MaterialButtonGroup
+      android:id="@+id/timetable_buttons"
+      style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="8dp"
+      app:layout_constraintBottom_toBottomOf="@id/timetable_icon"
+      app:layout_constraintStart_toEndOf="@id/timetable_icon"
+      app:layout_constraintTop_toTopOf="@id/timetable_icon">
+
+        <com.google.android.material.button.MaterialButton
+          android:id="@+id/timetable_broken"
+          style="?attr/materialButtonOutlinedStyle"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:checkable="true"
+          android:text="Broken" />
+
+        <com.google.android.material.button.MaterialButton
+          android:id="@+id/timetable_missing"
+          style="?attr/materialButtonOutlinedStyle"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:checkable="true"
+          android:text="Missing" />
+    </com.google.android.material.button.MaterialButtonGroup>
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/rtid_label"
+      style="@style/TextAppearance.Material3.LabelLarge"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="16dp"
+      android:layout_marginTop="16dp"
+      android:text="Realtime information display"
+      app:layout_constraintStart_toStartOf="parent"
+      app:layout_constraintTop_toBottomOf="@id/timetable_last_update" />
+
+    <com.google.android.material.textview.MaterialTextView
+      android:id="@+id/rtid_last_update"
+      style="@style/TextAppearance.Material3.BodySmall"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      app:layout_constraintEnd_toEndOf="@+id/rtid_buttons"
+      app:layout_constraintTop_toBottomOf="@+id/rtid_buttons"
+      tools:text="last updated: 12:00" />
+
+    <ImageView
+      android:id="@+id/rtid_icon"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="16dp"
+      android:src="@drawable/bench"
+      app:layout_constraintStart_toStartOf="@id/rtid_label"
+      app:layout_constraintTop_toBottomOf="@id/rtid_label" />
+
+    <com.google.android.material.button.MaterialButtonGroup
+      android:id="@+id/rtid_buttons"
+      style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginStart="8dp"
+      app:layout_constraintBottom_toBottomOf="@id/rtid_icon"
+      app:layout_constraintStart_toEndOf="@id/rtid_icon"
+      app:layout_constraintTop_toTopOf="@id/rtid_icon">
+
+        <com.google.android.material.button.MaterialButton
+          android:id="@+id/rtid_broken"
+          style="?attr/materialButtonOutlinedStyle"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:checkable="true"
+          android:text="Out of order" />
+    </com.google.android.material.button.MaterialButtonGroup>
+
+    <com.google.android.material.divider.MaterialDivider
+      android:id="@+id/infra_works_divider"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="16dp"
+      app:dividerInsetEnd="16dp"
+      app:dividerInsetStart="16dp"
+      app:layout_constraintTop_toBottomOf="@id/rtid_last_update" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
