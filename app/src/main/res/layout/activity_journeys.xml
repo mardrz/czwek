@@ -43,10 +43,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:layout_constraintTop_toBottomOf="@+id/drag_handle" />
 
 		<include
-			android:layout_height="256dp"
-			android:layout_width="match_parent"
 			android:id="@+id/loading"
-			layout="@layout/loading" />
+			layout="@layout/loading"
+			android:layout_width="match_parent"
+			android:layout_height="256dp" />
 
 		<ImageView
 			android:id="@+id/empty_image"

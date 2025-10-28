@@ -280,8 +280,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="bike_transport">Jalgrataste vedu</string>
 	<string name="wheelchair_accessible">Ligipääsetav ratastooliga</string>
 	<string name="go">Läksime</string>
-	<string name="beginning_of_journey_s_leg">teekonna lõigu algus</string>
-	<string name="end_of_journey_s_leg">teekonna lõigu lõpp</string>
 	<plurals name="number_stops">
 		<item quantity="one">%1$d peatus</item>
 		<item quantity="other">%1$d peatust</item>

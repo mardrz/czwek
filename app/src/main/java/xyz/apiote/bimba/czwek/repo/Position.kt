@@ -25,9 +25,9 @@ data class Position(val positionLatitude: Double, val positionLongitude: Double)
 
 	fun isInside(bl: Position, tr: Position): Boolean {
 		return positionLatitude >= bl.positionLatitude &&
-			positionLatitude <= tr.positionLatitude &&
-			positionLongitude >= bl.positionLongitude &&
-			positionLongitude <= tr.positionLongitude
+				positionLatitude <= tr.positionLatitude &&
+				positionLongitude >= bl.positionLongitude &&
+				positionLongitude <= tr.positionLongitude
 
 		// TODO support near lon 180
 	}

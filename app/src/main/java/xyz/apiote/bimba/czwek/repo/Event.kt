@@ -30,15 +30,15 @@ import java.time.ZonedDateTime
 
 
 class EventItem {
-	private constructor(d: Event?, a: List<Alert>) {
-		event = d
+	private constructor(d: StopTime?, a: List<Alert>) {
+		stopTime = d
 		alert = a
 	}
 
-	constructor(d: Event) : this(d, emptyList())
+	constructor(d: StopTime) : this(d, emptyList())
 	constructor(a: List<Alert>) : this(null, a)
 
-	val event: Event?
+	val stopTime: StopTime?
 	val alert: List<Alert>
 }
 
@@ -165,7 +165,7 @@ data class Alert(
 }
 
 data class StopEvents(
-	val events: List<Event>,
+	val events: List<StopTime>,
 	val stop: Stop,
 	val alerts: List<Alert>
 )

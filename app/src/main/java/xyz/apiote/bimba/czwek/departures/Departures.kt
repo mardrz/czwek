@@ -38,9 +38,9 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.Alert
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
-import xyz.apiote.bimba.czwek.repo.Event
 import xyz.apiote.bimba.czwek.repo.EventItem
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
+import xyz.apiote.bimba.czwek.repo.StopTime
 import xyz.apiote.bimba.czwek.repo.Vehicle
 import xyz.apiote.bimba.czwek.units.UnitSystem
 import java.time.ZoneId
@@ -59,35 +59,35 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 
 	companion object {
 		fun bind(
-			event: Event,
+			stopTime: StopTime,
 			holder: BimbaDepartureViewHolder?,
 			context: Context?,
 			showAsTime: Boolean,
-			onClickListener: (Event) -> Unit,
+			onClickListener: (StopTime) -> Unit,
 			showingTerminusArrivals: String
 		) {
 			holder?.root?.setOnClickListener {
-				onClickListener(event)
+				onClickListener(stopTime)
 			}
-			holder?.lineIcon?.setImageDrawable(event.vehicle.Line.icon(context!!))
-			holder?.lineIcon?.contentDescription = event.vehicle.Line.kind.name
-			holder?.lineName?.text = event.vehicle.Line.name
-			holder?.headsign?.text = if (event.vehicle.Headsign.isNotBlank()) {
-				context?.getString(R.string.departure_headsign, event.vehicle.Headsign)
+			holder?.lineIcon?.setImageDrawable(stopTime.event.vehicle.Line.icon(context!!))
+			holder?.lineIcon?.contentDescription = stopTime.event.vehicle.Line.kind.name
+			holder?.lineName?.text = stopTime.event.vehicle.Line.name
+			holder?.headsign?.text = if (stopTime.event.vehicle.Headsign.isNotBlank()) {
+				context?.getString(R.string.departure_headsign, stopTime.event.vehicle.Headsign)
 			} else {
 				""
 			}
-			holder?.headsign?.contentDescription = if (event.vehicle.Headsign.isNotBlank()) {
+			holder?.headsign?.contentDescription = if (stopTime.event.vehicle.Headsign.isNotBlank()) {
 				context?.getString(
 					R.string.departure_headsign_content_description,
-					event.vehicle.Headsign
+					stopTime.event.vehicle.Headsign
 				)
 			} else {
 				""
 			}
 
 			when {
-				event.isRealtime -> {
+				stopTime.event.isRealtime -> {
 					holder?.eventStatus?.let {
 						it.contentDescription =
 							context?.getString(R.string.realtime_content_description)
@@ -107,7 +107,7 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 					}
 				}
 
-				event.exact -> {
+				stopTime.event.exact -> {
 					// FIXME clear animation
 					holder?.eventStatus?.let {
 						it.setImageResource(R.drawable.calendar)
@@ -122,9 +122,9 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 			}
 
 			// TODO content description
-			val statusTexts = event.statusText(context, showAsTime)
-			if (event.arrivalTime == event.departureTime) {
-				if (!event.exact) {
+			val statusTexts = stopTime.event.statusText(context, showAsTime)
+			if (stopTime.event.arrivalTime == stopTime.event.departureTime) {
+				if (!stopTime.event.exact) {
 					holder?.arrivalStatus?.apply {
 						visibility = View.VISIBLE
 						text = context?.getString(R.string.approximately)
@@ -143,7 +143,7 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 					holder?.arrivalTime?.visibility = View.VISIBLE
 					holder?.arrivalTime?.text = statusTexts.first
 					holder?.arrivalStatus?.visibility = View.VISIBLE
-					holder?.arrivalStatus?.text = if (!event.exact) {
+					holder?.arrivalStatus?.text = if (!stopTime.event.exact) {
 						context?.getString(R.string.arrival_approximate)
 					} else {
 						context?.getString(R.string.arrival)
@@ -156,7 +156,7 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 					holder?.departureTime?.visibility = View.VISIBLE
 					holder?.departureTime?.text = statusTexts.second
 					holder?.departureStatus?.visibility = View.VISIBLE
-					holder?.departureStatus?.text = if (!event.exact) {
+					holder?.departureStatus?.text = if (!stopTime.event.exact) {
 						context?.getString(R.string.departure_approximate)
 					} else {
 						context?.getString(R.string.departure)
@@ -167,7 +167,7 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 				}
 			}
 			holder?.root?.alpha =
-				if (event.terminusArrival && showingTerminusArrivals == BimbaDeparturesAdapter.TERMINUS_ARRIVAL_GREY_OUT) {
+				if (stopTime.event.terminusArrival && showingTerminusArrivals == BimbaDeparturesAdapter.TERMINUS_ARRIVAL_GREY_OUT) {
 					.5f
 				} else {
 					1f
@@ -210,7 +210,7 @@ class BimbaDeparturesAdapter(
 	private val inflater: LayoutInflater,
 	private val context: Context?,
 	private var items: List<EventItem>,
-	private val onClickListener: ((Event) -> Unit),
+	private val onClickListener: ((StopTime) -> Unit),
 ) :
 	RecyclerView.Adapter<ViewHolder>() {
 
@@ -246,23 +246,25 @@ class BimbaDeparturesAdapter(
 		override fun getNewListSize() = newDepartures.size
 
 		override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
-			(oldDepartures[oldItemPosition].event?.id
-				?: ALERT_ITEM_ID) == (newDepartures[newItemPosition].event?.id ?: ALERT_ITEM_ID)
+			(oldDepartures[oldItemPosition].stopTime?.event?.id
+				?: ALERT_ITEM_ID) == (newDepartures[newItemPosition].stopTime?.event?.id ?: ALERT_ITEM_ID)
 
 		override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
 			val oldDeparture = oldDepartures[oldItemPosition]
 			val newDeparture = newDepartures[newItemPosition]
-			return if (oldDeparture.event != null && newDeparture.event != null) {
-				!oldDeparture.event.terminusArrival &&
-					oldDeparture.event.terminusArrival == newDeparture.event.terminusArrival &&
-					oldDeparture.event.exact == newDeparture.event.exact &&
-					oldDeparture.event.vehicle.Line == newDeparture.event.vehicle.Line &&
-					oldDeparture.event.vehicle.Headsign == newDeparture.event.vehicle.Headsign &&
-					oldDeparture.event.statusText(
-						context,
-						false,
-						lastUpdate
-					) == newDeparture.event.statusText(context, false) && !showAsTimeChanged
+			return if (oldDeparture.stopTime != null && newDeparture.stopTime != null) {
+				with(oldDeparture.stopTime.event) {
+					!terminusArrival &&
+							terminusArrival == newDeparture.stopTime.event.terminusArrival &&
+							exact == newDeparture.stopTime.event.exact &&
+							vehicle.Line == newDeparture.stopTime.event.vehicle.Line &&
+							vehicle.Headsign == newDeparture.stopTime.event.vehicle.Headsign &&
+							statusText(
+								context,
+								false,
+								lastUpdate
+							) == newDeparture.stopTime.event.statusText(context, false) && !showAsTimeChanged
+				}
 			} else if (oldDeparture.alert.isNotEmpty() && newDeparture.alert.isEmpty()) {
 				oldDeparture.alert == newDeparture.alert
 			} else {
@@ -275,12 +277,12 @@ class BimbaDeparturesAdapter(
 
 	init {
 		items.forEachIndexed { i, departure ->
-			departuresPositions[departure.event?.id ?: ALERT_ITEM_ID] = i
+			departuresPositions[departure.stopTime?.event?.id ?: ALERT_ITEM_ID] = i
 		}
 	}
 
 	override fun getItemViewType(position: Int): Int {
-		return if (items[position].event != null) {
+		return if (items[position].stopTime != null) {
 			0
 		} else {
 			1
@@ -300,7 +302,7 @@ class BimbaDeparturesAdapter(
 	override fun onBindViewHolder(holder: ViewHolder, position: Int) {
 		if (holder is BimbaDepartureViewHolder) {
 			BimbaDepartureViewHolder.bind(
-				items[position].event!!,
+				items[position].stopTime!!,
 				holder,
 				context,
 				showAsTime,
@@ -336,7 +338,7 @@ class BimbaDeparturesAdapter(
 		}
 		val newPositions: MutableMap<String, Int> = HashMap()
 		newDepartures.forEachIndexed { i, departure ->
-			newPositions[departure.event?.id ?: ALERT_ITEM_ID] = i
+			newPositions[departure.stopTime?.event?.id ?: ALERT_ITEM_ID] = i
 		}
 		val diff = DiffUtil.calculateDiff(
 			DiffUtilCallback(
@@ -361,7 +363,7 @@ class BimbaDeparturesAdapter(
 	}
 }
 
-class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment() {
+class DepartureBottomSheet(private var stopTime: StopTime) : BottomSheetDialogFragment() {
 	companion object {
 		const val TAG = "DepartureBottomSheet"
 	}
@@ -378,11 +380,11 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 	}
 
 	fun departureID(): String {
-		return event.id
+		return stopTime.event.id
 	}
 
-	fun update(event: Event) {
-		this.event = event
+	fun update(event: StopTime) {
+		this.stopTime = event
 		view?.let { context?.let { ctx -> setContent(it, ctx, true) } }
 	}
 
@@ -393,8 +395,14 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 			val arrivalTime = findViewById<TextView>(R.id.arrival_time)
 			val departureStatus = findViewById<TextView>(R.id.departure_status)
 			val departureTime = findViewById<TextView>(R.id.departure_time)
-			if (event.arrivalTime == event.departureTime) {
-				if (!event.exact) {
+			val sknowButton = findViewById<Button>(R.id.button_sknow)
+
+			sknowButton.setOnClickListener {
+				(activity as? DeparturesActivity)?.showSknow(stopTime.place.getPosition())
+			}
+
+			if (stopTime.event.arrivalTime == stopTime.event.departureTime) {
+				if (!stopTime.event.exact) {
 					arrivalStatus.apply {
 						visibility = View.VISIBLE
 						text = context.getString(R.string.approximately)
@@ -403,27 +411,27 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 					arrivalStatus.visibility = View.GONE
 				}
 				arrivalTime.apply {
-					text = event.arrivalTimeString(ctx)
+					text = stopTime.event.arrivalTimeString(ctx)
 					visibility = View.VISIBLE
 				}
 				departureStatus.visibility = View.GONE
 				departureTime.visibility = View.GONE
 			} else {
-				if (event.arrivalTime != null) {
+				if (stopTime.event.arrivalTime != null) {
 					arrivalTime.visibility = View.VISIBLE
-					arrivalTime.text = event.arrivalTimeString(ctx)
+					arrivalTime.text = stopTime.event.arrivalTimeString(ctx)
 					arrivalStatus.visibility = View.VISIBLE
-					arrivalStatus.text = if (!event.exact) {
+					arrivalStatus.text = if (!stopTime.event.exact) {
 						context?.getString(R.string.arrival_approximate)
 					} else {
 						context?.getString(R.string.arrival)
 					}
 				}
-				if (event.departureTime != null) {
+				if (stopTime.event.departureTime != null) {
 					departureTime.visibility = View.VISIBLE
-					departureTime.text = event.departureTimeString(ctx)
+					departureTime.text = stopTime.event.departureTimeString(ctx)
 					departureStatus.visibility = View.VISIBLE
-					departureStatus.text = if (!event.exact) {
+					departureStatus.text = if (!stopTime.event.exact) {
 						context?.getString(R.string.departure_approximate)
 					} else {
 						context?.getString(R.string.departure)
@@ -431,21 +439,21 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 				}
 			}
 			findViewById<TextView>(R.id.local_time).visibility =
-				if (event.timeZone() == ZoneId.systemDefault().id) {
+				if (stopTime.event.timeZone() == ZoneId.systemDefault().id) {
 					View.GONE
 				} else {
 					View.VISIBLE
 				}
 
 			findViewById<ImageView>(R.id.rt_icon).apply {
-				visibility = if (event.isRealtime) {
+				visibility = if (stopTime.event.isRealtime) {
 					View.VISIBLE
 				} else {
 					View.GONE
 				}
 			}
 			findViewById<ImageView>(R.id.wheelchair_icon).apply {
-				visibility = if (event.vehicle.let {
+				visibility = if (stopTime.event.vehicle.let {
 						it.getCapability(Vehicle.Capability.LOW_FLOOR) || it.getCapability(Vehicle.Capability.LOW_ENTRY) || it.getCapability(
 							Vehicle.Capability.RAMP
 						)
@@ -457,34 +465,34 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 			}
 
 			findViewById<TextView>(R.id.line).apply {
-				contentDescription = if (event.vehicle.Headsign.isNotBlank()) {
+				contentDescription = if (stopTime.event.vehicle.Headsign.isNotBlank()) {
 					getString(
 						R.string.vehicle_headsign_content_description,
-						event.vehicle.Line.name,
-						event.vehicle.Headsign
+						stopTime.event.vehicle.Line.name,
+						stopTime.event.vehicle.Headsign
 					)
 				} else {
 					getString(
 						R.string.vehicle_headsign_content_description_no_headsign,
-						event.vehicle.Line.name,
+						stopTime.event.vehicle.Line.name,
 					)
 				}
-				text = if (event.vehicle.Headsign.isNotBlank()) {
+				text = if (stopTime.event.vehicle.Headsign.isNotBlank()) {
 					getString(
 						R.string.vehicle_headsign,
-						event.vehicle.Line.name,
-						event.vehicle.Headsign
+						stopTime.event.vehicle.Line.name,
+						stopTime.event.vehicle.Headsign
 					)
 				} else {
 					getString(
 						R.string.vehicle_headsign_no_headsign,
-						event.vehicle.Line.name,
+						stopTime.event.vehicle.Line.name,
 					)
 				}
 			}
 
 
-			event.boardingText(ctx).let {
+			stopTime.event.boardingText(ctx).let {
 				findViewById<TextView>(R.id.boarding_text).text = it
 				findViewById<ImageView>(R.id.boarding_icon).visibility = if (it == "") {
 					View.GONE
@@ -495,19 +503,19 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 			UnitSystem.getSelected(requireContext()).let { us ->
 				findViewById<TextView>(R.id.speed_text).apply {
 					text =
-						us.toString(context, us.speedUnit(event.vehicle.Speed))
+						us.toString(context, us.speedUnit(stopTime.event.vehicle.Speed))
 					contentDescription =
-						us.speedUnit(event.vehicle.Speed).contentDescription(requireContext(), us.base)
+						us.speedUnit(stopTime.event.vehicle.Speed).contentDescription(requireContext(), us.base)
 				}
 			}
 
 			findViewById<LinearLayout>(R.id.congestion).visibility =
-				if (event.vehicle.congestionLevel == CongestionLevel.UNKNOWN) View.GONE else View.VISIBLE
-			findViewById<TextView>(R.id.congestion_text).text = event.vehicle.congestion(ctx)
+				if (stopTime.event.vehicle.congestionLevel == CongestionLevel.UNKNOWN) View.GONE else View.VISIBLE
+			findViewById<TextView>(R.id.congestion_text).text = stopTime.event.vehicle.congestion(ctx)
 
 			findViewById<LinearLayout>(R.id.occupancy).visibility =
-				if (event.vehicle.occupancyStatus == OccupancyStatus.UNKNOWN) View.GONE else View.VISIBLE
-			findViewById<TextView>(R.id.occupancy_text).text = event.vehicle.occupancy(ctx)
+				if (stopTime.event.vehicle.occupancyStatus == OccupancyStatus.UNKNOWN) View.GONE else View.VISIBLE
+			findViewById<TextView>(R.id.occupancy_text).text = stopTime.event.vehicle.occupancy(ctx)
 
 			findViewById<ImageView>(R.id.ac).let {
 				TooltipCompat.setTooltipText(
@@ -515,7 +523,7 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 					getString(R.string.air_condition_content_description)
 				)
 				it.visibility =
-					if (event.vehicle.getCapability(Vehicle.Capability.AC)) View.VISIBLE else View.GONE
+					if (stopTime.event.vehicle.getCapability(Vehicle.Capability.AC)) View.VISIBLE else View.GONE
 			}
 
 			findViewById<ImageView>(R.id.bike).let {
@@ -524,7 +532,7 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 					getString(R.string.bicycles_allowed_content_description)
 				)
 				it.visibility =
-					if (event.vehicle.getCapability(Vehicle.Capability.BIKE)) {
+					if (stopTime.event.vehicle.getCapability(Vehicle.Capability.BIKE)) {
 						View.VISIBLE
 					} else {
 						View.GONE
@@ -537,7 +545,7 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 					getString(R.string.voice_announcements_content_description)
 				)
 				it.visibility =
-					if (event.vehicle.getCapability(Vehicle.Capability.VOICE)) {
+					if (stopTime.event.vehicle.getCapability(Vehicle.Capability.VOICE)) {
 						View.VISIBLE
 					} else {
 						View.GONE
@@ -548,7 +556,7 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 					ticketImage,
 					getString(R.string.tickets_sold_content_description)
 				)
-				ticketImage.visibility = if (event.vehicle.let {
+				ticketImage.visibility = if (stopTime.event.vehicle.let {
 						it.getCapability(Vehicle.Capability.TICKET_DRIVER) || it.getCapability(Vehicle.Capability.TICKET_MACHINE)
 					}) {
 					View.VISIBLE
@@ -562,15 +570,15 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 					getString(R.string.usb_charging_content_description)
 				)
 				it.visibility =
-					if (event.vehicle.getCapability(Vehicle.Capability.USB_CHARGING)) {
+					if (stopTime.event.vehicle.getCapability(Vehicle.Capability.USB_CHARGING)) {
 						View.VISIBLE
 					} else {
 						View.GONE
 					}
 			}
 
-			if (event.alerts.isNotEmpty()) {
-				findViewById<MaterialTextView>(R.id.alerts_text).text = event.alerts.map {
+			if (stopTime.event.alerts.isNotEmpty()) {
+				findViewById<MaterialTextView>(R.id.alerts_text).text = stopTime.event.alerts.map {
 					it.header.ifEmpty {
 						getString(R.string.alert_header)
 					}
@@ -581,7 +589,7 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 						MaterialAlertDialogBuilder(context)
 							.setTitle(R.string.alerts)
 							.setPositiveButton(R.string.ok) { _, _ -> }
-							.setMessage(event.alerts.map { it.description }.filter { it != "" }
+							.setMessage(stopTime.event.alerts.map { it.description }.filter { it != "" }
 								.joinToString(separator = "\n"))
 							.show()
 					}
@@ -589,14 +597,14 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 			}
 
 			findViewById<MapView>(R.id.map).let { map ->
-				if (event.vehicle.Position.isZero()) {
+				if (stopTime.event.vehicle.Position.isZero()) {
 					map.visibility = View.GONE
 					return@let
 				}
 				map.controller.apply {
 					GeoPoint(
-						event.vehicle.location().positionLatitude,
-						event.vehicle.location().positionLongitude
+						stopTime.event.vehicle.location().positionLatitude,
+						stopTime.event.vehicle.location().positionLongitude
 					).let { geoPoint ->
 						if (updating) {
 							animateTo(
@@ -615,11 +623,11 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 				val marker = Marker(map).apply {
 					position =
 						GeoPoint(
-							event.vehicle.location().positionLatitude,
-							event.vehicle.location().positionLongitude
+							stopTime.event.vehicle.location().positionLatitude,
+							stopTime.event.vehicle.location().positionLongitude
 						)
 					setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-					icon = context?.let { ctx -> event.vehicle.icon(ctx, 2f) }
+					icon = context?.let { ctx -> stopTime.event.vehicle.icon(ctx, 2f) }
 					setOnClickListener {}
 				}
 				map.overlays.add(marker)
@@ -641,7 +649,7 @@ class DepartureBottomSheet(private var event: Event) : BottomSheetDialogFragment
 				findViewById<MapView>(R.id.map).let { map ->
 					map.setTileSource(TileSourceFactory.MAPNIK)
 					if (((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
-							and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+								and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
 					) {
 						map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 					}

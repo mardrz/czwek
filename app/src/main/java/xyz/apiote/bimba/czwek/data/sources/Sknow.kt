@@ -23,7 +23,6 @@ import net.orandja.obor.codec.Cbor
 import xyz.apiote.bimba.czwek.data.sknow.StopResponse
 import xyz.apiote.bimba.czwek.data.sknow.StopResponseA
 import xyz.apiote.bimba.czwek.data.sknow.StopUpdate
-import xyz.apiote.bimba.czwek.repo.User
 import java.nio.channels.ClosedChannelException
 
 enum class StopKind {
@@ -36,17 +35,13 @@ enum class StopKind {
 	}
 }
 
-class Sknow {
-	companion object {
-		private var sknow: Sknow? = null
-		fun get(): Sknow {
-			if (sknow == null) {
-				sknow = Sknow()
-			}
-			return sknow!!
-		}
-	}
-
+class Sknow(
+	val context: Context,
+	val lat: Double,
+	val lon: Double,
+	val updates: ReceiveChannel<StopUpdate>,
+	val stops: SendChannel<StopResponse>
+) {
 	val accept = "application/x.bimba.sknow.stops.alanais+cbor"
 
 	// TODO disallow changing underlying value
@@ -54,7 +49,7 @@ class Sknow {
 
 	private var websocketClient: HttpClient? = null
 
-	private constructor() {
+	init {
 		if (websocketClient == null) {
 			websocketClient = HttpClient(CIO) {
 				install(WebSockets)
@@ -67,13 +62,7 @@ class Sknow {
 		running.value = false
 	}
 
-	suspend fun startStop(
-		context: Context,
-		lat: Double,
-		lon: Double,
-		updates: ReceiveChannel<StopUpdate>,
-		stops: SendChannel<StopResponse>
-	) {
+	suspend fun startStop() {
 		// TODO catch errors
 		// TODO add ping
 		// TODO preflight head and select Content-Type and Accept
@@ -83,9 +72,9 @@ class Sknow {
 				request = {
 					header("Content-Type", "application/x.bimba.sknow.stops.alanais+cbor")
 					header("Accept", "application/x.bimba.sknow.stops.alanais+cbor")
-					User.load(context).authState?.accessToken?.let {
-						header("Authorization", "Bearer $it")
-					}
+//					User.load(context).authState?.accessToken?.let {
+//						header("Authorization", "Bearer $it")
+//					}
 				}) {
 				running.value = true
 				while (true) {
@@ -143,7 +132,12 @@ class Sknow {
 		Log.i("sknow", "incoming: ${data.toHexString()}")
 		val response = codec.decodeFromByteArray<StopResponse>(data)
 		val stopResponse = when (accept) {
-			"application/x.bimba.sknow.stops.alanais+cbor" -> StopResponse(codec.decodeFromByteArray<StopResponseA>(data))
+			"application/x.bimba.sknow.stops.alanais+cbor" -> StopResponse(
+				codec.decodeFromByteArray<StopResponseA>(
+					data
+				)
+			)
+
 			else -> {
 				Log.i("sknow", "unsupported tag in incoming")
 				TODO("not supported")

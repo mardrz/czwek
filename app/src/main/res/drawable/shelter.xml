@@ -5,14 +5,14 @@ SPDX-License-Identifier: CC0-1.0
 -->
 
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-  android:width="24dp"
-  android:height="24dp"
-  android:tint="?attr/colorOnSurface"
-  android:viewportWidth="15"
-  android:viewportHeight="15">
+	android:width="24dp"
+	android:height="24dp"
+	android:tint="?attr/colorOnSurface"
+	android:viewportWidth="15"
+	android:viewportHeight="15">
 
-    <path
-      android:fillColor="#ffffff"
-      android:pathData="M13,2L1,6V8L2,7.667V13H12V11H4V7L13,4V2Z" />
+	<path
+		android:fillColor="#ffffff"
+		android:pathData="M13,2L1,6V8L2,7.667V13H12V11H4V7L13,4V2Z" />
 
 </vector>

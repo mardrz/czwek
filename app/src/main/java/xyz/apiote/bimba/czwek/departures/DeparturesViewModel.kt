@@ -13,7 +13,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
@@ -23,13 +22,12 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
-import xyz.apiote.bimba.czwek.data.sknow.SknowRepository
-import xyz.apiote.bimba.czwek.data.sknow.StopResponse
-import xyz.apiote.bimba.czwek.data.sknow.StopUpdate
 import xyz.apiote.bimba.czwek.network.mapError
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
+import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.QrLocation
+import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.StopEvents
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import java.net.UnknownHostException
@@ -49,9 +47,7 @@ class DeparturesViewModel : ViewModel() {
 	val mutableLinesFilter = MutableLiveData<Map<String, Boolean>>()
 	val linesFilter: LiveData<Map<String, Boolean>> = mutableLinesFilter
 	var showingTerminusArrivals: String? = null
-	// TODO is UNLIMITED needed?
-	val c: Channel<StopUpdate> = Channel<StopUpdate>(Channel.UNLIMITED)
-	val d: Channel<StopResponse> = Channel<StopResponse>(Channel.UNLIMITED)
+	val sknowSheets: MutableMap<Position, SknowStopSheet> = mutableMapOf()
 
 	// TODO observe in activity, maybe refreshing and not getting departures is enough
 	var startTime: LocalTime = LocalTime.MIN
@@ -59,21 +55,6 @@ class DeparturesViewModel : ViewModel() {
 
 	// TODO observe in activity, refreshing is not enough
 	var date: ZonedDateTime? = null
-
-	var stopResponse: StopResponse? = null
-	var stopUpdate: StopUpdate = StopUpdate.empty()
-
-
-	private suspend fun startSknow(context: Context, lat: Double, lon: Double) {
-		val repository = SknowRepository()
-		if (!repository.isStopRunning()) {
-			SknowRepository().startStop(context, lat, lon, c, d)
-		}
-	}
-
-	private fun stopSknow() {
-		SknowRepository().stopStop()
-	}
 
 	fun getDepartures(context: Context, date: ZonedDateTime?, force: Boolean, exact: Boolean) {
 		MainScope().launch {
@@ -98,11 +79,10 @@ class DeparturesViewModel : ViewModel() {
 						throw mapError(44, null)
 					}
 					_departures.value = it
-					startSknow(
-						context,
-						it.stop.stopPosition.positionLatitude,
-						it.stop.stopPosition.positionLongitude
-					)
+					// TODO remove from sknowSheets those which are not in stopDepartures
+					stopDepartures.events.filter { it.place.getPosition() !in sknowSheets }.forEach {
+						sknowSheets[it.place.getPosition()] = SknowStopSheet(it.place as Stop)
+					}
 				}
 			} catch (e: TrafficResponseException) {
 				if (!departures.isInitialized || force) {

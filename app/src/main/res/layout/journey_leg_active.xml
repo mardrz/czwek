@@ -29,12 +29,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:id="@+id/leg_origin_image"
 		android:layout_width="6dp"
 		android:layout_height="6dp"
-		tool:tint="@color/white"
 		android:src="@drawable/line_start"
 		app:layout_constraintBottom_toBottomOf="@id/leg_origin_time"
 		app:layout_constraintStart_toEndOf="@id/leg_origin_time"
 		app:layout_constraintTop_toTopOf="@id/leg_origin_time"
-		tool:ignore="ContentDescription" />
+		tool:ignore="ContentDescription"
+		tool:tint="@color/white" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/leg_origin_time"
@@ -76,13 +76,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="6dp"
 		android:layout_marginEnd="4dp"
 		android:scaleType="fitXY"
-		tool:tint="@color/white"
 		android:src="@drawable/line_middle"
 		app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
 		app:layout_constraintEnd_toStartOf="@id/leg_mode_group"
 		app:layout_constraintStart_toEndOf="@id/leg_origin_image"
 		app:layout_constraintTop_toTopOf="@id/leg_origin_image"
-		tool:ignore="ContentDescription" />
+		tool:ignore="ContentDescription"
+		tool:tint="@color/white" />
 
 	<LinearLayout
 		android:id="@+id/leg_mode_group"
@@ -130,13 +130,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="0dp"
 		android:layout_height="6dp"
 		android:scaleType="fitXY"
-		tool:tint="@color/white"
 		android:src="@drawable/line_middle"
 		app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
 		app:layout_constraintEnd_toStartOf="@id/leg_destination_image"
 		app:layout_constraintStart_toEndOf="@id/leg_mode_group"
 		app:layout_constraintTop_toTopOf="@id/leg_origin_image"
-		tool:ignore="ContentDescription" />
+		tool:ignore="ContentDescription"
+		tool:tint="@color/white" />
 
 	<ImageView
 		android:id="@+id/leg_destination_bg"
@@ -152,14 +152,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<ImageView
 		android:id="@+id/leg_destination_image"
-		tool:tint="@color/white"
 		android:layout_width="6dp"
 		android:layout_height="6dp"
 		android:src="@drawable/line_end"
 		app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
 		app:layout_constraintEnd_toStartOf="@id/leg_destination_time"
 		app:layout_constraintTop_toTopOf="@id/leg_origin_image"
-		tool:ignore="ContentDescription" />
+		tool:ignore="ContentDescription"
+		tool:tint="@color/white" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/leg_destination_time"

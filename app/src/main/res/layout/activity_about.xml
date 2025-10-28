@@ -76,58 +76,58 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:layout_constraintTop_toBottomOf="@+id/description" />
 
 	<Button
-		android:contentDescription="@string/website_button_description"
 		android:id="@+id/website"
 		style="@style/Widget.Material3.Button.IconButton"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		tools:ignore="MissingConstraints"
-		app:icon="@drawable/website" />
+		android:contentDescription="@string/website_button_description"
+		app:icon="@drawable/website"
+		tools:ignore="MissingConstraints" />
 
 	<Button
-		android:contentDescription="@string/code_button_description"
 		android:id="@+id/code"
 		style="@style/Widget.Material3.Button.IconButton"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		tools:ignore="MissingConstraints"
-		app:icon="@drawable/code" />
+		android:contentDescription="@string/code_button_description"
+		app:icon="@drawable/code"
+		tools:ignore="MissingConstraints" />
 
 	<Button
-		android:contentDescription="@string/mastodon_button_description"
 		android:id="@+id/mastodon"
 		style="@style/Widget.Material3.Button.IconButton"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		tools:ignore="MissingConstraints"
-		app:icon="@drawable/mastodon" />
+		android:contentDescription="@string/mastodon_button_description"
+		app:icon="@drawable/mastodon"
+		tools:ignore="MissingConstraints" />
 
 	<Button
-		android:contentDescription="@string/translation_button_description"
 		android:id="@+id/translate"
 		style="@style/Widget.Material3.Button.IconButton"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		tools:ignore="MissingConstraints"
-		app:icon="@drawable/translate" />
+		android:contentDescription="@string/translation_button_description"
+		app:icon="@drawable/translate"
+		tools:ignore="MissingConstraints" />
 
 	<Button
-		android:contentDescription="@string/matrix_button_description"
 		android:id="@+id/matrix"
 		style="@style/Widget.Material3.Button.IconButton"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		tools:ignore="MissingConstraints"
-		app:icon="@drawable/matrix" />
+		android:contentDescription="@string/matrix_button_description"
+		app:icon="@drawable/matrix"
+		tools:ignore="MissingConstraints" />
 
 	<Button
-		android:contentDescription="@string/email_button_description"
 		android:id="@+id/email"
 		style="@style/Widget.Material3.Button.IconButton"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		tools:ignore="MissingConstraints"
-		app:icon="@drawable/email" />
+		android:contentDescription="@string/email_button_description"
+		app:icon="@drawable/email"
+		tools:ignore="MissingConstraints" />
 
 	<TextView
 		android:id="@+id/credits"

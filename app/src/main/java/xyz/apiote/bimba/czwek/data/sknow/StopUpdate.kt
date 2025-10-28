@@ -30,6 +30,7 @@ data class StopUpdate(
 	val Disturbance: SocialDisturbance?
 ) {
 	companion object {
-		fun empty(): StopUpdate = StopUpdate("", ZonedDateTime.now().toEpochSecond(), emptyList(), emptyList(), null)
+		fun empty(): StopUpdate =
+			StopUpdate("", ZonedDateTime.now().toEpochSecond(), emptyList(), emptyList(), null)
 	}
 }

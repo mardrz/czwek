@@ -57,27 +57,27 @@ class OnlineRepository {
 				when (val response =
 					withContext(Dispatchers.IO) { DeparturesResponse.unmarshal(result.stream!!) }) {
 					is DeparturesResponseDev -> StopEvents(
-						response.departures.map { Event(it) },
+						response.departures.map { StopTime(Stop(response.stop), Event(it)) },
 						Stop(response.stop),
 						response.alerts.map { Alert(it) })
 
 					is DeparturesResponseV4 -> StopEvents(
-						response.departures.map { Event(it) },
+						response.departures.map { StopTime(Stop(response.stop), Event(it)) },
 						Stop(response.stop),
 						response.alerts.map { Alert(it) })
 
 					is DeparturesResponseV3 -> StopEvents(
-						response.departures.map { Event(it) },
+						response.departures.map { StopTime(Stop(response.stop), Event(it)) },
 						Stop(response.stop),
 						response.alerts.map { Alert(it) })
 
 					is DeparturesResponseV2 -> StopEvents(
-						response.departures.map { Event(it) },
+						response.departures.map { StopTime(Stop(response.stop), Event(it)) },
 						Stop(response.stop),
 						response.alerts.map { Alert(it) })
 
 					is DeparturesResponseV1 -> StopEvents(
-						response.departures.map { Event(it) },
+						response.departures.map { StopTime(Stop(response.stop), Event(it)) },
 						Stop(response.stop),
 						response.alerts.map { Alert(it) })
 

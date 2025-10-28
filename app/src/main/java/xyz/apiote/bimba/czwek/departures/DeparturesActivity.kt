@@ -38,27 +38,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.cio.CIO
-import io.ktor.client.plugins.websocket.WebSockets
-import io.ktor.client.plugins.websocket.webSocket
-import io.ktor.client.request.header
-import io.ktor.websocket.Frame
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.toSet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
-import okhttp3.Dispatcher
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
-import xyz.apiote.bimba.czwek.data.sknow.InfrastructureDistortionID
-import xyz.apiote.bimba.czwek.data.sknow.LongTermWorksID
-import xyz.apiote.bimba.czwek.data.sknow.TimedBool
-import xyz.apiote.bimba.czwek.data.sknow.TimedPeriod
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_GREY_OUT
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_HIDE
@@ -67,8 +53,8 @@ import xyz.apiote.bimba.czwek.repo.EventItem
 import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
+import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
-import xyz.apiote.bimba.czwek.repo.User
 import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.Tim
 import java.time.Instant
@@ -176,7 +162,6 @@ class DeparturesActivity : AppCompatActivity() {
 		viewModel.showingTerminusArrivals = PreferenceManager.getDefaultSharedPreferences(this)
 			.getString(TERMINUS_ARRIVAL_SHOWING_KEY, TERMINUS_ARRIVAL_GREY_OUT)
 			?: TERMINUS_ARRIVAL_GREY_OUT
-		sknowSheet = SknowStopSheet(viewModel.d, viewModel.c, viewModel)
 
 		getLine()?.let {
 			viewModel.mutableLinesFilter.value = mapOf(Pair(it, true))
@@ -206,13 +191,13 @@ class DeparturesActivity : AppCompatActivity() {
 			updateItems(
 				departures
 					.filter { d ->
-						it.values.all { !it } or (it[d.vehicle.Line.name] == true)
+						it.values.all { !it } or (it[d.event.vehicle.Line.name] == true)
 					}
 					.filter { d ->
-						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
+						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.event.terminusArrival
 					}
 					.filter { d ->
-						val t = LocalTime.of(d.filterTime().hour, d.filterTime().minute)
+						val t = LocalTime.of(d.event.filterTime().hour, d.event.filterTime().minute)
 						t >= viewModel.startTime && t <= viewModel.endTime
 					}.map { EventItem(it) },
 				null,
@@ -229,22 +214,22 @@ class DeparturesActivity : AppCompatActivity() {
 				stopDepartures.events
 					.filter { d ->
 						viewModel.linesFilter.value?.let { filter ->
-							filter.values.all { !it } or (filter[d.vehicle.Line.name] == true)
+							filter.values.all { !it } or (filter[d.event.vehicle.Line.name] == true)
 						} != false
 					}
 					.filter { d ->
-						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
+						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.event.terminusArrival
 					}
 					.filter { d ->
-						val t = LocalTime.of(d.filterTime().hour, d.filterTime().minute)
+						val t = LocalTime.of(d.event.filterTime().hour, d.event.filterTime().minute)
 						t >= viewModel.startTime && t <= viewModel.endTime
 					}.map { EventItem(it) })
 			updateItems(items, stopDepartures.stop)
 			viewModel.openBottomSheet?.departureID()?.let { adapter.get(it) }
-				?.let { it.event?.let { departure -> viewModel.openBottomSheet?.update(departure) } }
+				?.let { it.stopTime?.let { departure -> viewModel.openBottomSheet?.update(departure) } }
 
 
-			val lines = stopDepartures.events.map { it.vehicle.Line.name }.sortedWith { s1, s2 ->
+			val lines = stopDepartures.events.map { it.event.vehicle.Line.name }.sortedWith { s1, s2 ->
 				val s1n = s1.toIntOrNull()
 				val s2n = s2.toIntOrNull()
 				if (s1n != null && s2n != null) {
@@ -308,12 +293,6 @@ class DeparturesActivity : AppCompatActivity() {
 
 		binding.departuresAppBar.setOnMenuItemClickListener {
 			when (it.itemId) {
-				R.id.sknow -> {
-					// FIXME race: Fragment already added
-					sknowSheet.show(supportFragmentManager, "sknowStopSheet")
-					true
-				}
-
 				R.id.favourite -> {
 					if (!viewModel.linesFilter.value.isNullOrEmpty() && viewModel.linesFilter.value!!.any { filter -> filter.value }) {
 						MaterialAlertDialogBuilder(this).setIcon(
@@ -658,4 +637,10 @@ class DeparturesActivity : AppCompatActivity() {
 			repo.close()
 		}
 	}
+
+	fun showSknow(position: Position) {
+		viewModel.sknowSheets[position]?.show(supportFragmentManager, null)
+	}
+
+	// TODO listen on sknows and add to alerts
 }

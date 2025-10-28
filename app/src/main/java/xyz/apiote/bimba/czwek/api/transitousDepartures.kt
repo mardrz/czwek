@@ -21,6 +21,7 @@ import xyz.apiote.bimba.czwek.repo.OccupancyStatus
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.StopEvents
+import xyz.apiote.bimba.czwek.repo.StopTime
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import xyz.apiote.bimba.czwek.repo.Vehicle
 import xyz.apiote.bimba.czwek.units.Mps
@@ -50,7 +51,7 @@ suspend fun getTransitousDepartures(
 		var latitude = BigDecimal(0)
 		var longitude = BigDecimal(0)
 		var zone = ZoneId.systemDefault().id
-		val departures = times.stopTimes.filter {
+		val stopTimes = times.stopTimes.filter {
 			!exact || stop == it.place.stopId
 		}.mapNotNull {
 			if ((it.place.departure ?: it.place.arrival) == null) {
@@ -60,7 +61,7 @@ suspend fun getTransitousDepartures(
 				longitude = it.place.lon
 				stopName = it.place.name
 				zone = it.place.tz
-				Event(
+				val event = Event(
 					it.tripId + it.source,
 					it.place.arrival?.atZoneSameInstant(ZoneId.of(zone)),
 					null,
@@ -89,10 +90,11 @@ suspend fun getTransitousDepartures(
 					platform = it.place.track,
 					platformScheduled = it.place.scheduledTrack
 				)
+				StopTime(Stop(it.place), event)
 			}
 		}
 		StopEvents(
-			departures,
+			stopTimes,
 			Stop(
 				stop,
 				stopName,

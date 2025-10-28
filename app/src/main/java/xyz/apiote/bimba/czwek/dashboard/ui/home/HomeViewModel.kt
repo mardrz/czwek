@@ -37,6 +37,7 @@ import java.io.IOException
 import java.net.UnknownHostException
 import java.sql.SQLException
 import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
 
 class HomeViewModel : ViewModel() {
 	private val mutableQueryables = MutableStateFlow(emptyList<Queryable>())
@@ -115,7 +116,7 @@ class HomeViewModel : ViewModel() {
 									favourite.feedID + favourite.stopCode,
 									Optional.ofNullable(sDs.events.find { departure ->
 										favourite.lines.isEmpty() or favourite.lines.contains(
-											departure.vehicle.Line.name
+											departure.event.vehicle.Line.name
 										)
 									})
 								)
@@ -141,7 +142,9 @@ class HomeViewModel : ViewModel() {
 						Pair(favourite.feedID + favourite.stopCode, Optional.empty())
 					}
 				}
-			}.awaitAll().associate { it }
+			}.awaitAll().associate {
+				Pair(it.first, Optional.ofNullable(it.second.getOrNull()?.event))
+			}
 		}
 	}
 

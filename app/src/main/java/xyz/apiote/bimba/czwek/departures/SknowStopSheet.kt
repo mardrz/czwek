@@ -15,22 +15,24 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.channels.ReceiveChannel
-import kotlinx.coroutines.channels.SendChannel
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.data.sknow.InfrastructureDistortion
 import xyz.apiote.bimba.czwek.data.sknow.InfrastructureDistortionID
+import xyz.apiote.bimba.czwek.data.sknow.SknowRepository
 import xyz.apiote.bimba.czwek.data.sknow.StopResponse
 import xyz.apiote.bimba.czwek.data.sknow.StopUpdate
+import xyz.apiote.bimba.czwek.repo.Stop
 import java.time.ZonedDateTime
 
-class SknowStopSheet(
-	val stops: ReceiveChannel<StopResponse>,
-	val updates: SendChannel<StopUpdate>,
-	val viewModel: DeparturesViewModel
-) :
-	BottomSheetDialogFragment() {
+class SknowStopSheet(val stop: Stop) : BottomSheetDialogFragment() {
+	private val stops = Channel<StopResponse>(Channel.UNLIMITED)
+	private val updates = Channel<StopUpdate>(Channel.UNLIMITED)
+	private var stopResponse: StopResponse? = null
+	private var stopUpdate: StopUpdate = StopUpdate.empty()
+	private var listener: ((StopResponse) -> Unit)? = null
+
 	private var resetButton: MaterialButton? = null
 	private var applyButton: MaterialButton? = null
 
@@ -42,13 +44,26 @@ class SknowStopSheet(
 	private var buttonTimetableMissing: MaterialButton? = null
 	private var buttonRtidBroken: MaterialButton? = null
 
-	override fun onCreate(savedInstanceState: Bundle?) {
-		super.onCreate(savedInstanceState)
-
-		MainScope().launch {
-			receiveUpdates(context)
+	private suspend fun startSknow(context: Context) {
+		val repository = SknowRepository()
+		if (!repository.isStopRunning(stop.stopPosition)) {
+			SknowRepository().startStop(
+				context,
+				stop.stopPosition,
+				updates,
+				stops
+			)
 		}
 	}
+
+	private fun stopSknow() {
+		SknowRepository().stopStop(stop.stopPosition)
+	}
+
+	fun setListener(f: (StopResponse) -> Unit) {
+		listener = f
+	}
+
 
 	override fun onCreateView(
 		inflater: LayoutInflater,
@@ -59,16 +74,16 @@ class SknowStopSheet(
 		content.apply {
 			resetButton = findViewById<MaterialButton>(R.id.button_reset)
 			resetButton?.setOnClickListener {
-				Log.i("sknow", "reset: stop ${viewModel.stopResponse}")
+				Log.i("sknow", "reset: stop ${stopResponse}")
 				applyStopToView()
 			}
 			applyButton = findViewById<MaterialButton>(R.id.button_save)
 			applyButton?.isEnabled = false
 			applyButton?.setOnClickListener {
 				MainScope().launch {
-					viewModel.stopUpdate = viewModel.stopUpdate.copy(SkidderID = "TODO", T = ZonedDateTime.now().toEpochSecond())
-					updates.send(viewModel.stopUpdate)
-					viewModel.stopUpdate = StopUpdate.empty()
+					stopUpdate = stopUpdate.copy(SkidderID = "TODO", T = ZonedDateTime.now().toEpochSecond())
+					updates.send(stopUpdate)
+					stopUpdate = StopUpdate.empty()
 					applyButton?.isEnabled = false
 				}
 			}
@@ -106,36 +121,50 @@ class SknowStopSheet(
 
 	private fun onInfraClick(value: Boolean, kind: InfrastructureDistortionID) {
 		applyButton?.isEnabled = true
-		val infra = viewModel.stopUpdate.Infrastructure.toMutableList()
+		val infra = stopUpdate.Infrastructure.toMutableList()
 		infra.apply {
 			removeIf { it.Kind == kind }
 			add(InfrastructureDistortion(value, kind))
-			viewModel.stopUpdate = viewModel.stopUpdate.copy(Infrastructure = infra)
+			stopUpdate = stopUpdate.copy(Infrastructure = infra)
 		}
 
 	}
 
 	override fun onResume() {
 		super.onResume()
-		// TODO start sknow if not started
+		MainScope().launch {
+			context?.let {
+				startSknow(it)
+				receiveUpdates(it)
+			}
+		}
 		applyStopToView()
+	}
+
+	override fun onDestroy() {
+		super.onDestroy()
+		stopSknow()
 	}
 
 	private fun applyStopToView() {
 		buttonWastebasketFull?.isChecked =
-			if (viewModel.stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BIN_FULL) ?: false) {
+			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BIN_FULL)
+					?: false
+			) {
 				true
 			} else {
 				false
 			}
 		buttonWastebasketBroken?.isChecked =
-			if (viewModel.stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BIN_BROKEN) ?: false) {
+			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BIN_BROKEN)
+					?: false
+			) {
 				true
 			} else {
 				false
 			}
 		buttonShelterBroken?.isChecked =
-			if (viewModel.stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.SHELTER_BROKEN)
+			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.SHELTER_BROKEN)
 					?: false
 			) {
 				true
@@ -143,7 +172,7 @@ class SknowStopSheet(
 				false
 			}
 		buttonBenchBroken?.isChecked =
-			if (viewModel.stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BENCH_BROKEN)
+			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.BENCH_BROKEN)
 					?: false
 			) {
 				true
@@ -151,7 +180,7 @@ class SknowStopSheet(
 				false
 			}
 		buttonTimetableBroken?.isChecked =
-			if (viewModel.stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.TIMETABLE_BROKEN)
+			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.TIMETABLE_BROKEN)
 					?: false
 			) {
 				true
@@ -159,7 +188,7 @@ class SknowStopSheet(
 				false
 			}
 		buttonTimetableMissing?.isChecked =
-			if (viewModel.stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.TIMETABLE_MISSING)
+			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.TIMETABLE_MISSING)
 					?: false
 			) {
 				true
@@ -167,7 +196,7 @@ class SknowStopSheet(
 				false
 			}
 		buttonRtidBroken?.isChecked =
-			if (viewModel.stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.RTID_NOT_FUNCTIONING)
+			if (stopResponse?.Infrastructure?.contains(InfrastructureDistortionID.RTID_NOT_FUNCTIONING)
 					?: false
 			) {
 				true
@@ -177,7 +206,7 @@ class SknowStopSheet(
 	}
 
 	@OptIn(DelicateCoroutinesApi::class)
-	private suspend fun receiveUpdates(context: Context?) {
+	private suspend fun receiveUpdates(context: Context) {
 		for (stop in stops) {
 			Log.i("sknow", "received: ${stop}")
 			if (stop.ErrorMessage != "") {
@@ -189,32 +218,11 @@ class SknowStopSheet(
 			} else if (stop.Infrastructure.isEmpty() && stop.Works.isEmpty() && stop.Disturbance == null) {
 				Toast.makeText(context, R.string.update_sent, Toast.LENGTH_LONG).show()
 			} else {
-				viewModel.stopResponse = stop
-				// TODO add to alerts
+				stopResponse = stop
+				this.listener?.let { it(stop) }
 				applyStopToView()
 			}
 			Log.i("sknow", "waiting for next message")
-			/*
-			for (response in d) {
-				when (response) {
-					is StopResponseMessage -> {
-						Log.i("sknow", "response is Response")
-						// TODO show update error
-						// TODO show update success
-					}
-
-					is Stop -> {
-						Log.i("sknow", "response is Stop")
-						_departures.value?.let { currentDepartures ->
-							currentDepartures.alerts
-								.filter { it.source != AlertSource.SKNOW }
-								.toMutableList()
-								.add(Alert(response, context))
-							_departures.value = currentDepartures
-						}
-					}
-				}
-			 */
 		}
 	}
 }

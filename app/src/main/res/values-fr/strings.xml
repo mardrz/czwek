@@ -250,11 +250,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="today">Aujourd\'hui</string>
 	<string name="wheelchair_accessible">Accessible aux fauteuils roulants</string>
 	<string name="bike_transport">Transport de vélo</string>
-	<string name="beginning_of_journey_s_leg">Début d\'itinéraire à pied</string>
 	<string name="here">ici</string>
 	<string name="no_journeys_found">Aucun itinéraire trouvé</string>
 	<string name="use_as_origin">utiliser comme point de départ</string>
-	<string name="end_of_journey_s_leg">Fin d\'itinéraire à pied</string>
 	<string name="other_options">Autres options</string>
 	<string name="title_select_date_journey">Sélectionnez la date du voyage</string>
 </resources>

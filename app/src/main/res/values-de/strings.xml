@@ -276,7 +276,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="wheelchair_accessible">Rollstuhlgerecht</string>
 	<string name="bike_transport">Fahrradmitnahme</string>
 	<string name="go">Los</string>
-	<string name="end_of_journey_s_leg">Ende der Teilstrecke</string>
 	<string name="use_as_destination">Als Ziel verwenden</string>
 	<string name="no_journeys_found">keine Fahren gefunden</string>
 	<string name="title_select_date_journey">Datum der Fahrt auswählen</string>
@@ -288,7 +287,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="arrow">Nach oben zeigender Pfeil</string>
 	<string name="use_as_origin">Als Start verwenden</string>
 	<string name="origin_input_hint">Start</string>
-	<string name="beginning_of_journey_s_leg">Beginn der Teilstrecke</string>
 	<string name="other_options">Andere Optionen</string>
 	<string name="arrive_by">Ankommen um</string>
 	<string name="here">hier</string>

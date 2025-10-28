@@ -27,16 +27,17 @@ object InfrastructureDistortionIDSerialiser : KSerializer<InfrastructureDistorti
 @Serializable(with = InfrastructureDistortionIDSerialiser::class)
 enum class InfrastructureDistortionID {
 	BIN_BROKEN, BIN_FULL, SHELTER_BROKEN, BENCH_BROKEN, TIMETABLE_BROKEN, TIMETABLE_MISSING, RTID_NOT_FUNCTIONING;
+
 	companion object {
 		fun ofOrdinal(o: Int): InfrastructureDistortionID {
-			return when(o) {
+			return when (o) {
 				BIN_BROKEN.ordinal -> BIN_BROKEN
 				BIN_FULL.ordinal -> BIN_FULL
 				SHELTER_BROKEN.ordinal -> SHELTER_BROKEN
 				BENCH_BROKEN.ordinal -> BENCH_BROKEN
 				TIMETABLE_BROKEN.ordinal -> TIMETABLE_BROKEN
 				TIMETABLE_MISSING.ordinal -> TIMETABLE_MISSING
-				RTID_NOT_FUNCTIONING.ordinal ->RTID_NOT_FUNCTIONING
+				RTID_NOT_FUNCTIONING.ordinal -> RTID_NOT_FUNCTIONING
 				else -> TODO()
 			}
 		}

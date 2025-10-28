@@ -10,6 +10,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	android:viewportWidth="0.52917"
 	android:viewportHeight="0.52917">
 	<path
-		android:pathData="M0,0h0.52917v0.52917h-0.52917z"
-		android:fillColor="#000000" />
+		android:fillColor="#000000"
+		android:pathData="M0,0h0.52917v0.52917h-0.52917z" />
 </vector>

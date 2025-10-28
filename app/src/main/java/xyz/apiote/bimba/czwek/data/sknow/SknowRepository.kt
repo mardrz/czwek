@@ -8,25 +8,26 @@ import android.content.Context
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.channels.SendChannel
 import xyz.apiote.bimba.czwek.data.sources.Sknow
+import xyz.apiote.bimba.czwek.repo.Position
 
 class SknowRepository {
-	private val dataSource = Sknow.get()
+	private val sources: MutableMap<Position, Sknow> = mutableMapOf()
 
 	suspend fun startStop(
 		context: Context,
-		lat: Double,
-		lon: Double,
+		position: Position,
 		updates: ReceiveChannel<StopUpdate>,
 		stops: SendChannel<StopResponse>
 	) {
-		dataSource.startStop(
-			context, lat, lon, updates, stops
-		)
+		if (!sources.contains(position)) {
+			sources[position] =
+				Sknow(context, position.positionLatitude, position.positionLongitude, updates, stops)
+		}
 	}
 
-	fun isStopRunning() = dataSource.running.value
+	fun isStopRunning(position: Position) = sources[position]?.running?.value ?: false
 
-	fun stopStop() {
-		dataSource.stopStop()
+	fun stopStop(position: Position) {
+		sources[position]?.stopStop()
 	}
 }

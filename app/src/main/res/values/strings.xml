@@ -315,8 +315,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="wheelchair_accessible">Wheelchair accessible</string>
 	<string name="bike_transport">Bike transport</string>
 	<string name="go">Go</string>
-	<string name="beginning_of_journey_s_leg">beginning of journey’s leg</string>
-	<string name="end_of_journey_s_leg">end of journey’s leg</string>
 	<plurals name="number_stops">
 		<item quantity="one">%1$d stop</item>
 		<item quantity="other">%1$d stops</item>
@@ -374,14 +372,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="expand_intermediate_stops">Expand intermediate stops</string>
 	<string name="show_alerts_for_this_leg">show alerts for this leg</string>
 	<string name="no_description">No description given</string>
-  <string name="sknow_content_description">sknow</string>
+	<string name="sknow_content_description">sknow</string>
 	<string name="sknow">sKnow</string>
-  <string name="sknow_alerts">Alerts from community</string>
-    <string name="shelter_broken">Broken</string>
+	<string name="sknow_alerts">Alerts from community</string>
+	<string name="shelter_broken">Broken</string>
 	<string name="wastebasket_broken">Broken</string>
 	<string name="wastebasket_full">Full</string>
 	<string name="bench_broken">Broken</string>
 	<string name="bench">Bench</string>
-    <string name="error_sending_update">Error sending update: %1$s</string>
+	<string name="error_sending_update">Error sending update: %1$s</string>
 	<string name="update_sent">Update sent</string>
 </resources>
