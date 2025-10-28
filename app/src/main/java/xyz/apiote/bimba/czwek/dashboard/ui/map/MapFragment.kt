@@ -102,7 +102,7 @@ class MapFragment : Fragment() {
 
 		binding.map.setTileSource(TileSourceFactory.MAPNIK)
 		if (((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
-					and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+				and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
 		) {
 			binding.map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 		}

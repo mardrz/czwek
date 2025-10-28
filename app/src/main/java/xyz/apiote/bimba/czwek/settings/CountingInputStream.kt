@@ -13,7 +13,7 @@ class CountingInputStream(val stream: InputStream) : InputStream() {
 	override fun read(): Int {
 		val b = stream.read()
 		if (b >= 0) {
-			count ++
+			count++
 		}
 		return b
 	}

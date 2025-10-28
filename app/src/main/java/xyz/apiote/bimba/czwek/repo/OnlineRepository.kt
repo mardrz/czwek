@@ -26,7 +26,7 @@ import java.time.ZonedDateTime
 // todo [3.2] in Repository check if responses are BARE or HTML
 
 class OnlineRepository {
-	 suspend fun getDepartures(
+	suspend fun getDepartures(
 		feedID: String,
 		stop: String,
 		date: ZonedDateTime?,
@@ -87,7 +87,7 @@ class OnlineRepository {
 		}
 	}
 
-	 suspend fun getLine(
+	suspend fun getLine(
 		context: Context, feedID: String, lineName: String, lineID: String
 	): Line? {
 		val result =

@@ -19,7 +19,9 @@ object USCustomary : UnitSystem(10) {
 	override fun distanceUnit(other: DistanceUnit): DistanceUnit = MiFt(other)
 
 	override fun toString(context: Context, s: SpeedUnit): String = s.toString(context, base)
-	override fun toString(context: Context, t: TimeUnit, relative: Boolean) = FriendlyDuration(t).toString(context, base, relative)
+	override fun toString(context: Context, t: TimeUnit, relative: Boolean) =
+		FriendlyDuration(t).toString(context, base, relative)
+
 	override fun toString(context: Context, d: DistanceUnit): String = MiFt(d).toString(context, base)
 }
 

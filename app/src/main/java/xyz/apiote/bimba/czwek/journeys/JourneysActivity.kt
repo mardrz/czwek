@@ -145,7 +145,8 @@ class JourneysActivity : AppCompatActivity() {
 
 					showMarkers(journey.legs[0].origin.getPosition(), journey.legs[0].origin.getPosition())
 					showMarkers(
-						journey.legs.last().destination.getPosition(), journey.legs.last().destination.getPosition()
+						journey.legs.last().destination.getPosition(),
+						journey.legs.last().destination.getPosition()
 					)
 
 					journey.legs.forEachIndexed { i, leg ->
@@ -181,10 +182,22 @@ class JourneysActivity : AppCompatActivity() {
 					zoomMap(
 						dpToPixelI(100f),
 						BoundingBox(
-							max(journey.legs[0].origin.getLatitude(), journey.legs.last().destination.getLatitude()),
-							max(journey.legs[0].origin.getLongitude(), journey.legs.last().destination.getLongitude()),
-							min(journey.legs[0].origin.getLatitude(), journey.legs.last().destination.getLatitude()),
-							min(journey.legs[0].origin.getLongitude(), journey.legs.last().destination.getLongitude()),
+							max(
+								journey.legs[0].origin.getLatitude(),
+								journey.legs.last().destination.getLatitude()
+							),
+							max(
+								journey.legs[0].origin.getLongitude(),
+								journey.legs.last().destination.getLongitude()
+							),
+							min(
+								journey.legs[0].origin.getLatitude(),
+								journey.legs.last().destination.getLatitude()
+							),
+							min(
+								journey.legs[0].origin.getLongitude(),
+								journey.legs.last().destination.getLongitude()
+							),
 						)
 					)
 				}

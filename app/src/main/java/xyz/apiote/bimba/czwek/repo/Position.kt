@@ -12,7 +12,8 @@ import xyz.apiote.bimba.czwek.api.PositionV1
 import xyz.apiote.bimba.czwek.data.traffic.Place
 
 @Parcelize
-data class Position(val positionLatitude: Double, val positionLongitude: Double) : Parcelable, Place {
+data class Position(val positionLatitude: Double, val positionLongitude: Double) : Parcelable,
+	Place {
 	init {
 		if (positionLatitude > 90 || positionLatitude < -90 || positionLongitude > 180 || positionLongitude < -180) {
 			throw IllegalArgumentException("$positionLatitude must be [-90, 90], $positionLongitude must be [-180, 180]")
@@ -24,9 +25,9 @@ data class Position(val positionLatitude: Double, val positionLongitude: Double)
 
 	fun isInside(bl: Position, tr: Position): Boolean {
 		return positionLatitude >= bl.positionLatitude &&
-				positionLatitude <= tr.positionLatitude &&
-				positionLongitude >= bl.positionLongitude &&
-				positionLongitude <= tr.positionLongitude
+			positionLatitude <= tr.positionLatitude &&
+			positionLongitude >= bl.positionLongitude &&
+			positionLongitude <= tr.positionLongitude
 
 		// TODO support near lon 180
 	}
@@ -63,9 +64,9 @@ data class Position(val positionLatitude: Double, val positionLongitude: Double)
 	override fun getJourneyID() = "${positionLatitude},${positionLongitude},0"
 
 	override fun getShortName() = "%.2f, %.2f".format(
-			positionLatitude,
-			positionLongitude
-		)
+		positionLatitude,
+		positionLongitude
+	)
 
 	override fun getPosition(): Position = this
 	fun toLocation(): Location {

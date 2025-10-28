@@ -4,180 +4,180 @@ SPDX-FileCopyrightText: Adam Evyčędo
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-  xmlns:app="http://schemas.android.com/apk/res-auto"
-  xmlns:tool="http://schemas.android.com/tools"
-  android:layout_width="match_parent"
-  android:layout_height="wrap_content"
-  android:paddingStart="8dp"
-  android:paddingTop="8dp"
-  android:paddingEnd="8dp"
-  android:paddingBottom="8dp">
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tool="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:paddingStart="8dp"
+	android:paddingTop="8dp"
+	android:paddingEnd="8dp"
+	android:paddingBottom="8dp">
 
-    <ImageView
-      android:id="@+id/leg_origin_bg"
-      android:layout_width="8dp"
-      android:layout_height="8dp"
-      android:src="@drawable/line_start"
-      app:layout_constraintBottom_toBottomOf="@id/leg_origin_time"
-      app:layout_constraintEnd_toStartOf="@id/leg_line_image"
-      app:layout_constraintTop_toTopOf="@id/leg_origin_time"
-      app:tint="?attr/colorOnSurface"
-      tool:ignore="ContentDescription"
-      tool:tint="@color/black" />
+	<ImageView
+		android:id="@+id/leg_origin_bg"
+		android:layout_width="8dp"
+		android:layout_height="8dp"
+		android:src="@drawable/line_start"
+		app:layout_constraintBottom_toBottomOf="@id/leg_origin_time"
+		app:layout_constraintEnd_toStartOf="@id/leg_line_image"
+		app:layout_constraintTop_toTopOf="@id/leg_origin_time"
+		app:tint="?attr/colorOnSurface"
+		tool:ignore="ContentDescription"
+		tool:tint="@color/black" />
 
-    <ImageView
-      android:id="@+id/leg_origin_image"
-      android:layout_width="6dp"
-      android:layout_height="6dp"
-      tool:tint="@color/white"
-      android:src="@drawable/line_start"
-      app:layout_constraintBottom_toBottomOf="@id/leg_origin_time"
-      app:layout_constraintStart_toEndOf="@id/leg_origin_time"
-      app:layout_constraintTop_toTopOf="@id/leg_origin_time"
-      tool:ignore="ContentDescription" />
+	<ImageView
+		android:id="@+id/leg_origin_image"
+		android:layout_width="6dp"
+		android:layout_height="6dp"
+		tool:tint="@color/white"
+		android:src="@drawable/line_start"
+		app:layout_constraintBottom_toBottomOf="@id/leg_origin_time"
+		app:layout_constraintStart_toEndOf="@id/leg_origin_time"
+		app:layout_constraintTop_toTopOf="@id/leg_origin_time"
+		tool:ignore="ContentDescription" />
 
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_origin_time"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-      app:layout_constraintStart_toStartOf="parent"
-      app:layout_constraintTop_toTopOf="parent"
-      tool:text="11:25" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_origin_time"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent"
+		tool:text="11:25" />
 
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_origin_time_date"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-      android:visibility="gone"
-      app:layout_constraintStart_toStartOf="@id/leg_origin_time"
-      app:layout_constraintTop_toBottomOf="@+id/leg_origin_time"
-      tool:text="22.01.2025" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_origin_time_date"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		android:visibility="gone"
+		app:layout_constraintStart_toStartOf="@id/leg_origin_time"
+		app:layout_constraintTop_toBottomOf="@+id/leg_origin_time"
+		tool:text="22.01.2025" />
 
-    <ImageView
-      android:id="@+id/leg_line_bg"
-      android:layout_width="0dp"
-      android:layout_height="8dp"
-      android:layout_marginEnd="4dp"
-      android:scaleType="fitXY"
-      android:src="@drawable/line_middle"
-      app:layout_constraintBottom_toBottomOf="@id/leg_origin_bg"
-      app:layout_constraintEnd_toStartOf="@id/leg_mode_group"
-      app:layout_constraintStart_toEndOf="@id/leg_origin_image"
-      app:layout_constraintTop_toTopOf="@id/leg_origin_bg"
-      app:tint="?attr/colorOnSurface"
-      tool:ignore="ContentDescription"
-      tool:tint="@color/black" />
+	<ImageView
+		android:id="@+id/leg_line_bg"
+		android:layout_width="0dp"
+		android:layout_height="8dp"
+		android:layout_marginEnd="4dp"
+		android:scaleType="fitXY"
+		android:src="@drawable/line_middle"
+		app:layout_constraintBottom_toBottomOf="@id/leg_origin_bg"
+		app:layout_constraintEnd_toStartOf="@id/leg_mode_group"
+		app:layout_constraintStart_toEndOf="@id/leg_origin_image"
+		app:layout_constraintTop_toTopOf="@id/leg_origin_bg"
+		app:tint="?attr/colorOnSurface"
+		tool:ignore="ContentDescription"
+		tool:tint="@color/black" />
 
-    <ImageView
-      android:id="@+id/leg_line_image"
-      android:layout_width="0dp"
-      android:layout_height="6dp"
-      android:layout_marginEnd="4dp"
-      android:scaleType="fitXY"
-      tool:tint="@color/white"
-      android:src="@drawable/line_middle"
-      app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
-      app:layout_constraintEnd_toStartOf="@id/leg_mode_group"
-      app:layout_constraintStart_toEndOf="@id/leg_origin_image"
-      app:layout_constraintTop_toTopOf="@id/leg_origin_image"
-      tool:ignore="ContentDescription" />
+	<ImageView
+		android:id="@+id/leg_line_image"
+		android:layout_width="0dp"
+		android:layout_height="6dp"
+		android:layout_marginEnd="4dp"
+		android:scaleType="fitXY"
+		tool:tint="@color/white"
+		android:src="@drawable/line_middle"
+		app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
+		app:layout_constraintEnd_toStartOf="@id/leg_mode_group"
+		app:layout_constraintStart_toEndOf="@id/leg_origin_image"
+		app:layout_constraintTop_toTopOf="@id/leg_origin_image"
+		tool:ignore="ContentDescription" />
 
-    <LinearLayout
-      android:id="@+id/leg_mode_group"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:orientation="horizontal"
-      app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
-      app:layout_constraintEnd_toStartOf="@id/leg_destination_image"
-      app:layout_constraintStart_toEndOf="@id/leg_origin_image"
-      app:layout_constraintTop_toTopOf="@id/leg_origin_image">
+	<LinearLayout
+		android:id="@+id/leg_mode_group"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:orientation="horizontal"
+		app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
+		app:layout_constraintEnd_toStartOf="@id/leg_destination_image"
+		app:layout_constraintStart_toEndOf="@id/leg_origin_image"
+		app:layout_constraintTop_toTopOf="@id/leg_origin_image">
 
-        <ImageView
-          android:id="@+id/leg_mode_image"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:src="@drawable/bike"
-          tool:ignore="ContentDescription" />
+		<ImageView
+			android:id="@+id/leg_mode_image"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:src="@drawable/bike"
+			tool:ignore="ContentDescription" />
 
-        <com.google.android.material.textview.MaterialTextView
-          android:id="@+id/leg_distance"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:layout_marginStart="4dp"
-          android:padding="4dp"
-          android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-          tool:text="100 meters" />
-    </LinearLayout>
+		<com.google.android.material.textview.MaterialTextView
+			android:id="@+id/leg_distance"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginStart="4dp"
+			android:padding="4dp"
+			android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+			tool:text="100 meters" />
+	</LinearLayout>
 
-    <ImageView
-      android:id="@+id/leg_line_bg2"
-      android:layout_width="0dp"
-      android:layout_height="8dp"
-      android:scaleType="fitXY"
-      android:src="@drawable/line_middle"
-      app:layout_constraintBottom_toBottomOf="@id/leg_origin_bg"
-      app:layout_constraintEnd_toStartOf="@id/leg_destination_image"
-      app:layout_constraintStart_toEndOf="@id/leg_mode_group"
-      app:layout_constraintTop_toTopOf="@id/leg_origin_bg"
-      app:tint="?attr/colorOnSurface"
-      tool:ignore="ContentDescription"
-      tool:tint="@color/black" />
+	<ImageView
+		android:id="@+id/leg_line_bg2"
+		android:layout_width="0dp"
+		android:layout_height="8dp"
+		android:scaleType="fitXY"
+		android:src="@drawable/line_middle"
+		app:layout_constraintBottom_toBottomOf="@id/leg_origin_bg"
+		app:layout_constraintEnd_toStartOf="@id/leg_destination_image"
+		app:layout_constraintStart_toEndOf="@id/leg_mode_group"
+		app:layout_constraintTop_toTopOf="@id/leg_origin_bg"
+		app:tint="?attr/colorOnSurface"
+		tool:ignore="ContentDescription"
+		tool:tint="@color/black" />
 
-    <ImageView
-      android:id="@+id/leg_line_image2"
-      android:layout_width="0dp"
-      android:layout_height="6dp"
-      android:scaleType="fitXY"
-      tool:tint="@color/white"
-      android:src="@drawable/line_middle"
-      app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
-      app:layout_constraintEnd_toStartOf="@id/leg_destination_image"
-      app:layout_constraintStart_toEndOf="@id/leg_mode_group"
-      app:layout_constraintTop_toTopOf="@id/leg_origin_image"
-      tool:ignore="ContentDescription" />
+	<ImageView
+		android:id="@+id/leg_line_image2"
+		android:layout_width="0dp"
+		android:layout_height="6dp"
+		android:scaleType="fitXY"
+		tool:tint="@color/white"
+		android:src="@drawable/line_middle"
+		app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
+		app:layout_constraintEnd_toStartOf="@id/leg_destination_image"
+		app:layout_constraintStart_toEndOf="@id/leg_mode_group"
+		app:layout_constraintTop_toTopOf="@id/leg_origin_image"
+		tool:ignore="ContentDescription" />
 
-    <ImageView
-      android:id="@+id/leg_destination_bg"
-      android:layout_width="8dp"
-      android:layout_height="8dp"
-      android:src="@drawable/line_end"
-      app:layout_constraintBottom_toBottomOf="@id/leg_origin_bg"
-      app:layout_constraintStart_toEndOf="@id/leg_line_bg2"
-      app:layout_constraintTop_toTopOf="@id/leg_origin_bg"
-      app:tint="?attr/colorOnSurface"
-      tool:ignore="ContentDescription"
-      tool:tint="@color/black" />
+	<ImageView
+		android:id="@+id/leg_destination_bg"
+		android:layout_width="8dp"
+		android:layout_height="8dp"
+		android:src="@drawable/line_end"
+		app:layout_constraintBottom_toBottomOf="@id/leg_origin_bg"
+		app:layout_constraintStart_toEndOf="@id/leg_line_bg2"
+		app:layout_constraintTop_toTopOf="@id/leg_origin_bg"
+		app:tint="?attr/colorOnSurface"
+		tool:ignore="ContentDescription"
+		tool:tint="@color/black" />
 
-    <ImageView
-      android:id="@+id/leg_destination_image"
-      tool:tint="@color/white"
-      android:layout_width="6dp"
-      android:layout_height="6dp"
-      android:src="@drawable/line_end"
-      app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
-      app:layout_constraintEnd_toStartOf="@id/leg_destination_time"
-      app:layout_constraintTop_toTopOf="@id/leg_origin_image"
-      tool:ignore="ContentDescription" />
+	<ImageView
+		android:id="@+id/leg_destination_image"
+		tool:tint="@color/white"
+		android:layout_width="6dp"
+		android:layout_height="6dp"
+		android:src="@drawable/line_end"
+		app:layout_constraintBottom_toBottomOf="@id/leg_origin_image"
+		app:layout_constraintEnd_toStartOf="@id/leg_destination_time"
+		app:layout_constraintTop_toTopOf="@id/leg_origin_image"
+		tool:ignore="ContentDescription" />
 
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_destination_time"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-      app:layout_constraintEnd_toEndOf="parent"
-      app:layout_constraintTop_toTopOf="parent"
-      tool:text="11:30" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_destination_time"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="parent"
+		tool:text="11:30" />
 
-    <com.google.android.material.textview.MaterialTextView
-      android:id="@+id/leg_destination_time_date"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-      android:visibility="gone"
-      app:layout_constraintEnd_toEndOf="@id/leg_destination_time"
-      app:layout_constraintTop_toBottomOf="@+id/leg_destination_time"
-      tool:text="22.01.2025" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_destination_time_date"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		android:visibility="gone"
+		app:layout_constraintEnd_toEndOf="@id/leg_destination_time"
+		app:layout_constraintTop_toBottomOf="@+id/leg_destination_time"
+		tool:text="22.01.2025" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -6,7 +6,6 @@ package xyz.apiote.bimba.czwek.api
 
 import android.content.Context
 import android.os.Parcelable
-import android.util.Log
 import kotlinx.parcelize.Parcelize
 import org.yaml.snakeyaml.Yaml
 import xyz.apiote.bimba.czwek.R
@@ -19,7 +18,6 @@ import java.time.OffsetDateTime
 import java.time.Period
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
 import kotlin.reflect.KClass
 
 class TrafficFormatException(override val message: String) : IllegalArgumentException()

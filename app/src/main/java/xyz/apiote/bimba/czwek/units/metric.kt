@@ -113,7 +113,7 @@ class FriendlyDuration(val minutes: Double) : TimeUnit {
 			}
 			context.getString(
 				res,
-					NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(m)
+				NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(m)
 			)
 		} else {
 			val res = if (relative) {

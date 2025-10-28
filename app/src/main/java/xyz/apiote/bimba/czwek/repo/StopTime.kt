@@ -31,8 +31,8 @@ data class StopTime(val place: Place, val event: Event) {
 			),
 			Event.boardingFromTransitous(p.pickupType, p.dropoffType),
 			emptyList<Alert>(),
-			exact=true,
-			terminusArrival=false, // TODO
+			exact = true,
+			terminusArrival = false, // TODO
 			p.track,
 			p.scheduledTrack
 		)

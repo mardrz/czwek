@@ -4,359 +4,359 @@ SPDX-FileCopyrightText: Adam Evyčędo
 SPDX-License-Identifier: GPL-3.0-or-later
 -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tool="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:paddingStart="8dp"
-    android:paddingTop="8dp"
-    android:paddingEnd="8dp"
-    android:paddingBottom="8dp">
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tool="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:paddingStart="8dp"
+	android:paddingTop="8dp"
+	android:paddingEnd="8dp"
+	android:paddingBottom="8dp">
 
-    <ImageView
-        android:id="@+id/leg_origin_bg"
-        android:layout_width="24dp"
-        android:layout_height="8dp"
-        android:layout_marginTop="-2dp"
-        android:src="@drawable/line_top"
-        app:layout_constraintBottom_toBottomOf="@+id/leg_origin"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/leg_origin"
-        app:tint="?attr/colorOnSurface"
-        tool:ignore="ContentDescription" />
+	<ImageView
+		android:id="@+id/leg_origin_bg"
+		android:layout_width="24dp"
+		android:layout_height="8dp"
+		android:layout_marginTop="-2dp"
+		android:src="@drawable/line_top"
+		app:layout_constraintBottom_toBottomOf="@+id/leg_origin"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/leg_origin"
+		app:tint="?attr/colorOnSurface"
+		tool:ignore="ContentDescription" />
 
-    <ImageView
-        android:id="@+id/leg_origin_image"
-        android:layout_width="24dp"
-        android:layout_height="6dp"
-        android:src="@drawable/line_top"
-        app:layout_constraintBottom_toBottomOf="@+id/leg_origin"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/leg_origin"
-        tool:ignore="ContentDescription"
-        tool:tint="@color/bimba_green" />
+	<ImageView
+		android:id="@+id/leg_origin_image"
+		android:layout_width="24dp"
+		android:layout_height="6dp"
+		android:src="@drawable/line_top"
+		app:layout_constraintBottom_toBottomOf="@+id/leg_origin"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/leg_origin"
+		tool:ignore="ContentDescription"
+		tool:tint="@color/bimba_green" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_origin"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginEnd="8dp"
-        android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-        app:layout_constraintEnd_toStartOf="@+id/leg_origin_time_scheduled"
-        app:layout_constraintStart_toEndOf="@+id/leg_origin_image"
-        app:layout_constraintTop_toTopOf="parent"
-        tool:text="Polna" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_origin"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
+		android:layout_marginEnd="8dp"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintEnd_toStartOf="@+id/leg_origin_time_scheduled"
+		app:layout_constraintStart_toEndOf="@+id/leg_origin_image"
+		app:layout_constraintTop_toTopOf="parent"
+		tool:text="Polna" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_origin_platform"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:visibility="gone"
-        app:layout_constraintStart_toStartOf="@id/leg_origin"
-        app:layout_constraintTop_toBottomOf="@id/leg_origin"
-        tool:text="Platform: 9¾" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_origin_platform"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		android:visibility="gone"
+		app:layout_constraintStart_toStartOf="@id/leg_origin"
+		app:layout_constraintTop_toBottomOf="@id/leg_origin"
+		tool:text="Platform: 9¾" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_origin_platform_scheduled"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:visibility="gone"
-        app:layout_constraintStart_toEndOf="@id/leg_origin_platform"
-        app:layout_constraintTop_toTopOf="@id/leg_origin_platform"
-        tool:text="9" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_origin_platform_scheduled"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="4dp"
+		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		android:visibility="gone"
+		app:layout_constraintStart_toEndOf="@id/leg_origin_platform"
+		app:layout_constraintTop_toTopOf="@id/leg_origin_platform"
+		tool:text="9" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_origin_time"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-        app:layout_constraintBottom_toBottomOf="@+id/leg_origin"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/leg_origin"
-        tool:text="11:25" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_origin_time"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintBottom_toBottomOf="@+id/leg_origin"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/leg_origin"
+		tool:text="11:25" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_origin_time_scheduled"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="4dp"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/leg_origin_time"
-        app:layout_constraintEnd_toStartOf="@id/leg_origin_time"
-        app:layout_constraintTop_toTopOf="@id/leg_origin_time"
-        tool:text="11:25" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_origin_time_scheduled"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginEnd="4dp"
+		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		android:visibility="gone"
+		app:layout_constraintBottom_toBottomOf="@id/leg_origin_time"
+		app:layout_constraintEnd_toStartOf="@id/leg_origin_time"
+		app:layout_constraintTop_toTopOf="@id/leg_origin_time"
+		tool:text="11:25" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_origin_time_date_scheduled"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="4dp"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:visibility="gone"
-        app:layout_constraintEnd_toStartOf="@id/leg_origin_time_date"
-        app:layout_constraintTop_toTopOf="@+id/leg_origin_time_date"
-        tool:text="22.01.2025" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_origin_time_date_scheduled"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginEnd="4dp"
+		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		android:visibility="gone"
+		app:layout_constraintEnd_toStartOf="@id/leg_origin_time_date"
+		app:layout_constraintTop_toTopOf="@+id/leg_origin_time_date"
+		tool:text="22.01.2025" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_origin_time_date"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="@id/leg_origin_time"
-        app:layout_constraintTop_toBottomOf="@+id/leg_origin"
-        tool:text="22.01.2025" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_origin_time_date"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		android:visibility="gone"
+		app:layout_constraintEnd_toEndOf="@id/leg_origin_time"
+		app:layout_constraintTop_toBottomOf="@+id/leg_origin"
+		tool:text="22.01.2025" />
 
-    <ImageView
-        android:id="@+id/leg_line_bg"
-        android:layout_width="8dp"
-        android:layout_height="0dp"
-        android:scaleType="fitXY"
-        android:src="@drawable/line_middle"
-        app:layout_constraintBottom_toTopOf="@id/leg_destination_image"
-        app:layout_constraintEnd_toEndOf="@id/leg_origin_image"
-        app:layout_constraintStart_toStartOf="@id/leg_origin_image"
-        app:layout_constraintTop_toBottomOf="@id/leg_origin_image"
-        app:tint="?attr/colorOnSurface"
-        tool:ignore="ContentDescription,ImageContrastCheck" />
+	<ImageView
+		android:id="@+id/leg_line_bg"
+		android:layout_width="8dp"
+		android:layout_height="0dp"
+		android:scaleType="fitXY"
+		android:src="@drawable/line_middle"
+		app:layout_constraintBottom_toTopOf="@id/leg_destination_image"
+		app:layout_constraintEnd_toEndOf="@id/leg_origin_image"
+		app:layout_constraintStart_toStartOf="@id/leg_origin_image"
+		app:layout_constraintTop_toBottomOf="@id/leg_origin_image"
+		app:tint="?attr/colorOnSurface"
+		tool:ignore="ContentDescription,ImageContrastCheck" />
 
-    <ImageView
-        android:id="@+id/leg_line_image"
-        android:layout_width="6dp"
-        android:layout_height="0dp"
-        android:scaleType="fitXY"
-        android:src="@drawable/line_middle"
-        app:layout_constraintBottom_toTopOf="@id/leg_destination_image"
-        app:layout_constraintEnd_toEndOf="@id/leg_origin_image"
-        app:layout_constraintStart_toStartOf="@id/leg_origin_image"
-        app:layout_constraintTop_toBottomOf="@id/leg_origin_image"
-        tool:ignore="ContentDescription"
-        tool:tint="@color/bimba_green" />
+	<ImageView
+		android:id="@+id/leg_line_image"
+		android:layout_width="6dp"
+		android:layout_height="0dp"
+		android:scaleType="fitXY"
+		android:src="@drawable/line_middle"
+		app:layout_constraintBottom_toTopOf="@id/leg_destination_image"
+		app:layout_constraintEnd_toEndOf="@id/leg_origin_image"
+		app:layout_constraintStart_toStartOf="@id/leg_origin_image"
+		app:layout_constraintTop_toBottomOf="@id/leg_origin_image"
+		tool:ignore="ContentDescription"
+		tool:tint="@color/bimba_green" />
 
-    <ImageView
-        android:id="@+id/leg_mode_image"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="8dp"
-        android:src="@drawable/underground_black"
-        app:layout_constraintBottom_toBottomOf="@id/leg_line"
-        app:layout_constraintEnd_toStartOf="@id/leg_line"
-        app:layout_constraintTop_toTopOf="@id/leg_line"
-        tool:ignore="ContentDescription" />
+	<ImageView
+		android:id="@+id/leg_mode_image"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginEnd="8dp"
+		android:src="@drawable/underground_black"
+		app:layout_constraintBottom_toBottomOf="@id/leg_line"
+		app:layout_constraintEnd_toStartOf="@id/leg_line"
+		app:layout_constraintTop_toTopOf="@id/leg_line"
+		tool:ignore="ContentDescription" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_line"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-        app:layout_constraintBottom_toBottomOf="@+id/leg_stop_number"
-        app:layout_constraintStart_toStartOf="@id/leg_origin"
-        app:layout_constraintTop_toTopOf="@+id/leg_stop_number"
-        tool:text="610" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_line"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintBottom_toBottomOf="@+id/leg_stop_number"
+		app:layout_constraintStart_toStartOf="@id/leg_origin"
+		app:layout_constraintTop_toTopOf="@+id/leg_stop_number"
+		tool:text="610" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_stop_number"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-        app:layout_constraintBottom_toBottomOf="@+id/expand"
-        app:layout_constraintStart_toEndOf="@+id/leg_line"
-        app:layout_constraintTop_toTopOf="@+id/expand"
-        tool:text="12 stops" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_stop_number"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
+		android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+		app:layout_constraintBottom_toBottomOf="@+id/expand"
+		app:layout_constraintStart_toEndOf="@+id/leg_line"
+		app:layout_constraintTop_toTopOf="@+id/expand"
+		tool:text="12 stops" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_headsign"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="@id/leg_line"
-        app:layout_constraintTop_toBottomOf="@id/leg_line"
-        tool:text="» Tower Hill (via Aldgate West, Kensington High Road, Tooting Broadway)" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_headsign"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="4dp"
+		android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+		android:visibility="gone"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="@id/leg_line"
+		app:layout_constraintTop_toBottomOf="@id/leg_line"
+		tool:text="» Tower Hill (via Aldgate West, Kensington High Road, Tooting Broadway)" />
 
-    <Button
-        android:id="@+id/expand"
-        style="@style/Widget.Material3.Button.IconButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:contentDescription="@string/expand_intermediate_stops"
-        android:visibility="invisible"
-        app:icon="@drawable/dropdown"
-        app:layout_constraintStart_toEndOf="@id/leg_stop_number"
-        app:layout_constraintTop_toBottomOf="@+id/leg_origin_platform" />
+	<Button
+		android:id="@+id/expand"
+		style="@style/Widget.Material3.Button.IconButton"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:contentDescription="@string/expand_intermediate_stops"
+		android:visibility="invisible"
+		app:icon="@drawable/dropdown"
+		app:layout_constraintStart_toEndOf="@id/leg_stop_number"
+		app:layout_constraintTop_toBottomOf="@+id/leg_origin_platform" />
 
-    <androidx.constraintlayout.helper.widget.Flow
-        android:id="@+id/info_icons"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        app:constraint_referenced_ids="additional_service_image,realtime_image,service_cancelled"
-        app:flow_horizontalGap="4dp"
-        app:flow_horizontalStyle="packed"
-        app:flow_verticalGap="4dp"
-        app:flow_wrapMode="chain"
-        app:layout_constraintStart_toStartOf="@id/leg_line"
-        app:layout_constraintTop_toBottomOf="@id/leg_headsign" />
+	<androidx.constraintlayout.helper.widget.Flow
+		android:id="@+id/info_icons"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="4dp"
+		app:constraint_referenced_ids="additional_service_image,realtime_image,service_cancelled"
+		app:flow_horizontalGap="4dp"
+		app:flow_horizontalStyle="packed"
+		app:flow_verticalGap="4dp"
+		app:flow_wrapMode="chain"
+		app:layout_constraintStart_toStartOf="@id/leg_line"
+		app:layout_constraintTop_toBottomOf="@id/leg_headsign" />
 
-    <!-- TODO icon with plus -->
-    <ImageView
-        android:id="@+id/additional_service_image"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:contentDescription="@string/additional_service"
-        android:src="@drawable/vehicle_black"
-        android:visibility="gone" />
+	<!-- TODO icon with plus -->
+	<ImageView
+		android:id="@+id/additional_service_image"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:contentDescription="@string/additional_service"
+		android:src="@drawable/vehicle_black"
+		android:visibility="gone" />
 
-    <ImageView
-        android:id="@+id/realtime_image"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:contentDescription="@string/realtime_content_description"
-        android:src="@drawable/radar"
-        android:visibility="gone" />
+	<ImageView
+		android:id="@+id/realtime_image"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:contentDescription="@string/realtime_content_description"
+		android:src="@drawable/radar"
+		android:visibility="gone" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/service_cancelled"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:text="@string/service_cancelled"
-        android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-        android:textColor="?attr/colorError"
-        android:visibility="gone" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/service_cancelled"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:paddingStart="8dp"
+		android:paddingEnd="8dp"
+		android:text="@string/service_cancelled"
+		android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+		android:textColor="?attr/colorError"
+		android:visibility="gone" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/alerts"
-        style="?attr/materialIconButtonFilledStyle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:backgroundTint="?attr/colorError"
-        android:contentDescription="@string/show_alerts_for_this_leg"
-        android:foregroundTint="?attr/colorOnError"
-        app:icon="@drawable/warning"
-        app:layout_constraintBottom_toTopOf="@id/leg_destination"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/leg_origin_time_date"
-        app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Xsmall.Square"
-        tool:visibility="gone" />
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/alerts"
+		style="?attr/materialIconButtonFilledStyle"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:backgroundTint="?attr/colorError"
+		android:contentDescription="@string/show_alerts_for_this_leg"
+		android:foregroundTint="?attr/colorOnError"
+		app:icon="@drawable/warning"
+		app:layout_constraintBottom_toTopOf="@id/leg_destination"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toBottomOf="@id/leg_origin_time_date"
+		app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Xsmall.Square"
+		tool:visibility="gone" />
 
-    <LinearLayout
-        android:id="@+id/leg_intermediate_stops"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:orientation="vertical"
-        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
-        app:layout_constraintStart_toEndOf="@id/leg_line_image"
-        app:layout_constraintTop_toBottomOf="@id/info_icons" />
+	<LinearLayout
+		android:id="@+id/leg_intermediate_stops"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="4dp"
+		android:orientation="vertical"
+		android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+		app:layout_constraintStart_toEndOf="@id/leg_line_image"
+		app:layout_constraintTop_toBottomOf="@id/info_icons" />
 
-    <ImageView
-        android:id="@+id/leg_destination_bg"
-        android:layout_width="24dp"
-        android:layout_height="8dp"
-        android:src="@drawable/line_bottom"
-        app:layout_constraintEnd_toEndOf="@id/leg_origin_bg"
-        app:layout_constraintStart_toStartOf="@id/leg_origin_bg"
-        app:layout_constraintTop_toBottomOf="@id/leg_line_image"
-        app:tint="?attr/colorOnSurface"
-        tool:ignore="ContentDescription" />
+	<ImageView
+		android:id="@+id/leg_destination_bg"
+		android:layout_width="24dp"
+		android:layout_height="8dp"
+		android:src="@drawable/line_bottom"
+		app:layout_constraintEnd_toEndOf="@id/leg_origin_bg"
+		app:layout_constraintStart_toStartOf="@id/leg_origin_bg"
+		app:layout_constraintTop_toBottomOf="@id/leg_line_image"
+		app:tint="?attr/colorOnSurface"
+		tool:ignore="ContentDescription" />
 
-    <ImageView
-        android:id="@+id/leg_destination_image"
-        android:layout_width="24dp"
-        android:layout_height="6dp"
-        android:src="@drawable/line_bottom"
-        app:layout_constraintBottom_toBottomOf="@id/leg_destination"
-        app:layout_constraintEnd_toEndOf="@id/leg_origin_image"
-        app:layout_constraintStart_toStartOf="@id/leg_origin_image"
-        app:layout_constraintTop_toTopOf="@id/leg_destination"
-        tool:ignore="ContentDescription"
-        tool:tint="@color/bimba_green" />
+	<ImageView
+		android:id="@+id/leg_destination_image"
+		android:layout_width="24dp"
+		android:layout_height="6dp"
+		android:src="@drawable/line_bottom"
+		app:layout_constraintBottom_toBottomOf="@id/leg_destination"
+		app:layout_constraintEnd_toEndOf="@id/leg_origin_image"
+		app:layout_constraintStart_toStartOf="@id/leg_origin_image"
+		app:layout_constraintTop_toTopOf="@id/leg_destination"
+		tool:ignore="ContentDescription"
+		tool:tint="@color/bimba_green" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_destination"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="8dp"
-        android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-        app:layout_constraintEnd_toStartOf="@+id/leg_destination_time_scheduled"
-        app:layout_constraintStart_toEndOf="@+id/leg_destination_image"
-        app:layout_constraintTop_toBottomOf="@id/leg_intermediate_stops"
-        tool:text="Bardzo dluga nazwa przystanku na którym należy wysiąść" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_destination"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
+		android:layout_marginTop="8dp"
+		android:layout_marginEnd="8dp"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintEnd_toStartOf="@+id/leg_destination_time_scheduled"
+		app:layout_constraintStart_toEndOf="@+id/leg_destination_image"
+		app:layout_constraintTop_toBottomOf="@id/leg_intermediate_stops"
+		tool:text="Bardzo dluga nazwa przystanku na którym należy wysiąść" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_destination_platform"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:visibility="gone"
-        app:layout_constraintStart_toStartOf="@id/leg_destination"
-        app:layout_constraintTop_toBottomOf="@id/leg_destination"
-        tool:text="Platform: 9¾" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_destination_platform"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		android:visibility="gone"
+		app:layout_constraintStart_toStartOf="@id/leg_destination"
+		app:layout_constraintTop_toBottomOf="@id/leg_destination"
+		tool:text="Platform: 9¾" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_destination_platform_scheduled"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:visibility="gone"
-        app:layout_constraintStart_toEndOf="@id/leg_destination_platform"
-        app:layout_constraintTop_toTopOf="@id/leg_destination_platform"
-        tool:text="9" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_destination_platform_scheduled"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="4dp"
+		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		android:visibility="gone"
+		app:layout_constraintStart_toEndOf="@id/leg_destination_platform"
+		app:layout_constraintTop_toTopOf="@id/leg_destination_platform"
+		tool:text="9" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_destination_time"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-        app:layout_constraintBottom_toBottomOf="@+id/leg_destination"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/leg_destination"
-        tool:text="11:30" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_destination_time"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintBottom_toBottomOf="@+id/leg_destination"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/leg_destination"
+		tool:text="11:30" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_destination_time_date"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:visibility="gone"
-        app:layout_constraintEnd_toEndOf="@id/leg_destination_time"
-        app:layout_constraintTop_toBottomOf="@+id/leg_destination"
-        tool:text="22.01.2025" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_destination_time_date"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		android:visibility="gone"
+		app:layout_constraintEnd_toEndOf="@id/leg_destination_time"
+		app:layout_constraintTop_toBottomOf="@+id/leg_destination"
+		tool:text="22.01.2025" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_destination_time_scheduled"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="4dp"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/leg_destination_time"
-        app:layout_constraintEnd_toStartOf="@id/leg_destination_time"
-        app:layout_constraintTop_toTopOf="@id/leg_destination_time"
-        tool:text="11:25" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_destination_time_scheduled"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginEnd="4dp"
+		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		android:visibility="gone"
+		app:layout_constraintBottom_toBottomOf="@id/leg_destination_time"
+		app:layout_constraintEnd_toStartOf="@id/leg_destination_time"
+		app:layout_constraintTop_toTopOf="@id/leg_destination_time"
+		tool:text="11:25" />
 
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/leg_destination_time_date_scheduled"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="4dp"
-        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-        android:visibility="gone"
-        app:layout_constraintEnd_toStartOf="@id/leg_destination_time_date"
-        app:layout_constraintTop_toTopOf="@+id/leg_destination_time_date"
-        tool:text="22.01.2025" />
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/leg_destination_time_date_scheduled"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginEnd="4dp"
+		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		android:visibility="gone"
+		app:layout_constraintEnd_toStartOf="@id/leg_destination_time_date"
+		app:layout_constraintTop_toTopOf="@+id/leg_destination_time_date"
+		tool:text="22.01.2025" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

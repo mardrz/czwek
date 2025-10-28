@@ -24,7 +24,13 @@ enum class TimeReference {
 }
 
 @Parcelize
-data class JourneyParams(val timeReference: TimeReference, val date: LocalDate?, val time: LocalTime?, val wheelchairAccessible: Boolean, val bicycle: Boolean) : Parcelable {
+data class JourneyParams(
+	val timeReference: TimeReference,
+	val date: LocalDate?,
+	val time: LocalTime?,
+	val wheelchairAccessible: Boolean,
+	val bicycle: Boolean
+) : Parcelable {
 	fun getSafeDate(): LocalDate {
 		return date ?: Instant.now().atZone(ZoneId.systemDefault()).toLocalDate()
 	}

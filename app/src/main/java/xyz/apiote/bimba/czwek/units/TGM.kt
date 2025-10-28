@@ -8,7 +8,6 @@ import android.content.Context
 import xyz.apiote.bimba.czwek.R
 import java.text.NumberFormat
 import kotlin.math.pow
-import kotlin.text.toString
 
 
 class TGM(base: Int) : UnitSystem(base) {
@@ -22,7 +21,8 @@ class TGM(base: Int) : UnitSystem(base) {
 	override fun distanceUnit(other: DistanceUnit): DistanceUnit = Grafut(other)
 
 	override fun toString(context: Context, s: SpeedUnit): String = s.toString(context, base)
-	override fun toString(context: Context, t: TimeUnit, relative: Boolean) = Tim(t).toString(context, base, relative)
+	override fun toString(context: Context, t: TimeUnit, relative: Boolean) =
+		Tim(t).toString(context, base, relative)
 
 	override fun toString(context: Context, d: DistanceUnit): String =
 		Grafut(d).toString(context, base)

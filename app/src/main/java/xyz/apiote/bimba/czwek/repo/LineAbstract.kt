@@ -12,6 +12,7 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.toBitmap
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dpToPixel
@@ -19,7 +20,6 @@ import xyz.apiote.bimba.czwek.dpToPixelI
 import kotlin.math.abs
 import kotlin.math.cbrt
 import kotlin.math.pow
-import androidx.core.graphics.createBitmap
 
 interface LineAbstract {
 	fun textColour(c: Colour): Int {
@@ -52,12 +52,14 @@ interface LineAbstract {
 		val drawingBitmap = createBitmap(dpToPixelI(24f / scale), dpToPixelI(24f / scale))
 		val canvas = Canvas(drawingBitmap)
 
-		canvas.drawPath(getSquirclePath(
-			dpToPixel(.8f / scale), dpToPixel(.8f / scale), dpToPixelI(11.2f / scale)
-		), Paint().apply { color = textColour(colour) })
-		canvas.drawPath(getSquirclePath(
-			dpToPixel(1.6f / scale), dpToPixel(1.6f / scale), dpToPixelI(10.4f / scale)
-		), Paint().apply { color = colour.toInt() })
+		canvas.drawPath(
+			getSquirclePath(
+				dpToPixel(.8f / scale), dpToPixel(.8f / scale), dpToPixelI(11.2f / scale)
+			), Paint().apply { color = textColour(colour) })
+		canvas.drawPath(
+			getSquirclePath(
+				dpToPixel(1.6f / scale), dpToPixel(1.6f / scale), dpToPixelI(10.4f / scale)
+			), Paint().apply { color = colour.toInt() })
 
 		val iconID = when (type) {
 			LineType.WALK -> R.drawable.walk_black

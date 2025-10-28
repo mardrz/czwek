@@ -7,15 +7,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
 <locale-config xmlns:android="http://schemas.android.com/apk/res/android">
-    <locale android:name="ar"/>
-    <locale android:name="en"/>
-    <locale android:name="de"/>
-    <locale android:name="en-rGB"/>
-    <locale android:name="en-rUS"/>
-    <locale android:name="et"/>
-    <locale android:name="fr"/>
-    <locale android:name="it"/>
-    <locale android:name="pl"/>
-    <locale android:name="ru"/>
-    <locale android:name="ta"/>
+	<locale android:name="ar" />
+	<locale android:name="en" />
+	<locale android:name="de" />
+	<locale android:name="en-rGB" />
+	<locale android:name="en-rUS" />
+	<locale android:name="et" />
+	<locale android:name="fr" />
+	<locale android:name="it" />
+	<locale android:name="pl" />
+	<locale android:name="ru" />
+	<locale android:name="ta" />
 </locale-config>

@@ -4,7 +4,6 @@
 
 package xyz.apiote.bimba.czwek.search
 
-import android.R.attr.bottom
 import android.os.Bundle
 import android.util.Log
 import android.view.View
@@ -37,7 +36,12 @@ class LineGraphActivity : AppCompatActivity() {
 
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-			v.updatePadding(top = insets.top, left = insets.left, right = insets.right, bottom = insets.bottom)
+			v.updatePadding(
+				top = insets.top,
+				left = insets.left,
+				right = insets.right,
+				bottom = insets.bottom
+			)
 			windowInsets
 		}
 

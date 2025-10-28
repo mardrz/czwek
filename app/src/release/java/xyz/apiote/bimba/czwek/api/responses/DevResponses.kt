@@ -23,7 +23,11 @@ data class DeparturesResponseDev(
 ) : DeparturesResponse {
 	companion object {
 		private fun unmarshal(stream: InputStream): DeparturesResponseDev {
-			return DeparturesResponseDev(listOf(), listOf(), StopV2("","","","","", PositionV1(0.0, 0.0), listOf()))
+			return DeparturesResponseDev(
+				listOf(),
+				listOf(),
+				StopV2("", "", "", "", "", PositionV1(0.0, 0.0), listOf())
+			)
 		}
 	}
 }
@@ -43,7 +47,17 @@ data class LineResponseDev(
 ) : LineResponse {
 	companion object {
 		private fun unmarshal(stream: InputStream): LineResponseDev {
-			return LineResponseDev(LineV3("","",ColourV1(0u,0u,0u),LineTypeV3.UNKNOWN,"",listOf(),listOf()))
+			return LineResponseDev(
+				LineV3(
+					"",
+					"",
+					ColourV1(0u, 0u, 0u),
+					LineTypeV3.UNKNOWN,
+					"",
+					listOf(),
+					listOf()
+				)
+			)
 		}
 	}
 }

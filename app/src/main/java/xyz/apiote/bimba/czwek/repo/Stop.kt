@@ -32,10 +32,13 @@ data class Stop(
 	val stopPosition: Position,
 	val changeOptions: List<ChangeOption>,
 	val description: String?,
-) : Queryable, Locatable, StopAbstract, Parcelable, xyz.apiote.bimba.czwek.data.traffic.Place, ResultFlowItem {
+) : Queryable, Locatable, StopAbstract, Parcelable, xyz.apiote.bimba.czwek.data.traffic.Place,
+	ResultFlowItem {
 	companion object {
 		fun distanceComparator(centre: Position) =
-			Comparator<Stop> { o1, o2 -> Position.comparator(centre).compare(o1?.location(), o2?.location()) }
+			Comparator<Stop> { o1, o2 ->
+				Position.comparator(centre).compare(o1?.location(), o2?.location())
+			}
 	}
 
 	override fun icon(context: Context, scale: Float): Drawable {
@@ -102,26 +105,27 @@ data class Stop(
 	)
 
 	fun changeOptions(context: Context, decoration: LineDecoration): Pair<Spannable, String> {
-		return Pair(changeOptions.groupBy { it.line }
-			.map {
-				Pair(
-					it.key,
-					it.value.flatMap { co -> co.headsigns }.sortedBy { headsign -> headsign }.joinToString()
-				)
-			}.fold(SpannableStringBuilder("")) { acc, p ->
-				if (acc.toString() != "") {
-					acc.append("; ")
-				}
-				var str = SpannableStringBuilder(
-					context.getText(
-						R.string.vehicle_headsign
-					) as SpannedString
-				)
-				str = applyAnnotations(str, decoration, p.first, p.first.name, p.second)
-				str = applyAnnotations(str, decoration, p.first)
-				acc.append(str)
-				acc
-			},
+		return Pair(
+			changeOptions.groupBy { it.line }
+				.map {
+					Pair(
+						it.key,
+						it.value.flatMap { co -> co.headsigns }.sortedBy { headsign -> headsign }.joinToString()
+					)
+				}.fold(SpannableStringBuilder("")) { acc, p ->
+					if (acc.toString() != "") {
+						acc.append("; ")
+					}
+					var str = SpannableStringBuilder(
+						context.getText(
+							R.string.vehicle_headsign
+						) as SpannedString
+					)
+					str = applyAnnotations(str, decoration, p.first, p.first.name, p.second)
+					str = applyAnnotations(str, decoration, p.first)
+					acc.append(str)
+					acc
+				},
 			changeOptions.groupBy { it.line }
 				.map {
 					Pair(
@@ -178,7 +182,8 @@ data class Stop(
 
 	override fun getName() = stopName
 
-	override fun getDescription(context: Context, decoration: LineDecoration) = changeOptions(context, decoration).first.toString()
+	override fun getDescription(context: Context, decoration: LineDecoration) =
+		changeOptions(context, decoration).first.toString()
 
 	override fun getLatitude() = location().positionLatitude
 

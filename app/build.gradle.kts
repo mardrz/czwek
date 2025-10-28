@@ -37,7 +37,21 @@ android {
 
 	androidResources {
 		@Suppress("UnstableApiUsage")
-		localeFilters.addAll(listOf("ar", "en", "de", "en-rGB", "en-rUS", "et", "fr", "it", "pl", "ru", "ta"))
+		localeFilters.addAll(
+			listOf(
+				"ar",
+				"en",
+				"de",
+				"en-rGB",
+				"en-rUS",
+				"et",
+				"fr",
+				"it",
+				"pl",
+				"ru",
+				"ta"
+			)
+		)
 	}
 
 	buildTypes {
@@ -74,7 +88,7 @@ tasks.register<Exec>("lintReuse") {
 }
 
 afterEvaluate {
-    tasks.named("preDebugBuild").dependsOn("lintReuse")
+	tasks.named("preDebugBuild").dependsOn("lintReuse")
 }
 
 tasks.named("openApiGenerate").dependsOn("downloadFile")

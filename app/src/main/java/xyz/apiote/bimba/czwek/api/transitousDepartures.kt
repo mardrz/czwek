@@ -44,7 +44,8 @@ suspend fun getTransitousDepartures(
 		val datetime = date?.let {
 			date.truncatedTo(ChronoUnit.DAYS).toOffsetDateTime()
 		}
-		val times = TimetableApi(client=Transitous().client(context)).stoptimes(stop, limit ?: 12, datetime)
+		val times =
+			TimetableApi(client = Transitous().client(context)).stoptimes(stop, limit ?: 12, datetime)
 		var stopName = ""
 		var latitude = BigDecimal(0)
 		var longitude = BigDecimal(0)

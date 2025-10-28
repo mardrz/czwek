@@ -29,13 +29,15 @@ import xyz.apiote.bimba.czwek.settings.feeds.migrateFeedsSettings
 import xyz.apiote.bimba.czwek.settings.feeds.migrateGeocodingSettings
 
 class FirstRunActivity : AppCompatActivity() {
-	private val feedsActivityLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-		startActivity(Intent(this, MainActivity::class.java))
-		finish()
-	}
-	private val accountActivityLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-		feedsActivityLauncher.launch(Intent(this, FeedChooserActivity::class.java))
-	}
+	private val feedsActivityLauncher =
+		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+			startActivity(Intent(this, MainActivity::class.java))
+			finish()
+		}
+	private val accountActivityLauncher =
+		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+			feedsActivityLauncher.launch(Intent(this, FeedChooserActivity::class.java))
+		}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		installSplashScreen()
