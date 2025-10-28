@@ -320,7 +320,8 @@ data class Event(
 								val us = UnitSystem.getSelected(context)
 								us.toString(
 									context,
-									us.timeUnit(Second((it.toEpochSecond() - now.toEpochSecond()).toInt()))
+									us.timeUnit(Second((it.toEpochSecond() - now.toEpochSecond()).toInt())),
+									true
 								)
 							} else {
 								DateUtils.getRelativeTimeSpanString(

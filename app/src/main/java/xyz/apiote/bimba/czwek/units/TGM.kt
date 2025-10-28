@@ -24,37 +24,7 @@ class TGM(base: Int) : UnitSystem(base) {
 	override fun distanceUnit(other: DistanceUnit): DistanceUnit = Grafut(other)
 
 	override fun toString(context: Context, s: SpeedUnit): String = s.toString(context, base)
-	override fun toString(context: Context, t: TimeUnit): String {
-		// TODO base
-		/* TODO if in/ago
-		val res = if (tims < 0) {
-			R.string.time_in_tm_past
-		} else {
-			R.string.time_in_tm
-		}
-		return if (base == 10) {
-			context.getString(
-				res,
-				NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(abs(t)),
-				"³"
-			)
-		} else {
-			context.getString(
-				res,
-				abs(t).toString(12).lowercase().replace("a", "↊").replace("b", "↋"),
-				"³"
-			)
-		}
-		 */
-		val tims = Tim(t)
-		val dunaTims = tims.tims.toDouble() / 144 / 12 % 12
-		val quedraTims = tims.tims / 144 / 12 / 12
-		return if (quedraTims > 0) {
-			quedraTims.toString(12).lowercase().replace("a", "↊").replace("b", "↋")
-		} else {
-			""
-		} + " " + dunaTims.toString(12, 2) + " ³Tm"
-	}
+	override fun toString(context: Context, t: TimeUnit, relative: Boolean) = Tim(t).toString(context, base, relative)
 
 	override fun toString(context: Context, d: DistanceUnit): String =
 		Grafut(d).toString(context, base)
@@ -64,30 +34,26 @@ class Tim(val tims: Long) : TimeUnit {
 	constructor(other: TimeUnit) : this((other.milliseconds() * 144 / 25 / 1000))
 
 	override fun milliseconds(): Long = tims * 25 * 1000 / 144
-	override fun toString(context: Context, base: Int): String {
-		val res = if (tims < 0) {
-			R.string.time_in_tm_past
+	override fun toString(context: Context, base: Int, relative: Boolean): String {
+		val res = if (relative) {
+			if (tims < 0) {
+				R.string.time_in_tm_past
+			} else {
+				R.string.time_in_tm
+			}
 		} else {
-			R.string.time_in_tm
+			R.string.time_in_tm_duration
 		}
-		val (t, m) = if (tims > base.toDouble().pow(4)) {
-			Pair(tims / base.toDouble().pow(4).toInt(), "⁴")
+
+		// TODO base
+		val dunaTims = abs(tims.toDouble() / 144 / 12 % 12)
+		val quedraTims = abs(tims / 144 / 12 / 12)
+		val s = if (quedraTims > 0) {
+			quedraTims.toString(12).lowercase().replace("a", "↊").replace("b", "↋")
 		} else {
-			Pair(tims / base.toDouble().pow(2).toInt(), "²")
-		}
-		return if (base == 10) {
-			context.getString(
-				res,
-				NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(abs(t)),
-				m
-			)
-		} else {
-			context.getString(
-				res,
-				abs(t).toString(12).lowercase().replace("a", "↊").replace("b", "↋"),
-				m
-			)
-		}
+			""
+		} + " " + dunaTims.toString(12, 2)
+		return context.getString(res, s, "³")
 	}
 
 	override fun contentDescription(context: Context, base: Int): String {
@@ -99,14 +65,14 @@ class Tim(val tims: Long) : TimeUnit {
 			)
 		} else {
 			if (tims > base.toDouble().pow(4)) {
-				val t = tims / base.toDouble().pow(4)
+				val t = abs(tims / base.toDouble().pow(4))
 				context.resources.getQuantityString(
 					R.plurals.time_in_4tm_12_cd,
 					t.toInt(),
 					t.toInt().toDozenalString(context)
 				)
 			} else {
-				val t = tims / base.toDouble().pow(2)
+				val t = abs(tims / base.toDouble().pow(2))
 				context.resources.getQuantityString(
 					R.plurals.time_in_2tm_12_cd,
 					t.toInt(),

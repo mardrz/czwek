@@ -72,13 +72,13 @@ abstract class UnitSystem(val base: Int) {
 	abstract fun distanceUnit(other: DistanceUnit): DistanceUnit
 
 	abstract fun toString(context: Context, s: SpeedUnit): String
-	abstract fun toString(context: Context, t: TimeUnit): String
+	abstract fun toString(context: Context, t: TimeUnit, relative: Boolean): String
 	abstract fun toString(context: Context, d: DistanceUnit): String
 }
 
 interface TimeUnit {
 	fun milliseconds(): Long
-	fun toString(context: Context, base: Int): String
+	fun toString(context: Context, base: Int, relative: Boolean): String
 	fun contentDescription(context: Context, base: Int): String
 }
 

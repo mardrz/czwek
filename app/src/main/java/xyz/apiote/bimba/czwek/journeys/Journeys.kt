@@ -70,7 +70,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 			UnitSystem.getSelected(context).let { us ->
 				holder.duration.apply {
 					text =
-						us.toString(context, journey.duration)
+						us.toString(context, journey.duration,false)
 					contentDescription =
 						journey.duration.contentDescription(context, us.base)
 				}
