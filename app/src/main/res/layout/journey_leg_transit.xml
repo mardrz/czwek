@@ -206,13 +206,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:layout_constraintStart_toStartOf="@id/leg_line"
 		app:layout_constraintTop_toBottomOf="@id/leg_headsign" />
 
-	<!-- TODO icon with plus -->
 	<ImageView
 		android:id="@+id/additional_service_image"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:contentDescription="@string/additional_service"
-		android:src="@drawable/vehicle_black"
+		android:src="@drawable/additional_service"
 		android:visibility="gone" />
 
 	<ImageView

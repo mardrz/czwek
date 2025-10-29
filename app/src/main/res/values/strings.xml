@@ -387,4 +387,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="appearance">Appearance</string>
 	<string name="units">Units</string>
 	<string name="transitous_address">Transitous address</string>
+	<string name="reset_changes">reset changes</string>
+	<string name="done">done</string>
+	<string name="wastebasket">Wastebasket</string>
+	<string name="shelter">Shelter</string>
+	<string name="timetable">Timetable</string>
+	<string name="timetable_broken">Broken</string>
+	<string name="timetable_missing">Missing</string>
+	<string name="realtime_information_display">Realtime information display</string>
+	<string name="rtid_out_of_order">Out of order</string>
 </resources>

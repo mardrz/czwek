@@ -60,7 +60,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		android:layout_marginStart="8dp"
 		android:backgroundTint="?attr/colorError"
-		android:contentDescription="reset"
+		android:contentDescription="@string/reset_changes"
 		android:foregroundTint="?attr/colorOnError"
 		app:icon="@drawable/cancel"
 		app:layout_constraintStart_toStartOf="parent"
@@ -73,7 +73,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginEnd="8dp"
-		android:contentDescription="done"
+		android:contentDescription="@string/done"
 		app:icon="@drawable/done"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/stop_name"
@@ -86,7 +86,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginTop="16dp"
-		android:text="Wastebasket"
+		android:text="@string/wastebasket"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/button_reset" />
 
@@ -100,6 +100,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		tools:text="last updated: 12:00" />
 
 	<ImageView
+		android:importantForAccessibility="no"
 		android:id="@+id/wastebasket_icon"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
@@ -143,7 +144,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginTop="16dp"
-		android:text="Shelter"
+		android:text="@string/shelter"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@id/wastebasket_last_update" />
 
@@ -157,6 +158,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		tools:text="last updated: 12:00" />
 
 	<ImageView
+		android:importantForAccessibility="no"
 		android:id="@+id/shelter_icon"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
@@ -211,6 +213,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		tools:text="last updated: 12:00" />
 
 	<ImageView
+		android:importantForAccessibility="no"
 		android:id="@+id/bench_icon"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
@@ -245,7 +248,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginTop="16dp"
-		android:text="Timetable"
+		android:text="@string/timetable"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@id/bench_last_update" />
 
@@ -263,7 +266,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="16dp"
-		android:src="@drawable/bench"
+		android:importantForAccessibility="no"
+		android:src="@drawable/timetable"
 		app:layout_constraintStart_toStartOf="@id/timetable_label"
 		app:layout_constraintTop_toBottomOf="@id/timetable_label" />
 
@@ -283,7 +287,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:checkable="true"
-			android:text="Broken" />
+			android:text="@string/timetable_broken" />
 
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/timetable_missing"
@@ -291,7 +295,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:checkable="true"
-			android:text="Missing" />
+			android:text="@string/timetable_missing" />
 	</com.google.android.material.button.MaterialButtonGroup>
 
 	<com.google.android.material.textview.MaterialTextView
@@ -301,7 +305,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginTop="16dp"
-		android:text="Realtime information display"
+		android:text="@string/realtime_information_display"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@id/timetable_last_update" />
 
@@ -315,11 +319,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		tools:text="last updated: 12:00" />
 
 	<ImageView
+		android:importantForAccessibility="no"
 		android:id="@+id/rtid_icon"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="16dp"
-		android:src="@drawable/bench"
+		android:src="@drawable/rtid"
 		app:layout_constraintStart_toStartOf="@id/rtid_label"
 		app:layout_constraintTop_toBottomOf="@id/rtid_label" />
 
@@ -339,7 +344,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:checkable="true"
-			android:text="Out of order" />
+			android:text="@string/rtid_out_of_order" />
 	</com.google.android.material.button.MaterialButtonGroup>
 
 	<com.google.android.material.divider.MaterialDivider
