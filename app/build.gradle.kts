@@ -31,7 +31,6 @@ android {
 		versionName = "3.10.1"
 
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-		// resourceConfigurations += listOf("ar", "en", "de", "en-rGB", "en-rUS", "et", "fr", "it", "pl", "ru", "ta")
 		manifestPlaceholders["appAuthRedirectScheme"] = "bimba"
 	}
 
@@ -40,16 +39,18 @@ android {
 		localeFilters.addAll(
 			listOf(
 				"ar",
-				"en",
 				"de",
+				"en",
 				"en-rGB",
 				"en-rUS",
+				"es",
 				"et",
 				"fr",
 				"it",
 				"pl",
 				"ru",
-				"ta"
+				"ta",
+				"tr",
 			)
 		)
 	}

@@ -72,7 +72,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="one">%1$d second</item>
 		<item quantity="other">%1$d seconds</item>
 	</plurals>
+	<string name="time_in_h_min_future_cd">in %1$s and %2$s</string>
 	<string name="time_in_tm">in %1$s %2$sTm</string>
+	<string name="time_in_tm_duration">%1$s %2$sTm</string>
 	<string name="time_in_tm_past">%1$s %2$sTm ago</string>
 	<plurals name="time_in_tm_cd">
 		<item quantity="one">%1$d tim</item>
@@ -129,6 +131,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="departure_momentarily">momentarily</string>
 	<string name="departure_departed">departed</string>
 	<string name="departure_now">now</string>
+	<string name="about_time_string">about %s</string>
 	<string name="on_demand">on demand</string>
 	<string name="no_boarding">no boarding</string>
 	<string name="on_boarding">on-boarding</string>
@@ -335,14 +338,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="service_cancelled">Service cancelled</string>
 	<string name="expand_intermediate_stops">Expand intermediate stops</string>
 	<string name="show_alerts_for_this_leg">show alerts for this leg</string>
+	<string name="time_in_min_future_cd">in %1$s minutes</string>
 	<string name="time_in_min_future_less_than_one"><![CDATA[in <1 min]]></string>
+	<string name="time_in_min_future_less_than_one_cd">in less than one minute</string>
 	<string name="no_description">No description given</string>
+	<string name="sknow_content_description">sknow</string>
+	<string name="sknow">sKnow</string>
 	<string name="sknow_alerts">Alerts from community</string>
 	<string name="shelter_broken">Broken</string>
+	<string name="bench_broken">Broken</string>
 	<string name="bench">Bench</string>
 	<string name="error_sending_update">Error sending update: %1$s</string>
 	<string name="update_sent">Update sent</string>
-    <string name="level">"Level: %1$s"</string>
+	<string name="level">"Level: %1$s"</string>
 	<string name="switch_origin_and_destination">switch origin and destination</string>
 	<string name="appearance">Appearance</string>
 	<string name="units">Units</string>
@@ -353,5 +361,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="shelter">Shelter</string>
 	<string name="timetable">Timetable</string>
 	<string name="timetable_broken">Broken</string>
+	<string name="timetable_missing">Missing</string>
 	<string name="realtime_information_display">Realtime information display</string>
+	<string name="time_in_min">%1$s min</string>
+	<string name="time_in_min_cd">%1$s minutes</string>
+	<string name="time_in_min_past">%1$s min ago</string>
+	<string name="time_in_min_past_cd">%1$s minutes ago</string>
+	<string name="time_in_min_future">in %1$s min</string>
+	<string name="time_in_h_min">%1$s h %2$s min</string>
+	<string name="time_in_h_min_cd">%1$s and %2$s</string>
+	<string name="time_in_h_min_past">%1$s h %2$s min ago</string>
+	<string name="time_in_h_min_past_cd">%1$s and %2$s ago</string>
+	<string name="time_in_h_min_future">in %1$s h %2$s min</string>
+	<string name="at_time_string">at %s</string>
+	<string name="wastebasket_broken">Broken</string>
+	<string name="wastebasket_full">Full</string>
+	<string name="rtid_out_of_order">Out of order</string>
 </resources>

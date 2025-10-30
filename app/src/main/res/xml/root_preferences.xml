@@ -41,6 +41,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:icon="@drawable/transitous"
 			app:key="transitous_address"
 			app:title="@string/transitous_address"
-		app:useSimpleSummaryProvider="true" />
+			app:useSimpleSummaryProvider="true" />
 	</PreferenceCategory>
 </PreferenceScreen>
