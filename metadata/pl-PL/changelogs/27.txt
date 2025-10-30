@@ -2,15 +2,15 @@ Zmiany w wersji 3.3.2
 * Dodano poprawne uznanie autorstwa openstreetmap
 * Zmieniono minimalny zoom mapy
 Zmiany w wersji 3.3.1
-* Naprawniono błąd przy zbyt dużym powiększaniu mapy
+* Naprawniono błąd przy powiększaniu mapy
 Zmiany w wersji 3.3
 * Dodano wybieranie daty i filtrowanie po czasie
 * Dodano filtrowanie po linii
 * Dodany alerty przy przystankach i odjazdach
-* Poprawiono horyzontalną wersję ekranu o Bimbie
+* Poprawiono horyzontalną wersję ekranu O Bimbie
 * Poprawiono cechy pojazdów na mapie
-* Zmieniono zapisane lokalizacje na mniejszy kontrast
+* Zmniejszono kontrast zapisanych lokalizacji
 * Poprawiono kierunki linii dla innej liczby niż 2
-* Poprawiono zapisuwanie lokalizacji
-* Zaktualizowano zależności
-* Zaktualizowano przestarzałe metody w kodzie
+* Poprawiono zapisywanie lokalizacji
+* Zaktualizowano zależności aplikacji
+* Poprawiono kod źródłowy

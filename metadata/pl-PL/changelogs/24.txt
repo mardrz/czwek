@@ -1,13 +1,12 @@
 Zmiany w wersji 3.2:
-* Dodano ekran o Bimbie
-* Przewinięcie na sam dół ładuje więcej odjazdów
-* Informacje i ustawienia lokalizacji są zapisywane offline
+* Dodano ekran O Bimbie
+* Przewinięcie na dół ładuje więcej odjazdów
+* Informacje i ustawienia są zapisywane offline
 * Listy odświeżają tylko zmienione elementy
 * Wyniki wyszukiwania zawierają nazwę lokalizacji
-* Lokalizacje mogą być filtrowane (powyżej 12 elementów)
-* Zmieniono ikony przystanków
-* Ikony na mapie są skalowane
+* Lokalizacje mogą być filtrowane powyżej 12 elementów
+* Zmieniono ikony i dodano ich skalowanie
 * Zgodność z TRAFFIC w wersji clockworkOrange
-* Ostatnia aktualizacja odjazdów jeżeli dawniej niż minutę wstecz
+* Aktualizacja odjazdu wyświetla się jeśli minęła ponad minuta
 * Nowe tłumaczenia po niemiecku
 * Bimba jest zgodna z REUSE

@@ -1,1 +1,1 @@
-Wersja 3.1.1 naprawia przycisk Kontynuuj na wyborze serwera
+Wersja 3.1.1 naprawia przycisk "Kontynuuj" przy wyborze serwera
