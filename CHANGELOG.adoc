@@ -9,6 +9,23 @@ All notable changes to this project will be documented in this file.
 The format is based on https://keepachangelog.com/en/1.0.0/[Keep a Changelog], but uses AsciiDoc instead of Markdown,
 and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Versioning].
 
+== [3.11.0-rc.1] – 2025-10-30
+
+=== Added
+
+* new tranport modes icons
+* sKnow support for infrastructure at stops
+* stop info for departures
+* Transitous address customisation
+* swapping journey origin and destination
+
+=== Changed
+
+* changed Transitous API to 2025-09
+* redesigned journey with new details (scheduled times, intermediate stops, platforms, alerts)
+* time formatted with locale and in selected units
+* Transitous timetable timezone taken from stop
+
 == [3.10.1] – 2025-08-23
 
 * downgraded Android Gradle Plugin to 3.11.1 in order for F-Droid to build
