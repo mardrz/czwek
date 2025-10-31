@@ -4,7 +4,7 @@
 
 = Bimba
 Adam Evyčędo <me@apiote.xyz>
-v3.10.0-alpha.1 2025-06-10
+v3.11.0-rc.1 2025-10-30
 :toc:
 
 Bimba is a FLOSS public transport passenger companion; a timetable in your pocket.
@@ -29,7 +29,7 @@ This project uses The Code of Merit, which is available as CODE_OF_CONDUCT file.
 
 Bimba is translated using https://hosted.weblate.org/projects/bimba/[Weblate]
 
-The roadmap is available in `CHANGELOG.adoc` file and—although it’s not set in stone—feature requests are highly discouraged. Contributions, however, are welcome as patches; please send them to mailto:patches@bimba.app using `git send-email`. Patches must include a sign-off to certify agreement to https://developercertificate.org/[Developer Certificate of Origin].
+The roadmap, known issues and bugs are available at https://roadmap.apiote.xyz. Contributions are welcome as patches and pull requests through Codeberg; please send patches to mailto:patches@bimba.app using `git send-email`. Patches and PR commits must include a sign-off to certify agreement to https://developercertificate.org/[Developer Certificate of Origin].
 
 == Contact
 
@@ -43,7 +43,7 @@ Note that all communication may be or will be made public.
 
 == Mirrors
 
-The canonical repository for this project is https://git.apiote.xyz/Bimba.git it’s mirrored at https://notabug.org/apiote/Bimba and https://codeberg.org/apiote/Bimba
+The canonical repository for this project is https://codeberg.org/bimba/czwek it’s mirrored at https://notabug.org/Bimba/czwek and https://gitlab.com/bimba_app/czwek
 
 Mirrors exist solely for the sake of the code and any additional functions provided by third-party services (including but not limited to issues and pull requests) will not be used and will be ignored.
 

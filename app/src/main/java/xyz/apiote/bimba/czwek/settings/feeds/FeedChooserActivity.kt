@@ -40,6 +40,8 @@ import xyz.apiote.bimba.czwek.settings.DownloadCitiesWorker
 // TODO on internet connection -> getServer
 // TODO swipe to refresh?
 
+// TODO if got Traffic after it was null -> copy FeedsSettings from EMPTY Traffic
+
 class FeedChooserActivity : AppCompatActivity() {
 	private lateinit var viewModel: FeedsViewModel
 	private var _binding: ActivityFeedChooserBinding? = null
@@ -128,33 +130,30 @@ class FeedChooserActivity : AppCompatActivity() {
 			override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
 		})
 
-		// TODO plusA test server flavours
 		val user = User.load(this)
 		binding.topAppBar.menu.findItem(R.id.server).isVisible =
-			(viewModel.server.traffic?.servers?.filter { user.seat.toString() in it.seatsRequired }?.size
-				?: 0) > 1
+			viewModel.server.traffic.servers.filter { user.seat.toString() in it.seatsRequired }.size > 1
 
 		binding.topAppBar.setOnMenuItemClickListener { menuItem ->
 			when (menuItem.itemId) {
 				R.id.server -> {
-					viewModel.server.traffic?.let { traffic ->
-						val availableFlavours =
-							traffic.servers.filter { user.seat.toString() in it.seatsRequired }.map { it.description }
-								.toTypedArray()
-						val selected = availableFlavours.toList()
-							.indexOf(traffic.servers[traffic.selectedServer].description)
+					val availableFlavours =
+						viewModel.server.traffic.servers.filter { user.seat.toString() in it.seatsRequired }
+							.map { it.description }
+							.toTypedArray()
+					val selected = availableFlavours.toList()
+						.indexOf(viewModel.server.traffic.servers[viewModel.server.traffic.selectedServer].description)
 
-						MaterialAlertDialogBuilder(this)
-							.setTitle(resources.getString(R.string.title_select_server_flavour))
-							.setSingleChoiceItems(availableFlavours, selected) { _, which ->
-								if (which != -1) {
-									viewModel.server.traffic?.selectedServer = which
-									viewModel.server.save(this)
-									refreshFeeds()
-								}
+					MaterialAlertDialogBuilder(this)
+						.setTitle(resources.getString(R.string.title_select_server_flavour))
+						.setSingleChoiceItems(availableFlavours, selected) { _, which ->
+							if (which != -1) {
+								viewModel.server.traffic.selectedServer = which
+								viewModel.server.save(this)
+								refreshFeeds()
 							}
-							.show()
-					}
+						}
+						.show()
 					true
 				}
 

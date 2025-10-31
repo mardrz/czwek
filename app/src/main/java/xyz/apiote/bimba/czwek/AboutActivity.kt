@@ -64,7 +64,12 @@ class AboutActivity : AppCompatActivity() {
 			)
 		}
 		binding.matrix.setOnClickListener {
-			startActivity(Intent(Intent.ACTION_VIEW, "https://matrix.to/#/#marblearch:apiote.xyz".toUri()))
+			startActivity(
+				Intent(
+					Intent.ACTION_VIEW,
+					"https://matrix.to/#/#marblearch:apiote.xyz".toUri()
+				)
+			)
 		}
 	}
 }

@@ -43,7 +43,7 @@ enum class CongestionLevel {
 enum class OccupancyStatus {
 	UNKNOWN, EMPTY, MANY_AVAILABLE, FEW_AVAILABLE, STANDING_ONLY, CRUSHED, FULL, NOT_ACCEPTING;
 
-	fun toString(context: Context):String {
+	fun toString(context: Context): String {
 		return when (this) {
 			UNKNOWN -> context.getString(R.string.occupancy_unknown)
 			EMPTY -> context.getString(R.string.occupancy_empty)
@@ -55,6 +55,7 @@ enum class OccupancyStatus {
 			NOT_ACCEPTING -> context.getString(R.string.occupancy_wont_let)
 		}
 	}
+
 	companion object {
 		fun of(type: OccupancyStatusV1): OccupancyStatus {
 			return when (type) {
@@ -129,7 +130,7 @@ data class Vehicle(
 
 	fun congestion(context: Context) = congestionLevel.toString(context)
 
-	fun occupancy(context: Context)= occupancyStatus.toString(context)
+	fun occupancy(context: Context) = occupancyStatus.toString(context)
 
 	fun getCapability(field: Capability): Boolean {
 		return Capabilities.and(field.bit) != (0).toUShort()

@@ -16,6 +16,7 @@ import android.graphics.Paint.Join
 import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.enableEdgeToEdge
@@ -144,13 +145,15 @@ class JourneysActivity : AppCompatActivity() {
 
 					showMarkers(journey.legs[0].origin.getPosition(), journey.legs[0].origin.getPosition())
 					showMarkers(
-						journey.legs.last().destination.getPosition(), journey.legs.last().destination.getPosition()
+						journey.legs.last().destination.getPosition(),
+						journey.legs.last().destination.getPosition()
 					)
 
 					journey.legs.forEachIndexed { i, leg ->
 						val shapePoints = leg.shape.map {
 							GeoPoint(it.positionLatitude, it.positionLongitude)
 						}
+						Log.i("Shape", "${shapePoints}")
 						val contrastShape = Polyline()
 						val contrastPaint = contrastShape.outlinePaint
 						contrastPaint.strokeCap = Cap.ROUND
@@ -167,7 +170,7 @@ class JourneysActivity : AppCompatActivity() {
 						paint.strokeCap = Cap.ROUND
 						paint.strokeJoin = Join.ROUND
 						if (leg.start.vehicle.Line.kind.isActive()) {
-							paint.pathEffect = DashPathEffect(floatArrayOf(10f, 10f), 0f)
+							paint.pathEffect = DashPathEffect(floatArrayOf(10f, 25f), 0f)
 							paint.color = Colour.getThemeColour(
 								com.google.android.material.R.attr.colorSurfaceContainer, this
 							)
@@ -179,10 +182,22 @@ class JourneysActivity : AppCompatActivity() {
 					zoomMap(
 						dpToPixelI(100f),
 						BoundingBox(
-							max(journey.legs[0].origin.getLatitude(), journey.legs.last().destination.getLatitude()),
-							max(journey.legs[0].origin.getLongitude(), journey.legs.last().destination.getLongitude()),
-							min(journey.legs[0].origin.getLatitude(), journey.legs.last().destination.getLatitude()),
-							min(journey.legs[0].origin.getLongitude(), journey.legs.last().destination.getLongitude()),
+							max(
+								journey.legs[0].origin.getLatitude(),
+								journey.legs.last().destination.getLatitude()
+							),
+							max(
+								journey.legs[0].origin.getLongitude(),
+								journey.legs.last().destination.getLongitude()
+							),
+							min(
+								journey.legs[0].origin.getLatitude(),
+								journey.legs.last().destination.getLatitude()
+							),
+							min(
+								journey.legs[0].origin.getLongitude(),
+								journey.legs.last().destination.getLongitude()
+							),
 						)
 					)
 				}

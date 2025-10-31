@@ -8,7 +8,12 @@ import xyz.apiote.bimba.czwek.units.DistanceUnit
 import xyz.apiote.bimba.czwek.units.TimeUnit
 import java.time.ZonedDateTime
 
-data class Journey(val startTime: ZonedDateTime, val endTime: ZonedDateTime, val legs: List<Leg>)
+data class Journey(
+	val startTime: ZonedDateTime,
+	val endTime: ZonedDateTime,
+	val legs: List<Leg>,
+	val duration: TimeUnit
+)
 
 data class Leg(
 	val start: Event,
@@ -18,8 +23,10 @@ data class Leg(
 	val agencyName: String?,
 	val distance: DistanceUnit?,
 	val duration: TimeUnit,
-	val intermediateStops: List<xyz.apiote.bimba.czwek.data.traffic.Place>,
+	val intermediateStops: List<StopTime>,
 	val shape: List<Position>,
+	val isScheduled: Boolean,
+	val isCanceled: Boolean,
 	/* TODO
 	val rental: Rental?,
 	val steps: List<StepInstruction>?,*/

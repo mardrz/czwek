@@ -35,7 +35,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
 import com.google.openlocationcode.OpenLocationCode
-import kotlinx.coroutines.Runnable
 import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
@@ -92,7 +91,6 @@ class ResultsActivity : AppCompatActivity(), LocationListenerCompat, SensorEvent
 		setContentView(binding.root)
 		viewModel = ViewModelProvider(this)[ResultsViewModel::class.java]
 
-		// TODO bottom navigation bar inset
 		ViewCompat.setOnApplyWindowInsetsListener(binding.resultsRecycler) { v, windowInsets ->
 
 			windowInsets.displayCutout?.safeInsetLeft?.let {
@@ -101,7 +99,7 @@ class ResultsActivity : AppCompatActivity(), LocationListenerCompat, SensorEvent
 				}
 			}
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-			v.updatePadding(right = insets.right, left = insets.left)
+			v.updatePadding(right = insets.right, left = insets.left, bottom = insets.bottom)
 			windowInsets
 		}
 		ViewCompat.setOnApplyWindowInsetsListener(binding.topAppBar) { v, windowInsets ->
@@ -324,7 +322,7 @@ class ResultsActivity : AppCompatActivity(), LocationListenerCompat, SensorEvent
 			else -> Error(0, R.string.error_multiple, R.drawable.error_other)
 		}
 
-		if (adapter.isNullOrEmpty()) {
+		if (adapter.isNullOrEmpty()) { // TODO and not another error
 			showError(error ?: Error(0, R.string.error_404, R.drawable.error_search), searchingErrors)
 		} else if (error != null) {
 			if (adapter.size() == 1) {

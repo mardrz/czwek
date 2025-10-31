@@ -21,6 +21,7 @@ import xyz.apiote.bimba.czwek.data.sources.Server
 import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.network.mapError
+import xyz.apiote.bimba.czwek.repo.Seat
 import xyz.apiote.bimba.czwek.repo.User
 import java.io.IOException
 import java.io.InputStream
@@ -50,7 +51,16 @@ data class Traffic(
 	val accountEndpoint: String,
 	val servers: List<TrafficServer>,
 	var selectedServer: Int = 0
-)
+) {
+	fun isEmpty(): Boolean {
+		return servers.size == 1 && servers[0].url == EMPTY_SERVER_ID
+	}
+
+	companion object {
+		const val EMPTY_SERVER_ID = "empty"
+		val EMPTY = Traffic("", "", listOf(TrafficServer(EMPTY_SERVER_ID, "", Seat.ALL)), 0)
+	}
+}
 
 data class Result(val stream: InputStream?, val error: Error?)
 
@@ -117,7 +127,7 @@ suspend fun rawRequest(
 				"User-Agent",
 				"${context.getString(R.string.applicationId)}/${context.getString(R.string.versionName)} (${Build.VERSION.SDK_INT})"
 			)
-			User.load(context).authState?.accessToken?.let{
+			User.load(context).authState?.accessToken?.let {
 				addRequestProperty("Authorization", "Bearer $it")
 			}
 			responseVersion.forEach { addRequestProperty("Accept", "application/$it+bare") }
@@ -134,6 +144,7 @@ suspend fun rawRequest(
 					error!!.message,
 					Error(0, R.string.error_connecting, R.drawable.error_server)
 				)
+
 			200 -> {
 				try {
 					Result(c.inputStream, null)
@@ -144,6 +155,7 @@ suspend fun rawRequest(
 					)
 				}
 			}
+
 			else -> {
 				val message = try {
 					c.inputStream.bufferedReader().use { it.readText() }

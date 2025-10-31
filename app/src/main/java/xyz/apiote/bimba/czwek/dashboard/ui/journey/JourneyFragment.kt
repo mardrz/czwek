@@ -292,11 +292,11 @@ class JourneyFragment : Fragment(), LocationListenerCompat {
 
 
 		if (dashboard.viewModel.date != null) {
+			val time = dashboard.viewModel.time ?: LocalTime.now()
 			binding.chipTime.text =
 				DateUtils.formatDateTime(
 					context,
-					dashboard.viewModel.time!!.atDate(LocalDate.now()).atZone(ZoneId.systemDefault())
-						.toEpochSecond() * 1000,
+					time.atDate(LocalDate.now()).atZone(ZoneId.systemDefault()).toEpochSecond() * 1000,
 					DateUtils.FORMAT_SHOW_TIME
 				)
 		} else {
@@ -342,6 +342,12 @@ class JourneyFragment : Fragment(), LocationListenerCompat {
 		binding.chipBike.isChecked = dashboard.viewModel.bicycle
 		binding.chipBike.setOnClickListener {
 			dashboard.viewModel.bicycle = binding.chipBike.isChecked
+		}
+
+		binding.reverse.setOnClickListener {
+			dashboard.viewModel.swapOriginDestination()
+			chipifyOrigin(dashboard.viewModel.data[DashboardViewModel.ORIGIN_KEY]!!.value)
+			chipifyDestination(dashboard.viewModel.data[DashboardViewModel.DEST_KEY]!!.value)
 		}
 
 		return root
@@ -475,9 +481,11 @@ class JourneyFragment : Fragment(), LocationListenerCompat {
 			DashboardViewModel.ORIGIN_KEY -> {
 				isDestinationClean()
 			}
+
 			DashboardViewModel.DEST_KEY -> {
 				isOriginClean()
 			}
+
 			else -> {
 				throw IllegalArgumentException("source must be one of ${DashboardViewModel.ORIGIN_KEY}, ${DashboardViewModel.DEST_KEY}. found $source")
 			}
@@ -522,7 +530,7 @@ class JourneyFragment : Fragment(), LocationListenerCompat {
 		chip!!.text = text
 		val ld = LayerDrawable(arrayOf(chip)).apply {
 			setLayerInset(0, dpToPixelI(4f), 0, dpToPixelI(4f), 0)
-			setBounds(0, 0, chip!!.intrinsicWidth + 24, chip!!.intrinsicHeight)
+			setBounds(0, 0, chip.intrinsicWidth + 24, chip.intrinsicHeight)
 		}
 		val span = ImageSpan(ld)
 		textView.text?.setSpan(span, 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)

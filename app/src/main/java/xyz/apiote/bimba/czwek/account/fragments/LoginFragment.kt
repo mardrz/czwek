@@ -50,6 +50,8 @@ import xyz.apiote.bimba.czwek.repo.User
 import java.security.MessageDigest
 import kotlin.math.max
 
+// TODO plusA do not show login button if Traffic is null
+
 class LoginFragment : Fragment() {
 	private var _binding: FragmentLoginBinding? = null
 	private val binding get() = _binding!!
@@ -130,7 +132,8 @@ class LoginFragment : Fragment() {
 				)
 				.setPositiveButton(R.string.ok) { _, _ -> }
 				.show()
-			dialog.findViewById<TextView>(android.R.id.message)?.movementMethod = LinkMovementMethod.getInstance()
+			dialog.findViewById<TextView>(android.R.id.message)?.movementMethod =
+				LinkMovementMethod.getInstance()
 		}
 
 		binding.reportButton.setOnClickListener {
@@ -211,7 +214,7 @@ class LoginFragment : Fragment() {
 			)
 
 			AuthorizationServiceConfiguration.fetchFromIssuer(
-				server.traffic!!.authEndpoint.toUri()
+				server.traffic.authEndpoint.toUri()
 			) { serviceConfiguration, ex ->
 				onRetrieveConfiguration(serviceConfiguration, ex)
 			}
@@ -237,7 +240,7 @@ class LoginFragment : Fragment() {
 		authState = AuthState(config!!)
 		client = Client.load(_context)
 		// TODO plusA version client, if new version -> create new client; changed scopes, &c.
-		if (client != null && client!!.authEndpoint == server.traffic!!.authEndpoint) {
+		if (client != null && client!!.authEndpoint == server.traffic.authEndpoint) {
 			performAuthorization()
 		} else {
 			val registrationRequest = RegistrationRequest.Builder(
@@ -260,20 +263,20 @@ class LoginFragment : Fragment() {
 		}
 	}
 
-	fun onPerformRegistration(response: RegistrationResponse?, ex: AuthorizationException?) {
+	private fun onPerformRegistration(response: RegistrationResponse?, ex: AuthorizationException?) {
 		if (ex != null) {
 			Log.e("OIDC", "failed to register client")
 			onAuthError(ex)
 			return
 		}
 		authState.update(response)
-		client = Client(response!!.clientId, response.clientSecret!!, server.traffic!!.authEndpoint)
+		client = Client(response!!.clientId, response.clientSecret!!, server.traffic.authEndpoint)
 		client!!.save(_context)
 
 		performAuthorization()
 	}
 
-	fun performAuthorization() {
+	private fun performAuthorization() {
 		val authRequest = AuthorizationRequest.Builder(
 			authState.authorizationServiceConfiguration!!,
 			client!!.id,
@@ -304,7 +307,10 @@ class LoginFragment : Fragment() {
 		}
 	}
 
-	fun onTokenRequest(tokenResponse: TokenResponse?, tokenException: AuthorizationException?) {
+	private fun onTokenRequest(
+		tokenResponse: TokenResponse?,
+		tokenException: AuthorizationException?
+	) {
 		authState.update(tokenResponse, tokenException)
 		if (tokenResponse != null) {
 			user = User(authState, tokenResponse.idToken)

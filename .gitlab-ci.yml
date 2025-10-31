@@ -1,0 +1,222 @@
+# SPDX-FileCopyrightText: Adam Evyčędo
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# TODO not run if changes to this file and branch is not develop or stable
+
+default:
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: https://gitlab.com
+image: eclipse-temurin:21-jdk-noble
+variables:
+  PR_ID:
+    description: "ID of pull request in Codeberg"
+  PR_BRANCH:
+    description: "source branch of pull request"
+  PR_REPO:
+    description: "source repository of pull request"
+
+  VAULT_ADDR: https://secrets.apiote.xyz
+  VAULT_JWT_ROLE: gitlab-ci
+  VAULT_NAMESPACE: bimba
+
+  ANDROID_COMPILE_SDK: "36"
+  ANDROID_BUILD_TOOLS: "36.0.0"
+
+  # It's what version of the command line tools we're going to download from the official site.
+  # Official Site-> https://developer.android.com/studio/index.html
+  # There, look down below at the cli tools only, sdk tools package is of format:
+  #        commandlinetools-os_type-ANDROID_SDK_TOOLS_latest.zip
+  # when the script was last modified for latest compileSdkVersion, it was which is written down below
+  ANDROID_SDK_TOOLS: "13114758"
+
+before_script:
+- export PATH="${PATH}:/root/.local/bin"
+
+- apt --quiet update --yes
+- apt --quiet install --yes wget unzip pipx git curl apprise jq
+- curl -L https://github.com/openbao/openbao/releases/download/v2.3.1/bao_2.3.1_linux_amd64.deb >bao.deb
+- apt --quiet install --yes ./bao.deb
+- rm ./bao.deb
+- pipx install reuse
+
+- export ANDROID_HOME="/opt/android-sdk-root"
+- install -d $ANDROID_HOME
+- wget --no-verbose --output-document=$ANDROID_HOME/cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_SDK_TOOLS}_latest.zip
+- unzip -q -d "$ANDROID_HOME/cmdline-tools" "$ANDROID_HOME/cmdline-tools.zip"
+- mv -T "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/tools"
+- export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/cmdline-tools/tools/bin
+
+- sdkmanager --version
+
+- yes | sdkmanager --licenses > /dev/null || true
+- sdkmanager "platforms;android-${ANDROID_COMPILE_SDK}"
+- sdkmanager "platform-tools"
+- sdkmanager "build-tools;${ANDROID_BUILD_TOOLS}"
+
+- chmod +x ./gradlew
+
+- export VAULT_TOKEN="$(bao write -ns $VAULT_NAMESPACE -field=token auth/jwt/login role=$VAULT_JWT_ROLE jwt=$VAULT_ID_TOKEN)"
+- test -n "$VAULT_TOKEN"
+- mkdir -p ~/.gradle
+- echo "cacheUser=$(bao kv get -field cacheUser kv/ci/cranberry)" >~/.gradle/gradle.properties
+- echo "cachePass=$(bao kv get -field cachePass kv/ci/cranberry)" >>~/.gradle/gradle.properties
+
+stages:
+- .pre
+- test
+- build
+- deploy
+# - nofify
+
+test:
+  timeout: 15m
+  rules:
+  - if: $CI_COMMIT_BRANCH == 'develop'
+  - if: $CI_PIPELINE_SOURCE == 'web'
+  - if: $CI_PIPELINE_SOURCE == 'api'
+  - if: $CI_PIPELINE_SOURCE == 'trigger'
+  interruptible: true
+  stage: test
+  script:
+  - >
+    if [ "$PR_BRANCH" != '' ]; then
+      git remote add source "https://codeberg.org/$PR_REPO"
+      git fetch source
+      git config user.email "ci@gitlab.com"
+      git config user.name "GitLab CI runner"
+      git rebase origin/develop source/"$PR_BRANCH" || git rebase --abort  # TODO warning
+      git log --graph --full-history --all --color --pretty=format:"%x1b[31m%h%x09%x1b[32m%d%x1b[0m%x20%s (%an) [%G?]"
+      git merge source/"$PR_BRANCH"
+    fi
+  - ./gradlew test
+
+lint:
+  timeout: 15m
+  rules:
+  - if: $CI_COMMIT_BRANCH == 'develop'
+  # - if: $CI_COMMIT_TAG  # TODO fix on stable
+  - if: $CI_PIPELINE_SOURCE == 'web'
+  - if: $CI_PIPELINE_SOURCE == 'api'
+  - if: $CI_PIPELINE_SOURCE == 'trigger'
+  interruptible: true
+  stage: build
+  script:
+  - ./gradlew lint -PbuildDir=lint
+  artifacts:
+    paths:
+    - app/lint/reports/
+    expose_as: "lint-report"
+    when: always
+
+assembleDebug:
+  timeout: 15m
+  rules:
+  - if: $CI_COMMIT_BRANCH == 'develop'
+  - if: $CI_PIPELINE_SOURCE == 'web'
+  - if: $CI_PIPELINE_SOURCE == 'api'
+  - if: $CI_PIPELINE_SOURCE == 'trigger'
+  interruptible: true
+  stage: build
+  script:
+  - ./gradlew assembleDebug
+  artifacts:
+    paths:
+    - app/build/outputs/
+
+assembleRelease:
+  timeout: 15m
+  stage: build
+  rules:
+  - if: $CI_COMMIT_BRANCH == 'stable'
+  interruptible: true
+  artifacts:
+    paths:
+    - app/build/outputs/
+  script:
+  - ./gradlew assembleRelease
+    
+signAndDeploy:
+  timeout: 15m
+  rules:
+  - if: $CI_COMMIT_BRANCH == 'stable'
+  interruptible: true
+  stage: deploy
+  script:
+  - git fetch
+  - git switch stable
+  - git fetch --tags
+  - TAG=$(git tag --points-at HEAD)
+  - |
+    echo "tag: $TAG"
+  - >
+    if [ -z "$TAG" ]; then
+      exit 0
+    fi
+  - bao kv get -field android.jks kv/czwek/signing | base64 -d >/root/android.jks
+  - bao kv get -field toymaker kv/ci/ssh/toymaker >/root/ssh_key
+  - chmod 600 /root/ssh_key
+  - mkdir -p ~/.ssh/
+  - bao kv get -field known_hosts kv/ci/ssh/known_hosts >~/.ssh/known_hosts
+  - chmod 600 ~/.ssh/known_hosts
+  - signer=$(find /opt -iname apksigner)
+  - bao kv get -field keystorePassword kv/czwek/signing >/root/ks_pass
+  - bao kv get -field keyPass kv/czwek/signing >/root/key_pass
+  - |
+    "$signer" sign --alignment-preserved --ks '/root/android.jks' --ks-pass file:/root/ks_pass --ks-key-alias bimba --key-pass file:/root/key_pass --in app/build/outputs/apk/release/app-release-unsigned.apk --out app/build/outputs/apk/release/app-release-signed.apk
+  - scp -i /root/ssh_key -J apiote@ssh-j.com app/build/outputs/apk/release/app-release-signed.apk "deploy@deepthought:/srv/www/artifacts/bimba/Bimba-${TAG}.apk"
+  - ssh -i /root/ssh_key -J apiote@ssh-j.com deploy@deepthought 'doas /usr/local/bin/srv_perms'
+  - prerelease=$(if echo "$TAG" | grep -q -e alpha -e beta -e rc; then echo 'true'; else echo 'false'; fi)
+  - |
+    echo "prerelase: $prerelease"
+  - BODY=$(cat "metadata/en/changelogs/$(cat app/build.gradle.kts | grep versionCode | tr -d ' ' | cut -d '=' -f2).txt" | tr '\n' '|' | sed 's/|/\\n/g')
+  - |
+    echo "body: $BODY"
+  - |
+    curl --fail-with-body -X POST 'https://codeberg.org/api/v1/repos/bimba/czwek/releases' -H "authorization: Bearer $(bao kv get -field token kv/ci/codeberg)" -H 'accept: application/json' -H 'Content-Type: application/json' --data "{\"tag_name\": \"$TAG\", \"prerelease\": $prerelease, \"body\": \"$BODY\"}" | tee /tmp/response
+  - |
+    echo "created release response: $(cat /tmp/response)"
+  - releaseID=$(cat /tmp/response | jq '.id')
+  - |
+    echo "releaseID: $releaseID"
+  - |
+    curl --fail-with-body -X POST "https://codeberg.org/api/v1/repos/bimba/czwek/releases/$releaseID/assets" -H "authorization: Bearer $(bao kv get -field token kv/ci/codeberg)" -H 'accept: application/json' -F external_url=https://apiote.xyz/p/bimba/a/Bimba-$TAG.apk | tee /tmp/response
+  - |
+    echo "created release asset: $(cat /tmp/response)"
+  artifacts:
+    paths:
+    - app/build/outputs/
+
+# TODO tokens (https://github.com/caronc/apprise/wiki/Notify_mastodon, https://github.com/caronc/apprise/wiki/Notify_matrix)
+# notify:
+#   rules:
+#   - if: $CI_COMMIT_BRANCH == 'stable'
+#   interruptible: true
+#   stage: notify
+#   script:
+#   - git fetch
+#   - git switch stable
+#   - git fetch --tags
+#   - >
+#     if ! git show --format='%d' | head -n1 | grep -q tag; then
+#       exit 0
+#     fi
+#   - TAG=$(git tag | sort -V | tail -n1)
+#   - |
+#     apprise -b "New Bimba release available: https://codeberg.org/bimba/czwek/releases/tag/${TAG}" toots://TOKEN@floss.social
+#     apprise -b "New Bimba release available: https://codeberg.org/bimba/czwek/releases/tag/${TAG}" matrixs://me:password@apiote.xyz/#marblearch
+
+# commentCodeberg:
+#   rules:
+#   - if: $CI_PIPELINE_SOURCE == 'web' && $PR_ID
+#   - if: $CI_PIPELINE_SOURCE == 'api' && $PR_ID
+#   - if: $CI_PIPELINE_SOURCE == 'trigger' && $PR_ID
+#   interruptible: true
+#   when: always
+#   stage: notify
+#   script:
+#   - |
+#     status=$(curl --header "PRIVATE-TOKEN: token" "https://gitlab.example.com/api/v4/projects/72101789/pipelines/$CI_PIPELINE_ID")  # TODO auth (https://docs.gitlab.com/ci/jobs/ci_job_token/)
+#   - |
+#     curl -X POST "https://codeberg.org/api/v1/repos/bimba/czwek/issues/$PR_ID/comments" -H 'accept: application/json' -H 'Content-Type: application/json' --data "{\"body\": \"Pipeline $CI_PIPELINE_URL status is $status\"}"  # TODO auth

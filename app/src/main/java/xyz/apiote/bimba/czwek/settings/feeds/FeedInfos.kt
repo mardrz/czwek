@@ -251,7 +251,10 @@ class FeedBottomSheet(
 		}
 
 		content.findViewById<MaterialButton>(R.id.updateButton).apply {
-			isEnabled = settings?.useOffline == true && !DownloadCitiesWorker.isWorkScheduled(context, "download_cities")
+			isEnabled = settings?.useOffline == true && !DownloadCitiesWorker.isWorkScheduled(
+				context,
+				"download_cities"
+			)
 			setOnClickListener {
 				val request = OneTimeWorkRequestBuilder<DownloadCitiesWorker>()
 					.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)

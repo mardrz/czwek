@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
-import android.text.format.DateUtils
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.AlertCauseV1
 import xyz.apiote.bimba.czwek.api.AlertEffectV1
@@ -15,28 +14,31 @@ import xyz.apiote.bimba.czwek.api.DepartureV2
 import xyz.apiote.bimba.czwek.api.DepartureV3
 import xyz.apiote.bimba.czwek.api.DepartureV4
 import xyz.apiote.bimba.czwek.api.DepartureV5
-import xyz.apiote.bimba.czwek.api.Time
 import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
+import xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.OTHER_CAUSE
+import xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.UNKNOWN_CAUSE
+import xyz.apiote.bimba.czwek.api.transitous.model.PickupDropoffType
+import xyz.apiote.bimba.czwek.formatTimeAboutHM
+import xyz.apiote.bimba.czwek.formatTimeAtHM
+import xyz.apiote.bimba.czwek.formatTimeAtHMS
+import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.bimba.czwek.units.Second
-import xyz.apiote.bimba.czwek.units.TGM
 import xyz.apiote.bimba.czwek.units.UnitSystem
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 
 
 class EventItem {
-	private constructor(d: Event?, a: List<Alert>) {
-		event = d
+	private constructor(d: StopTime?, a: List<Alert>) {
+		stopTime = d
 		alert = a
 	}
 
-	constructor(d: Event) : this(d, emptyList())
+	constructor(d: StopTime) : this(d, emptyList())
 	constructor(a: List<Alert>) : this(null, a)
 
-	val event: Event?
+	val stopTime: StopTime?
 	val alert: List<Alert>
 }
 
@@ -59,6 +61,24 @@ enum class AlertCause {
 				AlertCauseV1.CONSTRUCTION -> valueOf("CONSTRUCTION")
 				AlertCauseV1.POLICE_ACTIVITY -> valueOf("POLICE_ACTIVITY")
 				AlertCauseV1.MEDICAL_EMERGENCY -> valueOf("MEDICAL_EMERGENCY")
+			}
+		}
+
+		fun ofTransitous(cause: xyz.apiote.bimba.czwek.api.transitous.model.AlertCause?): AlertCause {
+			return when (cause) {
+				UNKNOWN_CAUSE -> UNKNOWN
+				OTHER_CAUSE -> OTHER
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.TECHNICAL_PROBLEM -> TECHNICAL_PROBLEM
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.STRIKE -> STRIKE
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.DEMONSTRATION -> DEMONSTRATION
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.ACCIDENT -> ACCIDENT
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.HOLIDAY -> HOLIDAY
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.WEATHER -> WEATHER
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.MAINTENANCE -> MAINTENANCE
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.CONSTRUCTION -> CONSTRUCTION
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.POLICE_ACTIVITY -> POLICE_ACTIVITY
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.MEDICAL_EMERGENCY -> MEDICAL_EMERGENCY
+				null -> UNKNOWN
 			}
 		}
 	}
@@ -84,7 +104,28 @@ enum class AlertEffect {
 				AlertEffectV1.ACCESSIBILITY_ISSUE -> valueOf("ACCESSIBILITY_ISSUE")
 			}
 		}
+
+		fun ofTransitous(effect: xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect?): AlertEffect {
+			return when (effect) {
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.NO_SERVICE -> NO_SERVICE
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.REDUCED_SERVICE -> REDUCED_SERVICE
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.SIGNIFICANT_DELAYS -> SIGNIFICANT_DELAYS
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.DETOUR -> DETOUR
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.ADDITIONAL_SERVICE -> ADDITIONAL_SERVICE
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.MODIFIED_SERVICE -> MODIFIED_SERVICE
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.OTHER_EFFECT -> OTHER
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.UNKNOWN_EFFECT -> UNKNOWN
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.STOP_MOVED -> STOP_MOVED
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.NO_EFFECT -> NONE
+				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.ACCESSIBILITY_ISSUE -> ACCESSIBILITY_ISSUE
+				null -> UNKNOWN
+			}
+		}
 	}
+}
+
+enum class AlertSource {
+	SKNOW, AGENCY
 }
 
 data class Alert(
@@ -92,102 +133,160 @@ data class Alert(
 	val description: String,
 	val url: String,
 	val cause: AlertCause,
-	val effect: AlertEffect
+	val effect: AlertEffect,
+	val source: AlertSource
 ) {
 	constructor(a: AlertV1) : this(
 		a.header,
 		a.Description,
 		a.Url,
 		AlertCause.of(a.Cause),
-		AlertEffect.of(a.Effect)
+		AlertEffect.of(a.Effect),
+		AlertSource.AGENCY
+	)
+
+	constructor(s: xyz.apiote.bimba.czwek.data.sknow.StopResponse, context: Context) : this(
+		context.getString(R.string.sknow_alerts),
+		"",
+		"",
+		AlertCause.UNKNOWN,
+		AlertEffect.UNKNOWN,
+		AlertSource.SKNOW
+	)
+
+	constructor(a: xyz.apiote.bimba.czwek.api.transitous.model.Alert) : this(
+		a.headerText,
+		a.descriptionText,
+		a.url ?: "",
+		AlertCause.ofTransitous(a.cause),
+		AlertEffect.ofTransitous(a.effect),
+		AlertSource.AGENCY
 	)
 }
 
 data class StopEvents(
-	val events: List<Event>,
+	val events: List<StopTime>,
 	val stop: Stop,
 	val alerts: List<Alert>
 )
 
 data class Event(
 	val id: String,
-	val arrivalTime: Time?,
-	val departureTime: Time?,
+	val arrivalTime: ZonedDateTime?,
+	val scheduledArrival: ZonedDateTime?,
+	val departureTime: ZonedDateTime?,
+	val scheduledDeparture: ZonedDateTime?,
 	val status: ULong,
 	val isRealtime: Boolean,
 	val vehicle: Vehicle,
 	val boarding: UByte,
 	val alerts: List<Alert>,
 	val exact: Boolean,
-	val terminusArrival: Boolean  // TODO origin, middle, terminus; if origin -> only departure, if terminus -> only arrival
+	val terminusArrival: Boolean,  // TODO origin, middle, terminus; if origin -> only departure, if terminus -> only arrival
+	val platform: String?,
+	val platformScheduled: String?
 ) {
+
+	companion object {
+		fun boardingFromTransitous(pickup: PickupDropoffType?, dropoff: PickupDropoffType?): UByte {
+			return when (pickup) {
+				PickupDropoffType.NORMAL -> 0b0000_0001
+				PickupDropoffType.NOT_ALLOWED -> 0
+				null -> 0b0000_1111
+			}.toUByte() or when (dropoff) {
+				PickupDropoffType.NORMAL -> 0b0001_0000
+				PickupDropoffType.NOT_ALLOWED -> 0
+				null -> 0b1111_0000
+			}.toUByte()
+		}
+	}
 
 	constructor(d: DepartureV1) : this(
 		d.ID,
-		d.time,
-		d.time,
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
 		d.status,
 		d.isRealtime,
 		Vehicle(d.vehicle),
 		d.boarding,
 		emptyList(),
 		true,
-		false
+		false,
+		null,
+		null
 	)
 
 	constructor(d: DepartureV2) : this(
 		d.ID,
-		d.time,
-		d.time,
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
 		d.status,
 		d.isRealtime,
 		Vehicle(d.vehicle),
 		d.boarding,
 		emptyList(),
 		true,
-		false
+		false,
+		null,
+		null
 	)
 
 	constructor(d: DepartureV3) : this(
 		d.ID,
-		d.time,
-		d.time,
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
 		d.status.ordinal.toULong(), // TODO VehicleStatus
 		d.isRealtime,
 		Vehicle(d.vehicle),
 		d.boarding,
 		emptyList(),
 		true,
-		false
+		false,
+		null,
+		null
 	)
 
 	constructor(d: DepartureV4) : this(
 		d.ID,
-		d.time,
-		d.time,
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
 		d.status.ordinal.toULong(), // TODO VehicleStatus
 		d.isRealtime,
 		Vehicle(d.vehicle),
 		d.boarding,
 		d.alerts.map { Alert(it) },
 		true,
-		false
+		false,
+		null,
+		null
 	)
 
 	constructor(d: DepartureV5) : this(
 		d.ID,
-		d.time,
-		d.time,
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
+		d.time.toZonedTime(),
 		d.status.ordinal.toULong(), // TODO VehicleStatus
 		d.isRealtime,
 		Vehicle(d.vehicle),
 		d.boarding,
 		d.alerts.map { Alert(it) },
 		d.exact,
-		d.terminusArrival
+		d.terminusArrival,
+		null,
+		null
 	)
 
-	fun timeZone() = (arrivalTime ?: departureTime)!!.Zone
+	fun timeZone() = (arrivalTime ?: departureTime)!!.zone.id
 
 	fun filterTime() = (arrivalTime ?: departureTime)!!
 
@@ -207,46 +306,33 @@ data class Event(
 		context: Context?,
 		showAsTime: Boolean,
 		now: ZonedDateTime,
-		time: Time?,
+		time: ZonedDateTime?,
 		pastString: Int
 	): String? {
 		val r = status.toUInt()
 		return time?.let {
 			ZonedDateTime.of(
-				now.year,
-				now.monthValue,
-				now.dayOfMonth,
-				it.Hour.toInt(),
-				it.Minute.toInt(),
-				it.Second.toInt(),
+				time.year,
+				time.monthValue,
+				time.dayOfMonth,
+				it.hour,
+				it.minute,
+				it.second,
 				0,
-				ZoneId.of(
-					it.Zone
-				)
+				it.zone
 			)
-				.plus(it.DayOffset.toLong(), ChronoUnit.DAYS)
-				.let {
+				.let { time ->
 					if (showAsTime) {
-						it.format(DateTimeFormatter.ofPattern("HH:mm"))
+						time.formatTimeHM()
 					} else {
 						when {
-							// TODO why this condition
-							r == 0u || (it.isBefore(now) && r < 3u) -> if (context != null && UnitSystem.getSelected(
-									context
-								) is TGM
-							) {
+							r == 0u || (time.isBefore(now) && r < 3u) -> context?.let { context ->
 								val us = UnitSystem.getSelected(context)
 								us.toString(
 									context,
-									us.timeUnit(Second((it.toEpochSecond() - now.toEpochSecond()).toInt()))
+									us.timeUnit(Second((time.toEpochSecond() - now.toEpochSecond()).toInt())),
+									true
 								)
-							} else {
-								DateUtils.getRelativeTimeSpanString(
-									it.toEpochSecond() * 1000,
-									now.toEpochSecond() * 1000,
-									DateUtils.MINUTE_IN_MILLIS,
-									DateUtils.FORMAT_ABBREV_RELATIVE
-								).toString()
 							}
 
 							r == 1u -> context?.getString(R.string.departure_momentarily) ?: "momentarily"
@@ -263,27 +349,14 @@ data class Event(
 
 	fun arrivalTimeString(context: Context): String? = timeString(context, arrivalTime)
 
-	private fun timeString(context: Context, time: Time?): String? {
+	private fun timeString(context: Context, time: ZonedDateTime?): String? {
 		return when {
 			time == null -> null
-			isRealtime -> context.getString(
-				R.string.at_time_realtime,
-				time.Hour.toInt(),
-				time.Minute.toInt(),
-				time.Second.toInt()
-			)
+			isRealtime -> time.formatTimeAtHMS(context)
 
-			exact -> context.getString(
-				R.string.at_time,
-				time.Hour.toInt(),
-				time.Minute.toInt()
-			)
+			exact -> time.formatTimeAtHM(context)
 
-			else -> context.getString(
-				R.string.about_time,
-				time.Hour.toInt(),
-				time.Minute.toInt()
-			)
+			else -> time.formatTimeAboutHM(context)
 		}
 
 	}

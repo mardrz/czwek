@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
-import android.util.Log
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.structs.FeedInfoV1
 import xyz.apiote.bimba.czwek.api.structs.FeedInfoV2
@@ -83,7 +82,7 @@ data class FeedInfo(
 	val cached: Boolean,
 	val isOnline: Boolean,
 	val isOffline: Boolean
-): FeedInfoFlowItem {
+) : FeedInfoFlowItem {
 	companion object {
 		const val VERSION = 101u
 		const val ID_TRANSITOUS = "transitous"
@@ -100,11 +99,11 @@ data class FeedInfo(
 			"",
 			null,
 			null,
-			cached=false,
-			isOnline=true,
-			isOffline=false
+			cached = false,
+			isOnline = true,
+			isOffline = false
 		)
-		
+
 		fun getGeocoding(context: Context) = FeedInfo(
 			ID_GEOCODING,
 			context.getString(R.string.geocoding),
@@ -116,9 +115,9 @@ data class FeedInfo(
 			"",
 			null,
 			null,
-			cached=false,
-			isOnline=true,
-			isOffline=true
+			cached = false,
+			isOnline = true,
+			isOffline = true
 		)
 
 		private fun parseDate(dateString: String) =

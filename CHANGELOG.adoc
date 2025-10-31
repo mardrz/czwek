@@ -9,14 +9,78 @@ All notable changes to this project will be documented in this file.
 The format is based on https://keepachangelog.com/en/1.0.0/[Keep a Changelog], but uses AsciiDoc instead of Markdown,
 and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Versioning].
 
-== Unreleased
+== [3.11.0-rc.1] – 2025-10-30
 
-* Travel planning
-* Offline timetable
+=== Added
+
+* new tranport modes icons
+* sKnow support for infrastructure at stops
+* stop info for departures
+* Transitous address customisation
+* swapping journey origin and destination
+
+=== Changed
+
+* changed Transitous API to 2025-09
+* redesigned journey with new details (scheduled times, intermediate stops, platforms, alerts)
+* time formatted with locale and in selected units
+* Transitous timetable timezone taken from stop
+
+== [3.10.1] – 2025-08-23
+
+* downgraded Android Gradle Plugin to 3.11.1 in order for F-Droid to build
+
+
+== [3.10.0] – 2025-08-19
+
+* all changes and fixes from 3.10.0 prereleases
+
+
+== [3.10.0-rc.2] – 2025-08-13
+
+=== Changed
+
+* Raised max zoom level in line graphs
+* Changed non-Material-You-Dynamic colours to consisten style
+* Made active legs shapes more dotted
+
+=== Fixed
+
+* Improved margins and paddings for 3-button navigation bar
+
+
+== [3.10.0-rc.1] – 2025-07-29
+
+=== Fixed
+
+* Trust Let’s Encrypt certificates on older Android phones
+* Location Listener on older Android phones
+* Move network requests from main thread
+* New loading indicators are used on Android phones which support it
+* Catch connectivity exceptions
+* Fix errors in worker that downloads geocoding data
+* Catch Transitous errors
+* Colour chip loading location depending on day/night
+* Favourites no longer ignore active feeds
+* Show specific errors from server
+* Onboarding flow no longer flashes first activity when closing app
+* Feeds are refreshed when changing server flavour
+* Polylines are correctly decoded
+* Create databases paths if one doesn’t exist on Android 6
+
+=== Added
+
+* Put authorization header if logged in
+* Arabic translations
+
+=== Changed
+
+* Missing info from TRAFFIC server doesn’t stop Bimba from working
+
 
 == [3.10.0-alpha.1] – 2025-06-10
 
-== Fixed
+=== Fixed
 
 * Showing departures from Transitous (regression)
 * Showing unique results from locating (regression)

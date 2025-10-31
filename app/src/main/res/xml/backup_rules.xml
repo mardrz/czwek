@@ -13,5 +13,4 @@ Sample backup rules file; uncomment and customize as necessary.
    Note: This file is ignored for devices older that API 31
    See https://developer.android.com/about/versions/12/backup-restore
 -->
-<full-backup-content>
-</full-backup-content>
+<full-backup-content></full-backup-content>

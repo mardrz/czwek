@@ -36,7 +36,12 @@ class LineGraphActivity : AppCompatActivity() {
 
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-			v.updatePadding(top = insets.top, left = insets.left, right = insets.right)
+			v.updatePadding(
+				top = insets.top,
+				left = insets.left,
+				right = insets.right,
+				bottom = insets.bottom
+			)
 			windowInsets
 		}
 

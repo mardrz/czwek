@@ -1,0 +1,15 @@
+<!--
+SPDX-FileCopyrightText: Adam Evyčędo
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="2dp"
+	android:height="2dp"
+	android:viewportWidth="0.52917"
+	android:viewportHeight="0.52917">
+	<path
+		android:fillColor="#000000"
+		android:pathData="M0.26458,0.26458L0.26458,0.26458A0.26458,0.26458 0,0 1,0 0.52917L0,0.52917A0.26458,0.26458 0,0 1,-0.26458 0.26458L-0.26458,0.26458A0.26458,0.26458 0,0 1,0 0L0,0A0.26458,0.26458 0,0 1,0.26458 0.26458z" />
+</vector>

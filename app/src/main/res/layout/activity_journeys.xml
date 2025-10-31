@@ -44,7 +44,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 		<include
 			android:id="@+id/loading"
-			layout="@layout/loading" />
+			layout="@layout/loading"
+			android:layout_width="match_parent"
+			android:layout_height="256dp" />
 
 		<ImageView
 			android:id="@+id/empty_image"
