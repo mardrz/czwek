@@ -1,0 +1,18 @@
+<!--
+SPDX-FileCopyrightText: 2025 DB Systel GmbH
+
+SPDX-License-Identifier: Apache-2.0
+
+source: https://github.com/db-ui/base/blob/main/assets/icons/functional/images/transportation/regular/db_swap_vertical_24.svg
+-->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="24dp"
+	android:height="24dp"
+	android:tint="?attr/colorOnSurface"
+	android:viewportWidth="24"
+	android:viewportHeight="24">
+	<path
+		android:fillColor="#ffffff"
+		android:pathData="m7,22c0.25,0 0.5,-0.094 0.719,-0.281l4,-4c0.187,-0.219 0.281,-0.469 0.281,-0.719 0,-0.563 -0.469,-1 -1,-1 -0.25,0 -0.5,0.094 -0.688,0.313l-2.312,2.28v-8.593c0,-0.563 -0.438,-1 -1,-1 -0.563,0 -1,0.438 -1,1v8.594l-2.313,-2.282a0.886,0.886 0,0 0,-0.687 -0.312c-0.563,0 -1,0.469 -1,1 0,0.25 0.094,0.5 0.281,0.719l4,4c0.219,0.187 0.469,0.281 0.719,0.281zM17,15c0.563,0 1,-0.438 1,-1v-8.594l2.313,2.313a0.97,0.97 0,0 0,0.687 0.281c0.594,0 1,-0.438 1,-1a0.97,0.97 0,0 0,-0.281 -0.688l-4,-4.03a1.101,1.101 0,0 0,-0.719 -0.282,0.97 0.97,0 0,0 -0.688,0.281l-4.03,4.031a0.97,0.97 0,0 0,-0.282 0.688c0,0.594 0.438,1 1,1 0.25,0 0.5,-0.094 0.719,-0.281l2.281,-2.313v8.594c0,0.563 0.438,1 1,1z" />
+</vector>

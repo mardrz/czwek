@@ -1,0 +1,2 @@
+* dodano planowanie podróży na bazie Transitous
+* dodano tłumaczenia aplikacji użytkowników Arkadiusz, ArnaudDvs, Jonah Brüchert, Kemal Oktay Aktoğan, Priit Jõerüüt, Xapitonov oraz தமிழ்நேரம்

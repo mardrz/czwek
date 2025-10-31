@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+SPDX-FileCopyrightText: Adam Evyčędo and contributors using Weblate
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+<resources>
+	<string name="app_name">Bimba</string>
+	<string name="title_home">Inicio</string>
+	<string name="title_map">Mapa</string>
+	<string name="title_journey">Viaje</string>
+	<string name="home_fab_description">Icono de GPS</string>
+	<string name="search_placeholder">paradas, líneas o códigos plus</string>
+	<string name="title_activity_results">Resultados</string>
+	<string name="continue_">Continuar</string>
+	<string name="save">Guardar</string>
+	<string name="error_400">La aplicación realizó una solicitud malformada</string>
+	<string name="error_404">No encontrado</string>
+	<string name="error_429">Se ha superado el límite de velocidad. Inténtalo de nuevo más tarde</string>
+	<string name="error_50x">Se ha producido un error en el servidor. Inténtalo de nuevo más tarde</string>
+	<string name="error_unknown">Se ha producido un error desconocido</string>
+	<string name="error_connecting">Error al conectarse al servidor. Inténtalo de nuevo más tarde</string>
+	<string name="error_offline">No estás conectado. Conéctate a Internet</string>
+	<string name="error_gps">No se puede obtener la ubicación actual</string>
+	<string name="no_departures">No hay salidas</string>
+	<string name="waiting_position">esperando ubicación</string>
+	<string name="vehicle_headsign">&lt;/annotation&gt;&lt;annotation decoration=\"apply\"&gt;&lt;annotation arg=\"0\"&gt;%1$s&lt;/annotation&gt;&lt;annotation arg=\"1\"&gt;%2$s&lt;/annotation&gt;</string>
+	<string name="vehicle_headsign_no_headsign">línea<annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
+	<string name="distance_in_m">%1$s metro</string>
+	<plurals name="distance_in_m_cd">
+		<item quantity="one">%1$d metro</item>
+		<item quantity="many">%1$d metros</item>
+		<item quantity="other">%1$d metros</item>
+	</plurals>
+	<string name="distance_in_km">%1$s kilómetro</string>
+	<plurals name="distance_in_km_cd">
+		<item quantity="one">%1$d kilómetro</item>
+		<item quantity="many">%1$d kilómetros</item>
+		<item quantity="other">%1$d kilómetros</item>
+	</plurals>
+	<string name="distance_in_two_units_cd">%1$s y %2$s</string>
+	<string name="distance_in_yd">%1$s yarda</string>
+	<plurals name="distance_in_yd_cd">
+		<item quantity="one">%1$d yarda</item>
+		<item quantity="many">%1$d yardas</item>
+		<item quantity="other">%1$d yardas</item>
+	</plurals>
+	<string name="distance_in_ft">%1$s pie</string>
+	<plurals name="distance_in_ft_cd">
+		<item quantity="one">%1$d pie</item>
+		<item quantity="many">%1$d pies</item>
+		<item quantity="other">%1$d pies</item>
+	</plurals>
+	<string name="distance_in_mi">%1$s milla</string>
+	<plurals name="distance_in_mi_cd">
+		<item quantity="one">%1$d milla</item>
+		<item quantity="many">%1$d millas</item>
+		<item quantity="other">%1$d millas</item>
+	</plurals>
+</resources>

@@ -79,7 +79,10 @@ class Query(var raw: String, var mode: Mode, var position: Position?) : Parcelab
 				coordinates[0] = coordinates[0].replace(Regex("[NS]"), "")
 				coordinates[1] = coordinates[1].replace(Regex("[EW]"), "")
 				position =
-					Position(Location.convert(coordinates[0]) * northSouth, Location.convert(coordinates[1]) * eastWest)
+					Position(
+						Location.convert(coordinates[0]) * northSouth,
+						Location.convert(coordinates[1]) * eastWest
+					)
 				mode = Mode.POSITION
 			} catch (e: Exception) {
 				Log.i("Query", "while parsing deg min sec: $e")

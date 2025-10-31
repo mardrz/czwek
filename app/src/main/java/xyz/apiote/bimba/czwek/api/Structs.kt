@@ -4,13 +4,14 @@
 
 package xyz.apiote.bimba.czwek.api
 
+import android.content.Context
 import android.os.Parcelable
-import android.util.Log
 import kotlinx.parcelize.Parcelize
 import org.yaml.snakeyaml.Yaml
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.structs.VehicleStatusV1
 import xyz.apiote.bimba.czwek.data.exceptions.ClientException
+import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.fruchtfleisch.Reader
 import java.io.InputStream
 import java.time.OffsetDateTime
@@ -180,7 +181,43 @@ data class AlertV1(
 data class Time(
 	val Hour: UInt, val Minute: UInt, val Second: UInt, val DayOffset: Byte, val Zone: String
 ) {
+
+	fun format(context: Context): String {
+		return this.toZonedTime().formatTimeHM()
+	}
+
+	fun toZonedTime(): ZonedDateTime {
+		val now = ZonedDateTime.now()
+		return ZonedDateTime.of(
+			now.year,
+			now.month.value,
+			now.dayOfMonth,
+			Hour.toInt(),
+			Minute.toInt(),
+			Second.toInt(),
+			0,
+			ZoneId.of(Zone)
+		).plusDays(DayOffset.toLong())
+	}
+
 	companion object {
+		fun fromOffsetTime(t: OffsetDateTime, zone: String?): Time {
+			val zoneID = if (zone == null) {
+				ZoneId.systemDefault()
+			} else {
+				ZoneId.of(zone)
+			}
+			val now = ZonedDateTime.now()
+			val zonedTime = t.atZoneSameInstant(zoneID)
+			return Time(
+				zonedTime.hour.toUInt(),
+				zonedTime.minute.toUInt(),
+				zonedTime.second.toUInt(),
+				Period.between(now.toLocalDate(), zonedTime.toLocalDate()).days.toByte(),
+				zoneID.id,
+			)
+		}
+
 		fun fromOffsetTime(t: OffsetDateTime, zone: ZoneId): Time {
 			val now = ZonedDateTime.now()
 			val zonedTime = t.atZoneSameInstant(zone)

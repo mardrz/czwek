@@ -132,7 +132,8 @@ class LoginFragment : Fragment() {
 				)
 				.setPositiveButton(R.string.ok) { _, _ -> }
 				.show()
-			dialog.findViewById<TextView>(android.R.id.message)?.movementMethod = LinkMovementMethod.getInstance()
+			dialog.findViewById<TextView>(android.R.id.message)?.movementMethod =
+				LinkMovementMethod.getInstance()
 		}
 
 		binding.reportButton.setOnClickListener {
@@ -306,7 +307,10 @@ class LoginFragment : Fragment() {
 		}
 	}
 
-	private fun onTokenRequest(tokenResponse: TokenResponse?, tokenException: AuthorizationException?) {
+	private fun onTokenRequest(
+		tokenResponse: TokenResponse?,
+		tokenException: AuthorizationException?
+	) {
 		authState.update(tokenResponse, tokenException)
 		if (tokenResponse != null) {
 			user = User(authState, tokenResponse.idToken)

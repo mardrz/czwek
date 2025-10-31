@@ -127,7 +127,7 @@ suspend fun rawRequest(
 				"User-Agent",
 				"${context.getString(R.string.applicationId)}/${context.getString(R.string.versionName)} (${Build.VERSION.SDK_INT})"
 			)
-			User.load(context).authState?.accessToken?.let{
+			User.load(context).authState?.accessToken?.let {
 				addRequestProperty("Authorization", "Bearer $it")
 			}
 			responseVersion.forEach { addRequestProperty("Accept", "application/$it+bare") }
@@ -144,6 +144,7 @@ suspend fun rawRequest(
 					error!!.message,
 					Error(0, R.string.error_connecting, R.drawable.error_server)
 				)
+
 			200 -> {
 				try {
 					Result(c.inputStream, null)
@@ -154,6 +155,7 @@ suspend fun rawRequest(
 					)
 				}
 			}
+
 			else -> {
 				val message = try {
 					c.inputStream.bufferedReader().use { it.readText() }

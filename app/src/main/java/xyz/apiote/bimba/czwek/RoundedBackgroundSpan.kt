@@ -12,9 +12,9 @@ import android.text.style.ReplacementSpan
 class RoundedBackgroundSpan(private val bgColour: Int, private val fgColour: Int) :
 	ReplacementSpan() {
 
-		companion object {
-			const val PADDING = 20  // TODO based on small text, make dependent on eg. em-dash length
-		}
+	companion object {
+		const val PADDING = 20  // TODO based on small text, make dependent on eg. em-dash length
+	}
 
 	override fun getSize(
 		paint: Paint,
@@ -53,9 +53,9 @@ class RoundedBackgroundSpan(private val bgColour: Int, private val fgColour: Int
 		Log.i("BackgroundSpan", "fontSpacing: ${paint.fontSpacing}; 1dp=${dpToPixelI(1f)}")
 		*/
 		val height = y - top
-		val rect = RectF(x, top.toFloat()-(height/6), x + length, y.toFloat()+(height/6))
+		val rect = RectF(x, top.toFloat() - (height / 6), x + length, y.toFloat() + (height / 6))
 		paint.color = bgColour
-		canvas.drawRoundRect(rect, height/4f, height/4f, paint)
+		canvas.drawRoundRect(rect, height / 4f, height / 4f, paint)
 		paint.color = fgColour
 		paint.textAlign = Paint.Align.CENTER
 		canvas.drawText(text, start, end, x + (length / 2), y.toFloat(), paint)

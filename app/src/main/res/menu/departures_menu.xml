@@ -10,39 +10,39 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	xmlns:app="http://schemas.android.com/apk/res-auto">
 	<item
 		android:id="@+id/favourite"
-		android:icon="@drawable/favourite_empty"
-		app:showAsAction="always"
 		android:contentDescription="@string/favourite_content_description"
-		android:title="@string/favourite" />
+		android:icon="@drawable/favourite_empty"
+		android:title="@string/favourite"
+		app:showAsAction="always" />
 	<item
 		android:id="@+id/departures_filter"
-		android:icon="@drawable/filter"
-		app:showAsAction="ifRoom"
 		android:contentDescription="@string/title_filter"
-		android:title="@string/title_filter" >
+		android:icon="@drawable/filter"
+		android:title="@string/title_filter"
+		app:showAsAction="always">
 		<menu>
 			<item
 				android:id="@+id/departures_filter_byline"
-				app:showAsAction="never"
 				android:contentDescription="@string/title_filter_byline"
-				android:title="@string/title_filter_byline" />
+				android:title="@string/title_filter_byline"
+				app:showAsAction="never" />
 			<item
 				android:id="@+id/departures_filter_bytime"
-				app:showAsAction="never"
 				android:contentDescription="@string/title_filter_bytime"
-				android:title="@string/title_filter_bytime" />
+				android:title="@string/title_filter_bytime"
+				app:showAsAction="never" />
 		</menu>
 	</item>
 	<item
 		android:id="@+id/departures_calendar"
-		android:icon="@drawable/calendar"
-		app:showAsAction="ifRoom"
 		android:contentDescription="@string/title_select_date"
-		android:title="@string/title_select_date"/>
+		android:icon="@drawable/calendar"
+		android:title="@string/title_select_date"
+		app:showAsAction="ifRoom" />
 	<item
 		android:id="@+id/terminus_arrival_showing"
-		android:icon="@drawable/terminus"
-		app:showAsAction="ifRoom"
 		android:contentDescription="@string/terminus_arrival_showing"
-		android:title="@string/terminus_arrival_showing" />
+		android:icon="@drawable/terminus"
+		android:title="@string/terminus_arrival_showing"
+		app:showAsAction="ifRoom" />
 </menu>

@@ -34,7 +34,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 		<com.google.android.material.textview.MaterialTextView
 			android:id="@+id/alerts_text"
-			tool:text="Warning: Serious blockade on Piastowska towards Wojska Polskiego. Lines 5, 14, 163 diverted. Change for other means of transport, e.g. lines \n\naaaaa"
 			android:layout_width="0dp"
 			android:layout_height="0dp"
 			android:layout_marginStart="8dp"
@@ -46,7 +45,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:layout_constraintBottom_toBottomOf="parent"
 			app:layout_constraintEnd_toStartOf="@+id/more_button"
 			app:layout_constraintStart_toEndOf="@+id/imageView"
-			app:layout_constraintTop_toTopOf="parent" />
+			app:layout_constraintTop_toTopOf="parent"
+			tool:text="Warning: Serious blockade on Piastowska towards Wojska Polskiego. Lines 5, 14, 163 diverted. Change for other means of transport, e.g. lines \n\naaaaa" />
 
 		<com.google.android.material.button.MaterialButton
 			android:id="@+id/more_button"

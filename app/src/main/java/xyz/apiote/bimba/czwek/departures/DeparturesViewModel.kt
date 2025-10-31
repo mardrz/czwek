@@ -25,12 +25,14 @@ import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.network.mapError
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
+import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.QrLocation
+import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.StopEvents
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import java.net.UnknownHostException
-import java.time.LocalDate
 import java.time.LocalTime
+import java.time.ZonedDateTime
 
 class DeparturesViewModel : ViewModel() {
 	private val _departures = MutableLiveData<StopEvents>()
@@ -45,15 +47,16 @@ class DeparturesViewModel : ViewModel() {
 	val mutableLinesFilter = MutableLiveData<Map<String, Boolean>>()
 	val linesFilter: LiveData<Map<String, Boolean>> = mutableLinesFilter
 	var showingTerminusArrivals: String? = null
+	val sknowSheets: MutableMap<Position, SknowStopSheet> = mutableMapOf()
 
 	// TODO observe in activity, maybe refreshing and not getting departures is enough
 	var startTime: LocalTime = LocalTime.MIN
 	var endTime: LocalTime = LocalTime.MAX
 
 	// TODO observe in activity, refreshing is not enough
-	var date: LocalDate? = null
+	var date: ZonedDateTime? = null
 
-	fun getDepartures(context: Context, date: LocalDate?, force: Boolean, exact: Boolean) {
+	fun getDepartures(context: Context, date: ZonedDateTime?, force: Boolean, exact: Boolean) {
 		MainScope().launch {
 			try {
 				if (feed == null) {
@@ -76,6 +79,10 @@ class DeparturesViewModel : ViewModel() {
 						throw mapError(44, null)
 					}
 					_departures.value = it
+					// TODO remove from sknowSheets those which are not in stopDepartures
+					stopDepartures.events.filter { it.place.getPosition() !in sknowSheets }.forEach {
+						sknowSheets[it.place.getPosition()] = SknowStopSheet(it.place as Stop)
+					}
 				}
 			} catch (e: TrafficResponseException) {
 				if (!departures.isInitialized || force) {

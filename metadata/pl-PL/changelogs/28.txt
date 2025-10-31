@@ -1,8 +1,8 @@
 Zmiany w wersji 3.4
 * Dodano odliczanie do następnej aktualizacji odjazdów
-* Naprawiono zachowywanie filtrów bottom sheets pomiędzy zmianami orientacji
+* Naprawiono zachowywanie filtrów pomiędzy zmianami orientacji
 * Zmieniono układ alertów nad odjazdami
 * Naprawiono fantomowe wyniki wyszukiwania
 * Naprawiono układy horyzontalne i krawędź-do-krawędzi
 * Dodano proste ulubione przystanki
-* Dodano francuskie tłumaczenie (ArnaudDvs)
+* Dodano francuskie tłumaczenie (dzięki użytkownikowi ArnaudDvs)

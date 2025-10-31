@@ -39,7 +39,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</string-array>
 
 	<string-array name="dozenal_multipliers">
-		<item/>
+		<item />
 		<item>@string/zen</item>
 		<item>@string/duna</item>
 		<item>@string/trin</item>

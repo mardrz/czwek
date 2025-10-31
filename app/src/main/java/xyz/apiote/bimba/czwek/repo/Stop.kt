@@ -31,18 +31,15 @@ data class Stop(
 	val feedID: String?,
 	val stopPosition: Position,
 	val changeOptions: List<ChangeOption>,
-	val description: String?
-) : Queryable, Locatable, StopAbstract, Parcelable, xyz.apiote.bimba.czwek.data.traffic.Place, ResultFlowItem {
+	val description: String?,
+	val level: String?,
+) : Queryable, Locatable, StopAbstract, Parcelable, xyz.apiote.bimba.czwek.data.traffic.Place,
+	ResultFlowItem {
 	companion object {
-		fun distanceComparator(centre: Position) = object : Comparator<Stop> {
-			override fun compare(
-				o1: Stop?,
-				o2: Stop?
-			): Int {
-				return Position.comparator(centre).compare(o1?.location(), o2?.location())
+		fun distanceComparator(centre: Position) =
+			Comparator<Stop> { o1, o2 ->
+				Position.comparator(centre).compare(o1?.location(), o2?.location())
 			}
-
-		}
 	}
 
 	override fun icon(context: Context, scale: Float): Drawable {
@@ -61,6 +58,7 @@ data class Stop(
 		null,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
+		null,
 		null
 	)
 
@@ -72,6 +70,7 @@ data class Stop(
 		s.feedID,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
+		null,
 		null
 	)
 
@@ -83,6 +82,7 @@ data class Stop(
 		s.feedID,
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
+		null,
 		null
 	)
 
@@ -91,10 +91,11 @@ data class Stop(
 		s.name,
 		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString() + s.name,
 		"",
-		"transitous",
-		Position(s.lat.toDouble(), s.lon.toDouble()),
+		FeedInfo.ID_TRANSITOUS,
+		Position(s.lat.toDouble(), s.lon.toDouble(), s.level),
 		emptyList(),
-		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString()
+		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString(),
+		s.level?.toPlainString()
 	)
 
 	constructor(s: Place) : this(
@@ -102,33 +103,35 @@ data class Stop(
 		s.name,
 		s.name,
 		"",
-		"transitous",
-		Position(s.lat.toDouble(), s.lon.toDouble()),
+		FeedInfo.ID_TRANSITOUS,
+		Position(s.lat.toDouble(), s.lon.toDouble(), s.level),
 		emptyList(),
-		""
+		s.description,
+		s.level.toPlainString()
 	)
 
 	fun changeOptions(context: Context, decoration: LineDecoration): Pair<Spannable, String> {
-		return Pair(changeOptions.groupBy { it.line }
-			.map {
-				Pair(
-					it.key,
-					it.value.flatMap { co -> co.headsigns }.sortedBy { headsign -> headsign }.joinToString()
-				)
-			}.fold(SpannableStringBuilder("")) { acc, p ->
-				if (acc.toString() != "") {
-					acc.append("; ")
-				}
-				var str = SpannableStringBuilder(
-					context.getText(
-						R.string.vehicle_headsign
-					) as SpannedString
-				)
-				str = applyAnnotations(str, decoration, p.first, p.first.name, p.second)
-				str = applyAnnotations(str, decoration, p.first)
-				acc.append(str)
-				acc
-			},
+		return Pair(
+			changeOptions.groupBy { it.line }
+				.map {
+					Pair(
+						it.key,
+						it.value.flatMap { co -> co.headsigns }.sortedBy { headsign -> headsign }.joinToString()
+					)
+				}.fold(SpannableStringBuilder("")) { acc, p ->
+					if (acc.toString() != "") {
+						acc.append("; ")
+					}
+					var str = SpannableStringBuilder(
+						context.getText(
+							R.string.vehicle_headsign
+						) as SpannedString
+					)
+					str = applyAnnotations(str, decoration, p.first, p.first.name, p.second)
+					str = applyAnnotations(str, decoration, p.first)
+					acc.append(str)
+					acc
+				},
 			changeOptions.groupBy { it.line }
 				.map {
 					Pair(
@@ -185,7 +188,8 @@ data class Stop(
 
 	override fun getName() = stopName
 
-	override fun getDescription(context: Context, decoration: LineDecoration) = changeOptions(context, decoration).first.toString()
+	override fun getDescription(context: Context, decoration: LineDecoration) =
+		changeOptions(context, decoration).first.toString()
 
 	override fun getLatitude() = location().positionLatitude
 

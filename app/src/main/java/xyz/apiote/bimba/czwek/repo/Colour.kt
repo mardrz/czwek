@@ -12,7 +12,7 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.ColourV1
 
 @Parcelize
-data class Colour(val R: UByte, val G: UByte, val B: UByte): Parcelable {
+data class Colour(val R: UByte, val G: UByte, val B: UByte) : Parcelable {
 	constructor(c: ColourV1) : this(c.R, c.G, c.B)
 
 	fun toInt(): Int {

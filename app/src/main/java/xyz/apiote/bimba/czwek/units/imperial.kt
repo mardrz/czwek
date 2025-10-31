@@ -19,8 +19,10 @@ object Imperial : UnitSystem(10) {
 	override fun distanceUnit(other: DistanceUnit): DistanceUnit = MiYd(other)
 
 	override fun toString(context: Context, s: SpeedUnit): String = s.toString(context, base)
-	override fun toString(context: Context, t: TimeUnit): String = t.toString(context, base)
-	override fun toString(context: Context, d: DistanceUnit): String = d.toString(context, base)
+	override fun toString(context: Context, t: TimeUnit, relative: Boolean) =
+		FriendlyDuration(t).toString(context, base, relative)
+
+	override fun toString(context: Context, d: DistanceUnit): String = MiYd(d).toString(context, base)
 }
 
 class Miph(val miph: Double) : SpeedUnit {

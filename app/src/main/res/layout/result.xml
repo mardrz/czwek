@@ -28,11 +28,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:id="@+id/arrow"
 		android:layout_width="24dp"
 		android:layout_height="24dp"
-		android:visibility="gone"
 		android:layout_marginStart="11dp"
 		android:layout_marginTop="8dp"
 		android:layout_marginEnd="8dp"
 		android:importantForAccessibility="no"
+		android:visibility="gone"
 		app:layout_constraintEnd_toEndOf="@+id/distance"
 		app:layout_constraintStart_toStartOf="@+id/distance"
 		app:layout_constraintTop_toTopOf="parent"
@@ -40,23 +40,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/distance"
-		android:visibility="gone"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="4dp"
 		android:layout_marginEnd="8dp"
 		android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+		android:visibility="gone"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/arrow"
 		tool:text="650m" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/suggestion_title"
-		android:maxWidth="320dp"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="8dp"
 		android:layout_marginTop="8dp"
+		android:maxWidth="320dp"
 		android:textAppearance="@style/Theme.Bimba.SearchResult.Title"
 		app:layout_constraintStart_toEndOf="@+id/suggestion_image"
 		app:layout_constraintTop_toTopOf="parent"
@@ -66,8 +66,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:id="@+id/feed_name"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:visibility="gone"
 		android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+		android:visibility="gone"
 		app:layout_constraintStart_toStartOf="@+id/suggestion_title"
 		app:layout_constraintTop_toBottomOf="@+id/suggestion_title"
 		tool:text="TfL London" />

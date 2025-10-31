@@ -1,13 +1,18 @@
 <!--
-SPDX-FileCopyrightText: Google
+SPDX-FileCopyrightText: mapbox
 
-SPDX-License-Identifier: Apache-2.0
+SPDX-License-Identifier: CC0-1.0
+
+source: https://github.com/mapbox/maki/blob/main/icons/rail-metro.svg
 -->
 
-<vector android:height="24dp" android:tint="#000000"
-    android:viewportHeight="24" android:viewportWidth="24"
-    android:width="24dp" xmlns:android="http://schemas.android.com/apk/res/android">
-    <path android:fillColor="@android:color/white" android:pathData="M15.5,16m-1,0a1,1 0,1 1,2 0a1,1 0,1 1,-2 0"/>
-    <path android:fillColor="@android:color/white" android:pathData="M8.5,16m-1,0a1,1 0,1 1,2 0a1,1 0,1 1,-2 0"/>
-    <path android:fillColor="@android:color/white" android:pathData="M7.01,9h10v5h-10zM17.8,2.8C16,2.09 13.86,2 12,2c-1.86,0 -4,0.09 -5.8,0.8C3.53,3.84 2,6.05 2,8.86L2,22h20L22,8.86c0,-2.81 -1.53,-5.02 -4.2,-6.06zM18,15.88c0,1.45 -1.18,2.62 -2.63,2.62l1.13,1.12L16.5,20L15,20l-1.5,-1.5h-2.83L9.17,20L7.5,20v-0.38l1.12,-1.12C7.18,18.5 6,17.32 6,15.88L6,9c0,-2.63 3,-3 6,-3 3.32,0 6,0.38 6,3v6.88z"/>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="32dp"
+	android:height="32dp"
+	android:viewportWidth="32"
+	android:viewportHeight="32">
+	<path
+		android:fillColor="#FF000000"
+		android:pathData="m12.444,2.665s-1.334,0 -1.778,1.778l-2.667,9.779v6.223c0,1.778 1.778,1.778 1.778,1.778h12.446s1.778,0 1.778,-1.778v-6.223l-2.667,-9.779c-0.485,-1.778 -1.778,-1.778 -1.778,-1.778zM14.222,5.332h3.556s0.952,0 1.334,1.778l1.334,6.223c0.382,1.781 -1.778,1.778 -1.778,1.778h-5.334s-2.16,0.003 -1.778,-1.778l1.334,-6.223c0.381,-1.778 1.334,-1.778 1.334,-1.778zM11.555,16.889c0.982,0 1.778,0.796 1.778,1.778s-0.796,1.778 -1.778,1.778 -1.778,-0.796 -1.778,-1.778 0.796,-1.778 1.778,-1.778zM14.667,16.889h2.667c0.246,0 0.444,0.198 0.444,0.444s-0.198,0.444 -0.444,0.444h-2.667c-0.246,0 -0.444,-0.198 -0.444,-0.444s0.198,-0.444 0.444,-0.444zM20.445,16.889c0.982,0 1.778,0.796 1.778,1.778s-0.796,1.778 -1.778,1.778 -1.778,-0.796 -1.778,-1.778 0.796,-1.778 1.778,-1.778zM9.999,24.001 L7.999,29.335h2.667l0.667,-1.778h9.335l0.667,1.778h2.667l-2,-5.334h-2.667l0.667,1.778h-8.001l0.667,-1.778z"
+		android:strokeWidth="1.778" />
 </vector>

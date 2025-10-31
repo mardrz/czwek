@@ -49,11 +49,11 @@ import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_GREY_OUT
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_HIDE
 import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_SHOWING_KEY
-import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.EventItem
 import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
+import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.Tim
@@ -70,18 +70,21 @@ class DeparturesActivity : AppCompatActivity() {
 		const val LINES_FILTER_PARAM = "linesFilter"
 		const val LINE_PARAM = "line"
 		const val EXACT_PARAM = "exact"
+		const val ZONE_PARAM = "timezone"
 
 		fun getIntent(
 			context: Context,
 			code: String,
 			name: String,
 			feedID: String,
+			timezone: String? = null,
 			exact: Boolean = false,
 		) = Intent(context, DeparturesActivity::class.java).apply {
 			putExtra(CODE_PARAM, code)
 			putExtra(NAME_PARAM, name)
 			putExtra(FEED_PARAM, feedID)
 			putExtra(EXACT_PARAM, exact)
+			putExtra(ZONE_PARAM, timezone)
 		}
 
 		fun getIntent(
@@ -89,11 +92,13 @@ class DeparturesActivity : AppCompatActivity() {
 			code: String,
 			name: String,
 			feedID: String,
-			lines: Array<String>
+			lines: Array<String>,
+			timezone: String? = null,
 		) = Intent(context, DeparturesActivity::class.java).apply {
 			putExtra(CODE_PARAM, code)
 			putExtra(NAME_PARAM, name)
 			putExtra(FEED_PARAM, feedID)
+			putExtra(ZONE_PARAM, timezone)
 			putExtra(LINES_FILTER_PARAM, lines)
 		}
 	}
@@ -106,6 +111,7 @@ class DeparturesActivity : AppCompatActivity() {
 	private lateinit var snackbar: Snackbar
 
 	private lateinit var viewModel: DeparturesViewModel
+	private lateinit var sknowSheet: SknowStopSheet
 
 	private val datePicker =
 		MaterialDatePicker.Builder.datePicker().setTitleText(R.string.title_select_date)
@@ -129,6 +135,7 @@ class DeparturesActivity : AppCompatActivity() {
 			}
 		}
 
+	@OptIn(ExperimentalStdlibApi::class) // FIXME for hex debug
 	override fun onCreate(savedInstanceState: Bundle?) {
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
@@ -184,13 +191,13 @@ class DeparturesActivity : AppCompatActivity() {
 			updateItems(
 				departures
 					.filter { d ->
-						it.values.all { !it } or (it[d.vehicle.Line.name] == true)
+						it.values.all { !it } or (it[d.event.vehicle.Line.name] == true)
 					}
 					.filter { d ->
-						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
+						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.event.terminusArrival
 					}
 					.filter { d ->
-						val t = LocalTime.of(d.filterTime().Hour.toInt(), d.filterTime().Minute.toInt())
+						val t = LocalTime.of(d.event.filterTime().hour, d.event.filterTime().minute)
 						t >= viewModel.startTime && t <= viewModel.endTime
 					}.map { EventItem(it) },
 				null,
@@ -207,22 +214,22 @@ class DeparturesActivity : AppCompatActivity() {
 				stopDepartures.events
 					.filter { d ->
 						viewModel.linesFilter.value?.let { filter ->
-							filter.values.all { !it } or (filter[d.vehicle.Line.name] == true)
+							filter.values.all { !it } or (filter[d.event.vehicle.Line.name] == true)
 						} != false
 					}
 					.filter { d ->
-						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.terminusArrival
+						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.event.terminusArrival
 					}
 					.filter { d ->
-						val t = LocalTime.of(d.filterTime().Hour.toInt(), d.filterTime().Minute.toInt())
+						val t = LocalTime.of(d.event.filterTime().hour, d.event.filterTime().minute)
 						t >= viewModel.startTime && t <= viewModel.endTime
 					}.map { EventItem(it) })
 			updateItems(items, stopDepartures.stop)
 			viewModel.openBottomSheet?.departureID()?.let { adapter.get(it) }
-				?.let { it.event?.let { departure -> viewModel.openBottomSheet?.update(departure) } }
+				?.let { it.stopTime?.let { departure -> viewModel.openBottomSheet?.update(departure) } }
 
 
-			val lines = stopDepartures.events.map { it.vehicle.Line.name }.sortedWith { s1, s2 ->
+			val lines = stopDepartures.events.map { it.event.vehicle.Line.name }.sortedWith { s1, s2 ->
 				val s1n = s1.toIntOrNull()
 				val s2n = s2.toIntOrNull()
 				if (s1n != null && s2n != null) {
@@ -268,8 +275,11 @@ class DeparturesActivity : AppCompatActivity() {
 				viewModel.startTime = LocalTime.MIN
 				viewModel.endTime = LocalTime.MAX
 			}
-			viewModel.date = Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault())
-				.toLocalDate()
+			viewModel.date = Instant.ofEpochMilli(it).atZone(
+				getTimezone()?.let { timezone ->
+					ZoneId.of(timezone)
+				} ?: ZoneId.systemDefault()
+			)
 			binding.departuresAppBar.menu.findItem(R.id.departures_filter_bytime).isEnabled = true
 			getDepartures(true)
 		}
@@ -484,6 +494,8 @@ class DeparturesActivity : AppCompatActivity() {
 
 	private fun getExact() = intent?.extras?.getBoolean(EXACT_PARAM) == true
 
+	private fun getTimezone() = intent?.extras?.getString(ZONE_PARAM)
+
 	fun getDepartures(force: Boolean = false) {
 		binding.departuresUpdatesProgress.isIndeterminate = true
 		if (force) {
@@ -625,4 +637,10 @@ class DeparturesActivity : AppCompatActivity() {
 			repo.close()
 		}
 	}
+
+	fun showSknow(position: Position) {
+		viewModel.sknowSheets[position]?.show(supportFragmentManager, null)
+	}
+
+	// TODO listen on sknows and add to alerts
 }
