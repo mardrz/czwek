@@ -13,7 +13,6 @@ import xyz.apiote.bimba.czwek.api.transitous.api.RoutingApi
 import xyz.apiote.bimba.czwek.api.transitous.model.PedestrianProfile
 import xyz.apiote.bimba.czwek.data.sources.Transitous
 import xyz.apiote.bimba.czwek.data.traffic.Place
-import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.repo.Alert
 import xyz.apiote.bimba.czwek.repo.Colour
@@ -34,7 +33,6 @@ import xyz.apiote.bimba.czwek.units.Metre
 import xyz.apiote.bimba.czwek.units.Mps
 import xyz.apiote.bimba.czwek.units.Second
 import java.time.ZoneId
-import java.time.ZonedDateTime
 import kotlin.math.pow
 
 suspend fun getJourney(
@@ -48,8 +46,6 @@ suspend fun getJourney(
 	}
 
 	return withContext(Dispatchers.IO) {
-		val ssl = getSslWithNewLetsEncryptRoot(context)
-
 		val response = RoutingApi(
 			basePath = PreferenceManager.getDefaultSharedPreferences(context).getString(
 				Transitous.ADDRESS_KEY, Transitous.DEFAULT_ADDRESS
@@ -60,21 +56,28 @@ suspend fun getJourney(
 			to.getJourneyID(),
 			maxTransfers = null,
 			maxTravelTime = null,
-			time = ZonedDateTime.of(params.getSafeDate(), params.getSafeTime(), ZoneId.systemDefault())
-				.toOffsetDateTime(),
+			time = params.getDateTime(
+				if (params.timeReference == TimeReference.DEPART_AFTER) {
+					from.getTimezone()
+				} else {
+					to.getTimezone()
+				}
+			).toOffsetDateTime(),
 			arriveBy = params.timeReference == TimeReference.ARRIVE_BY,
 			requireBikeTransport = params.bicycle,
 			pedestrianProfile = if (params.wheelchairAccessible) PedestrianProfile.WHEELCHAIR else PedestrianProfile.FOOT,
 		)
 		val journeys = response.itineraries.map {
 			val legs: List<Leg> = it.legs.map { leg ->
+				val fromZone = leg.from.tz?.let { ZoneId.of(it) } ?: ZoneId.systemDefault()
+				val toZone = leg.to.tz?.let { ZoneId.of(it) } ?: ZoneId.systemDefault()
 				Leg(
 					Event(
 						leg.tripId ?: "",
 						null,
 						null,
-						leg.startTime.atZoneSameInstant(ZoneId.of(leg.from.tz)),
-						leg.scheduledStartTime.atZoneSameInstant(ZoneId.of(leg.from.tz)),
+						leg.startTime.atZoneSameInstant(fromZone),
+						leg.scheduledStartTime.atZoneSameInstant(fromZone),
 						0u,
 						leg.realTime,
 						Vehicle(
@@ -103,8 +106,8 @@ suspend fun getJourney(
 					),
 					Event(
 						leg.tripId ?: "",
-						leg.endTime.atZoneSameInstant(ZoneId.of(leg.to.tz)),
-						leg.scheduledEndTime.atZoneSameInstant(ZoneId.of(leg.to.tz)),
+						leg.endTime.atZoneSameInstant(toZone),
+						leg.scheduledEndTime.atZoneSameInstant(toZone),
 						null,
 						null,
 						0u,
@@ -147,9 +150,11 @@ suspend fun getJourney(
 				)
 			}
 			Journey(
-				it.startTime.atZoneSameInstant(ZoneId.systemDefault()), it.endTime.atZoneSameInstant(
-					ZoneId.systemDefault()
-				), legs, Second(it.duration)
+				it.startTime.atZoneSameInstant(it.legs[0].from.tz?.let { ZoneId.of(it) }
+					?: ZoneId.systemDefault()),
+				it.endTime.atZoneSameInstant(it.legs.last().to.tz?.let { ZoneId.of(it) }
+					?: ZoneId.systemDefault()),
+				legs, Second(it.duration)
 			)
 		}
 		if (params.timeReference == TimeReference.ARRIVE_BY) {

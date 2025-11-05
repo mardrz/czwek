@@ -5,11 +5,12 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.os.Parcelable
+import android.util.Log
 import kotlinx.parcelize.Parcelize
-import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
+import java.time.ZonedDateTime
 
 
 enum class TimeReference {
@@ -31,11 +32,22 @@ data class JourneyParams(
 	val wheelchairAccessible: Boolean,
 	val bicycle: Boolean
 ) : Parcelable {
-	fun getSafeDate(): LocalDate {
-		return date ?: Instant.now().atZone(ZoneId.systemDefault()).toLocalDate()
-	}
-
-	fun getSafeTime(): LocalTime {
-		return time ?: Instant.now().atZone(ZoneId.systemDefault()).toLocalTime()
+	fun getDateTime(zone: ZoneId): ZonedDateTime {
+		Log.i("Journey Params", "date: ${date}, time: ${time}")
+		val t = ZonedDateTime.now().let {
+			return@let if (date != null) {
+				it.withYear(date.year).withMonth(date.monthValue).withDayOfMonth(date.dayOfMonth)
+			} else {
+				it
+			}
+		}.let {
+			return@let if (time != null) {
+				it.withHour(time.hour).withMinute(time.minute).withZoneSameLocal(zone)
+			} else {
+				it
+			}
+		}
+		Log.i("Journey Params", "datetime: ${t}")
+		return t
 	}
 }

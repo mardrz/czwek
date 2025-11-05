@@ -11,12 +11,14 @@ import xyz.apiote.bimba.czwek.data.ResultFlowItem
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.Stop
+import java.time.ZoneId
 
 @Parcelize
 data class PointOfInterest(
 	val poiName: String,
 	val poiDescription: String,
 	val poiPosition: Position,
+	val tz: ZoneId,
 ) :
 	Place, Queryable, Parcelable, ResultFlowItem {
 	override fun getName() = poiName
@@ -35,4 +37,6 @@ data class PointOfInterest(
 
 	@Suppress("RedundantNullableReturnType")
 	override fun location(): Position? = poiPosition
+
+	override fun getTimezone(): ZoneId = tz
 }

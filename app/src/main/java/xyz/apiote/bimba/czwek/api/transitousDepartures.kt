@@ -56,7 +56,7 @@ suspend fun getTransitousDepartures(
 		var stopName = ""
 		var latitude = BigDecimal(0)
 		var longitude = BigDecimal(0)
-		var zone = ZoneId.systemDefault().id
+		var zone = ZoneId.systemDefault()
 		val stopTimes = times.stopTimes.filter {
 			!exact || stop == it.place.stopId
 		}.mapNotNull {
@@ -66,12 +66,12 @@ suspend fun getTransitousDepartures(
 				latitude = it.place.lat
 				longitude = it.place.lon
 				stopName = it.place.name
-				zone = it.place.tz
+				zone = it.place.tz?.let { ZoneId.of(it) } ?: ZoneId.systemDefault()
 				val event = Event(
 					it.tripId + it.source,
-					it.place.arrival?.atZoneSameInstant(ZoneId.of(zone)),
+					it.place.arrival?.atZoneSameInstant(zone),
 					null,
-					it.place.departure?.atZoneSameInstant(ZoneId.of(zone)),
+					it.place.departure?.atZoneSameInstant(zone),
 					null,
 					0u,
 					it.realTime,
@@ -105,12 +105,13 @@ suspend fun getTransitousDepartures(
 				stop,
 				stopName,
 				stopName,
-				zone,
+				"",
 				FeedInfo.ID_TRANSITOUS,
 				Position(latitude.toDouble(), longitude.toDouble()),
 				listOf(),
 				null,
-				null
+				null,
+				zone,
 			),
 			listOf()
 		)
