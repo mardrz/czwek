@@ -34,11 +34,13 @@ fun ZonedDateTime.formatDate(): String {
 }
 
 fun ZonedDateTime.isDateSame(other: ZonedDateTime): Boolean {
-	return other.dayOfMonth == this.dayOfMonth && other.month == this.month && other.year == this.year && other.zone == this.zone
+	val compareOther = other.withZoneSameInstant(this.zone)
+	return compareOther.dayOfYear == this.dayOfYear
 }
 
 fun ZonedDateTime.isTimeSame(other: ZonedDateTime): Boolean {
-	return other.hour == this.hour && other.minute == this.minute
+	val compareOther = other.withZoneSameInstant(this.zone)
+	return compareOther.hour == this.hour && compareOther.minute == this.minute
 }
 
 fun ZonedDateTime.formatDateTime(): String {
