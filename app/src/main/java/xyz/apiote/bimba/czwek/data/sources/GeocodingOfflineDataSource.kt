@@ -15,6 +15,7 @@ import xyz.apiote.bimba.czwek.data.exceptions.DataSourceMissingException
 import xyz.apiote.bimba.czwek.data.exceptions.GeocodingFailedException
 import xyz.apiote.bimba.czwek.data.traffic.PointOfInterest
 import xyz.apiote.bimba.czwek.repo.Position
+import java.time.ZoneId
 
 class GeocodingOfflineDataSource {
 	fun queryPlaces(query: String, context: Context): Flow<ResultFlowItem> = flow {
@@ -49,6 +50,7 @@ class GeocodingOfflineDataSource {
 		cursor.close()
 		db.close()
 
-		emit(PointOfInterest(query, "", Position(location)))
+		// TODO zoneID in offline POI, https://github.com/dustin-johnson/timezonemap?
+		emit(PointOfInterest(query, "", Position(location), ZoneId.systemDefault()))
 	}
 }

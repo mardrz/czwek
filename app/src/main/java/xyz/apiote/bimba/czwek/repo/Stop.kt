@@ -20,6 +20,7 @@ import xyz.apiote.bimba.czwek.api.StopV3
 import xyz.apiote.bimba.czwek.api.transitous.model.Match
 import xyz.apiote.bimba.czwek.api.transitous.model.Place
 import xyz.apiote.bimba.czwek.data.ResultFlowItem
+import java.time.ZoneId
 
 
 @Parcelize
@@ -33,6 +34,7 @@ data class Stop(
 	val changeOptions: List<ChangeOption>,
 	val description: String?,
 	val level: String?,
+	val tz: ZoneId,
 ) : Queryable, Locatable, StopAbstract, Parcelable, xyz.apiote.bimba.czwek.data.traffic.Place,
 	ResultFlowItem {
 	companion object {
@@ -59,7 +61,8 @@ data class Stop(
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
 		null,
-		null
+		null,
+		ZoneId.systemDefault(),
 	)
 
 	constructor(s: StopV2) : this(
@@ -71,7 +74,8 @@ data class Stop(
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
 		null,
-		null
+		null,
+		ZoneId.systemDefault(),
 	)
 
 	constructor(s: StopV3) : this(
@@ -83,7 +87,8 @@ data class Stop(
 		Position(s.position),
 		s.changeOptions.map { ChangeOption(it) },
 		null,
-		null
+		null,
+		ZoneId.systemDefault(),
 	)
 
 	constructor(s: Match) : this(
@@ -95,7 +100,8 @@ data class Stop(
 		Position(s.lat.toDouble(), s.lon.toDouble(), s.level),
 		emptyList(),
 		s.areas.sortedBy { it.adminLevel }.map { it.name }.distinct().joinToString(),
-		s.level?.toPlainString()
+		s.level?.toPlainString(),
+		s.tz?.let { ZoneId.of(it) } ?: ZoneId.systemDefault(),
 	)
 
 	constructor(s: Place) : this(
@@ -107,7 +113,8 @@ data class Stop(
 		Position(s.lat.toDouble(), s.lon.toDouble(), s.level),
 		emptyList(),
 		s.description,
-		s.level.toPlainString()
+		s.level.toPlainString(),
+		s.tz?.let { ZoneId.of(it) } ?: ZoneId.systemDefault(),
 	)
 
 	fun changeOptions(context: Context, decoration: LineDecoration): Pair<Spannable, String> {
@@ -200,6 +207,8 @@ data class Stop(
 	override fun getShortName() = stopName
 
 	override fun getPosition() = stopPosition
+
+	override fun getTimezone() = tz
 
 	enum class LineDecoration {
 		NONE, ITALICS, COLOUR;

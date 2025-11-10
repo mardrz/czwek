@@ -47,6 +47,7 @@ before_script:
 - unzip -q -d "$ANDROID_HOME/cmdline-tools" "$ANDROID_HOME/cmdline-tools.zip"
 - mv -T "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/tools"
 - export PATH=$PATH:$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/cmdline-tools/tools/bin
+- curl -L 'https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar' >/root/.local/bin/bundletool.jar
 
 - sdkmanager --version
 
@@ -135,7 +136,7 @@ assembleRelease:
     paths:
     - app/build/outputs/
   script:
-  - ./gradlew assembleRelease
+  - ./gradlew assembleRelease bundleRelease
     
 signAndDeploy:
   timeout: 15m
@@ -165,7 +166,10 @@ signAndDeploy:
   - bao kv get -field keyPass kv/czwek/signing >/root/key_pass
   - |
     "$signer" sign --alignment-preserved --ks '/root/android.jks' --ks-pass file:/root/ks_pass --ks-key-alias bimba --key-pass file:/root/key_pass --in app/build/outputs/apk/release/app-release-unsigned.apk --out app/build/outputs/apk/release/app-release-signed.apk
+  - |
+    java -jar /root/.local/bin/bundletool.jar build-apks --bundle=app/build/outputs/bundle/release/app-release.aab --output=app/build/outputs/bundle/release/app-release-signed.apks --ks='/root/android.jks' --ks-pass=file:/root/ks_pass --ks-key-alias=bimba --key-pass=file:/root/key_pass
   - scp -i /root/ssh_key -J apiote@ssh-j.com app/build/outputs/apk/release/app-release-signed.apk "deploy@deepthought:/srv/www/artifacts/bimba/Bimba-${TAG}.apk"
+  - scp -i /root/ssh_key -J apiote@ssh-j.com app/build/outputs/bundle/release/app-release-signed.apks "deploy@deepthought:/srv/www/artifacts/bimba/Bimba-${TAG}.apks"
   - ssh -i /root/ssh_key -J apiote@ssh-j.com deploy@deepthought 'doas /usr/local/bin/srv_perms'
   - prerelease=$(if echo "$TAG" | grep -q -e alpha -e beta -e rc; then echo 'true'; else echo 'false'; fi)
   - |
@@ -183,7 +187,10 @@ signAndDeploy:
   - |
     curl --fail-with-body -X POST "https://codeberg.org/api/v1/repos/bimba/czwek/releases/$releaseID/assets" -H "authorization: Bearer $(bao kv get -field token kv/ci/codeberg)" -H 'accept: application/json' -F external_url=https://apiote.xyz/p/bimba/a/Bimba-$TAG.apk | tee /tmp/response
   - |
-    echo "created release asset: $(cat /tmp/response)"
+    echo "created release asset (APK): $(cat /tmp/response)"
+    curl --fail-with-body -X POST "https://codeberg.org/api/v1/repos/bimba/czwek/releases/$releaseID/assets" -H "authorization: Bearer $(bao kv get -field token kv/ci/codeberg)" -H 'accept: application/json' -F external_url=https://apiote.xyz/p/bimba/a/Bimba-$TAG.apks | tee /tmp/response
+  - |
+    echo "created release asset (APKS): $(cat /tmp/response)"
   artifacts:
     paths:
     - app/build/outputs/

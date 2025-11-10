@@ -7,16 +7,18 @@ package xyz.apiote.bimba.czwek.repo
 import android.content.Context
 import android.location.Location
 import android.os.Parcelable
+import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.api.PositionV1
 import xyz.apiote.bimba.czwek.data.traffic.Place
 import java.math.BigDecimal
+import java.time.ZoneId
 
 @Parcelize
 data class Position(
 	val positionLatitude: Double,
 	val positionLongitude: Double,
-	val level: BigDecimal? = null
+	val level: BigDecimal? = null,
 ) : Parcelable,
 	Place {
 	init {
@@ -25,14 +27,18 @@ data class Position(
 		}
 	}
 
+	// TODO zoneID in position, https://github.com/dustin-johnson/timezonemap?
+	@IgnoredOnParcel
+	val tz: ZoneId = ZoneId.systemDefault()
+
 	constructor(p: PositionV1) : this(p.latitude, p.longitude)
 	constructor(l: Location) : this(l.latitude, l.longitude)
 
 	fun isInside(bl: Position, tr: Position): Boolean {
 		return positionLatitude >= bl.positionLatitude &&
-			positionLatitude <= tr.positionLatitude &&
-			positionLongitude >= bl.positionLongitude &&
-			positionLongitude <= tr.positionLongitude
+				positionLatitude <= tr.positionLatitude &&
+				positionLongitude >= bl.positionLongitude &&
+				positionLongitude <= tr.positionLongitude
 
 		// TODO support near lon 180
 	}
@@ -80,6 +86,8 @@ data class Position(
 			longitude = positionLongitude
 		}
 	}
+
+	override fun getTimezone() = tz
 
 	companion object {
 		fun comparator(centre: Position) =

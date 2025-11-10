@@ -28,6 +28,7 @@ import xyz.apiote.bimba.czwek.units.Metre
 import java.io.IOException
 import java.net.UnknownHostException
 import java.time.Duration
+import java.time.ZoneId
 import java.util.Locale
 import javax.net.ssl.X509TrustManager
 import kotlin.math.PI
@@ -79,7 +80,8 @@ class Transitous {
 						Position(
 							match.lat.toDouble(),
 							match.lon.toDouble()
-						)
+						),
+						match.tz?.let { ZoneId.of(it) } ?: ZoneId.systemDefault(),
 					)
 
 					// TODO to constructor(Match)
@@ -95,7 +97,8 @@ class Transitous {
 						Position(
 							match.lat.toDouble(),
 							match.lon.toDouble()
-						)
+						),
+						match.tz?.let { ZoneId.of(it) } ?: ZoneId.systemDefault(),
 					)
 
 					LocationType.STOP -> null

@@ -3,17 +3,17 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 = Bimba
-Adam Evyčędo <me@apiote.xyz>
-v3.11.0-rc.1 2025-10-30
+Adam Evyčędo <adam@bimba.app>
+v3.11.0-rc.2 2025-11-10
 :toc:
 
-Bimba is a FLOSS public transport passenger companion; a timetable in your pocket.
+Bimba is a public transport companion that’s FLOSS.
 
 Bimba can be found on https://floss.social/@bimba[Mastodon]
 
 == Name
 
-Bimba is pronounced BEEM-bah [ˈbimba].
+Bimba is pronounced BEEM-bah /ˈbimba/.
 The name is Poznań subdialect for ‘tram’.
 
 == Installing

@@ -13,10 +13,13 @@ data class StopTime(val place: Place, val event: Event) {
 		Stop(p),
 		Event(
 			"",
-			p.arrival?.atZoneSameInstant(ZoneId.of(p.tz)),
-			p.scheduledArrival?.atZoneSameInstant(ZoneId.of(p.tz)),
-			p.departure?.atZoneSameInstant(ZoneId.of(p.tz)),
-			p.scheduledDeparture?.atZoneSameInstant(ZoneId.of(p.tz)),
+			p.arrival?.atZoneSameInstant(p.tz?.let { ZoneId.of(it) } ?: ZoneId.systemDefault()),
+			p.scheduledArrival?.atZoneSameInstant(p.tz?.let { ZoneId.of(it) }
+				?: ZoneId.systemDefault()),
+			p.departure?.atZoneSameInstant(p.tz?.let { ZoneId.of(it) }
+				?: ZoneId.systemDefault()),
+			p.scheduledDeparture?.atZoneSameInstant(p.tz?.let { ZoneId.of(it) }
+				?: ZoneId.systemDefault()),
 			0u,
 			false,
 			Vehicle(
