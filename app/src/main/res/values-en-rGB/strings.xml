@@ -377,4 +377,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="wastebasket_broken">Broken</string>
 	<string name="wastebasket_full">Full</string>
 	<string name="rtid_out_of_order">Out of order</string>
+	<string name="stop_information">stop information</string>
 </resources>

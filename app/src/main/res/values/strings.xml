@@ -396,4 +396,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="timetable_missing">Missing</string>
 	<string name="realtime_information_display">Realtime information display</string>
 	<string name="rtid_out_of_order">Out of order</string>
+	<string name="stop_information">stop information</string>
 </resources>

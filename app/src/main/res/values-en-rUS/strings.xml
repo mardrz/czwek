@@ -376,4 +376,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="sknow_content_description">sknow</string>
 	<string name="wastebasket_broken">Broken</string>
 	<string name="rtid_out_of_order">Out of order</string>
+	<string name="stop_information">stop information</string>
 </resources>
