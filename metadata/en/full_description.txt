@@ -7,3 +7,4 @@ Current features:
 * searching stops on line,
 * vehicle attributes for departures (depending on available information),
 * vehicles and stops on map in real time
+* planning journeys (provided by Transitous)
