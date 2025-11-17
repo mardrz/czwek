@@ -52,6 +52,11 @@ class Sknow(
 	init {
 		if (websocketClient == null) {
 			websocketClient = HttpClient(CIO) {
+				engine {
+					https {
+			            trustManager = getSslWithNewLetsEncryptRoot(context).second as X509TrustManager
+			        }
+				}
 				install(WebSockets)
 			}
 		}
