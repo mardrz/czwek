@@ -1,0 +1,12 @@
+* Nowe ikony pojazdów
+* Dodano sKnow na przystankach dla zgłoszeń związanych z infrastrukturą
+* Dodano informacje o przystanku przy odjazdach
+* Dodano możliwość zmiany adresu Transitous
+* Dodano możliwość zamiany startu i końca podróży
+* Podróże pokazują czas lokalny przystanku
+* Strefa czasowa przy wyszukiwaniu podróży jest lokalna dla startu jeżeli czas jest wyjazdu i lokalna dla celu jeżeli czas jest przyjazdu
+* Zaktualizowano API Transitous do 2025-09
+* Zmieniono widok podróży z nowymi elementami (czasy z rozkładu, pośrednie przystanki, perony, alerty)
+* Czas jest formatowany biorąc pod uwagę ustwienia lokalne i wybrane jednostki
+* Strefa czasowa dla odjazdów Transitous jest brana z przystanku
+* Zaktualizowano tłumaczenia po turecku i hiszpańsku (od İrem Gültekin), i po polsku (od tensaro)

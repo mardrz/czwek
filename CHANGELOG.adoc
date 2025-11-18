@@ -9,6 +9,13 @@ All notable changes to this project will be documented in this file.
 The format is based on https://keepachangelog.com/en/1.0.0/[Keep a Changelog], but uses AsciiDoc instead of Markdown,
 and this project adheres to https://semver.org/spec/v2.0.0.html[Semantic Versioning].
 
+== [3.11.0] – 2025-11-18
+
+== Fixed
+
+* Let's Encrypt CA certificate for sKnow on older Androids
+* content description on sKnow button
+
 == [3.11.0-rc.2] – 2025-11-10
 
 == Fixed
