@@ -23,17 +23,9 @@ import net.orandja.obor.codec.Cbor
 import xyz.apiote.bimba.czwek.data.sknow.StopResponse
 import xyz.apiote.bimba.czwek.data.sknow.StopResponseA
 import xyz.apiote.bimba.czwek.data.sknow.StopUpdate
+import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
 import java.nio.channels.ClosedChannelException
-
-enum class StopKind {
-	STOP_RESPONSE,
-	STOP_A;
-
-	fun tag() = when (this) {
-		STOP_RESPONSE -> 80000L
-		STOP_A -> 80001L
-	}
-}
+import javax.net.ssl.X509TrustManager
 
 class Sknow(
 	val context: Context,
@@ -52,6 +44,11 @@ class Sknow(
 	init {
 		if (websocketClient == null) {
 			websocketClient = HttpClient(CIO) {
+				engine {
+					https {
+						trustManager = getSslWithNewLetsEncryptRoot(context).second as X509TrustManager
+					}
+				}
 				install(WebSockets)
 			}
 		}
@@ -87,9 +84,9 @@ class Sknow(
 									running.value = false
 									throw ClosedChannelException()
 								}
-								Log.i("sknow", "new message in incoming: ${message}")
+								Log.i("sknow", "new message in incoming: $message")
 								(message as? Frame.Binary)?.data?.let { data ->
-									val stopResponse = handleIncomigStop(data)
+									val stopResponse = handleIncomingStop(data)
 									Log.i("sknow", "sending through channel")
 									stops.send(stopResponse)
 									Log.i("sknow", "waiting for next message in incoming")
@@ -103,7 +100,7 @@ class Sknow(
 									running.value = false
 									throw ClosedChannelException()
 								}
-								Log.i("sknow", "new update: ${update}")
+								Log.i("sknow", "new update: $update")
 								val data = Cbor.encodeToByteArray(update)
 								val frame = Frame.Binary(true, data)
 								Log.i("sknow", "update sending")
@@ -111,7 +108,7 @@ class Sknow(
 								Log.i("sknow", "update sent: $s")
 							}
 						}
-					} catch (e: ClosedChannelException) {
+					} catch (_: ClosedChannelException) {
 						running.value = false
 						break
 					}
@@ -124,7 +121,7 @@ class Sknow(
 	}
 
 	@OptIn(ExperimentalStdlibApi::class)
-	private fun handleIncomigStop(data: ByteArray): StopResponse {
+	private fun handleIncomingStop(data: ByteArray): StopResponse {
 		val codec = Cbor {
 			ingnoreUnknownKeys = true
 		}

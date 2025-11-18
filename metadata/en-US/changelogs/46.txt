@@ -1,0 +1,12 @@
+* New tranport modes icons
+* Added sKnow support for infrastructure at stops
+* Added stop info for departures
+* Transitous address can be customised
+* Added swapping journey origin and destination
+* Journeys show stop-local timezones
+* Journey searching datetime timezone is of origin for depart-after, of destination for arrive-by
+* Updated Transitous API to 2025-09
+* Redesigned journey with new details (scheduled times, intermediate stops, platforms, alerts)
+* Time is now formatted with locale and in selected units
+* Transitous timetable timezone is taken from stop
+* Updated translations in Turkish and Spanish by İrem Gültekin, and Polish by tensaro
