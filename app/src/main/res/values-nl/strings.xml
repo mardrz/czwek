@@ -1,3 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Bimba</string>
+    <string name="title_home">Beginpagina</string>
+    <string name="title_map">Kaart</string>
+    <string name="title_journey">Reis</string>
+    <string name="home_fab_description">GPS-icon</string>
+    <string name="search_placeholder">haltes, lijnen of pluscodes</string>
+    <string name="title_activity_results">Resultaten</string>
+    <string name="continue_">Ga verder</string>
+    <string name="save">Opslaan</string>
+    <string name="error_50x">Er trad een fout op op de server. Probeer het later nog eens.</string>
+    <string name="error_unknown">Onbekende fout trad op</string>
+    <string name="error_offline">Je bent offline. Verbind met het internet</string>
 </resources>
