@@ -1,0 +1,3 @@
+* Reiseplanung basierend auf Transitous hinzugefügt
+* Nicht verfügbare Kopfzeichen aus Transitous ausgeblendet
+* Übersetzungen von Arkadiusz, ArnaudDvs, Jonah Brüchert, Kemal Oktay Aktoğan, Priit Jõerüüt, Xapitonov, தமிழ்நேரம் hinzugefügt
