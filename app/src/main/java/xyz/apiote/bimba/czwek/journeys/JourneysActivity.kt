@@ -44,6 +44,7 @@ import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.databinding.ActivityJourneysBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.Colour
+import xyz.apiote.bimba.czwek.repo.Journey
 import xyz.apiote.bimba.czwek.repo.JourneyParams
 import xyz.apiote.bimba.czwek.repo.Position
 import kotlin.math.max
@@ -134,73 +135,79 @@ class JourneysActivity : AppCompatActivity() {
 
 				binding.journeys.visibility = View.VISIBLE
 
-				binding.journeys.adapter = JourneysAdapter(layoutInflater, this, it) { journey, hide ->
+				val showRouteOnMap: (Journey, Boolean) -> Unit = { journey, hide ->
 					binding.map.overlays.removeAll { true }
 
 					if (hide) {
 						showMarkers(origin.getPosition(), destination.getPosition())
 						binding.map.invalidate()
-						return@JourneysAdapter
-					}
-
-					showMarkers(journey.legs[0].origin.getPosition(), journey.legs[0].origin.getPosition())
-					showMarkers(
-						journey.legs.last().destination.getPosition(),
-						journey.legs.last().destination.getPosition()
-					)
-
-					journey.legs.forEachIndexed { i, leg ->
-						val shapePoints = leg.shape.map {
-							GeoPoint(it.positionLatitude, it.positionLongitude)
-						}
-						Log.i("Shape", "${shapePoints}")
-						val contrastShape = Polyline()
-						val contrastPaint = contrastShape.outlinePaint
-						contrastPaint.strokeCap = Cap.ROUND
-						contrastPaint.strokeJoin = Join.ROUND
-						contrastPaint.color =
-							Colour.getThemeColour(com.google.android.material.R.attr.colorOnBackground, this)
-						contrastPaint.strokeWidth = contrastPaint.strokeWidth * 1.5f
-						contrastShape.setPoints(shapePoints)
-						binding.map.overlays.add(contrastShape)
-
-						val shape = Polyline()
-						val paint = shape.outlinePaint
-						paint.color = leg.start.vehicle.Line.colour.toInt()
-						paint.strokeCap = Cap.ROUND
-						paint.strokeJoin = Join.ROUND
-						if (leg.start.vehicle.Line.kind.isActive()) {
-							paint.pathEffect = DashPathEffect(floatArrayOf(10f, 25f), 0f)
-							paint.color = Colour.getThemeColour(
-								com.google.android.material.R.attr.colorSurfaceContainer, this
-							)
-						}
-						shape.setPoints(shapePoints)
-						binding.map.overlays.add(shape)
-					}
-					binding.map.invalidate()
-					zoomMap(
-						dpToPixelI(100f),
-						BoundingBox(
-							max(
-								journey.legs[0].origin.getLatitude(),
-								journey.legs.last().destination.getLatitude()
-							),
-							max(
-								journey.legs[0].origin.getLongitude(),
-								journey.legs.last().destination.getLongitude()
-							),
-							min(
-								journey.legs[0].origin.getLatitude(),
-								journey.legs.last().destination.getLatitude()
-							),
-							min(
-								journey.legs[0].origin.getLongitude(),
-								journey.legs.last().destination.getLongitude()
-							),
+					} else {
+						showMarkers(journey.legs[0].origin.getPosition(), journey.legs[0].origin.getPosition())
+						showMarkers(
+							journey.legs.last().destination.getPosition(),
+							journey.legs.last().destination.getPosition()
 						)
-					)
+
+						journey.legs.forEachIndexed { i, leg ->
+							val shapePoints = leg.shape.map {
+								GeoPoint(it.positionLatitude, it.positionLongitude)
+							}
+							Log.i("Shape", "${shapePoints}")
+							val contrastShape = Polyline()
+							val contrastPaint = contrastShape.outlinePaint
+							contrastPaint.strokeCap = Cap.ROUND
+							contrastPaint.strokeJoin = Join.ROUND
+							contrastPaint.color =
+								Colour.getThemeColour(com.google.android.material.R.attr.colorOnBackground, this)
+							contrastPaint.strokeWidth = contrastPaint.strokeWidth * 1.5f
+							contrastShape.setPoints(shapePoints)
+							binding.map.overlays.add(contrastShape)
+
+							val shape = Polyline()
+							val paint = shape.outlinePaint
+							paint.color = leg.start.vehicle.Line.colour.toInt()
+							paint.strokeCap = Cap.ROUND
+							paint.strokeJoin = Join.ROUND
+							if (leg.start.vehicle.Line.kind.isActive()) {
+								paint.pathEffect = DashPathEffect(floatArrayOf(10f, 25f), 0f)
+								paint.color = Colour.getThemeColour(
+									com.google.android.material.R.attr.colorSurfaceContainer, this
+								)
+							}
+							shape.setPoints(shapePoints)
+							binding.map.overlays.add(shape)
+						}
+						binding.map.invalidate()
+						zoomMap(
+							dpToPixelI(100f),
+							BoundingBox(
+								max(
+									journey.legs[0].origin.getLatitude(),
+									journey.legs.last().destination.getLatitude()
+								),
+								max(
+									journey.legs[0].origin.getLongitude(),
+									journey.legs.last().destination.getLongitude()
+								),
+								min(
+									journey.legs[0].origin.getLatitude(),
+									journey.legs.last().destination.getLatitude()
+								),
+								min(
+									journey.legs[0].origin.getLongitude(),
+									journey.legs.last().destination.getLongitude()
+								),
+							)
+						)
+					}
 				}
+
+				val adapter = JourneysAdapter(layoutInflater, this, it, showRouteOnMap)
+				binding.journeys.adapter = adapter
+
+				showRouteOnMap(it[0], false)
+				adapter.openCard = 0
+				adapter.notifyItemChanged(0)
 			}
 		}
 		journeysViewModel.getJourneys(this, origin, destination, params)
