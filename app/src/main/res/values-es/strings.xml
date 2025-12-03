@@ -211,7 +211,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="time_in_s">%1$s s</string>
     <plurals name="time_in_s_cd">
         <item quantity="one">%1$d segundo</item>
-        <item quantity="many"></item>
+        <item quantity="many"/>
         <item quantity="other">%1$d segundos</item>
     </plurals>
     <string name="time_in_min">%1$s min</string>
@@ -306,4 +306,47 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="platform">Plataforma: %1$s</string>
     <string name="show_alerts_for_this_leg">mostrar alertas para este tramo</string>
     <string name="realtime_information_display">Visualización de información en tiempo real</string>
+    <string name="distance_in_gf">%1$s %2$sGf</string>
+    <plurals name="distance_in_gf_cd">
+        <item quantity="one">%1$d grafut</item>
+        <item quantity="many">%1$d grafuts</item>
+        <item quantity="other">%1$d grafuts</item>
+    </plurals>
+    <plurals name="distance_in_3gf_12_cd">
+        <item quantity="one">%1$s trinagrafut</item>
+        <item quantity="many">%1$s trinagrafuts</item>
+        <item quantity="other">%1$s trinagrafuts</item>
+    </plurals>
+    <string name="time_in_min_future_less_than_one"><![CDATA[en <1 min]]></string>
+    <string name="time_in_tm">en %1$s %2$sTm</string>
+    <string name="time_in_tm_past">hace %1$s %2$sTm</string>
+    <string name="time_in_tm_duration">%1$s %2$sTm</string>
+    <plurals name="speed_in_m_per_s_cd">
+        <item quantity="one">%1$d metro por segundo</item>
+        <item quantity="many">%1$d metros por segundo</item>
+        <item quantity="other">%1$d metros por segundo</item>
+    </plurals>
+    <plurals name="speed_in_km_per_h_cd">
+        <item quantity="one">%1$d kilometro por hora</item>
+        <item quantity="many">%1$d kilometros por hora</item>
+        <item quantity="other">%1$d kilometros por hora</item>
+    </plurals>
+    <plurals name="speed_in_mi_per_h_cd">
+        <item quantity="one">%1$d milla por hora</item>
+        <item quantity="many">%1$d millas por hora</item>
+        <item quantity="other">%1$d millas por hora</item>
+    </plurals>
+    <string name="departure_headsign_content_description">hacia %1$s</string>
+    <string name="departure_momentarily">próximamente</string>
+    <string name="line_headsign">» %1$s</string>
+    <string name="line_headsign_content_description">hacia %1$s</string>
+    <string name="line_headsigns_content_description">entre %1$s y %2$s</string>
+    <string name="voice_announcements_content_description">anuncios por voz</string>
+    <string name="seatbelts_everyone">¡Todos con el cinturón!</string>
+    <string name="title_servers">Servidores</string>
+    <string name="stop_from_qr_code">Parada por QR</string>
+    <string name="title_select_server_flavour">Selecciona el servidor</string>
+    <string name="matrix_verified">verificado en matrix</string>
+    <string name="transitous_address">URL de Transitous</string>
+    <string name="wastebasket">Papelera</string>
 </resources>
