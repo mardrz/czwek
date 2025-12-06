@@ -100,7 +100,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="departure_departed">abgefahren</string>
     <string name="title_home">Start</string>
     <string name="search_placeholder">Haltestellen, Linien oder Plus Codes</string>
-    <string name="occupancy_wont_let">wird nicht reinlassen</string>
+    <string name="occupancy_wont_let">lässt niemanden herein</string>
     <string name="stops_nearby">Haltestellen in der Nähe</string>
     <string name="results_for">Ergebnisse für „%1$s“</string>
     <string name="stop_content_description">Haltestelle</string>
@@ -163,7 +163,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="lef">lef</string>
     <string name="more">Mehr</string>
     <string name="error_429">Ratenlimit überschritten. Versuch später</string>
-    <string name="error_offline">Du bist offline. Mit dem Internet verbind</string>
+    <string name="error_offline">Du bist offline. Verbinde dich mit dem Internet</string>
     <string name="no_departures">Keine Abfahrten</string>
     <string name="departure_headsign_content_description">nach %1$s</string>
     <string name="show_departures">Abfahrten anzeigen</string>
@@ -192,8 +192,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="error_50x">Es gab einen Fehler auf dem Server. Versuche es später erneut</string>
     <string name="error_unknown">Unbekannter Fehler ist aufgetreten</string>
     <string name="error_connecting">Fehler beim Verbinden zum Server. Versuche es später erneut</string>
-    <string name="error_gps">Kann die Position nicht beziehen</string>
-    <string name="waiting_position">warte auf Position</string>
+    <string name="error_gps">Aktueller Standort kann nicht ermittelt werden</string>
+    <string name="waiting_position">warte auf Standort</string>
     <string name="congestion_smooth">reibungslos</string>
     <string name="off_boarding">Nur Ausstieg</string>
     <string name="boarding">Ein- und Ausstieg</string>
