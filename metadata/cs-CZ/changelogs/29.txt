@@ -1,0 +1,4 @@
+Changes in version 3.5:
+* added searching by short Plus Codes
+* added arows directing to nearest stops
+* added units (speed, distance, time)
