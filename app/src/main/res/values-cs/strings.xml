@@ -1,3 +1,160 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">Bimba</string>
+    <string name="title_home">Domů</string>
+    <string name="title_map">Mapa</string>
+    <string name="title_journey">Trasa</string>
+    <string name="home_fab_description">Ikona GPS</string>
+    <string name="search_placeholder">zastávky, linky nebo kódy Plus Code</string>
+    <string name="title_activity_results">Výsledky</string>
+    <string name="continue_">Pokračovat</string>
+    <string name="save">Uložit</string>
+    <string name="no_departures">Žádné odjezdy</string>
+    <string name="waiting_position">čekání na pozici</string>
+    <string name="vehicle_headsign"><annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation> » <annotation arg="1">%2$s</annotation></string>
+    <string name="vehicle_headsign_no_headsign">linka <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
+    <string name="distance_in_m">%1$s m</string>
+    <plurals name="distance_in_m_cd">
+        <item quantity="one">%1$d metr</item>
+        <item quantity="few">%1$d metry</item>
+        <item quantity="many">%1$d metrů</item>
+        <item quantity="other">%1$d metrů</item>
+    </plurals>
+    <string name="distance_in_km">%1$s km</string>
+    <plurals name="distance_in_km_cd">
+        <item quantity="one">%1$d kilometr</item>
+        <item quantity="few">%1$d kilometry</item>
+        <item quantity="many">%1$d kilometrů</item>
+        <item quantity="other">%1$d kilometrů</item>
+    </plurals>
+    <string name="distance_in_two_units_cd">%1$s a %2$s</string>
+    <string name="distance_in_yd">%1$s yd</string>
+    <plurals name="distance_in_yd_cd">
+        <item quantity="one">%1$d yard</item>
+        <item quantity="few">%1$d yardy</item>
+        <item quantity="many">%1$d yardů</item>
+        <item quantity="other">%1$d yardů</item>
+    </plurals>
+    <string name="distance_in_ft">%1$s ft</string>
+    <plurals name="distance_in_ft_cd">
+        <item quantity="one">%1$d stopa</item>
+        <item quantity="few">%1$d stopy</item>
+        <item quantity="many">%1$d stop</item>
+        <item quantity="other">%1$d stop</item>
+    </plurals>
+    <string name="distance_in_mi">%1$s mi</string>
+    <plurals name="distance_in_mi_cd">
+        <item quantity="one">%1$d míle</item>
+        <item quantity="few">%1$d míle</item>
+        <item quantity="many">%1$d mil</item>
+        <item quantity="other">%1$d mil</item>
+    </plurals>
+    <string name="distance_in_gf">%1$s %2$sGf</string>
+    <plurals name="distance_in_gf_cd">
+        <item quantity="one">%1$d grafut</item>
+        <item quantity="few">%1$d grafuty</item>
+        <item quantity="many">%1$d grafutů</item>
+        <item quantity="other">%1$d grafutů</item>
+    </plurals>
+    <plurals name="distance_in_3gf_12_cd">
+        <item quantity="one">%1$s trinagrafut</item>
+        <item quantity="few">%1$s trinagrafuty</item>
+        <item quantity="many">%1$s trinagrafutů</item>
+        <item quantity="other">%1$s trinagrafutů</item>
+    </plurals>
+    <plurals name="distance_in_gf_12_cd">
+        <item quantity="one">%1$s grafut</item>
+        <item quantity="few">%1$s grafuty</item>
+        <item quantity="many">%1$s grafutů</item>
+        <item quantity="other">%1$s grafutů</item>
+    </plurals>
+    <string name="time_in_s">%1$s s</string>
+    <plurals name="time_in_s_cd">
+        <item quantity="one">%1$d sekunda</item>
+        <item quantity="few">%1$d sekundy</item>
+        <item quantity="many">%1$d sekund</item>
+        <item quantity="other">%1$d sekund</item>
+    </plurals>
+    <string name="time_in_min">%1$s min</string>
+    <string name="time_in_min_cd">%1$s minut</string>
+    <string name="time_in_min_past">před %1$s min</string>
+    <string name="time_in_min_past_cd">před %1$s minutami</string>
+    <string name="time_in_min_future">za %1$s min</string>
+    <string name="time_in_min_future_cd">za %1$s minut</string>
+    <string name="time_in_min_future_less_than_one"><![CDATA[za <1 min]]></string>
+    <string name="time_in_min_future_less_than_one_cd">za méně než jednu minutu</string>
+    <plurals name="time_in_hours">
+        <item quantity="one">%1$d hodina</item>
+        <item quantity="few">%1$d hodiny</item>
+        <item quantity="many">%1$d hodin</item>
+        <item quantity="other">%1$d hodin</item>
+    </plurals>
+    <plurals name="time_in_minutes">
+        <item quantity="one">%1$d minuta</item>
+        <item quantity="few">%1$d minuty</item>
+        <item quantity="many">%1$d minut</item>
+        <item quantity="other">%1$d minut</item>
+    </plurals>
+    <string name="time_in_h_min">%1$s h %2$s min</string>
+    <string name="time_in_h_min_cd">%1$s a %2$s</string>
+    <string name="time_in_h_min_past">před %1$s h %2$s min</string>
+    <string name="time_in_h_min_past_cd">před %1$s a %2$s</string>
+    <string name="time_in_h_min_future">za %1$s h %2$s min</string>
+    <string name="time_in_h_min_future_cd">za %1$s a %2$s</string>
+    <string name="time_in_tm">za %1$s %2$sTm</string>
+    <string name="time_in_tm_past">před %1$s %2$sTm</string>
+    <string name="time_in_tm_duration">%1$s %2$sTm</string>
+    <plurals name="time_in_tm_cd">
+        <item quantity="one">za %1$d tim</item>
+        <item quantity="few">za %1$d timy</item>
+        <item quantity="many">za %1$d timů</item>
+        <item quantity="other">za %1$d timů</item>
+    </plurals>
+    <plurals name="time_in_4tm_12_cd">
+        <item quantity="one">%1$s quedratim</item>
+        <item quantity="few">%1$s quedratimy</item>
+        <item quantity="many">%1$s quedratimů</item>
+        <item quantity="other">%1$s quedratimů</item>
+    </plurals>
+    <plurals name="time_in_2tm_12_cd">
+        <item quantity="one">%1$s dunatim</item>
+        <item quantity="few">%1$s dunatimy</item>
+        <item quantity="many">%1$s dunatimů</item>
+        <item quantity="other">%1$s dunatimů</item>
+    </plurals>
+    <string name="speed_in_km_per_h">%1$s km/h</string>
+    <string name="speed_in_m_per_s">%1$s m/s</string>
+    <string name="speed_in_mi_per_h">%1$s mph</string>
+    <string name="speed_in_vl">%1$s Vl</string>
+    <plurals name="speed_in_m_per_s_cd">
+        <item quantity="one">%1$d metr za sekundu</item>
+        <item quantity="few">%1$d metry za sekundu</item>
+        <item quantity="many">%1$d metrů za sekundu</item>
+        <item quantity="other">%1$d metrů za sekundu</item>
+    </plurals>
+    <plurals name="speed_in_km_per_h_cd">
+        <item quantity="one">%1$d kilometr za hodinu</item>
+        <item quantity="few">%1$d kilometry za hodinu</item>
+        <item quantity="many">%1$d kilometrů za hodinu</item>
+        <item quantity="other">%1$d kilometrů za hodinu</item>
+    </plurals>
+    <plurals name="speed_in_mi_per_h_cd">
+        <item quantity="one">%1$d míle za hodinu</item>
+        <item quantity="few">%1$d míle za hodinu</item>
+        <item quantity="many">%1$d mil za hodinu</item>
+        <item quantity="other">%1$d mil za hodinu</item>
+    </plurals>
+    <plurals name="speed_in_vl_cd">
+        <item quantity="one">%1$d vlos</item>
+        <item quantity="few">%1$d vlos</item>
+        <item quantity="many">%1$d vlos</item>
+        <item quantity="other">%1$d vlos</item>
+    </plurals>
+    <plurals name="speed_in_vl_12_cd">
+        <item quantity="one">%1$s vlos</item>
+        <item quantity="few">%1$s vlos</item>
+        <item quantity="many">%1$s vlos</item>
+        <item quantity="other">%1$s vlos</item>
+    </plurals>
+    <string name="congestion_unknown">neznámá</string>
 </resources>
