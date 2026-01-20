@@ -52,6 +52,7 @@ import xyz.apiote.bimba.czwek.applyOrdinal
 import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.sources.Transitous
 import xyz.apiote.bimba.czwek.data.traffic.Step
+import xyz.apiote.bimba.czwek.formatDateTime
 import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.bimba.czwek.journeys.companion.CompanionActivity.Companion.JOURNEY
 import xyz.apiote.bimba.czwek.repo.Journey
@@ -61,6 +62,7 @@ import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.units.Metre
 import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.UnitSystem
+import java.io.File
 import java.math.BigDecimal
 import java.time.Duration
 import java.time.ZonedDateTime
@@ -125,10 +127,18 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 	private lateinit var notificationManager: NotificationManager
 
+	private val transitous = Transitous()
+
+	private var logFile: File? = null
+
 	private val countdown =
 		object : CountDownTimer(Second(30).milliseconds(), Second(15).milliseconds()) {
 			override fun onTick(millisUntilFinished: Long) {
-				Log.i("Journey Service", "countdown tick")
+				logFile?.appendText(
+					"${
+						ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+					}; Journey Service; countdown tick\n"
+				)
 				journey.legs.getOrNull(currentLegIndex)?.let { leg ->
 					if (leg.isTransit()) {
 						selectCurrentStop()
@@ -152,7 +162,11 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			}
 
 			override fun onFinish() {
-				Log.i("Journey Service", "countdown finish")
+				logFile?.appendText(
+					"${
+						ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+					}; Journey Service; countdown finish\n"
+				)
 				updateLeg {
 					journey.legs.getOrNull(currentLegIndex)?.let { leg ->
 						if (leg.isTransit()) {
@@ -180,8 +194,16 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			return START_REDELIVER_INTENT
 		}
 
+		logFile = File(application.filesDir, ZonedDateTime.now().format(DateTimeFormatter.ofPattern("yyyy.MM.dd_HH:mm:ss.SSSS_Z")))
+		application.filesDir.mkdirs()
+		logFile?.createNewFile()
+
 		if (intent.action == ACTION_STOP) {
-			Log.i("Journey Service", "STOP")
+			logFile?.appendText(
+				"${
+					ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+				}; Journey Service; STOP\n"
+			)
 			stopSelf()
 			MainScope().launch {
 				updates.send(ExitMessage())
@@ -189,7 +211,11 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			return START_NOT_STICKY
 		}
 
-		Log.i("Journey Service", "START")
+		logFile?.appendText(
+			"${
+				ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+			}; Journey Service; START\n"
+		)
 		journey = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 			intent.extras!!.getParcelable(JOURNEY, Journey::class.java)!!
 		} else {
@@ -295,7 +321,11 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		@SuppressLint("MissingPermission")
 		(getSystemService(LOCATION_SERVICE) as LocationManager).let { locationManager ->
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-				Log.i("Journey Service", "requesting current position (>=R)")
+				logFile?.appendText(
+					"${
+						ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+					}; Journey Service; requesting current position (>=R)\n"
+				)
 				locationManager.getCurrentLocation(
 					LocationManager.GPS_PROVIDER, null,
 					ContextCompat.getMainExecutor(application)
@@ -303,7 +333,11 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 					onLocationChanged(it)
 				}
 			} else {
-				Log.i("Journey Service", "requesting current position (<R)")
+				logFile?.appendText(
+					"${
+						ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+					}; Journey Service; requesting current position (<R)\n"
+				)
 				@Suppress("DEPRECATION")
 				locationManager.requestSingleUpdate(LocationManager.GPS_PROVIDER, this, null)
 			}
@@ -517,7 +551,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 		MainScope().launch(Dispatchers.IO) {
 			val flowResult =
-				Transitous().getTrip(application, leg.start.id).firstOrNull()
+				transitous.getTrip(application, leg.start.id).firstOrNull()
 					?: return@launch
 
 			if (flowResult is BimbaException) {
@@ -541,9 +575,28 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 	@OptIn(ExperimentalUuidApi::class)
 	override fun onLocationChanged(location: Location) {
 		val u = Uuid.random().toString()
-		Log.d("Journey Service", "$u :: location changed")
+		logFile?.appendText(
+			"${
+				ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+			}; Journey Service; $u :: location changed\n"
+		)
 		val here = Position(location)
+		logFile?.appendText(
+			"${
+				ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+			}; Journey Service; $u :: here=$here\n"
+		)
+		logFile?.appendText(
+			"${
+				ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+			}; Journey Service; $u :: currentLeg $currentLegIndex / ${journey.legs.size}\n"
+		)
 		val currentLeg = journey.legs.getOrNull(currentLegIndex) ?: return
+		logFile?.appendText(
+			"${
+				ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+			}; Journey Service; $u :: currentLeg is transit: ${currentLeg.isTransit()}\n"
+		)
 		if (currentLeg.isTransit()) {
 			uploadPosition(here, currentLeg, u)
 		} else {
@@ -582,13 +635,15 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		val sensibleShape = currentLeg.shape.size <= currentLeg.intermediateStops.size + 2
 		val timeInTrip = now.isAfter(currentLeg.start.departureTime)
 		val distanceFromStart = here.distanceTo(currentLeg.origin.getPosition()) > Metre(100.0).m
-		Log.d(
-			"Journey Service",
-			"$u :: location: ${here.positionLatitude}x${here.positionLongitude}; snap: ${snapPosition?.positionLatitude}x${snapPosition?.positionLongitude}; distance: $distance"
+		logFile?.appendText(
+			"${
+				ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+			}; Journey Service; $u :: location: ${here.positionLatitude}x${here.positionLongitude}; snap: ${snapPosition?.positionLatitude}x${snapPosition?.positionLongitude}; distance: $distance\n"
 		)
-		Log.d(
-			"Journey Service",
-			"$u :: enabled: $enabled; nonsensibleShape: $sensibleShape; timeInTrip: $timeInTrip, distanceFromStart: $distanceFromStart"
+		logFile?.appendText(
+			"${
+				ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+			}; Journey Service; $u :: enabled: $enabled; nonsensibleShape: $sensibleShape; timeInTrip: $timeInTrip, distanceFromStart: $distanceFromStart\n"
 		)
 		if (
 			PreferenceManager.getDefaultSharedPreferences(this).getBoolean(
@@ -598,16 +653,24 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			now.isAfter(currentLeg.start.departureTime) &&
 			here.distanceTo(currentLeg.origin.getPosition()) > Metre(100.0).m
 		) {
-			Log.i("Journey Service", "$u :: would send to crowdsourcing")
+			logFile?.appendText(
+				"${
+					ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+				}; Journey Service; $u :: would send to crowdsourcing\n"
+			)
 
 			MainScope().launch {
 				crowdsourcingEnabledMessages.send(true)
 				withContext(Dispatchers.IO) {
-					Transitous().sendPositionUpdate(application, here, currentLeg.start.id)
+					transitous.sendPositionUpdate(application, here, currentLeg.start.id)
 				}
 			}
 		} else {
-			Log.i("Journey Service", "$u :: would NOT send to crowdsourcing")
+			logFile?.appendText(
+				"${
+					ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+				}; Journey Service; $u :: would NOT send to crowdsourcing\n"
+			)
 
 			MainScope().launch {
 				crowdsourcingEnabledMessages.send(false)
@@ -619,7 +682,11 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		val now = ZonedDateTime.now()
 		val currentLeg = journey.legs[currentLegIndex]
 		val newCurrentStopIndex = currentLeg.selectCurrentStop()
-		Log.d("Journey Service", "selected stop: $newCurrentStopIndex")
+		logFile?.appendText(
+			"${
+				ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+			}; Journey Service; selected stop: $newCurrentStopIndex\n"
+		)
 		if (currentStepIndex == newCurrentStopIndex) {
 			val withWait = (currentStepIndex == 0 && now.isBefore(currentLeg.start.departureTime!!))
 			MainScope().launch {
@@ -676,7 +743,6 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 				updates.send(ExitMessage())
 			}
 		} else {
-			listenForLocation()
 			val now = ZonedDateTime.now()
 			// TODO to leg method
 			if (now.isBefore(journey.legs[currentLegIndex].start.departureTime!!)) {
@@ -692,17 +758,10 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 	private fun listenForLocation() {
 		(getSystemService(LOCATION_SERVICE) as LocationManager).let { locationManager ->
-			locationManager.removeUpdates(this)
 			@SuppressLint("MissingPermission")  // NOTE checked in JourneysActivity
-			if (journey.legs[currentLegIndex].isTransit()) {
-				locationManager.requestLocationUpdates(
-					LocationManager.GPS_PROVIDER, Second(15).milliseconds(), Metre(100.0).m.toFloat(), this
-				)
-			} else {
-				locationManager.requestLocationUpdates(
-					LocationManager.GPS_PROVIDER, Second(1).milliseconds(), Metre(2.5).m.toFloat(), this
-				)
-			}
+			locationManager.requestLocationUpdates(
+				LocationManager.GPS_PROVIDER, Second(1).milliseconds(), Metre(2.5).m.toFloat(), this
+			)
 		}
 	}
 
