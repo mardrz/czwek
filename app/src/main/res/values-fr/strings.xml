@@ -132,7 +132,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="elv">onze</string>
 	<string name="none">aucun</string>
 	<string name="hide">masquer</string>
-	<string name="colour">couleur</string>
 	<string name="show">afficher</string>
 	<string name="grey_out">grisé</string>
 	<string name="filtered_departures">Départs filtrés</string>
@@ -253,6 +252,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="here">ici</string>
 	<string name="no_journeys_found">Aucun itinéraire trouvé</string>
 	<string name="use_as_origin">utiliser comme point de départ</string>
-	<string name="other_options">Autres options</string>
 	<string name="title_select_date_journey">Sélectionnez la date du voyage</string>
 </resources>

@@ -30,10 +30,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="one">%1$d sekund</item>
 		<item quantity="other">%1$d sekundit</item>
 	</plurals>
-	<plurals name="time_in_2tm_12_cd">
-		<item quantity="one">%1$s dunatim</item>
-		<item quantity="other">%1$s dunatimmi</item>
-	</plurals>
 	<string name="speed_in_m_per_s">%1$s m/s</string>
 	<string name="time_in_tm">%1$s %2$sTm pärast</string>
 	<string name="speed_in_km_per_h">%1$s km/h</string>
@@ -54,10 +50,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<plurals name="speed_in_mi_per_h_cd">
 		<item quantity="one">%1$d miili tunnis</item>
 		<item quantity="other">%1$d miili tunnis</item>
-	</plurals>
-	<plurals name="speed_in_vl_12_cd">
-		<item quantity="one">%1$s vlos</item>
-		<item quantity="other">%1$s vlos</item>
 	</plurals>
 	<string name="congestion_stop_and_go">liigub ja peatub</string>
 	<string name="no_email_app">Nutiseadmes ei leidu ühtegi e-postirakendust</string>
@@ -107,27 +99,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</plurals>
 	<string name="distance_in_gf">%1$s %2$sGf</string>
 	<plurals name="distance_in_gf_cd">
-		<item quantity="one">%1$d grafut</item>
-		<item quantity="other">%1$d grafutit</item>
+		<item quantity="one">%1$s grafut</item>
+		<item quantity="other">%1$s grafutit</item>
 	</plurals>
 	<plurals name="distance_in_3gf_12_cd">
 		<item quantity="one">%1$s trinagrafut</item>
 		<item quantity="other">%1$s trinagrafutit</item>
 	</plurals>
-	<plurals name="distance_in_gf_12_cd">
-		<item quantity="one">%1$s grafut</item>
-		<item quantity="other">%1$s grafutit</item>
-	</plurals>
 	<string name="time_in_s">%1$s sek</string>
 	<string name="time_in_tm_past">%1$s %2$sTm tagasi</string>
-	<plurals name="time_in_tm_cd">
-		<item quantity="one">%1$d timmi pärast</item>
-		<item quantity="other">%1$d timmi pärast</item>
-	</plurals>
-	<plurals name="time_in_4tm_12_cd">
-		<item quantity="one">%1$s kvadratim</item>
-		<item quantity="other">%1$s kvadratimmi</item>
-	</plurals>
 	<string name="congestion_unknown">teadmata</string>
 	<string name="congestion_smooth">sujuv</string>
 	<string name="congestion_congestion">väike ummik</string>
@@ -254,7 +234,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="lef">lef</string>
 	<string name="none">puudub</string>
 	<string name="italics">kaldkiri</string>
-	<string name="colour">värv</string>
 	<string name="acra_notification_channel">Rakenduse kokkujooksmiste teavituskanal</string>
 	<string name="acra_notification_channel_description">Teavitused rakenduse kokkujooksmiste kohta, sealhulgas vastava aruande saatmise võimalus</string>
 	<string name="acra_notification_title">Bimba on kokku jooksnud</string>
@@ -288,7 +267,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="use_as_destination">kasuta sihtpunktina</string>
 	<string name="here">siin</string>
 	<string name="no_journeys_found">Teekondasid ei leidu</string>
-	<string name="other_options">Muud valikud</string>
 	<string name="title_select_date_journey">Teekonna koostamiseks vali kuupäev</string>
 	<string name="title_select_time_journey">Vali teekonna aeg</string>
 	<string name="vehicle_headsign_no_headsign">liin <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>

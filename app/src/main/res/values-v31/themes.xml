@@ -80,7 +80,4 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item name="postSplashScreenTheme">@style/Theme.Bimba</item>
 	</style>
 
-	<style name="Preference.SwitchPreferenceCompat" parent="@style/Preference.SwitchPreferenceCompat.Material" tool:ignore="ResourceCycle">
-		<item name="widgetLayout">@layout/preferences_switch_material</item>
-	</style>
 </resources>

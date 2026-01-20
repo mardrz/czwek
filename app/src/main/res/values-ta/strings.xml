@@ -59,11 +59,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="other">%1$d மைல்கள்</item>
 	</plurals>
 	<plurals name="distance_in_gf_cd">
-		<item quantity="one">% 1 $ டி கிராஃபட்</item>
-		<item quantity="other">%1$d கிராபிக்ச்</item>
-	</plurals>
-	<plurals name="distance_in_gf_12_cd">
-		<item quantity="one">% 1 $ s கிராஃபட்</item>
+		<item quantity="one">%1$s கிராஃபட்</item>
 		<item quantity="other">%1$s கிராபிக்ச்</item>
 	</plurals>
 	<string name="time_in_s">%1$s கள்</string>
@@ -73,18 +69,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</plurals>
 	<string name="time_in_tm">%1$s %2$sTM</string>
 	<string name="time_in_tm_past">%1$s %2$stm ago</string>
-	<plurals name="time_in_tm_cd">
-		<item quantity="one">%1$d டிம்</item>
-		<item quantity="other">%1$d டைம்ச்</item>
-	</plurals>
-	<plurals name="time_in_4tm_12_cd">
-		<item quantity="one">%1$s க்வெட்ராடிம்</item>
-		<item quantity="other">%1$s க்வெட்ராடிங்கள்</item>
-	</plurals>
-	<plurals name="time_in_2tm_12_cd">
-		<item quantity="one">%1$s டுனாடிம்</item>
-		<item quantity="other">%1$s டுனாடிங்கள்</item>
-	</plurals>
 	<string name="speed_in_km_per_h">%1$s கிமீ/ம</string>
 	<string name="speed_in_m_per_s">%1$s m/s</string>
 	<string name="speed_in_mi_per_h">%1$s mph</string>
@@ -101,10 +85,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<plurals name="speed_in_vl_cd">
 		<item quantity="one">%1$d விஎல்ஓஎச்</item>
 		<item quantity="other">%1$d விஎல்ஓஎச்கள்</item>
-	</plurals>
-	<plurals name="speed_in_vl_12_cd">
-		<item quantity="one">%1$s விஎல்ஓஎச்</item>
-		<item quantity="other">%1$s விஎல்ஓஎச்கள்</item>
 	</plurals>
 	<string name="occupancy_unknown">தெரியவில்லை</string>
 	<string name="occupancy_empty">காலி</string>
@@ -228,7 +208,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="filtered_stop_question">தேர்ந்தெடுக்கப்பட்ட வரிகளுடன் பிடித்த வடிகட்டப்பட்டதை சேமிக்க விரும்புகிறீர்களா?</string>
 	<string name="none">எதுவுமில்லை</string>
 	<string name="italics">சாய்வு</string>
-	<string name="colour">நிறம்</string>
 	<string name="line_decorations">வரி பெயர் அலங்காரங்கள்</string>
 	<string name="acra_notification_channel">க்ராச் அறிக்கைகள் சேனல்</string>
 	<string name="acra_notification_channel_description">செயலிழப்புகளைக் காட்டும் அறிவிப்புகள் மற்றும் செயலிழப்பு அறிக்கைகளை அனுப்ப அனுமதிக்கின்றன</string>

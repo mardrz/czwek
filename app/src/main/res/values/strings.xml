@@ -23,7 +23,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="error_429">Rate limit exceeded. Try again later</string>
 	<string name="error_50x">There was an error on the sever. Try again later</string>
 	<string name="error_unknown">Unknown error happened</string>
-	<!-- send a bug report to questions@bimba.app, details are: url=$URL, response=$response -->
 	<string name="error_connecting">Error connecting to the server. Try again later</string>
 	<string name="error_offline">You are offline. Connect to the Internet</string>
 	<string name="error_gps">Cannot obtain current location</string>
@@ -31,56 +30,69 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="waiting_position">waiting for position</string>
 	<string name="vehicle_headsign"><annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation> » <annotation arg="1">%2$s</annotation></string>
 	<string name="vehicle_headsign_no_headsign">line <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
+	<!-- argument is a number (possible with point or comma), ‘m’ is a unit of metre; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="distance_in_m">%1$s m</string>
 	<plurals name="distance_in_m_cd">
 		<item quantity="one">%1$d metre</item>
 		<item quantity="other">%1$d metres</item>
 	</plurals>
+	<!-- argument is a number (possible with point or comma), ‘km’ is a unit of kilometre; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="distance_in_km">%1$s km</string>
 	<plurals name="distance_in_km_cd">
 		<item quantity="one">%1$d kilometre</item>
 		<item quantity="other">%1$d kilometres</item>
 	</plurals>
+	<!-- arguments are numbers with units (e.g. ‘2 mi and 1 yd’) -->
 	<string name="distance_in_two_units_cd">%1$s and %2$s</string>
+	<!-- argument is a number (possible with point or comma), ‘yard’ is a unit of yard; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="distance_in_yd">%1$s yd</string>
 	<plurals name="distance_in_yd_cd">
 		<item quantity="one">%1$d yard</item>
 		<item quantity="other">%1$d yards</item>
 	</plurals>
+	<!-- argument is a number (possible with point or comma), ‘ft’ is a unit of foot; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="distance_in_ft">%1$s ft</string>
 	<plurals name="distance_in_ft_cd">
 		<item quantity="one">%1$d foot</item>
 		<item quantity="other">%1$d feet</item>
 	</plurals>
+	<!-- argument is a number (possible with point or comma), ‘mi’ is a unit of mile; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="distance_in_mi">%1$s mi</string>
 	<plurals name="distance_in_mi_cd">
 		<item quantity="one">%1$d mile</item>
 		<item quantity="other">%1$d miles</item>
 	</plurals>
+	<!-- first argument is a number (possible with point or comma), second argument is superscript number (meaning 12 to the power of the argument), ‘Gf’ is a unit of grafut (TGM, dozenal/duodecimal); watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="distance_in_gf">%1$s %2$sGf</string>
+	<!-- grafut is a unit of distance in TGM -->
 	<plurals name="distance_in_gf_cd">
-		<item quantity="one">%1$d grafut</item>
-		<item quantity="other">%1$d grafuts</item>
+		<item quantity="one">%1$s grafut</item>
+		<item quantity="other">%1$s grafuts</item>
 	</plurals>
+	<!-- trinagrafut is a unit of distance in TGM (12^3 bigger than grafut) -->
 	<plurals name="distance_in_3gf_12_cd">
 		<item quantity="one">%1$s trinagrafut</item>
 		<item quantity="other">%1$s trinagrafuts</item>
 	</plurals>
-	<plurals name="distance_in_gf_12_cd">
-		<item quantity="one">%1$s grafut</item>
-		<item quantity="other">%1$s grafuts</item>
-	</plurals>
+	<!-- argument is a number (possible with point or comma), ‘s’ is a unit of second; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_s">%1$s s</string>
 	<plurals name="time_in_s_cd">
 		<item quantity="one">%1$d second</item>
 		<item quantity="other">%1$d seconds</item>
 	</plurals>
+	<!-- argument is a number (possible with point or comma), ‘min’ is a unit of minute; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_min">%1$s min</string>
+	<!-- TODO plural, merge with time_in_minutes -->
 	<string name="time_in_min_cd">%1$s minutes</string>
+	<!-- argument is a number (possible with point or comma), ‘min’ is a unit of minute; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_min_past">%1$s min ago</string>
+	<!-- TODO plural -->
 	<string name="time_in_min_past_cd">%1$s minutes ago</string>
+	<!-- argument is a number (possible with point or comma), ‘min’ is a unit of minute; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_min_future">in %1$s min</string>
+	<!-- TODO plural -->
 	<string name="time_in_min_future_cd">in %1$s minutes</string>
+	<!-- argument is a number (possible with point or comma), ‘min’ is a unit of minute; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_min_future_less_than_one"><![CDATA[in <1 min]]></string>
 	<string name="time_in_min_future_less_than_one_cd">in less than one minute</string>
 	<plurals name="time_in_hours">
@@ -91,90 +103,114 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="one">%1$d minute</item>
 		<item quantity="other">%1$d minutes</item>
 	</plurals>
+	<!-- arguments are numbers (possible with point or comma), ‘h’ is a unit of hour, ‘min’ is a unit of minute; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_h_min">%1$s h %2$s min</string>
-	<!-- x hour(s) and y minute(s) -->
+	<!-- arguments are numbers with units (e.g. ‘2 hours and 1 minute’) -->
 	<string name="time_in_h_min_cd">%1$s and %2$s</string>
+	<!-- arguments are numbers (possible with point or comma), ‘h’ is a unit of hour, ‘min’ is a unit of minute; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_h_min_past">%1$s h %2$s min ago</string>
-	<!-- x hour(s) and y minute(s) ago -->
+	<!-- arguments are numbers with units (e.g. ‘2 hours and 1 minute ago’) -->
 	<string name="time_in_h_min_past_cd">%1$s and %2$s ago</string>
+	<!-- arguments are numbers (possible with point or comma), ‘h’ is a unit of hour, ‘min’ is a unit of minute; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_h_min_future">in %1$s h %2$s min</string>
-	<!-- in x hour(s) and y minute(s) -->
+	<!-- arguments are numbers with units (e.g. ‘in 2 hours and 1 minute’) -->
 	<string name="time_in_h_min_future_cd">in %1$s and %2$s</string>
+	<!-- first argument is a number (possible with point or comma), second argument is superscript number (meaning 12 to the power of the argument), ‘TM’ is a unit of tim (TGM, dozenal/duodecimal); watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_tm">in %1$s %2$sTm</string>
+	<!-- first argument is a number (possible with point or comma), second argument is superscript number (meaning 12 to the power of the argument), ‘TM’ is a unit of tim (TGM, dozenal/duodecimal); watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_tm_past">%1$s %2$sTm ago</string>
+	<!-- first argument is a number (possible with point or comma), second argument is superscript number (meaning 12 to the power of the argument), ‘TM’ is a unit of tim (TGM, dozenal/duodecimal); watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_tm_duration">%1$s %2$sTm</string>
-	<plurals name="time_tm_cd">
-		<item quantity="one">%1$d tim</item>
-		<item quantity="other">%1$d tims</item>
-	</plurals>
-	<plurals name="time_in_tm_cd">
-		<item quantity="one">in %1$d tim</item>
-		<item quantity="other">in %1$d tims</item>
-	</plurals>
-	<plurals name="time_in_tm_past_cd">
-		<item quantity="one">in %1$d tim</item>
-		<item quantity="other">in %1$d tims</item>
-	</plurals>
-	<plurals name="time_in_4tm_12_cd">
-		<item quantity="one">%1$s quedratim</item>
-		<item quantity="other">%1$s quedratims</item>
-	</plurals>
-	<plurals name="time_in_2tm_12_cd">
-		<item quantity="one">%1$s dunatim</item>
-		<item quantity="other">%1$s dunatims</item>
-	</plurals>
-	<plurals name="time_in_4tm_12_future_cd">
+	<!-- quedratim is a unit of time in TGM (12^4 bigger than tim) -->
+	<plurals name="time_in_qtm_future_cd">
 		<item quantity="one">in %1$s quedratim</item>
 		<item quantity="other">in %1$s quedratims</item>
 	</plurals>
-	<plurals name="time_in_2tm_12_future_cd">
-		<item quantity="one">in %1$s dunatim</item>
-		<item quantity="other">in %1$s dunatims</item>
+	<!-- trinatim is a unit of time in TGM (12^3 bigger than tim) -->
+	<plurals name="time_in_dtm_future_cd">
+		<item quantity="one">in %1$s trinatim</item>
+		<item quantity="other">in %1$s trinatims</item>
 	</plurals>
-	<plurals name="time_in_4tm_12_past_cd">
+	<!-- quedratim is a unit of time in TGM (12^4 bigger than tim) -->
+	<plurals name="time_in_qtm_past_cd">
 		<item quantity="one">%1$s quedratim ago</item>
 		<item quantity="other">%1$s quedratims ago</item>
 	</plurals>
-	<plurals name="time_in_2tm_12_past_cd">
-		<item quantity="one">%1$s dunatim ago</item>
-		<item quantity="other">%1$s dunatims ago</item>
+	<!-- quedratim is a unit of time in TGM (12^4 bigger than tim) -->
+	<plurals name="time_in_qtm_cd">
+		<item quantity="one">%1$s quedratim</item>
+		<item quantity="other">%1$s quedratims</item>
 	</plurals>
+	<!-- trinatim is a unit of time in TGM (12^3 bigger than tim) -->
+	<plurals name="time_in_dtm_cd">
+		<item quantity="one">%1$s trinatim</item>
+		<item quantity="other">%1$s trinatims</item>
+	</plurals>
+	<!-- tim is a unit of time in TGM -->
+	<plurals name="time_in_10tm_future_cd">
+		<item quantity="one">in %1$s tim</item>
+		<item quantity="other">in %1$s tims</item>
+	</plurals>
+	<!-- tim is a unit of time in TGM -->
+	<plurals name="time_in_10tm_past_cd">
+		<item quantity="one">%1$s tim ago</item>
+		<item quantity="other">%1$s tims ago</item>
+	</plurals>
+	<!-- tim is a unit of time in TGM -->
+	<plurals name="time_in_10tm_cd">
+		<item quantity="one">%1$s tim</item>
+		<item quantity="other">%1$s tims</item>
+	</plurals>
+	<!-- argument is a number (possible with point or comma), ‘km/h’ is a unit of kilometres per hour; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="speed_in_km_per_h">%1$s km/h</string>
+	<!-- argument is a number (possible with point or comma), ‘m/s’ is a unit of metres per second; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="speed_in_m_per_s">%1$s m/s</string>
+	<!-- argument is a number (possible with point or comma), ‘mph’ is a unit of miles per hour; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="speed_in_mi_per_h">%1$s mph</string>
+	<!-- argument is a number (possible with point or comma), ‘Vl’ is a unit of vlos (TGM, dozenal/duodecimal); watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="speed_in_vl">%1$s Vl</string>
 	<plurals name="speed_in_m_per_s_cd">
-		<item quantity="one">%1$d meter per second</item>
-		<item quantity="other">%1$d meters per second</item>
+		<item quantity="one">%1$d metre per second</item>
+		<item quantity="other">%1$d metres per second</item>
 	</plurals>
 	<plurals name="speed_in_km_per_h_cd">
-		<item quantity="one">%1$d kilometer per hour</item>
-		<item quantity="other">%1$d kilometers per hour</item>
+		<item quantity="one">%1$d kilometre per hour</item>
+		<item quantity="other">%1$d kilometres per hour</item>
 	</plurals>
 	<plurals name="speed_in_mi_per_h_cd">
 		<item quantity="one">%1$d mile per hour</item>
 		<item quantity="other">%1$d mile per hour</item>
 	</plurals>
+	<!-- vlos is a unit of speed in TGM -->
 	<plurals name="speed_in_vl_cd">
 		<item quantity="one">%1$d vlos</item>
 		<item quantity="other">%1$d vlos</item>
 	</plurals>
-	<plurals name="speed_in_vl_12_cd">
-		<item quantity="one">%1$s vlos</item>
-		<item quantity="other">%1$s vlos</item>
-	</plurals>
+	<!-- must grammatically agree with the word ‘congestion’ -->
 	<string name="congestion_unknown">unknown</string>
+	<!-- must grammatically agree with the word ‘congestion’ -->
 	<string name="congestion_smooth">smooth</string>
+	<!-- congestion -->
 	<string name="congestion_stop_and_go">stop and go</string>
+	<!-- congestion -->
 	<string name="congestion_congestion">congestion</string>
+	<!-- congestion -->
 	<string name="congestion_jams">jams</string>
+	<!-- must grammatically agree with the word ‘occupancy’ -->
 	<string name="occupancy_unknown">unknown</string>
+	<!-- occupancy, should grammatically agree with vehicle -->
 	<string name="occupancy_empty">empty</string>
+	<!-- occupancy -->
 	<string name="occupancy_many_seats">many seats</string>
+	<!-- occupancy -->
 	<string name="occupancy_few_seats">few seats</string>
+	<!-- occupancy -->
 	<string name="occupancy_standing_only">standing only</string>
+	<!-- occupancy, should grammatically agree with vehicle -->
 	<string name="occupancy_crowded">crowded</string>
+	<!-- occupancy, should grammatically agree with vehicle -->
 	<string name="occupancy_full">full</string>
+	<!-- occupancy -->
 	<string name="occupancy_wont_let">won’t let in</string>
 	<string name="no_map_app">No maps app installed</string>
 	<string name="no_email_app">No email app installed</string>
@@ -182,7 +218,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="departure_momentarily">momentarily</string>
 	<string name="departure_departed">departed</string>
 	<string name="departure_now">now</string>
+	<!-- argument is clock time (e.g. 13:45) -->
 	<string name="at_time_string">at %s</string>
+	<!-- argument is clock time (e.g. 13:45) -->
 	<string name="about_time_string">about %s</string>
 	<string name="on_demand">on demand</string>
 	<string name="no_boarding">no boarding</string>
@@ -200,10 +238,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<!-- cf timepoint field in https://gtfs.org/schedule/reference/#stop_timestxt -->
 	<string name="schedule_content_description">departure time is from schedule</string>
 	<string name="wheelchair_content_description">vehicle is wheelchair accessible</string>
+	<!-- present on board of the vehicle -->
 	<string name="air_condition_content_description">air conditioning</string>
+	<!-- present on board of the vehicle -->
 	<string name="bicycles_allowed_content_description">bicycles allowed</string>
+	<!-- present on board of the vehicle -->
 	<string name="voice_announcements_content_description">voice announcements</string>
+	<!-- present on board of the vehicle -->
 	<string name="tickets_sold_content_description">tickets sold on board</string>
+	<!-- present on board of the vehicle -->
 	<string name="usb_charging_content_description">USB charging</string>
 	<string name="show_departures">Show departures</string>
 	<string name="open_in_maps_app">Open in maps app</string>
@@ -225,16 +268,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_stub_in_zone">Stop in zone %1$s</string>
 	<string name="vehicle_headsign_content_description">%1$s towards %2$s</string>
 	<string name="vehicle_headsign_content_description_no_headsign">line %1$s</string>
+	<!-- TODO merge with line_headsign -->
 	<string name="departure_headsign">» %1$s</string>
 	<string name="credits">Font yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) based on Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n Mastodon icon (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later\n\n Bimba logo created by https://github.com/tebriz159\n\n Material icons © Google, Apache-2.0\n\n Map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL-1.0\n\n Cities list used for geocoding short plus codes © Geonames (https://geonames.org), CC BY\n\n Matrix logo ™/® Matrix.org</string>
 	<string name="title_about">About</string>
 	<string name="translation_button_description">link to translations service</string>
-	<string name="app_description">FLOSS public transport passenger companion; a timetable in your pocket.</string>
+	<string name="app_description">A public transport companion that’s FLOSS</string>
 	<string name="website_button_description">link to website</string>
 	<string name="code_button_description">link to source code</string>
 	<string name="mastodon_button_description">link to Mastodon</string>
 	<string name="use_online_feed">Use online feed</string>
 	<string name="information_may_be_outdated">Information may be outdated</string>
+	<!-- arguments are dates -->
 	<string name="current_timetable_validity">Current timetable valid: %1$s to %2$s</string>
 	<string name="error_406">App version is not compatible with the server</string>
 	<string name="error_41">This locality is not supported by the server</string>
@@ -247,11 +292,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="title_filter_bytime">Filter by time</string>
 	<string name="title_select_time_start">Select start time</string>
 	<string name="title_select_time_end">Select end time</string>
+	<!-- as in ‘Show more information’ -->
 	<string name="more">More</string>
 	<string name="alert_header">Status updates</string>
 	<string name="map_attribution"><![CDATA[© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors]]></string>
 	<string name="favourite_content_description">Save as favourite</string>
 	<string name="favourite">Favourite</string>
+	<string name="filtered_stop_question">Do you want to save a favourite filtered with selected lines?</string>
 	<string name="filtered">Filtered</string>
 	<string name="unfiltered">Unfiltered</string>
 	<string name="cannot_save_favourite">Couldn’t save the favourite</string>
@@ -287,23 +334,34 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="seven">seven</string>
 	<string name="eight">eight</string>
 	<string name="nine">nine</string>
+	<!-- dozenal/duodecimal digit 9+1 -->
 	<string name="ten">ten</string>
+	<!-- dozenal/duodecimal digit 9+2 -->
 	<string name="elv">elv</string>
+	<!-- dozenal/duodecimal prefix 12^1 -->
 	<string name="zen">zen</string>
+	<!-- dozenal/duodecimal prefix 12^2 -->
 	<string name="duna">duna</string>
-	<string name="quedra">quedra</string>
+	<!-- dozenal/duodecimal prefix 12^3 -->
 	<string name="trin">trin</string>
+	<!-- dozenal/duodecimal prefix 12^4 -->
+	<string name="quedra">quedra</string>
+	<!-- dozenal/duodecimal prefix 12^5 -->
 	<string name="quen">quen</string>
+	<!-- dozenal/duodecimal prefix 12^6 -->
 	<string name="hes">hes</string>
+	<!-- dozenal/duodecimal prefix 12^7 -->
 	<string name="sev">sev</string>
+	<!-- dozenal/duodecimal prefix 12^8 -->
 	<string name="ak">ak</string>
+	<!-- dozenal/duodecimal prefix 12^9 -->
 	<string name="neen">neen</string>
+	<!-- dozenal/duodecimal prefix 12^10 -->
 	<string name="dex">dex</string>
+	<!-- dozenal/duodecimal prefix 12^11 -->
 	<string name="lef">lef</string>
-	<string name="filtered_stop_question">Do you want to save a favourite filtered with selected lines?</string>
 	<string name="none">none</string>
 	<string name="italics">italics</string>
-	<string name="colour">colour</string>
 	<string name="line_decorations">Line name decorations</string>
 	<string name="acra_notification_channel">Crash reports channel</string>
 	<string name="acra_notification_channel_description">Notifications showing crashes and allowing sending crash reports</string>
@@ -326,8 +384,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="local_time">local time</string>
 	<string name="arrow">Arrow pointing to the stop</string>
 	<string name="departure_arrived">arrived</string>
+	<!-- approximate arrival -->
 	<string name="arrival_approximate">approx. arr.</string>
 	<string name="arrival">arrival</string>
+	<!-- approximate departure -->
 	<string name="departure_approximate">approx. dep.</string>
 	<string name="departure">departure</string>
 	<string name="approximately">approximately</string>
@@ -348,7 +408,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="no_journeys_found">No journeys found</string>
 	<string name="title_select_date_journey">Select date of the journey</string>
 	<string name="title_select_time_journey">Select journey time</string>
-	<string name="other_options">Other options</string>
 	<string name="origin_input_hint">Origin</string>
 	<string name="here">here</string>
 	<string name="log_in_or_sign_up">Log in or Sign up</string>
@@ -364,6 +423,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<!-- private passenger is an anonymous passenger; this should be a witty phrase in which words start with the same letter, doesn’t have to be -->
 	<string name="anonymous_display_name">private passenger</string>
 	<string name="anonymous_sub_header">log in to an account</string>
+	<!-- as in ‘Adam, way to go!’; an exclamation, sort of ‘hello’ -->
 	<string name="greeting">%1$s,\nway to go</string>
 	<string name="email_address_label">email address</string>
 	<string name="email_verified">email verified</string>
@@ -391,21 +451,28 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="server_info"><![CDATA[A TRAFFIC server collects timetables from agencies and provides them to applications. The production variant of the default implementation, szczanieckiej, is hosted at <a href="https://bimba.apiote.xyz/api">https://bimba.apiote.xyz/api</a>, and its source code is available at <a href="https://git.apiote.xyz/szczanieckiej.git">https://git.apiote.xyz/szczanieckiej.git</a>.\n\nFor information on how to add an additional timetables, head to <a href="https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go">https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go</a>, or contact the server’s maintainers.]]></string>
 	<string name="more_info">More info</string>
 	<string name="additional_service">additional service</string>
+	<!-- platform or track -->
 	<string name="platform">Platform: %1$s</string>
+	<!-- service is a single bus, train, &c, at given time -->
 	<string name="service_cancelled">Service cancelled</string>
 	<string name="expand_intermediate_stops">Expand intermediate stops</string>
+	<!-- leg of a journey, not of a human -->
 	<string name="show_alerts_for_this_leg">show alerts for this leg</string>
 	<string name="no_description">No description given</string>
-	<string name="sknow_content_description">sknow</string>
-	<string name="sknow">sKnow</string>
 	<string name="sknow_alerts">Alerts from community</string>
+	<!-- must grammatically agree with the word ‘shelter’ -->
 	<string name="shelter_broken">Broken</string>
+	<!-- must grammatically agree with the word ‘wastebasket’ -->
 	<string name="wastebasket_broken">Broken</string>
+	<!-- must grammatically agree with the word ‘wastebasket’ -->
 	<string name="wastebasket_full">Full</string>
+	<!-- must grammatically agree with the word ‘bench’ -->
 	<string name="bench_broken">Broken</string>
+	<!-- must grammatically agree with the word ‘bench’ -->
 	<string name="bench">Bench</string>
 	<string name="error_sending_update">Error sending update: %1$s</string>
 	<string name="update_sent">Update sent</string>
+	<!-- level given from OpenStreetMap (think: lift, stairs) -->
 	<string name="level">"Level: %1$s"</string>
 	<string name="switch_origin_and_destination">switch origin and destination</string>
 	<string name="appearance">Appearance</string>
@@ -414,110 +481,124 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="reset_changes">reset changes</string>
 	<string name="done">done</string>
 	<string name="wastebasket">Wastebasket</string>
+	<!-- at tram, bus, &c stop -->
 	<string name="shelter">Shelter</string>
 	<string name="timetable">Timetable</string>
+	<!-- must grammatically agree with the word ‘timetable’ -->
 	<string name="timetable_broken">Broken</string>
+	<!-- must grammatically agree with the word ‘timetable’ -->
 	<string name="timetable_missing">Missing</string>
 	<string name="realtime_information_display">Realtime information display</string>
+	<!-- must grammatically agree with the phrase ‘realtime information display’ -->
 	<string name="rtid_out_of_order">Out of order</string>
 	<string name="stop_information">stop information</string>
 	<string name="previous_step">Previous step</string>
 	<string name="next_step">Next step</string>
+	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
 	<string name="step_wait"><annotation lang="phone">Wait for <annotatnio arg="3">%4$s</annotatnio> towards</annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation></annotation> <annotation lang="phone">arriving in <annotation arg="5">%6$s</annotation></annotation></string>
+	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
 	<string name="step_wait_no_time"><annotation lang="phone">Wait for <annotatnio arg="3">%4$s</annotatnio> towards</annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation></annotation></string>
+	<!-- TODO lang and arg annotations -->
 	<string name="step_depart">Start moving</string>
+	<!-- argument is distance with unit -->
 	<string name="step_hard_left">In %1$s, turn sharply left</string>
+	<!-- argument is distance with unit -->
 	<string name="step_left">In %1$s, turn left</string>
+	<!-- argument is distance with unit -->
 	<string name="step_slightly_left">In %1$s, turn slightly left</string>
+	<!-- argument is distance with unit -->
 	<string name="step_continue">Continue for <annotation arg="0">%1$s</annotation></string>
+	<!-- argument is distance with unit -->
 	<string name="step_hard_right">In <annotation arg="0">%1$s</annotation>, turn sharply right</string>
+	<!-- argument is distance with unit -->
 	<string name="step_right">In <annotation arg="0">%1$s</annotation>, turn right</string>
+	<!-- argument is distance with unit -->
 	<string name="step_slightly_right">In <annotation arg="0">%1$s</annotation>, turn slightly right</string>
+	<!-- argument is distance with unit -->
 	<string name="step_circle_clockwise">In <annotation arg="0">%1$s</annotation>, circle clockwise</string>
+	<!-- argument is distance with unit -->
 	<string name="step_circle_counterclockwise">In <annotation arg="0">%1$s</annotation>, circle counterclockwise</string>
+	<!-- argument is distance with unit, second one is street name -->
 	<string name="step_hard_left_onto">In <annotation arg="0">%1$s</annotation>, turn sharply left onto <annotation arg="1">%2$s</annotation></string>
+	<!-- argument is distance with unit, second one is street name -->
 	<string name="step_left_onto">In <annotation arg="0">%1$s</annotation>, turn left onto <annotation arg="1">%2$s</annotation></string>
+	<!-- argument is distance with unit, second one is street name -->
 	<string name="step_slightly_left_onto">In <annotation arg="0">%1$s</annotation>, turn slightly left onto <annotation arg="1">%2$s</annotation></string>
+	<!-- argument is distance with unit, second one is street name -->
 	<string name="step_continue_onto">Continue for <annotation arg="0">%1$s</annotation> onto <annotation arg="1">%2$s</annotation></string>
+	<!-- argument is distance with unit, second one is street name -->
 	<string name="step_hard_right_onto">In <annotation arg="0">%1$s</annotation>, turn sharply right onto <annotation arg="1">%2$s</annotation></string>
+	<!-- argument is distance with unit, second one is street name -->
 	<string name="step_right_onto">In <annotation arg="0">%1$s</annotation>, turn right onto <annotation arg="1">%2$s</annotation></string>
+	<!-- argument is distance with unit, second one is street name -->
 	<string name="step_slightly_right_onto">In <annotation arg="0">%1$s</annotation>, turn slightly right onto <annotation arg="1">%2$s</annotation></string>
+	<!-- argument is distance with unit, second one is street name -->
 	<string name="step_circle_clockwise_onto">In <annotation arg="0">%1$s</annotation>, circle clockwise onto <annotation arg="1">%2$s</annotation></string>
+	<!-- argument is distance with unit, second one is street name -->
 	<string name="step_circle_counterclockwise_onto">In <annotation arg="0">%1$s</annotation>, circle counterclockwise onto <annotation arg="1">%2$s</annotation></string>
+	<!-- argument is number of levels-->
 	<string name="step_stairs_down">Take the stairs down <annotation arg="2">%3$s</annotation> levels</string>
 	<string name="step_stairs"><annotation lang="phone">Take the stairs</annotation></string>
+	<!-- argument is number of levels-->
 	<string name="step_lift_down">Take the lift down <annotation arg="2">%3$s</annotation> levels</string>
 	<string name="step_lift"><annotation lang="phone">Take the lift</annotation></string>
+	<!-- argument is number of levels-->
 	<string name="step_stairs_up">Take the stairs up <annotation arg="2">%3$s</annotation> levels</string>
+	<!-- argument is number of levels-->
 	<string name="step_lift_up">Take the lift up <annotation arg="2">%3$s</annotation> levels</string>
+	<!-- argument is distance with unit -->
 	<string name="step_uturn_left">In <annotation arg="0">%1$s</annotation>, make a U-turn left</string>
+	<!-- argument is distance with unit -->
 	<string name="step_uturn_right">In <annotation arg="0">%1$s</annotation>, make a U-turn right</string>
 	<string name="stop_information">stop information</string>
 	<string name="start_journey_companion">start journey companion</string>
+	<!-- leg of a journey, not a human -->
 	<string name="skip_to_next_leg">skip to next leg</string>
+	<!-- argument is clock time (e.g. 13:45) -->
 	<string name="alight_at_destination_at">Alight at destination at %1$s</string>
+	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
 	<string name="approaching_stop"><annotation lang="phone">Approaching stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation>.</annotation></string>
 	<string name="this_will_be_penultimate_stop">This will be the penultimate stop.</string>
 	<string name="alight_at_this_stop">Alight at this stop.</string>
+	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
 	<string name="companion_next_leg_platform"><annotation lang="phone">Head to stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation></annotation><annotation lang="phone">, platform <annotation arg="1">%2$s</annotation> and board <annotation arg="2">%3$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="3">%4$s</annotation></annotation></string>
+	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
 	<string name="companion_next_leg_no_platform"><annotation lang="phone">Head to stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation></annotation> <annotation lang="phone">and board <annotation arg="1">%2$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation></annotation></string>
+	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
 	<string name="companion_transit_start"><annotation lang="phone">This is <annotation arg="0">%1$s</annotation> at stop</annotation> <annotation lang="stop"><annotation arg="1">%2$s</annotation></annotation> <annotation lang="phone">towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation>.</annotation> <annotation lang="phone">Alight at <annotation number="ordinal"><annotation arg="3">%4$s</annotation></annotation> stop, </annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation>.</annotation></string>
 	<string name="journey_companion_channel">Journey companion channel</string>
 	<string name="journey_companion_channel_description">Shows progress of current journey</string>
 	<string name="stop_journey">Stop journey</string>
-	<!-- https://www.saxonica.com/html/documentation12/localization/ICU-numbers-and-dates/ICU-numbering.html -->
+	<!-- FILL WITH PROPER ARGUMENT, DO NOT TRANSLATE! must describe ordinal of the word ‘stop’ in sentence ‘Alight at X stop’ (first stop, prima fermatta, pierwszym przystanku) in string `companion_transit_start`. cf. https://www.saxonica.com/html/documentation12/localization/ICU-numbers-and-dates/ICU-numbering.html -->
 	<string name="icu_format_for_ordinal_stop">%spellout-ordinal</string>
+	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
 	<string name="companion_wait"><annotation lang="phone">Wait for <annotation arg="0">%1$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="1">%2$s</annotation></annotation> <annotation lang="phone">arriving <annotation arg="2">%3$s</annotation></annotation></string>
 	<string name="approaching_final_stop">Approaching final stop: %1$s</string>
 	<string name="alight_at_next_stop">Alight at next stop</string>
 	<string name="approaching_penultimate_stop">Approaching penultimate stop: %1$s</string>
+	<!-- first argument is a line name, second is destination (headsign) -->
 	<string name="board_towards">Board %1$s towards %2$s</string>
+	<!-- argument is formatted time (e.g. 13 min) -->
 	<string name="arriving_in">Arriving in %1$s</string>
 	<string name="alight_at_stop">Alight at stop: %1$s</string>
+	<!-- first argument is stop name, second is number of stops left to ride -->
 	<string name="approaching_stop_then_stops">Approaching stop: %1$s, then %2$d stops</string>
+	<!-- service in Android (application, activity, service) -->
 	<string name="foreground_service_not_allowed">Foreground service is not allowed to start</string>
 	<string name="announce_every_step">Announce every step</string>
+	<!-- destination is e.g. ‘Board Bakerloo towards Queen's Park at stop Baker Street at 13:45’ spoken at the start of walking navigation; waiting is is ‘Wait for Bakerloo towards Queen's Park arriving in 1 minute’ spoken upon arriving at stop on foot -->
 	<string name="announce_major_step">Announce destination and waiting</string>
 	<string name="announce_every_stop">Announce every stop</string>
 	<string name="announce_last_two_stops">Announce last two stops</string>
 	<string name="announce_last_one_stop">Announce last stop</string>
+	<!-- argument is formatted time (e.g. 13:45) -->
 	<string name="then_at">then, at %1$s:</string>
 	<string name="then">then:</string>
 	<string name="current_stop">Current stop:</string>
-	<plurals name="time_in_qtm_future_cd">
-		<item quantity="one">in %1$s quedratim</item>
-		<item quantity="other">in %1$s quedratims</item>
-	</plurals>
-	<plurals name="time_in_dtm_future_cd">
-		<item quantity="one">in %1$s trinatim</item>
-		<item quantity="other">in %1$s trinatims</item>
-	</plurals>
-	<plurals name="time_in_qtm_past_cd">
-		<item quantity="one">%1$s quedratim ago</item>
-		<item quantity="other">%1$s quedratims ago</item>
-	</plurals>
-	<plurals name="time_in_dtm_past_cd">
-		<item quantity="one">%1$s trinatim ago</item>
-		<item quantity="other">%1$s trinatims ago</item>
-	</plurals>
-	<plurals name="time_in_qtm_cd">
-		<item quantity="one">%1$s quedratim</item>
-		<item quantity="other">%1$s quedratims</item>
-	</plurals>
-	<plurals name="time_in_dtm_cd">
-		<item quantity="one">%1$s trinatim</item>
-		<item quantity="other">%1$s trinatims</item>
-	</plurals>
-	<plurals name="time_in_10tm_future_cd">
-		<item quantity="one">in %1$s tim</item>
-		<item quantity="other">in %1$s tims</item>
-	</plurals>
-	<plurals name="time_in_10tm_past_cd">
-		<item quantity="one">%1$s tim ago</item>
-		<item quantity="other">%1$s tims ago</item>
-	</plurals>
-	<plurals name="time_in_10tm_cd">
-		<item quantity="one">%1$s tim</item>
-		<item quantity="other">%1$s tims</item>
-	</plurals>
+	<!-- ‘pl.’ is platform/track; fifth argument is formatted time (e.g. 13:45) -->
+	<string name="board_towards_at_stop_at">Board %1$s towards %2$s at stop %3$s (pl. %4$s) at %5$s</string>
+	<!-- fifth argument is formatted time (e.g. 13:45) -->
+	<string name="board_towards_at_stop_at_no_platform">Board %1$s towards %2$s at stop %3$s at %4$s</string>
+	<!--argument is formatted time (e.g. 13:45) -->
+	<string name="arrive_at_your_destination_at">Arrive at your destination at %1$s</string>
 </resources>

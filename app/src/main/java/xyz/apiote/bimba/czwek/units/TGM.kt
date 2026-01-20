@@ -180,7 +180,7 @@ class Grafut(val grafut: Double) : DistanceUnit {
 			context.resources.getQuantityString(
 				R.plurals.distance_in_gf_cd,
 				grafut.toInt(),
-				grafut.toInt()
+				"${grafut.toInt()}"
 			)
 		} else {
 			if (grafut > base.toDouble().pow(3)) {
@@ -192,7 +192,7 @@ class Grafut(val grafut: Double) : DistanceUnit {
 				)
 			} else {
 				context.resources.getQuantityString(
-					R.plurals.distance_in_gf_12_cd,
+					R.plurals.distance_in_gf_cd,
 					grafut.toInt(),
 					grafut.toInt().toDozenalString(context)
 				)
@@ -215,7 +215,7 @@ class Vlos(val vlos: Double) : SpeedUnit {
 			)
 		} else {
 			context.resources.getQuantityString(
-				R.plurals.speed_in_vl_12_cd,
+				R.plurals.speed_in_vl_cd,
 				vlos.toInt(),
 				vlos.toInt().toDozenalString(context)
 			)

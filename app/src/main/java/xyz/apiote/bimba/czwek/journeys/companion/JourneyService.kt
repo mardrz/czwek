@@ -203,6 +203,8 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && e is ForegroundServiceStartNotAllowedException) {
 				Toast.makeText(application, R.string.foreground_service_not_allowed, Toast.LENGTH_LONG)
 					.show()
+			} else {
+				throw e
 			}
 		}
 
@@ -274,6 +276,10 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 	private fun createNotification(): Notification {
 		// TODO back stack https://developer.android.com/develop/ui/views/notifications/navigation
+
+		if (journey.legs.getOrNull(currentLegIndex) == null) {
+			throw IllegalStateException("$currentLegIndex > ${journey.legs.size}")
+		}
 
 		val now = ZonedDateTime.now()
 		val newLeg = journey.legs[currentLegIndex].let { leg ->
@@ -347,13 +353,6 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			.setColorized(true)
 			.setContentIntent(activityPendingIntent)
 			.setVisibility(VISIBILITY_PUBLIC)
-			/* content title ;; content text ::
-			* Leg approaching final: Alight at this stop ;; Approaching final stop: $stopName
-			* Leg approaching penultimate: Alight at next stop: $stopName ;; Approaching penultimate stop: $stopName
-			* Leg else: Alight at stop: $stopName ;; Approaching stop: $stopName, then $number stops (min is 2)
-			* Step: Board $line towards $headsign at stop: $stopName ($platform) at $time ;; $stepText
-			* Wait: Board $line towards $headsign ;; Arriving $inTime [in x minutes/in <1 minute/…]
-			 */
 			.setContentTitle(notificationContentTitle)
 			.setContentText(notificationContentText)
 			.addAction(action)
@@ -369,7 +368,6 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			val stop = leg.getStopAt(currentStepIndex!!)!!
 			val stopsLeft = leg.intermediateStops.size - currentStepIndex!! + 1
 			when (currentStepIndex) {
-				// TODO TEST small intermediate stops with WAIT
 				0 if now.isBefore(stop.event.arrivalTime ?: stop.event.departureTime!!) -> {
 					val timeToArrival = UnitSystem.getSelected(application).let { us ->
 						us.timeUnit(
@@ -415,10 +413,26 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		} else {
 			Pair(
 				if (nextLeg != null) {
-					// TODO platform null
-					"Board ${nextLeg.start.vehicle.Line.name} towards ${nextLeg.start.vehicle.Headsign} at stop ${nextLeg.origin.getName()} (${nextLeg.start.platform}) at ${nextLeg.start.departureTime!!.formatTimeHM()}"
+					if (nextLeg.start.platform != null) {
+						getString(
+							R.string.board_towards_at_stop_at,
+							nextLeg.start.vehicle.Line.name,
+							nextLeg.start.vehicle.Headsign,
+							nextLeg.origin.getName(),
+							nextLeg.start.platform,
+							nextLeg.start.departureTime!!.formatTimeHM()
+						)
+					} else {
+						getString(
+							R.string.board_towards_at_stop_at_no_platform,
+							nextLeg.start.vehicle.Line.name,
+							nextLeg.start.vehicle.Headsign,
+							nextLeg.origin.getName(),
+							nextLeg.start.departureTime!!.formatTimeHM()
+						)
+					}
 				} else {
-					"Arrive at your destination at ${leg.end.arrivalTime}"
+					getString(R.string.arrive_at_your_destination_at, leg.end.arrivalTime)
 				},
 				leg.steps[currentStepIndex!!].getStepText(
 					application,
@@ -444,7 +458,11 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 	}
 
 	private fun updateNotification() {
-		notificationManager.notify(NOTIFICATION_ID, createNotification())
+		try {
+			notificationManager.notify(NOTIFICATION_ID, createNotification())
+		} catch (e: IllegalStateException) {
+			Log.e("JourneyService", "$e")
+		}
 	}
 
 	private fun removeNotification() {
