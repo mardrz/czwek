@@ -14,6 +14,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -53,6 +54,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	private lateinit var intermediateStopsHeader: TextView
 	private lateinit var intermediateStopsButton: MaterialButton
 	private lateinit var intermediateStops: LinearLayout
+	private lateinit var intermediateStopsScroll: ScrollView
 	private lateinit var alightLabel: TextView
 	private lateinit var scheduleTime: TextView
 	private lateinit var finalStop: TextView
@@ -188,6 +190,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		intermediateStopsHeader = rootView.findViewById(R.id.intermediate_stops_number)
 		intermediateStopsButton = rootView.findViewById(R.id.stops_expand)
 		intermediateStops = rootView.findViewById(R.id.intermediate_stops)
+		intermediateStopsScroll = rootView.findViewById(R.id.intermediate_stops_scroll)
 		alightLabel = rootView.findViewById(R.id.final_stop_label)
 		scheduleTime = rootView.findViewById(R.id.schedule_time)
 		finalStop = rootView.findViewById(R.id.final_stop)
@@ -243,7 +246,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 					intermediateStopsLabel.visibility = View.GONE
 					intermediateStopsHeader.visibility = View.GONE
 					intermediateStopsButton.visibility = View.GONE
-					intermediateStops.visibility = View.GONE
+					intermediateStopsScroll.visibility = View.GONE
 				}
 
 				3 -> {
@@ -254,7 +257,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 					)
 					intermediateStopsHeader.visibility = View.VISIBLE
 					intermediateStopsButton.visibility = View.GONE
-					intermediateStops.visibility = View.GONE
+					intermediateStopsScroll.visibility = View.GONE
 					intermediateStopsHeader.text = leg.intermediateStops.last().place.getName()
 				}
 
@@ -310,13 +313,13 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 							intermediateStops.addView(intermediateRow)
 						}
 					if (viewModel.intermediateOpen) {
-						intermediateStops.visibility = View.VISIBLE
+						intermediateStopsScroll.visibility = View.VISIBLE
 						intermediateStopsButton.rotation = 180f
 					}
 
 					val f = {
-						val isVisible = intermediateStops.visibility
-						intermediateStops.visibility =
+						val isVisible = intermediateStopsScroll.visibility
+						intermediateStopsScroll.visibility =
 							if (isVisible == View.GONE) View.VISIBLE else View.GONE
 						intermediateStopsButton.rotation += 180
 						viewModel.intermediateOpen = !viewModel.intermediateOpen

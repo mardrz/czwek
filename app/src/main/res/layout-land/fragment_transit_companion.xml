@@ -84,7 +84,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 				app:layout_constraintTop_toBottomOf="@id/line" />
 
 			<!-- TODO content description in code -->
-			<!-- TODO icon in code -->
 			<ImageView
 				android:id="@+id/crowdsourcing_icon"
 				android:layout_width="24dp"
@@ -180,20 +179,26 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Xsmall.Square"
 		tools:strokeColor="#000000" />
 
-	<!-- TODO scrolling -->
-	<LinearLayout
-		android:id="@+id/intermediate_stops"
+	<ScrollView
+		android:id="@+id/intermediate_stops_scroll"
 		android:layout_width="0dp"
-		android:layout_height="wrap_content"
-		android:layout_marginTop="8dp"
-		android:orientation="vertical"
-		android:paddingStart="16dp"
-		android:paddingEnd="16dp"
+		android:layout_height="0dp"
 		android:visibility="gone"
+		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintEnd_toStartOf="@+id/guideline"
 		app:layout_constraintHorizontal_bias="0.0"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/intermediate_stops_number" />
+		app:layout_constraintTop_toBottomOf="@+id/intermediate_stops_number">
+
+		<LinearLayout
+			android:id="@+id/intermediate_stops"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:layout_marginTop="8dp"
+			android:orientation="vertical"
+			android:paddingStart="16dp"
+			android:paddingEnd="16dp" />
+	</ScrollView>
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/final_stop_label"
@@ -203,7 +208,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_marginBottom="4dp"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintBottom_toTopOf="@id/final_stop"
-		app:layout_constraintStart_toEndOf="@+id/intermediate_stops"
+		app:layout_constraintStart_toEndOf="@+id/intermediate_stops_scroll"
 		tools:text="Alight at destination at 13:55"
 		tools:textColor="#000000" />
 
