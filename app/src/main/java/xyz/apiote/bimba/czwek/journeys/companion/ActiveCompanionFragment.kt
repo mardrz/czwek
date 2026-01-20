@@ -61,11 +61,11 @@ import kotlin.math.max
 import kotlin.math.min
 
 
-// TODO add boarding step
-// TODO refresh trip for nextLeg
+// TODO add boarding step?
 // TODO test 90, 180, 270
-class ActiveCompanionFragment(val steps: List<Step>, val stepIndex: Int, val nextLeg: Leg?) :
-	Fragment(), CompanionFragment {
+class ActiveCompanionFragment() : Fragment(), CompanionFragment {
+	private val viewModel: ActiveCompanionViewModel by viewModels()
+
 	lateinit var rootView: View
 	lateinit var map: MapView
 	lateinit var previousButton: Button
@@ -73,19 +73,15 @@ class ActiveCompanionFragment(val steps: List<Step>, val stepIndex: Int, val nex
 
 	lateinit var locationOverlay: MyLocationNewOverlay
 
+	constructor(steps: List<Step>, stepIndex: Int, nextLeg: Leg?) : this() {
+		viewModel.steps = steps
+		viewModel.stepIndex = stepIndex
+		viewModel.nextLeg = nextLeg
+	}
+
 	companion object {
 		fun newInstance(steps: List<Step>, stepIndex: Int, nextLeg: Leg?) =
 			ActiveCompanionFragment(steps, stepIndex, nextLeg)
-	}
-
-	private val viewModel: ActiveCompanionViewModel by viewModels()
-
-	override fun onCreate(savedInstanceState: Bundle?) {
-		super.onCreate(savedInstanceState)
-
-		viewModel.steps = this.steps
-		viewModel.stepIndex = this.stepIndex
-		viewModel.nextLeg = this.nextLeg
 	}
 
 	override fun onCreateView(
@@ -139,10 +135,10 @@ class ActiveCompanionFragment(val steps: List<Step>, val stepIndex: Int, val nex
 	}
 
 	private fun primeButtons() {
-		nextButton = rootView.findViewById<Button>(R.id.next)
+		nextButton = rootView.findViewById(R.id.next)
 
 		nextButton.apply {
-			if (viewModel.stepIndex == viewModel.steps.lastIndex && nextLeg == null) {
+			if (viewModel.stepIndex == viewModel.steps.lastIndex && viewModel.nextLeg == null) {
 				isEnabled = false
 			}
 			setOnClickListener {
@@ -176,17 +172,9 @@ class ActiveCompanionFragment(val steps: List<Step>, val stepIndex: Int, val nex
 
 		viewModel.stepIndex = min(max(viewModel.stepIndex + delta, 0), viewModel.steps.size)
 
-		previousButton.isEnabled = if (viewModel.stepIndex == 0) {
-			false
-		} else {
-			true
-		}
+		previousButton.isEnabled = viewModel.stepIndex != 0
 		nextButton.isEnabled =
-			if (viewModel.stepIndex == viewModel.steps.lastIndex && nextLeg == null) {
-				false
-			} else {
-				true
-			}
+			!(viewModel.stepIndex == viewModel.steps.lastIndex && viewModel.nextLeg == null)
 	}
 
 	private fun fillView(firstTime: Boolean = false) {
