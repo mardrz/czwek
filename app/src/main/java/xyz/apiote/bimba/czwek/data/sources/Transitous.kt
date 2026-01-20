@@ -5,10 +5,14 @@
 package xyz.apiote.bimba.czwek.data.sources
 
 import android.content.Context
+import android.util.Log
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import org.openapitools.client.infrastructure.ClientException
 import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.R
@@ -32,17 +36,21 @@ import java.io.IOException
 import java.net.UnknownHostException
 import java.time.Duration
 import java.time.ZoneId
+import java.time.ZonedDateTime
 import java.util.Locale
 import javax.net.ssl.X509TrustManager
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 
+
 class Transitous {
 	companion object {
 		val MetresPerDegreeLatitude = Metre(111320.0)
 		const val ADDRESS_KEY = "transitous_address"
 		const val DEFAULT_ADDRESS = "https://api.transitous.org"
+		const val CROWDSOURCING_KEY = "crowdsourcing_address"
+		const val DEFAULT_CROWDSOURCING_ADDRESS = "https://crowdsourcing.transitous.org/api/v1/submit"
 
 		fun client(context: Context): OkHttpClient {
 			val ssl = getSslWithNewLetsEncryptRoot(context)
@@ -64,6 +72,37 @@ class Transitous {
 				.readTimeout(Duration.ofSeconds(60))
 				.writeTimeout(Duration.ofSeconds(60))
 				.connectTimeout(Duration.ofSeconds(60)).build()
+		}
+	}
+
+	fun sendPositionUpdate(context: Context, position: Position, tripID: String) {
+		val json =
+			"""{
+				"lat": ${position.positionLatitude},
+				"lon": ${position.positionLongitude},
+				"motis_trip_id": "$tripID",
+				"timestamp":  ${ZonedDateTime.now().toEpochSecond()}
+			}"""
+
+		val url = PreferenceManager.getDefaultSharedPreferences(context).getString(
+			CROWDSOURCING_KEY, DEFAULT_CROWDSOURCING_ADDRESS
+		) ?: DEFAULT_CROWDSOURCING_ADDRESS
+
+		val body = json.toRequestBody("application/json".toMediaTypeOrNull())
+
+		val request = Request.Builder()
+			.url(url)
+			.post(body)
+			.build()
+
+		val call = client(context).newCall(request)
+		try {
+			val response = call.execute()
+			if (response.code !in 200..<300) {
+				Log.e("Tr/cr/delay", "Could not send position: ${response.code} ${response.message}")
+			}
+		} catch (e: Exception) {
+			Log.e("Tr/cr/delay", "Exception while sending position: ${e.message}")
 		}
 	}
 

@@ -45,6 +45,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.applyArgsToSpan
 import xyz.apiote.bimba.czwek.applyOrdinal
@@ -69,7 +70,6 @@ import kotlin.math.max
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-// foreground service (https://developer.android.com/develop/background-work/services/fgs) with progress notification https://developer.android.com/about/versions/16/features/progress-centric-notifications
 class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitListener {
 	companion object {
 		const val NOTIFICATION_ID = 53
@@ -536,7 +536,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			)
 			Log.d(
 				"Comp/JS/gps testing",
-				"$u :: enabled: $enabled; sensibleShape: $sensibleShape; timeInTrip: $timeInTrip, distanceFromStart: $distanceFromStart"
+				"$u :: enabled: $enabled; nonsensibleShape: $sensibleShape; timeInTrip: $timeInTrip, distanceFromStart: $distanceFromStart"
 			)
 			if (
 				PreferenceManager.getDefaultSharedPreferences(this).getBoolean(
@@ -550,8 +550,10 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 				MainScope().launch {
 					crowdsourcingEnabledMessages.send(true)
+					withContext(Dispatchers.IO) {
+						Transitous().sendPositionUpdate(application, here, currentLeg.start.id)
+					}
 				}
-				// TODO SEND
 			} else {
 				MainScope().launch {
 					crowdsourcingEnabledMessages.send(false)

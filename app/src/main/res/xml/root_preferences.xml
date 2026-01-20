@@ -68,9 +68,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:key="crowdsource_position"
 			app:summary="Periodically send location to calculate realtime data for trips"
 			app:title="Crowdsource vehicle position" />
-		<!-- TODO https://codeberg.org/jbb/transitous-gps-collector -->
 		<EditTextPreference
-			app:defaultValue=""
+			app:defaultValue="https://crowdsourcing.transitous.org/api/v1/submit"
 			app:key="crowdsourcing_address"
 			app:title="Trips crowdsourcing address"
 			app:useSimpleSummaryProvider="true" />
