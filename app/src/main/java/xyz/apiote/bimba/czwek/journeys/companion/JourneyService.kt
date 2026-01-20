@@ -887,8 +887,8 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 						"${leg.intermediateStops.size + 1}",
 						leg.destination.getName()
 					).applyOrdinal(leg.intermediateStops.size + 1, application))
-				) + if (leg.end.isRealtime) {
-					listOf(SpannableStringBuilder(getText(R.string.companion_transit_start)))
+				) + if (!leg.end.isRealtime) {
+					listOf(SpannableStringBuilder(getText(R.string.leg_is_not_rt)))
 				} else {
 					emptyList()
 				}
