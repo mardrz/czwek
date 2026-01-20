@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.journeys.companion
 
 import androidx.lifecycle.ViewModel
-import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 import xyz.apiote.bimba.czwek.data.traffic.Step
 import xyz.apiote.bimba.czwek.repo.Journey

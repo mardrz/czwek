@@ -466,6 +466,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 							n, e, s, w
 						), animated, dpToPixelI(16f)
 					)
+					drawWaitPosition()
 					View.VISIBLE
 				} else {
 					View.INVISIBLE
