@@ -138,7 +138,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="@id/third"
-		tools:src="@drawable/timetable_illustrative" />
+		tools:src="@drawable/il_timetable" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/content"

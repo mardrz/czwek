@@ -201,9 +201,9 @@ class ActiveCompanionFragment(val steps: List<Step>, val stepIndex: Int, val nex
 
 				Step.Direction.LEFT -> {
 					if (nextStreetName != null && currentStep.streetName != nextStreetName) {
-						Pair(R.drawable.ac, R.string.step_left_onto)
+						Pair(R.drawable.il_left, R.string.step_left_onto)
 					} else {
-						Pair(R.drawable.ac, R.string.step_left)
+						Pair(R.drawable.il_left, R.string.step_left)
 					}
 				}
 
@@ -217,9 +217,9 @@ class ActiveCompanionFragment(val steps: List<Step>, val stepIndex: Int, val nex
 
 				Step.Direction.CONTINUE -> {
 					if (nextStreetName != null && currentStep.streetName != nextStreetName) {
-						Pair(R.drawable.ac, R.string.step_continue_onto)
+						Pair(R.drawable.il_continue, R.string.step_continue_onto)
 					} else {
-						Pair(R.drawable.ac, R.string.step_continue)
+						Pair(R.drawable.il_continue, R.string.step_continue)
 					}
 				}
 
@@ -233,9 +233,9 @@ class ActiveCompanionFragment(val steps: List<Step>, val stepIndex: Int, val nex
 
 				Step.Direction.RIGHT -> {
 					if (nextStreetName != null && currentStep.streetName != nextStreetName) {
-						Pair(R.drawable.ac, R.string.step_right_onto)
+						Pair(R.drawable.il_right, R.string.step_right_onto)
 					} else {
-						Pair(R.drawable.ac, R.string.step_right)
+						Pair(R.drawable.il_right, R.string.step_right)
 					}
 				}
 
@@ -265,22 +265,22 @@ class ActiveCompanionFragment(val steps: List<Step>, val stepIndex: Int, val nex
 
 				Step.Direction.STAIRS -> {
 					if (currentStep.toLevel - currentStep.fromLevel > BigDecimal(0)) {
-						Pair(R.drawable.stairs_up_illustrative, R.string.step_stairs_up)
+						Pair(R.drawable.il_stairs_up, R.string.step_stairs_up)
 					} else {
-						Pair(R.drawable.stairs_down_illustrative, R.string.step_stairs_down)
+						Pair(R.drawable.il_stairs_down, R.string.step_stairs_down)
 					}
 				}
 
 				Step.Direction.ELEVATOR -> {
 					if (currentStep.toLevel - currentStep.fromLevel > BigDecimal(0)) {
-						Pair(R.drawable.lift_up_illustrative, R.string.step_lift_up)
+						Pair(R.drawable.il_lift_up, R.string.step_lift_up)
 					} else {
-						Pair(R.drawable.lift_down_illustrative, R.string.step_lift_down)
+						Pair(R.drawable.il_lift_down, R.string.step_lift_down)
 					}
 				}
 
-				Step.Direction.UTURN_LEFT -> Pair(R.drawable.ac, R.string.step_uturn_left)
-				Step.Direction.UTURN_RIGHT -> Pair(R.drawable.ac, R.string.step_uturn_right)
+				Step.Direction.UTURN_LEFT -> Pair(R.drawable.il_u_left, R.string.step_uturn_left)
+				Step.Direction.UTURN_RIGHT -> Pair(R.drawable.il_u_right, R.string.step_uturn_right)
 			}
 			rootView.findViewById<ImageView>(R.id.icon).setImageResource(icon)
 			rootView.findViewById<TextView>(R.id.content).apply {
