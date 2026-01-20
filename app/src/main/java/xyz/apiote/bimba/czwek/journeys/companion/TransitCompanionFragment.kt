@@ -214,11 +214,17 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 
 							intermediateStops.addView(intermediateRow)
 						}
+					if (viewModel.intermediateOpen) {
+						intermediateStops.visibility = View.VISIBLE
+						intermediateStopsButton.rotation = 180f
+					}
+
 					val f = {
 						val isVisible = intermediateStops.visibility
 						intermediateStops.visibility =
 							if (isVisible == View.GONE) View.VISIBLE else View.GONE
 						intermediateStopsButton.rotation += 180
+						viewModel.intermediateOpen = !viewModel.intermediateOpen
 					}
 					intermediateStopsHeader.setOnClickListener { f() }
 					intermediateStopsButton.setOnClickListener { f() }

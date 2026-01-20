@@ -14,6 +14,7 @@ import xyz.apiote.bimba.czwek.repo.Position
 
 class CompanionViewModel : ViewModel() {
 	var started = false
+	var intermediateOpen = false
 
 	lateinit var journey: Journey
 	var leg: Leg? = null

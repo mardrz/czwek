@@ -368,7 +368,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 						getString(R.string.arriving_in, timeToArrival)
 					)
 				}
-				
+
 				leg.intermediateStops.lastIndex + 2 -> {
 					Pair(
 						getString(R.string.alight_at_this_stop),

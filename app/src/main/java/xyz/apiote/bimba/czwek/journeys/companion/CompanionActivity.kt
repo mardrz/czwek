@@ -133,6 +133,7 @@ class CompanionActivity : AppCompatActivity() {
 							viewModel.nextLeg = message.nextLeg
 							viewModel.nextStep = message.nextStep
 							viewModel.currentStepIndex = message.index
+							viewModel.intermediateOpen = false
 							runOnUiThread {
 								if (previousCurrentLeg == null) {
 									viewModel.currentFragment?.draw()
@@ -185,6 +186,6 @@ class CompanionActivity : AppCompatActivity() {
 			return viewModel.currentFragment as Fragment
 		}
 
-		TODO("current leg or step must not be null")
+		throw IllegalStateException("current leg or step must not be null")
 	}
 }
