@@ -88,31 +88,39 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 			linePlate.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 				topMargin = insets.top + dpToPixelI(8f)
+				leftMargin = insets.left + dpToPixelI(16f)
 			}
 			if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
 				thisStopLabel.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 					topMargin = insets.top + dpToPixelI(8f)
 				}
 			}
+			thisStop.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				rightMargin = insets.right + dpToPixelI(16f)
+			}
 			intermediateStopsLabel.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 				windowInsets.displayCutout?.safeInsetLeft?.let {
-					leftMargin = it + dpToPixelI(16f)
+					leftMargin = it + insets.left + dpToPixelI(16f)
 				}
 			}
 			intermediateStopsHeader.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 				windowInsets.displayCutout?.safeInsetLeft?.let {
-					leftMargin = it + dpToPixelI(16f)
+					leftMargin = it + insets.left + dpToPixelI(16f)
 				}
 			}
 			intermediateStops.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 				windowInsets.displayCutout?.safeInsetLeft?.let {
-					leftMargin = it + dpToPixelI(16f)
+					leftMargin = it + insets.left + dpToPixelI(16f)
 				}
 			}
-			rootView.findViewById<MaterialButtonGroup>(R.id.nav_buttons)
-				.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-					bottomMargin = insets.bottom + dpToPixelI(32f)
-				}
+			alightLabel.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				leftMargin = insets.left + dpToPixelI(16f)
+			}
+			finalStop.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				leftMargin = insets.left + dpToPixelI(16f)
+				rightMargin = insets.right + dpToPixelI(16f)
+				bottomMargin = insets.bottom + dpToPixelI(32f)
+			}
 			windowInsets
 		}
 

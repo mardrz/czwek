@@ -151,10 +151,10 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			directions?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 				topMargin = insets.top + dpToPixelI(8f)
 				windowInsets.displayCutout?.safeInsetRight?.let {
-					rightMargin = it + dpToPixelI(8f)
+					rightMargin = it + insets.right + dpToPixelI(8f)
 				}
 				windowInsets.displayCutout?.safeInsetLeft?.let {
-					leftMargin = it + dpToPixelI(8f)
+					leftMargin = it + insets.left + dpToPixelI(8f)
 				}
 			}
 			if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
