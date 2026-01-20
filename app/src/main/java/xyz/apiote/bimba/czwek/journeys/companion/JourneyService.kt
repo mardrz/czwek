@@ -28,6 +28,8 @@ import android.text.Spannable
 import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.SpannedString
+import android.util.Log
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationCompat.VISIBILITY_PUBLIC
 import androidx.core.app.ServiceCompat
@@ -178,8 +180,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			)
 		} catch (e: Exception) {
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && e is ForegroundServiceStartNotAllowedException) {
-				// TODO App not in a valid state to start foreground service
-				// (e.g. started from bg)
+				Toast.makeText(application, R.string.foreground_service_not_allowed, Toast.LENGTH_LONG).show()
 			}
 		}
 
@@ -406,7 +407,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 					?: return@launch
 
 			if (flowResult is BimbaException) {
-				// TODO
+				Log.e("JourneyService", "updateLeg: ${flowResult.message}")
 				return@launch
 			}
 
@@ -584,7 +585,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 	override fun onInit(status: Int) {
 		if (status == TextToSpeech.ERROR) {
-			// TODO
+			Log.e("JourneyService", "Could not init TTS")
 			return
 		}
 
@@ -631,7 +632,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 				QUEUE_ADD
 			}
 
-			val r = tts.speak(text, queueMode, null, "${i}_$id")
+			tts.speak(text, queueMode, null, "${i}_$id")
 		}
 		announcements = emptyList()
 	}

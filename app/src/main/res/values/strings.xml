@@ -475,6 +475,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="arriving_in">Arriving in %1$s</string>
 	<string name="alight_at_stop">Alight at stop: %1$s</string>
 	<string name="approaching_stop_then_stops">Approaching stop: %1$s, then %2$d stops</string>
+	<string name="foreground_service_not_allowed">Foreground service is not allowed to start</string>
 	<plurals name="time_in_qtm_future_cd">
 		<item quantity="one">in %1$s quedratim</item>
 		<item quantity="other">in %1$s quedratims</item>
