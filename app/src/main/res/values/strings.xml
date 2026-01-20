@@ -481,6 +481,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="announce_every_stop">Announce every stop</string>
 	<string name="announce_last_two_stops">Announce last two stops</string>
 	<string name="announce_last_one_stop">Announce last stop</string>
+	<string name="then_at">then, at %1$s:</string>
+	<string name="then">then:</string>
+	<string name="current_stop">Current stop:</string>
 	<plurals name="time_in_qtm_future_cd">
 		<item quantity="one">in %1$s quedratim</item>
 		<item quantity="other">in %1$s quedratims</item>

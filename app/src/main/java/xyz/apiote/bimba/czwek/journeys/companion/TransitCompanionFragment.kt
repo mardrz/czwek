@@ -158,6 +158,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 
 				3 -> {
 					intermediateStopsLabel.visibility = View.VISIBLE
+					intermediateStopsLabel.text = getString(R.string.then_at, leg.intermediateStops.last().event.arrivalTime!!.formatTimeHM())
 					intermediateStopsHeader.visibility = View.VISIBLE
 					intermediateStopsButton.visibility = View.GONE
 					intermediateStops.visibility = View.GONE
@@ -166,6 +167,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 
 				in 4..Int.MAX_VALUE -> {
 					intermediateStopsLabel.visibility = View.VISIBLE
+					intermediateStopsLabel.text = getString(R.string.then)
 					intermediateStopsHeader.visibility = View.VISIBLE
 					intermediateStopsButton.visibility = View.VISIBLE
 					val remainingStopNumber = leg.intermediateStops.size - viewModel.currentStop

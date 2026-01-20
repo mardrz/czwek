@@ -84,7 +84,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginTop="16dp"
-		android:text="Current stop:"
+		android:text="@string/current_stop"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintStart_toStartOf="@id/guideline"
 		app:layout_constraintTop_toTopOf="parent"
@@ -105,15 +105,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		tools:text="Westminster"
 		tools:textColor="#000000" />
 
-	<!-- TODO current arrival time -->
-
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/intermediate_stops_number_label"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginBottom="4dp"
-		android:text="then:"
+		tools:text="then:"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintBottom_toTopOf="@id/intermediate_stops_number"
 		app:layout_constraintStart_toStartOf="parent"
@@ -126,7 +124,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_marginStart="16dp"
 		android:layout_marginEnd="8dp"
 		android:layout_marginBottom="16dp"
-		android:text="6 stops"
+		tools:text="6 stops"
 		android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
 		app:layout_constraintBottom_toTopOf="@id/intermediate_stops"
 		app:layout_constraintEnd_toStartOf="@id/stops_expand"
@@ -163,7 +161,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginBottom="4dp"
-		android:text="Alight at destination at 13:55"
+		tools:text="Alight at destination at 13:55"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintBottom_toTopOf="@id/final_stop"
 		app:layout_constraintStart_toStartOf="parent"
