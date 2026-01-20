@@ -19,7 +19,6 @@ import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.repo.Journey
-import java.time.ZonedDateTime
 
 // TODO on rotate phone, select correct leg: TEST
 class CompanionActivity : AppCompatActivity() {
@@ -123,8 +122,8 @@ class CompanionActivity : AppCompatActivity() {
 							viewModel.leg = message.leg
 							viewModel.currentStop = message.currentStop
 							viewModel.nextLeg = message.nextLeg
-							val (cs, csi) = if (ZonedDateTime.now().isBefore(message.leg.start.departureTime)) {
-								Pair(message.leg.steps.getOrNull(0), 0)
+							val (cs, csi) = if (message.leg.steps.isNotEmpty()) {
+								Pair(message.leg.steps[0], 0)
 							} else {
 								Pair(null, null)
 							}
