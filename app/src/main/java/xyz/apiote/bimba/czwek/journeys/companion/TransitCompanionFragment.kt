@@ -141,12 +141,11 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 				setTextColor(textColour)
 			}
 			rtIcon.apply {
-				// TODO TEST colour
 				this.imageTintList = ColorStateList.valueOf(textColour)
-				visibility = if (leg.start.isRealtime) {
+				visibility = if (leg.end.isRealtime) {
 					View.VISIBLE
 				} else {
-					View.GONE
+					View.INVISIBLE
 				}
 			}
 

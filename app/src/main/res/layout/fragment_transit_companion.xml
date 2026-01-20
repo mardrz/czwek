@@ -76,7 +76,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 				android:layout_marginBottom="8dp"
 				android:contentDescription="@string/realtime_content_description"
 				android:src="@drawable/radar"
-				android:visibility="gone"
+				android:visibility="invisible"
 				app:layout_constraintBottom_toBottomOf="parent"
 				app:layout_constraintEnd_toEndOf="parent"
 				app:layout_constraintTop_toBottomOf="@id/line" />
