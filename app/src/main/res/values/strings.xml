@@ -491,7 +491,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="realtime_information_display">Realtime information display</string>
 	<!-- must grammatically agree with the phrase ‘realtime information display’ -->
 	<string name="rtid_out_of_order">Out of order</string>
-	<string name="stop_information">stop information</string>
 	<string name="previous_step">Previous step</string>
 	<string name="next_step">Next step</string>
 	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
@@ -599,9 +598,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="current_stop">Current stop:</string>
 	<!-- ‘pl.’ is platform/track; fifth argument is formatted time (e.g. 13:45) -->
 	<string name="board_towards_at_stop_at">Board %1$s towards %2$s at stop %3$s (pl. %4$s) at %5$s</string>
-	<!-- fifth argument is formatted time (e.g. 13:45) -->
+	<!-- fourth argument is formatted time (e.g. 13:45) -->
 	<string name="board_towards_at_stop_at_no_platform">Board %1$s towards %2$s at stop %3$s at %4$s</string>
 	<!--argument is formatted time (e.g. 13:45) -->
 	<string name="arrive_at_your_destination_at">Arrive at your destination at %1$s</string>
+	<!-- leg of a journey, not of a human -->
 	<string name="next_leg">Next leg:</string>
+	<string name="no_location_message_journey">Permission to use location is needed to guide you in the companion mode. Other features will work without it. It can be enabled and disabled in system settings any time.</string>
 </resources>

@@ -211,6 +211,7 @@ data class Leg(
 	}
 
 	fun selectCurrentStop(): Int? {
+		// TODO use location and shape if present
 		if (!isTransit()) {
 			// TODO throw must be transit leg
 		}

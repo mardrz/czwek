@@ -516,10 +516,18 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		if (currentLeg.isTransit()) {
 			val (snapPosition, _) = currentLeg.snapPosition(here)
 			val distance = snapPosition?.distanceTo(here)
+			val enabled = PreferenceManager.getDefaultSharedPreferences(this).getBoolean(
+				POSITION_CROWDSOURCING_KEY, false
+			)
+			val sensibleShape = currentLeg.shape.size <= currentLeg.intermediateStops.size+2
+			val timeInTrip = now.isAfter(currentLeg.start.departureTime)
+			val distanceFromStart = here.distanceTo(currentLeg.origin.getPosition()) > Metre(100.0).m
 			Log.d(
 				"Comp/JS/gps testing",
 				"$u :: location: ${location.latitude}x${location.longitude}; snap: ${snapPosition?.positionLatitude}x${snapPosition?.positionLongitude}; distance: $distance"
 			)
+			Log.d("Comp/JS/gps testing",
+				"$u :: enabled: $enabled; sensibleShape: $sensibleShape; timeInTrip: $timeInTrip, distanceFromStart: $distanceFromStart")
 			if (
 				PreferenceManager.getDefaultSharedPreferences(this).getBoolean(
 					POSITION_CROWDSOURCING_KEY, false

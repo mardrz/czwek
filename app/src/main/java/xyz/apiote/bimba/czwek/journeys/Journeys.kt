@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.journeys
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.graphics.Paint
 import android.text.SpannableStringBuilder
 import android.view.LayoutInflater
@@ -25,7 +24,6 @@ import xyz.apiote.bimba.czwek.formatDate
 import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.bimba.czwek.isDateSame
 import xyz.apiote.bimba.czwek.isTimeSame
-import xyz.apiote.bimba.czwek.journeys.companion.CompanionActivity
 import xyz.apiote.bimba.czwek.repo.Journey
 import xyz.apiote.bimba.czwek.repo.Stop.LineDecoration
 import xyz.apiote.bimba.czwek.units.UnitSystem
@@ -45,7 +43,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 			holder: JourneysViewHolder,
 			onClickListener: (Journey, Int) -> Unit,
 			journey: Journey,
-			context: Context,
+			context: JourneysActivity,
 			inflater: LayoutInflater,
 			isOpen: Boolean,
 			position: Int
@@ -56,10 +54,8 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 			holder.startTime.text = journey.startTime.formatTimeHM()
 			holder.endTime.text = journey.endTime.formatTimeHM()
 			holder.accompanyButton.setOnClickListener {
-				// TODO check location and notification permissions
-				context.startActivity(CompanionActivity.getIntent(context, journey).apply {
-					putExtra(CompanionActivity.SOURCE, CompanionActivity.SOURCE_SEARCH)
-				})
+				context.onCompanionClick(journey)
+
 			}
 
 			holder.lines.text = journey.legs.filter { it.start.vehicle.Line.name.isNotBlank() }
@@ -367,14 +363,14 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 
 class JourneysAdapter(
 	private val inflater: LayoutInflater,
-	private val context: Context,
+	private val context: JourneysActivity,
 	private var items: List<Journey>,
 	private val onClickListener: ((Journey, Boolean) -> Unit),
 ) :
 	RecyclerView.Adapter<JourneysViewHolder>() {
 	var openCard: Int = -1
 
-	val onClickListener2: ((Journey, Int) -> Unit) = { journey, position ->
+	private val onClickListener2: ((Journey, Int) -> Unit) = { journey, position ->
 		val previouslyOpen = openCard
 		openCard = if (position == openCard) -1 else position
 		notifyItemChanged(previouslyOpen)
