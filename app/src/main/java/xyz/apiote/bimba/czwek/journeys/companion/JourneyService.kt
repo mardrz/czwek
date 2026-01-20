@@ -297,7 +297,6 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		val activityPendingIntent = PendingIntent.getActivity(
 			application,
 			ACTIVITY_REQUEST_CODE,
-			// TODO wait step; TEST
 			CompanionActivity.getIntent(
 				application,
 				journey.copy(legs = legs),
@@ -344,10 +343,10 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		val (notificationContentTitle, notificationContentText) = selectNotificationContent()
 		return NotificationCompat.Builder(application, CHANNEL_ID)
 			.setSmallIcon(R.drawable.no_companion)
-			// TODO colour, colourised
 			.setColor(ContextCompat.getColor(application, R.color.bimba_grey))
 			.setColorized(true)
 			.setContentIntent(activityPendingIntent)
+			.setVisibility(VISIBILITY_PUBLIC)
 			/* content title ;; content text ::
 			* Leg approaching final: Alight at this stop ;; Approaching final stop: $stopName
 			* Leg approaching penultimate: Alight at next stop: $stopName ;; Approaching penultimate stop: $stopName
