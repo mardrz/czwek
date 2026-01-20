@@ -93,7 +93,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 						android:layout_marginStart="8dp"
 						android:layout_marginTop="8dp"
 						android:alpha=".80"
-						android:text="Next leg:"
+						android:text="@string/next_leg"
 						android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
 						app:layout_constraintStart_toStartOf="parent"
 						app:layout_constraintTop_toTopOf="parent"

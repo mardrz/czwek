@@ -601,4 +601,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="board_towards_at_stop_at_no_platform">Board %1$s towards %2$s at stop %3$s at %4$s</string>
 	<!--argument is formatted time (e.g. 13:45) -->
 	<string name="arrive_at_your_destination_at">Arrive at your destination at %1$s</string>
+	<string name="next_leg">Next leg:</string>
 </resources>
