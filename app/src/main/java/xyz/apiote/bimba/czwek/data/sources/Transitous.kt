@@ -45,6 +45,8 @@ import kotlin.math.cos
 
 
 class Transitous {
+	private var lastUploadedPosition: Long = 0
+
 	companion object {
 		val MetresPerDegreeLatitude = Metre(111320.0)
 		const val ADDRESS_KEY = "transitous_address"
@@ -76,6 +78,11 @@ class Transitous {
 	}
 
 	fun sendPositionUpdate(context: Context, position: Position, tripID: String) {
+		val now = ZonedDateTime.now().toEpochSecond()
+		if (now - lastUploadedPosition < 15) {
+			Log.e("Tr/cr/delay", "Too early to send position: ${now-lastUploadedPosition} < 15")
+			return
+		}
 		val json =
 			"""{
 				"lat": ${position.positionLatitude},
@@ -102,6 +109,7 @@ class Transitous {
 				Log.e("Tr/cr/delay", "Could not send position: ${response.code} ${response.message}")
 			} else {
 				Log.i("Tr/cr/delay", "Sent position: ${response.code} ${response.message}")
+				lastUploadedPosition = now
 			}
 		} catch (e: Exception) {
 			Log.e("Tr/cr/delay", "Exception while sending position: ${e.message}")
