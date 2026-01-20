@@ -4,6 +4,7 @@
 
 package xyz.apiote.bimba.czwek.repo
 
+import xyz.apiote.bimba.czwek.api.transitous.model.StepInstruction
 import xyz.apiote.bimba.czwek.units.DistanceUnit
 import xyz.apiote.bimba.czwek.units.TimeUnit
 import java.time.ZonedDateTime
@@ -28,6 +29,6 @@ data class Leg(
 	val isScheduled: Boolean,
 	val isCanceled: Boolean,
 	/* TODO
-	val rental: Rental?,
-	val steps: List<StepInstruction>?,*/
+	val rental: Rental?,*/
+	val steps: List<StepInstruction>?,
 )

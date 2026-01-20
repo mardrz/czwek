@@ -144,9 +144,9 @@ suspend fun getJourney(
 					(leg.intermediateStops ?: emptyList()).map { stop -> StopTime(stop) },
 					decode(leg.legGeometry.points, leg.legGeometry.precision),
 					leg.scheduled,
-					leg.cancelled == true
-					/*it.rental,
-					it.steps,*/
+					leg.cancelled == true,
+					/*it.rental,*/
+					leg.steps,
 				)
 			}
 			Journey(
