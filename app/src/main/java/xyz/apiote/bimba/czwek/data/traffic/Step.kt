@@ -63,16 +63,28 @@ data class Step(
 		// TODO threshold
 		var minDistance = 50f
 		var minDistanceIndex = -1
+		var minDistanceAbsolute = Float.MAX_VALUE
+		var minDistanceAbsoluteIndex = -1
 		shape.forEachIndexed { i, shapePoint ->
 			val d = shapePoint.distanceTo(freePosition)
 			if (d <= minDistance) {
 				minDistance = d
 				minDistanceIndex = i
+				minDistanceAbsolute = d
+				minDistanceAbsoluteIndex = i
+			}
+			if (d < minDistanceAbsolute) {
+				minDistanceAbsolute = d
+				minDistanceAbsoluteIndex = i
 			}
 		}
 
 		return if (minDistanceIndex == -1) {
-			Pair(null, false)
+			if (minDistanceAbsoluteIndex == shape.lastIndex) {
+				Pair(shape[minDistanceAbsoluteIndex], true)
+			} else {
+				Pair(null, false)
+			}
 		} else {
 			Pair(shape[minDistanceIndex], minDistanceIndex == shape.lastIndex)
 		}

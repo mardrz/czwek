@@ -423,7 +423,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_information">stop information</string>
 	<string name="previous_step">Previous step</string>
 	<string name="next_step">Next step</string>
-	<string name="step_wait"><annotation lang="phone">Wait for <annotatnio arg="3">%4$s</annotatnio> towards</annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation></annotation> <annotation lang="phone">arriving <annotation arg="5">%6$s</annotation></annotation></string>
+	<string name="step_wait"><annotation lang="phone">Wait for <annotatnio arg="3">%4$s</annotatnio> towards</annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation></annotation> <annotation lang="phone">arriving in <annotation arg="5">%6$s</annotation></annotation></string>
+	<string name="step_wait_no_time"><annotation lang="phone">Wait for <annotatnio arg="3">%4$s</annotatnio> towards</annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation></annotation></string>
 	<string name="step_depart">Start moving</string>
 	<string name="step_hard_left">In %1$s, turn sharply left</string>
 	<string name="step_left">In %1$s, turn left</string>
