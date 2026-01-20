@@ -280,33 +280,101 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			)
 		}
 
+		val (notificationContentTitle, notificationContentText) = selectNotificationContent()
 		return NotificationCompat.Builder(application, CHANNEL_ID)
 			.setSmallIcon(R.drawable.no_companion)
 			// TODO colour, colourised
 			.setColor(ContextCompat.getColor(application, R.color.bimba_grey))
 			.setColorized(true)
 			.setContentIntent(activityPendingIntent)
-			/* TODO content title ;; content text
+			/* content title ;; content text ::
 			* Leg approaching final: Alight at this stop ;; Approaching final stop: $stopName
 			* Leg approaching penultimate: Alight at next stop: $stopName ;; Approaching penultimate stop: $stopName
 			* Leg else: Alight at stop: $stopName ;; Approaching stop: $stopName, then $number stops (min is 2)
 			* Step: Board $line towards $headsign at stop: $stopName ($platform) at $time ;; $stepText
 			* Wait: Board $line towards $headsign ;; Arriving $inTime [in x minutes/in <1 minute/…]
 			 */
-			.setContentTitle(journey.legs.last().destination.getName()) // TODO destination
-			.setContentText("next step here") // TODO next step or transit leg final stop
+			.setContentTitle(notificationContentTitle)
+			.setContentText(notificationContentText)
 			.addAction(action)
 			.setStyle(style)
 			.build()
 	}
 
+	private fun selectNotificationContent(): Pair<String, String> {
+		val leg = journey.legs[currentLegIndex]
+		val nextLeg = journey.legs.getOrNull(currentLegIndex + 1)
+		val now = ZonedDateTime.now()
+		return if (leg.isTransit()) {
+			val stop = leg.getStopAt(currentStepIndex!!)!!
+			val stopsLeft = leg.intermediateStops.size - currentStepIndex!! + 1
+			when (currentStepIndex) {
+				leg.steps.lastIndex + 2 -> {
+					Pair(
+						getString(R.string.alight_at_this_stop),
+						getString(R.string.approaching_final_stop, stop.place.getName())
+					)
+				}
+
+				leg.steps.lastIndex + 1 -> {
+					Pair(
+						getString(R.string.alight_at_next_stop),
+						getString(R.string.approaching_penultimate_stop, stop.place.getName())
+					)
+				}
+
+				else -> {
+					if (now.isBefore(stop.event.arrivalTime ?: stop.event.departureTime!!)) {
+						val timeToArrival = UnitSystem.getSelected(application).let { us ->
+							us.timeUnit(
+								Second(
+									Duration.between(
+										now,
+										stop.event.arrivalTime ?: stop.event.departureTime!!
+									).seconds.toDouble()
+								)
+							).toString(application, us.base, false)
+						}
+						Pair(
+							getString(
+								R.string.board_towards,
+								leg.start.vehicle.Line.name,
+								leg.start.vehicle.Headsign
+							),
+							getString(R.string.arriving_in, timeToArrival)
+						)
+					} else {
+						Pair(
+							getString(R.string.alight_at_stop, leg.destination.getName()),
+							getString(R.string.approaching_stop_then_stops, stop.place.getName(), stopsLeft)
+						)
+					}
+				}
+			}
+		} else {
+			Pair(
+				if (nextLeg != null) {
+					"Board ${nextLeg.start.vehicle.Line.name} towards ${nextLeg.start.vehicle.Headsign} at stop ${nextLeg.origin.getName()} (${nextLeg.start.platform}) at ${nextLeg.end.departureTime}"
+				} else {
+					"Arrive at your destination at ${leg.end.arrivalTime}"
+				},
+				leg.steps[currentStepIndex!!].getStepText(
+					application,
+					leg.steps.getOrNull(currentStepIndex!! + 1)
+				)[0].toString()
+			)
+		}
+	}
+
 	private fun createNotificationChannel() {
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
 			val name = getString(R.string.journey_companion_channel)
-			val importance = NotificationManager.IMPORTANCE_LOW
+			val importance = NotificationManager.IMPORTANCE_DEFAULT
 			val channel = NotificationChannel(CHANNEL_ID, name, importance).apply {
-				lockscreenVisibility = VISIBILITY_PUBLIC // TODO needs importance >=DEFAULT but then rings
+				lockscreenVisibility = VISIBILITY_PUBLIC
 				description = getString(R.string.journey_companion_channel_description)
+				setSound(null, null)
+				enableVibration(false)
 			}
 			notificationManager.createNotificationChannel(channel)
 		}
