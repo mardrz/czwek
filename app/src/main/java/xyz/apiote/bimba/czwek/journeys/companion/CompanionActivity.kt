@@ -137,7 +137,6 @@ class CompanionActivity : AppCompatActivity() {
 						}
 
 						is StepMessage -> {
-							val previousCurrentLeg = viewModel.leg
 							viewModel.leg = null
 							viewModel.currentStep = message.step
 							viewModel.nextLeg = message.nextLeg
@@ -145,13 +144,9 @@ class CompanionActivity : AppCompatActivity() {
 							viewModel.currentStepIndex = message.index
 							viewModel.intermediateOpen = false
 							runOnUiThread {
-								if (previousCurrentLeg == null) {
-									viewModel.currentFragment?.draw()
-								} else {
-									supportFragmentManager.beginTransaction()
-										.replace(R.id.container, makeFragment())
-										.commitNow()
-								}
+								supportFragmentManager.beginTransaction()
+									.replace(R.id.container, makeFragment())
+									.commitNow()
 							}
 						}
 
