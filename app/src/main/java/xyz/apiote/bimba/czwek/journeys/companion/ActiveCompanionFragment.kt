@@ -209,10 +209,17 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun primeButtons() {
-		nextButton.apply {
-			if (viewModel.nextStep == null && viewModel.nextLeg == null) {
-				isEnabled = false
+		previousButton.apply {
+			isEnabled = viewModel.currentStepIndex != 0 && viewModel.leg?.isTransit() == true
+			setOnClickListener {
+				MainScope().launch {
+					JourneyService.requests.send(-1)
+				}
 			}
+		}
+
+		nextButton.apply {
+			isEnabled = !(viewModel.leg?.isTransit() == true || (viewModel.nextStep == null && viewModel.nextLeg == null))
 			setOnClickListener {
 				if (viewModel.nextStep == null) {
 					MainScope().launch {
@@ -222,17 +229,6 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 					MainScope().launch {
 						JourneyService.requests.send(+1)
 					}
-				}
-			}
-		}
-
-		previousButton.apply {
-			if (viewModel.currentStepIndex == 0) {
-				isEnabled = false
-			}
-			setOnClickListener {
-				MainScope().launch {
-					JourneyService.requests.send(-1)
 				}
 			}
 		}
@@ -269,7 +265,8 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			}
 		}
 
-		previousButton.isEnabled = viewModel.currentStepIndex != 0
+		previousButton.isEnabled = !(viewModel.leg?.isTransit() == true || viewModel.currentStepIndex == 0)
+		nextButton.isEnabled = !(viewModel.leg?.isTransit() == true || (viewModel.nextStep == null && viewModel.nextLeg == null))
 
 		viewModel.nextStep?.streetName.let { nextStreetName ->
 			if (context == null) {
