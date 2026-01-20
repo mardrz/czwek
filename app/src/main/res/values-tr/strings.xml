@@ -84,8 +84,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</plurals>
 	<string name="speed_in_vl">%1$s Vlos</string>
 	<plurals name="speed_in_vl_cd">
-		<item quantity="one">%1$d vlos (hız birimi)</item>
-		<item quantity="other">%1$d vlos (hız birimi)</item>
+		<item quantity="one">%1$s vlos (hız birimi)</item>
+		<item quantity="other">%1$s vlos (hız birimi)</item>
 	</plurals>
 	<string name="occupancy_unknown">Bilinmeyen</string>
 	<string name="occupancy_empty">boş</string>

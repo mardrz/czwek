@@ -183,9 +183,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="other">%1$d miglia orarie</item>
 	</plurals>
 	<plurals name="speed_in_vl_cd">
-		<item quantity="one">%1$d vloso</item>
-		<item quantity="many">%1$d di vlosi</item>
-		<item quantity="other">%1$d vlosi</item>
+		<item quantity="one">%1$s vloso</item>
+		<item quantity="many">%1$s di vlosi</item>
+		<item quantity="other">%1$s vlosi</item>
 	</plurals>
 	<plurals name="distance_in_mi_cd">
 		<item quantity="one">%1$d miglio</item>

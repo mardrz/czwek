@@ -83,8 +83,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="congestion_congestion">நெரிசல்</string>
 	<string name="congestion_jams">நெரிசல்கள்</string>
 	<plurals name="speed_in_vl_cd">
-		<item quantity="one">%1$d விஎல்ஓஎச்</item>
-		<item quantity="other">%1$d விஎல்ஓஎச்கள்</item>
+		<item quantity="one">%1$s விஎல்ஓஎச்</item>
+		<item quantity="other">%1$s விஎல்ஓஎச்கள்</item>
 	</plurals>
 	<string name="occupancy_unknown">தெரியவில்லை</string>
 	<string name="occupancy_empty">காலி</string>

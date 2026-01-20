@@ -231,10 +231,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="many">%1$d mil na godzinę</item>
 	</plurals>
 	<plurals name="speed_in_vl_cd">
-		<item quantity="one">%1$d wlos</item>
-		<item quantity="few">%1$d wlosy</item>
-		<item quantity="many">%1$d wlosów</item>
-		<item quantity="other">%1$d wlosów</item>
+		<item quantity="one">%1$s wlos</item>
+		<item quantity="few">%1$s wlosy</item>
+		<item quantity="many">%1$s wlosów</item>
+		<item quantity="other">%1$s wlosów</item>
 	</plurals>
 	<string name="none">brak</string>
 	<string name="italics">kursywa</string>

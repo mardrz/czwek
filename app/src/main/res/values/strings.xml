@@ -183,8 +183,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</plurals>
 	<!-- vlos is a unit of speed in TGM -->
 	<plurals name="speed_in_vl_cd">
-		<item quantity="one">%1$d vlos</item>
-		<item quantity="other">%1$d vlos</item>
+		<item quantity="one">%1$s vlos</item>
+		<item quantity="other">%1$s vlos</item>
 	</plurals>
 	<!-- must grammatically agree with the word ‘congestion’ -->
 	<string name="congestion_unknown">unknown</string>

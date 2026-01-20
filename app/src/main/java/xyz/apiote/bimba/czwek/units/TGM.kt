@@ -211,7 +211,7 @@ class Vlos(val vlos: Double) : SpeedUnit {
 			context.resources.getQuantityString(
 				R.plurals.speed_in_vl_cd,
 				vlos.toInt(),
-				vlos.toInt()
+				"${vlos.toInt()}"
 			)
 		} else {
 			context.resources.getQuantityString(

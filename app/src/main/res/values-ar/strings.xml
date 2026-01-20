@@ -264,8 +264,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="other" />
 	</plurals>
 	<plurals name="speed_in_vl_cd">
-		<item quantity="zero">%1$d فلوس</item>
-		<item quantity="one">%1$d فلوس</item>
+		<item quantity="zero">%1$s فلوس</item>
+		<item quantity="one">%1$s فلوس</item>
 		<item quantity="two" />
 		<item quantity="few" />
 		<item quantity="many" />

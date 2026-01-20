@@ -34,8 +34,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="time_in_tm">%1$s %2$sTm pärast</string>
 	<string name="speed_in_km_per_h">%1$s km/h</string>
 	<plurals name="speed_in_vl_cd">
-		<item quantity="one">%1$d vlos</item>
-		<item quantity="other">%1$d vlos</item>
+		<item quantity="one">%1$s vlos</item>
+		<item quantity="other">%1$s vlos</item>
 	</plurals>
 	<string name="speed_in_mi_per_h">%1$s mt</string>
 	<string name="speed_in_vl">%1$s Vl</string>
