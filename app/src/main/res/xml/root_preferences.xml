@@ -43,4 +43,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:title="@string/transitous_address"
 			app:useSimpleSummaryProvider="true" />
 	</PreferenceCategory>
+
+	<PreferenceCategory app:title="Companion">
+		<ListPreference
+			app:defaultValue="every"
+			app:entries="@array/announce_steps"
+			app:entryValues="@array/announce_steps_values"
+			app:icon="@drawable/ac"
+			app:key="announce_steps"
+			app:title="Steps announcements"
+			app:useSimpleSummaryProvider="true"	/>
+		<ListPreference
+			app:defaultValue="every"
+			app:entries="@array/announce_stops"
+			app:entryValues="@array/announce_stops_values"
+			app:icon="@drawable/ac"
+			app:key="announce_stops"
+			app:title="Stops announcements"
+			app:useSimpleSummaryProvider="true"	/>
+	</PreferenceCategory>
 </PreferenceScreen>

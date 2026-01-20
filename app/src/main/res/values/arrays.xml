@@ -76,4 +76,26 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item>hide</item>
 		<item>show</item>
 	</string-array>
+
+	<string-array name="announce_steps">
+		<item>@string/announce_every_step</item>
+		<item>@string/announce_major_step</item>
+	</string-array>
+
+	<string-array name="announce_steps_values">
+		<item>every</item>
+		<item>last_two</item>
+	</string-array>
+
+	<string-array name="announce_stops">
+		<item>@string/announce_every_stop</item>
+		<item>@string/announce_last_two_stops</item>
+		<item>@string/announce_last_one_stop</item>
+	</string-array>
+
+	<string-array name="announce_stops_values">
+		<item>every</item>
+		<item>last_two</item>
+		<item>last_one</item>
+	</string-array>
 </resources>

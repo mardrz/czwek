@@ -37,6 +37,7 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.IconCompat
 import androidx.core.location.LocationListenerCompat
 import androidx.core.text.toSpannable
+import androidx.preference.PreferenceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.channels.BufferOverflow
@@ -75,6 +76,16 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 		const val SERVICE_REQUEST_CODE = 91
 		const val ACTION_STOP = "STOP"
+
+		const val ANNOUNCE_STEPS_KEY = "announce_steps"
+		const val ANNOUNCE_STEPS_EVERY = "every"
+		const val ANNOUNCE_STEPS_MAJOR = "major"
+		const val DEFAULT_ANNOUNCE_STEPS = ANNOUNCE_STEPS_EVERY
+		const val ANNOUNCE_STOPS_KEY = "announce_stops"
+		const val ANNOUNCE_STOPS_EVERY = "every"
+		const val ANNOUNCE_STOPS_LAST_TWO = "last_two"
+		const val ANNOUNCE_STOPS_LAST_ONE = "last_one"
+		const val DEFAULT_ANNOUNCE_STOPS = ANNOUNCE_STOPS_EVERY
 
 		val updates = Channel<CompanionMessage>(onBufferOverflow = BufferOverflow.DROP_OLDEST)
 		val snapPositions = Channel<SnapPositionMessage>(onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -357,7 +368,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 									stop.event.arrivalTime ?: stop.event.departureTime!!
 								).seconds.toDouble()
 							)
-						).toString(application, us.base, false, true)
+						).toString(application, us.base, relative = false, safeFont = true)
 					}
 					Pair(
 						getString(
@@ -667,35 +678,48 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 	private fun announceStop() {
 		val leg = journey.legs[currentLegIndex]
 		val stop = leg.getStopAt(currentStepIndex!!)!!
-		// TODO if announce every stop or (stop is penultimate and announce penultimate stop)
-		val texts = mutableListOf(
-			SpannableStringBuilder(getText(R.string.approaching_stop) as SpannedString).applyArgsToSpan(
-				stop.place.getName()
-			).toSpannable()
-		)
-		val importance = when (currentStepIndex) {
-			leg.intermediateStops.lastIndex + 1 -> {
-				texts.add(SpannableString(getString(R.string.this_will_be_penultimate_stop)))
-				1
-			}
+		val announceStops = PreferenceManager.getDefaultSharedPreferences(application)
+			.getString(ANNOUNCE_STOPS_KEY, DEFAULT_ANNOUNCE_STOPS) ?: DEFAULT_ANNOUNCE_STOPS
+		if (announceStops == ANNOUNCE_STOPS_EVERY ||
+			(announceStops == ANNOUNCE_STOPS_LAST_TWO && currentStepIndex!! >= leg.intermediateStops.size + 1) ||
+			(announceStops == ANNOUNCE_STOPS_LAST_ONE && currentStepIndex!! == leg.intermediateStops.size + 2)
+		) {
+			val texts = mutableListOf(
+				SpannableStringBuilder(getText(R.string.approaching_stop) as SpannedString).applyArgsToSpan(
+					stop.place.getName()
+				).toSpannable()
+			)
+			val importance = when (currentStepIndex) {
+				leg.intermediateStops.lastIndex + 1 -> {
+					texts.add(SpannableString(getString(R.string.this_will_be_penultimate_stop)))
+					1
+				}
 
-			leg.intermediateStops.lastIndex + 2 -> {
-				texts.add(SpannableString(getString(R.string.alight_at_this_stop)))
-				2
-			}
+				leg.intermediateStops.lastIndex + 2 -> {
+					texts.add(SpannableString(getString(R.string.alight_at_this_stop)))
+					2
+				}
 
-			else -> 0
+				else -> 0
+			}
+			announce(texts, importance)
 		}
-		announce(texts, importance)
 	}
 
 	private fun announceStep() {
-		// TODO if announce every step
-		val texts = journey.legs[currentLegIndex].steps[currentStepIndex!!].getStepText(
-			application,
-			journey.legs[currentLegIndex].steps.getOrNull(currentStepIndex!! + 1)
-		)
-		announce(texts, 0)
+		when (val v = PreferenceManager.getDefaultSharedPreferences(application)
+			.getString(ANNOUNCE_STEPS_KEY, DEFAULT_ANNOUNCE_STEPS) ?: DEFAULT_ANNOUNCE_STEPS) {
+			ANNOUNCE_STEPS_EVERY -> {
+				val texts = journey.legs[currentLegIndex].steps[currentStepIndex!!].getStepText(
+					application,
+					journey.legs[currentLegIndex].steps.getOrNull(currentStepIndex!! + 1)
+				)
+				announce(texts, 0)
+			}
+
+			ANNOUNCE_STEPS_MAJOR -> {}
+			else -> IllegalArgumentException("announce_steps got $v")
+		}
 	}
 
 	private fun announceWait() {
@@ -749,10 +773,16 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 						nextLeg.start.vehicle.Headsign
 					)
 				}
-			}).mapNotNull { it } + leg.steps[currentStepIndex!!].getStepText(
-				application,
-				leg.steps.getOrNull(currentStepIndex!! + 1)
-			)
+			}).mapNotNull { it } + when (val v = PreferenceManager.getDefaultSharedPreferences(application)
+				.getString(ANNOUNCE_STEPS_KEY, DEFAULT_ANNOUNCE_STEPS) ?: DEFAULT_ANNOUNCE_STEPS) {
+				ANNOUNCE_STEPS_EVERY -> leg.steps[currentStepIndex!!].getStepText(
+					application,
+					leg.steps.getOrNull(currentStepIndex!! + 1)
+				)
+
+				ANNOUNCE_STEPS_MAJOR -> emptyList()
+				else -> throw IllegalArgumentException("announce_steps got $v")
+			}
 		}
 
 		announce(texts, 0)
