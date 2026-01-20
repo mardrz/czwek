@@ -22,7 +22,6 @@ import xyz.apiote.bimba.czwek.repo.Journey
 import java.time.ZonedDateTime
 
 // TODO on rotate phone, select correct leg: TEST
-// TODO clear viewModel in onBack ?
 class CompanionActivity : AppCompatActivity() {
 	val viewModel: CompanionViewModel by viewModels()
 	private var legsJob: Job? = null

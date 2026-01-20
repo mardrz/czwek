@@ -62,8 +62,8 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.max
 
-// TODO if starting at stop -> announce wait, not announce leg
-// TODO when moving from wait to Leg -> announce start leg
+// TODO if starting at stop -> announce wait, not announce leg; TEST
+// TODO when moving from wait to Leg -> announce start leg; TEST
 // foreground service (https://developer.android.com/develop/background-work/services/fgs) with progress notification https://developer.android.com/about/versions/16/features/progress-centric-notifications
 class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitListener {
 	companion object {
@@ -100,6 +100,8 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 	private var currentLegIndex = 0
 	private lateinit var journey: Journey
 
+	var startAnnounced = false
+
 	private lateinit var notificationManager: NotificationManager
 
 	private val countdown =
@@ -108,7 +110,9 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 				if (journey.legs[currentLegIndex].isTransit()) {
 					selectCurrentStop()
 				} else {
-					// TODO update views (step)
+					MainScope().launch {
+						sendStep()
+					}
 				}
 				updateNotification()
 			}
@@ -118,7 +122,9 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 					selectCurrentStop()
 					Pair(journey.legs[currentLegIndex], currentLegIndex)
 				} else {
-					// TODO update views (step)
+					MainScope().launch {
+						sendStep()
+					}
 					Pair(journey.legs.getOrNull(currentLegIndex + 1), currentLegIndex + 1)
 				}
 
@@ -177,7 +183,12 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			}
 		}
 
-		announceStart()
+		val now = ZonedDateTime.now()
+		if (now.isBefore(journey.legs[currentLegIndex].start.departureTime!!)) {
+			announceWait()
+		} else {
+			announceStart()
+		}
 
 		updateNotification()
 
@@ -205,9 +216,9 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 						-1 -> {
 							currentStepIndex = max(0, (currentStepIndex ?: 0) - 1)
 							if (journey.legs[currentLegIndex].isTransit()) {
-								sendNextStop()
+								sendStop()
 							} else {
-								sendNextStep()
+								sendStep()
 							}
 						}
 
@@ -442,10 +453,17 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 	}
 
 	fun selectCurrentStop() {
-		//val now = ZonedDateTime.now()
+		val now = ZonedDateTime.now()
 		val currentLeg = journey.legs[currentLegIndex]
 		val newCurrentStopIndex = currentLeg.selectCurrentStop()
 		if (currentStepIndex == newCurrentStopIndex) {
+			val withWait = (currentStepIndex == 0 && now.isBefore(currentLeg.start.departureTime!!))
+			MainScope().launch {
+				sendStop(withWait)
+			}
+			if (currentStepIndex == 0 && currentLeg.start.departureTime!!.isBefore(now) && !startAnnounced) {
+				announceStart()
+			}
 			return
 		}
 
@@ -458,7 +476,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			else -> {
 				announceStop()
 				MainScope().launch {
-					sendNextStop()
+					sendStop()
 				}
 			}
 		}
@@ -476,15 +494,16 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		} else {
 			if (journey.legs[currentLegIndex].isTransit()) {
 				announceStop()
-				sendNextStop()
+				sendStop()
 			} else {
 				announceStep()
-				sendNextStep()
+				sendStep()
 			}
 		}
 	}
 
 	private fun moveToNextLeg() {
+		startAnnounced = false
 		currentLegIndex += 1
 		currentStepIndex = 0
 		if (currentLegIndex > journey.legs.lastIndex) {
@@ -529,7 +548,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		)
 	}
 
-	private suspend fun sendNextStep() {
+	private suspend fun sendStep() {
 		updates.send(
 			StepMessage(
 				journey.legs[currentLegIndex].steps[currentStepIndex!!],
@@ -540,10 +559,23 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		)
 	}
 
-	private suspend fun sendNextStop() {
+	private suspend fun sendStop(withWait: Boolean = false) {
+		val leg = if (withWait) {
+			journey.legs[currentLegIndex].copy(
+				steps = listOf(
+					Step(
+						Step.Direction.WAIT, Metre(0.0),
+						BigDecimal(0), BigDecimal(0),
+						"", emptyList()
+					)
+				)
+			)
+		} else {
+			journey.legs[currentLegIndex]
+		}
 		updates.send(
 			LegMessage(
-				journey.legs[currentLegIndex],
+				leg,
 				currentStepIndex!!,
 				journey.legs.getOrNull(currentLegIndex + 1)
 			)
@@ -661,6 +693,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 	}
 
 	private fun announceStart() {
+		startAnnounced = true
 		val leg = journey.legs[currentLegIndex]
 		val texts = if (leg.isTransit()) {
 			listOf(

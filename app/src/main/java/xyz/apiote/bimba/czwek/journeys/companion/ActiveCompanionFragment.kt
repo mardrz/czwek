@@ -56,7 +56,7 @@ import java.time.Duration
 import java.time.ZonedDateTime
 import kotlin.math.abs
 
-// TODO if currentStep.direction == WAIT -> show vehicle on map; convert shape+times to position from transitous
+// TODO if currentStep.direction == WAIT -> show vehicle on map <- convert shape+times to position from transitous
 class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	private lateinit var companionActivity: CompanionActivity
 	private lateinit var viewModel: CompanionViewModel
