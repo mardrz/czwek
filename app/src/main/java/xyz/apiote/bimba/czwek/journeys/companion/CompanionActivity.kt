@@ -72,7 +72,11 @@ class CompanionActivity : AppCompatActivity() {
 	private fun makeFragment(stepIndex: Int): Fragment {
 		viewModel.legs[viewModel.currentLeg].let { currentLeg ->
 			return if (currentLeg.start.vehicle.Line.kind.isActive()) {
-				ActiveCompanionFragment.newInstance(currentLeg.steps, stepIndex)
+				ActiveCompanionFragment.newInstance(
+					currentLeg.steps,
+					stepIndex,
+					viewModel.legs[viewModel.currentLeg + 1]
+				)
 			} else {
 				TransitCompanionFragment.newInstance(
 					currentLeg.origin,

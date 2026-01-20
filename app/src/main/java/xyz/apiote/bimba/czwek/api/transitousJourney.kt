@@ -147,13 +147,13 @@ suspend fun getJourney(
 					leg.scheduled,
 					leg.cancelled == true,
 					/*it.rental,*/
-					leg.steps?.map {
+					leg.steps?.map { step ->
 						Step(
-							Step.Direction.of(it.relativeDirection),
-							Metre(it.distance.toDouble()),
-							it.fromLevel,
-							it.toLevel,
-							it.streetName
+							Step.Direction.of(step.relativeDirection),
+							Metre(step.distance.toDouble()),
+							step.fromLevel,
+							step.toLevel,
+							step.streetName
 						)
 					} ?: emptyList(),
 				)

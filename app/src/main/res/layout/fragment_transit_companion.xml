@@ -170,7 +170,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintStart_toEndOf="@id/final_stop_label"
 		app:layout_constraintTop_toTopOf="@id/final_stop_label"
-		tools:alpha=".66"
+		android:alpha=".66"
 		tools:textColor="#000000" />
 
 	<com.google.android.material.textview.MaterialTextView
