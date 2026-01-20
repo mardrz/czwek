@@ -242,8 +242,9 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 		val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
 		@SuppressLint("MissingPermission")  // NOTE checked in JourneysActivity
+		// TODO change to 15s in transit leg
 		locationManager.requestLocationUpdates(
-			LocationManager.GPS_PROVIDER, Second(2).milliseconds(), Metre(10.0).m.toFloat(), this
+			LocationManager.GPS_PROVIDER, Second(1).milliseconds(), Metre(2.5).m.toFloat(), this
 		)
 
 		tts = TextToSpeech(application, this)
