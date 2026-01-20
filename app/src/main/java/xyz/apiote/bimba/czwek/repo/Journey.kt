@@ -18,6 +18,7 @@ import xyz.apiote.bimba.czwek.units.TimeUnit
 import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import android.util.Log
 
 @Parcelize
 data class Journey(
@@ -191,6 +192,7 @@ data class Leg(
 		}
 
 		if (previousStopIndex == null) {
+			Log.d("Comp/JS/ann. testing", "now: $now, start: ${start.event.departureTime}, end: ${end.event.arrivalTime}; previous stop not found")
 			return null
 		}
 
@@ -207,18 +209,26 @@ data class Leg(
 
 		// TODO only if new current is further along than old current?
 		if (previousStop == null) {
+			val next = stops[previousStopIndex+1].event.arrivalTime?:stops[previousStopIndex+1].event.departureTime
+			Log.d("Comp/JS/ann. testing", "now: $now, previous: null, next: ${next}; selecting: ${stops[previousStopIndex+1]}")
 			return previousStopIndex + 1
 		}
 		if (nextStop == null) {
+			val previous = stops[previousStopIndex].event.arrivalTime?:stops[previousStopIndex].event.departureTime
+			Log.d("Comp/JS/ann. testing", "now: $now, previous: ${previous}, next: null; selecting: ${stops[previousStopIndex]}")
 			return previousStopIndex
 		}
 		val stopsDelta =
 			Duration.between(previousStop.event.departureTime, nextStop.event.arrivalTime)
 		val timeFromPreviousStop = Duration.between(previousStop.event.departureTime, now)
 		// TODO what should be the part driven — threshold to move to next step
+		val previous = stops[previousStopIndex].event.departureTime
+		val next = stops[previousStopIndex+1].event.arrivalTime
 		return if (stopsDelta.dividedBy(timeFromPreviousStop) < 2) {
+			Log.d("Comp/JS/ann. testing", "now: $now, previous: ${previous}, next: ${next}; stopsDelta [s]: ${stopsDelta.seconds}, fromPrevious: ${timeFromPreviousStop.seconds}; selecting [s]: ${stops[previousStopIndex+1]}; divided: ${stopsDelta.dividedBy(timeFromPreviousStop)}; selecting: ${stops[previousStopIndex+1]}")
 			previousStopIndex + 1
 		} else {
+			Log.d("Comp/JS/ann. testing", "now: $now, previous: ${previous}, next: ${next}; stopsDelta [s]: ${stopsDelta.seconds}, fromPrevious: ${timeFromPreviousStop.seconds}; selecting [s]: ${stops[previousStopIndex+1]}; divided: ${stopsDelta.dividedBy(timeFromPreviousStop)}; selecting: ${stops[previousStopIndex]}")
 			previousStopIndex
 		}
 	}
@@ -273,4 +283,37 @@ data class Leg(
 		)
 		return leg
 	}
+
+	// TODO join with Step.snapPosition()
+	fun snapPosition(freePosition: Position): Pair<Position?, Boolean> {
+		// TODO threshold
+		var minDistance = 50f
+		var minDistanceIndex = -1
+		var minDistanceAbsolute = Float.MAX_VALUE
+		var minDistanceAbsoluteIndex = -1
+		shape.forEachIndexed { i, shapePoint ->
+			val d = shapePoint.distanceTo(freePosition)
+			if (d <= minDistance) {
+				minDistance = d
+				minDistanceIndex = i
+				minDistanceAbsolute = d
+				minDistanceAbsoluteIndex = i
+			}
+			if (d < minDistanceAbsolute) {
+				minDistanceAbsolute = d
+				minDistanceAbsoluteIndex = i
+			}
+		}
+
+		return if (minDistanceIndex == -1) {
+			if (minDistanceAbsoluteIndex == shape.lastIndex) {
+				Pair(shape[minDistanceAbsoluteIndex], true)
+			} else {
+				Pair(null, false)
+			}
+		} else {
+			Pair(shape[minDistanceIndex], minDistanceIndex == shape.lastIndex)
+		}
+	}
+
 }

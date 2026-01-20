@@ -484,6 +484,8 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			val destination = leg.destination as Stop
 			journey =
 				journey.updateLeg((flowResult as Leg).between(origin.id(), destination.id()), legIndex)
+
+			Log.d("Comp/JS/ann. testing", "leg updated end at ${flowResult.end.arrivalTime}")
 		}
 	}
 
@@ -495,6 +497,9 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		val here = Position(location)
 		val currentLeg = journey.legs[currentLegIndex]
 		if (currentLeg.isTransit()) {
+			val (snapPosition, _) = currentLeg.snapPosition(here)
+			val distance = snapPosition?.distanceTo(here)
+			Log.d("Comp/JS/gps testing", "location: ${location.latitude}x${location.longitude}; snap: ${snapPosition?.positionLatitude}x${snapPosition?.positionLongitude}; distance: $distance")
 			// TODO send to crowdsourcing if enabled && if time is probably within trip && (if sensible shape => GPS on shape)
 		} else {
 			val (shapePosition, isLast) = currentLeg.steps[currentStepIndex!!].snapPosition(here)
