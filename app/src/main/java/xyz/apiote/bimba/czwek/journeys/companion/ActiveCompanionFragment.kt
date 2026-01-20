@@ -296,6 +296,10 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 				Pair(null, null)
 			}
 
+			if (viewModel.currentStep == null) {
+				return
+			}
+
 			val (icon, text) = viewModel.currentStep!!.selectIconAndText(
 				viewModel.currentStep!!,
 				nextStreetName,
@@ -383,7 +387,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 	private fun drawWaitPosition() {
 		// Log.i("Comp/ACF/full shape", "draw wait: context: $context, leg: ${viewModel.leg}, shape: ${viewModel.leg?.fullShape}")
-		map.overlays.removeIf { it is Marker }
+		map.overlays.removeAll { it is Marker }
 
 		context?.let { context ->
 			viewModel.leg?.let { leg ->
@@ -486,7 +490,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun showShape() {
-		map.overlays.removeIf { it is Marker }
+		map.overlays.removeAll { it is Marker }
 
 		context?.let { context ->
 			val currentPoint = if (viewModel.snapPosition != null) {
@@ -564,7 +568,9 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			}
 			map.overlays.add(viewModel.currentShapeContrast)
 			map.overlays.add(viewModel.currentShape)
-			map.overlays.add(currentPoint)
+			currentPoint?.let {
+				map.overlays.add(it)
+			}
 		}
 
 		map.invalidate()
