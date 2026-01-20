@@ -414,9 +414,9 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			viewModel.currentShape?.let { map.overlays.remove(it) }
 			viewModel.currentShapeContrast?.let { map.overlays.remove(it) }
 
-			val shapePoints = viewModel.currentStep!!.shape.map {
+			val shapePoints = viewModel.currentStep?.shape?.map {
 				GeoPoint(it.positionLatitude, it.positionLongitude)
-			}
+			} ?: emptyList()
 			viewModel.currentShapeContrast = Polyline()
 			val contrastPaint = viewModel.currentShapeContrast!!.outlinePaint
 			contrastPaint.strokeCap = Cap.ROUND

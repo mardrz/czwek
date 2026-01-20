@@ -180,12 +180,13 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			)
 		} catch (e: Exception) {
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && e is ForegroundServiceStartNotAllowedException) {
-				Toast.makeText(application, R.string.foreground_service_not_allowed, Toast.LENGTH_LONG).show()
+				Toast.makeText(application, R.string.foreground_service_not_allowed, Toast.LENGTH_LONG)
+					.show()
 			}
 		}
 
 		val now = ZonedDateTime.now()
-		if (now.isBefore(journey.legs[currentLegIndex].start.departureTime!!)) {
+		if (journey.legs[currentLegIndex].isTransit() && now.isBefore(journey.legs[currentLegIndex].start.departureTime!!)) {
 			announceWait()
 		} else {
 			announceStart()
@@ -250,11 +251,36 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 	private fun createNotification(): Notification {
 		// TODO back stack https://developer.android.com/develop/ui/views/notifications/navigation
+
+		val now = ZonedDateTime.now()
+		val newLeg = journey.legs[currentLegIndex].let { leg ->
+			if (leg.isTransit() && now.isBefore(leg.start.departureTime!!)) {
+				leg.copy(
+					steps = listOf(
+						Step(
+							Step.Direction.WAIT, Metre(0.0),
+							BigDecimal(0), BigDecimal(0),
+							"", emptyList()
+						)
+					)
+				)
+			} else {
+				leg
+			}
+		}
+		val legs = journey.legs.toMutableList().apply {
+			set(currentLegIndex, newLeg)
+		}
 		val activityPendingIntent = PendingIntent.getActivity(
 			application,
 			ACTIVITY_REQUEST_CODE,
-			// TODO wait step; test
-			CompanionActivity.getIntent(application, journey, currentLegIndex, currentStepIndex ?: 0)
+			// TODO wait step; TEST
+			CompanionActivity.getIntent(
+				application,
+				journey.copy(legs = legs),
+				currentLegIndex,
+				currentStepIndex ?: 0
+			)
 				.apply {
 					flags = flags or FLAG_ACTIVITY_NEW_TASK
 					putExtra(CompanionActivity.SOURCE, CompanionActivity.SOURCE_NOTIFICATION)
@@ -366,7 +392,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		} else {
 			Pair(
 				if (nextLeg != null) {
-					"Board ${nextLeg.start.vehicle.Line.name} towards ${nextLeg.start.vehicle.Headsign} at stop ${nextLeg.origin.getName()} (${nextLeg.start.platform}) at ${nextLeg.end.departureTime}"
+					"Board ${nextLeg.start.vehicle.Line.name} towards ${nextLeg.start.vehicle.Headsign} at stop ${nextLeg.origin.getName()} (${nextLeg.start.platform}) at ${nextLeg.start.departureTime}"
 				} else {
 					"Arrive at your destination at ${leg.end.arrivalTime}"
 				},
