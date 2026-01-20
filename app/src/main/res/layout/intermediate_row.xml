@@ -13,6 +13,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:id="@+id/stop_icon_bg"
 		android:layout_width="5dp"
 		android:layout_height="6dp"
+		android:importantForAccessibility="no"
 		android:scaleType="fitXY"
 		android:src="@drawable/line_middle"
 		app:layout_constraintBottom_toBottomOf="@id/arrival_time"
@@ -25,6 +26,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:id="@+id/stop_icon"
 		android:layout_width="4dp"
 		android:layout_height="4dp"
+		android:importantForAccessibility="no"
 		android:src="@drawable/line_middle"
 		app:layout_constraintBottom_toBottomOf="@id/arrival_time"
 		app:layout_constraintStart_toStartOf="parent"
@@ -36,7 +38,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="8dp"
-		android:text="12:45"
+		tools:text="12:45"
 		android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
 		app:layout_constraintStart_toEndOf="@id/stop_icon"
 		app:layout_constraintTop_toTopOf="parent" />
@@ -46,7 +48,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="8dp"
-		android:text="Tower Hill Undergroung Station"
+		tools:text="Tower Hill Undergroung Station"
 		android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
 		app:layout_constraintStart_toEndOf="@id/arrival_time"
 		app:layout_constraintTop_toTopOf="@id/arrival_time" />
@@ -56,7 +58,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="8dp"
-		android:text="12:45"
+		tools:text="12:45"
 		android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
 		app:layout_constraintStart_toEndOf="@id/stop"
 		app:layout_constraintTop_toTopOf="@+id/stop" />

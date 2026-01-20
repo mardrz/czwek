@@ -94,6 +94,8 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 		val updates = Channel<CompanionMessage>(onBufferOverflow = BufferOverflow.DROP_OLDEST)
 		val snapPositions = Channel<SnapPositionMessage>(onBufferOverflow = BufferOverflow.DROP_OLDEST)
+		val crowdsourcingEnabledMessages =
+			Channel<Boolean>(onBufferOverflow = BufferOverflow.DROP_OLDEST)
 		val requests = Channel<Int>()
 
 		fun getIntent(context: Context, journey: Journey): Intent {
@@ -544,7 +546,15 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 				here.distanceTo(currentLeg.origin.getPosition()) > Metre(100.0).m
 			) {
 				Log.i("Comp/JS/gps testing", "$u :: would send to crowdsourcing")
+
+				MainScope().launch {
+					crowdsourcingEnabledMessages.send(true)
+				}
 				// TODO SEND
+			} else {
+				MainScope().launch {
+					crowdsourcingEnabledMessages.send(false)
+				}
 			}
 		} else {
 			val (shapePosition, isLast) = currentLeg.steps[currentStepIndex!!].snapPosition(here)

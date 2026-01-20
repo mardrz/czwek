@@ -23,7 +23,9 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonGroup
 import com.google.android.material.card.MaterialCardView
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dpToPixelI
@@ -36,12 +38,15 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	private lateinit var companionActivity: CompanionActivity
 	private lateinit var viewModel: CompanionViewModel
 
+	private var crowdsourcingJob: Job? = null
+
 	private lateinit var rootView: View
 	private lateinit var linePlate: MaterialCardView
 	private lateinit var lineIcon: ImageView
 	private lateinit var line: TextView
 	private lateinit var headsign: TextView
 	private lateinit var rtIcon: ImageView
+	private lateinit var crowdsourcingIcon: ImageView
 
 	private lateinit var thisStopLabel: TextView
 	private lateinit var thisStop: TextView
@@ -120,12 +125,42 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		return rootView
 	}
 
+	override fun onResume() {
+		super.onResume()
+		crowdsourcingJob = MainScope().launch {
+			while (true) {
+				try {
+					val message = JourneyService.crowdsourcingEnabledMessages.receive()
+					activity?.runOnUiThread {
+						if (message) {
+							// TODO crowdsourcing icon
+							crowdsourcingIcon.setImageResource(R.drawable.ac)
+							// TODO content description
+						} else {
+							// TODO crowdsourcing icon disabled
+							crowdsourcingIcon.setImageResource(R.drawable.cancel)
+							// TODO content description
+						}
+					}
+				} catch (_: ClosedReceiveChannelException) {
+					break
+				}
+			}
+		}
+	}
+
+	override fun onPause() {
+		super.onPause()
+		crowdsourcingJob?.cancel()
+	}
+
 	private fun findViews() {
 		linePlate = rootView.findViewById(R.id.line_plate)
 		lineIcon = rootView.findViewById(R.id.line_icon)
 		line = rootView.findViewById(R.id.line)
 		headsign = rootView.findViewById(R.id.departure_headsign)
 		rtIcon = rootView.findViewById(R.id.rt_icon)
+		crowdsourcingIcon = rootView.findViewById(R.id.crowdsourcing_icon)
 
 		thisStopLabel = rootView.findViewById(R.id.this_stop_label)
 		thisStop = rootView.findViewById(R.id.this_stop)
