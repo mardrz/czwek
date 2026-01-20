@@ -485,6 +485,8 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 				journey.updateLeg((flowResult as Leg).between(origin.id(), destination.id()), legIndex)
 
 			Log.d("Comp/JS/ann. testing", "leg updated end at ${flowResult.end.arrivalTime}")
+			Log.d("Comp/JS/full shape", "leg with full shape ${flowResult.fullShape}")
+			Log.d("Comp/JS/full shape", "leg between with full shape ${journey.legs[legIndex].fullShape}")
 		}
 	}
 
@@ -586,6 +588,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		if (currentLegIndex > journey.legs.lastIndex) {
 			stopSelf()
 		} else {
+			// TODO update leg with full shape
 			val now = ZonedDateTime.now()
 			if (now.isBefore(journey.legs[currentLegIndex].start.departureTime!!)) {
 				announceWait()

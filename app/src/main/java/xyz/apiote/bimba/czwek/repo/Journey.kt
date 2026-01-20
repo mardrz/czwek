@@ -62,6 +62,7 @@ data class Shape(
 
 	// TODO fun snap
 
+	// TODO interpolate between points
 	fun interpolate(): Position {
 		val now = ZonedDateTime.now()
 		val shapeDuration = Duration.between(start, end)

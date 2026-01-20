@@ -15,6 +15,7 @@ import android.graphics.Path
 import android.graphics.PathDashPathEffect
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -87,17 +88,24 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 	private lateinit var locationOverlay: MyLocationNewOverlay
 
+	// TODO something better
 	private val countdown =
-		object : CountDownTimer(Second(30).milliseconds(), Second(.5).milliseconds()) {
+		object : CountDownTimer(Second(30).milliseconds(), Second(1).milliseconds()) {
 			override fun onTick(millisUntilFinished: Long) {
 				drawWaitShape()
 			}
 
-			override fun onFinish() {}
+			override fun onFinish() {
+				restartCountdown()
+			}
 		}
 
 	companion object {
 		fun newInstance() = ActiveCompanionFragment()
+	}
+
+	private fun restartCountdown() {
+		countdown.start()
 	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -361,25 +369,23 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun drawWaitShape() {
+		// Log.i("Comp/ACF/full shape", "draw wait: context: $context, leg: ${viewModel.leg}, shape: ${viewModel.leg?.fullShape}")
 		if (viewModel.currentPoint != null) {
 			map.overlays.remove(viewModel.currentPoint)
 		}
 
+		// TODO shape once, position update
 		context?.let { context ->
-			viewModel.nextLeg?.let { leg ->
-				leg.fullShape?.interpolate()?.let { position ->
-					viewModel.currentPoint = Marker(map).apply {
-						this.position = GeoPoint(position.positionLatitude, position.positionLongitude)
-						icon = leg.start.vehicle.Line.icon(context)
-						id = "vehicle"
-						setAnchor(.5f, .5f)
-						setOnMarkerClickListener { _, _ -> true }
-					}
+			viewModel.leg?.let { leg ->
+				leg.fullShape?.let { fullShape ->
+					Log.i("Comp/ACF/full shape", "draw wait shape")
+					map.visibility = View.VISIBLE
 
 					viewModel.currentShape?.let { map.overlays.remove(it) }
 					viewModel.currentShapeContrast?.let { map.overlays.remove(it) }
 
-					val shapePoints = leg.fullShape.asGeoPoints()
+					val shapePoints = fullShape.asGeoPoints()
+					viewModel.currentShapeContrast = Polyline()
 					val contrastPaint = viewModel.currentShapeContrast!!.outlinePaint
 					contrastPaint.strokeCap = Cap.ROUND
 					contrastPaint.strokeJoin = Join.ROUND
@@ -398,7 +404,21 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 					viewModel.currentShape!!.setPoints(shapePoints)
 					map.overlays.add(viewModel.currentShape)
 
-					map.overlays.add(viewModel.currentPoint)
+					fullShape.interpolate().let { position ->
+						Log.i(
+							"Comp/ACF/full shape",
+							"draw wait shape at ${position.positionLatitude}, ${position.positionLongitude}"
+						)
+						viewModel.currentPoint = Marker(map).apply {
+							this.position = GeoPoint(position.positionLatitude, position.positionLongitude)
+							icon = leg.start.vehicle.Line.icon(context)
+							id = "vehicle"
+							setAnchor(.5f, .5f)
+							setOnMarkerClickListener { _, _ -> true }
+						}
+						map.overlays.add(viewModel.currentPoint)
+					}
+					map.invalidate()
 				}
 			}
 		}
@@ -440,22 +460,24 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		// TODO when leg.shape is Shape -> select shape and do once
 		val shape = viewModel.currentStep!!.shape
 		if (viewModel.currentStep!!.direction == Step.Direction.WAIT) {
-			viewModel.leg?.fullShape?.let { shape ->
+			Log.i("Comp/ACF/full shape", "leg with full shape: ${viewModel.leg?.fullShape}")
+			map.visibility = viewModel.leg?.fullShape?.let { shape ->
 				if (shape.isNotEmpty()) {
 					val n = shape.maxBy { it.positionLatitude }.positionLatitude
 					val e = shape.maxBy { it.positionLongitude }.positionLongitude
 					val s = shape.minBy { it.positionLatitude }.positionLatitude
 					val w = shape.minBy { it.positionLongitude }.positionLongitude
+					// TODO zoom to shape or position?
 					map.zoomToBoundingBox(
 						BoundingBox(
 							n, e, s, w
 						), animated, dpToPixelI(16f)
 					)
-					map.visibility = View.VISIBLE
+					View.VISIBLE
 				} else {
-					map.visibility = View.INVISIBLE
+					View.INVISIBLE
 				}
-			}
+			} ?: View.INVISIBLE
 		} else {
 			if (shape.isNotEmpty()) {
 				val n = shape.maxBy { it.positionLatitude }.positionLatitude

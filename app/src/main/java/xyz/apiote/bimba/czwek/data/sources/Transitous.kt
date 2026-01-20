@@ -76,7 +76,8 @@ class Transitous {
 							ADDRESS_KEY, DEFAULT_ADDRESS
 						) ?: DEFAULT_ADDRESS,
 						client = client(context)
-					).trip(tripID).legs[0]
+					).trip(tripID).legs[0],
+					true
 				)
 			)
 		} catch (e: ServerException) {
