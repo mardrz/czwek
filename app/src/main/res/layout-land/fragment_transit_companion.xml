@@ -19,7 +19,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
-		android:layout_marginTop="16dp"
+		android:layout_marginTop="8dp"
 		android:layout_marginEnd="16dp"
 		app:cardElevation="3dp"
 		app:layout_constraintEnd_toEndOf="@id/guideline"
@@ -96,7 +96,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
-		android:layout_marginTop="16dp"
+		android:layout_marginTop="8dp"
 		android:text="@string/current_stop"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintStart_toStartOf="@id/guideline"
@@ -118,15 +118,21 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		tools:text="Westminster"
 		tools:textColor="#000000" />
 
+	<androidx.constraintlayout.widget.Barrier
+		android:id="@+id/over_intermediate"
+		app:constraint_referenced_ids="this_stop,line_plate"
+		android:layout_width="match_parent"
+		app:barrierDirection="bottom"
+		android:layout_height="wrap_content" />
+
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/intermediate_stops_number_label"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
-		android:layout_marginBottom="4dp"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-		app:layout_constraintBottom_toTopOf="@id/intermediate_stops_number"
 		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@id/over_intermediate"
 		tools:text="then:"
 		tools:textColor="#000000" />
 
@@ -135,12 +141,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
+		android:layout_marginTop="4dp"
 		android:layout_marginEnd="8dp"
-		android:layout_marginBottom="16dp"
 		android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
-		app:layout_constraintBottom_toTopOf="@id/intermediate_stops"
 		app:layout_constraintEnd_toStartOf="@id/stops_expand"
 		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/intermediate_stops_number_label"
 		tools:text="6 stops"
 		tools:textColor="#000000" />
 
@@ -153,20 +159,25 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:icon="@drawable/dropdown"
 		app:iconTint="#000000"
 		app:layout_constraintBottom_toBottomOf="@id/intermediate_stops_number"
-		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintEnd_toStartOf="@+id/guideline"
 		app:layout_constraintTop_toTopOf="@id/intermediate_stops_number"
 		app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Xsmall.Square"
 		tools:strokeColor="#000000" />
 
+	<!-- TODO scrolling -->
 	<LinearLayout
 		android:id="@+id/intermediate_stops"
-		android:layout_width="wrap_content"
+		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		android:layout_marginBottom="16dp"
+		android:layout_marginTop="8dp"
 		android:orientation="vertical"
+		android:paddingStart="16dp"
+		android:paddingEnd="16dp"
 		android:visibility="gone"
-		app:layout_constraintBottom_toTopOf="@id/final_stop_label"
-		app:layout_constraintStart_toStartOf="@id/final_stop_label" />
+		app:layout_constraintEnd_toStartOf="@+id/guideline"
+		app:layout_constraintHorizontal_bias="0.0"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/intermediate_stops_number" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/final_stop_label"
@@ -176,7 +187,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_marginBottom="4dp"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintBottom_toTopOf="@id/final_stop"
-		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintStart_toEndOf="@+id/intermediate_stops"
 		tools:text="Alight at destination at 13:55"
 		tools:textColor="#000000" />
 
@@ -196,14 +207,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:id="@+id/final_stop"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		android:layout_marginStart="16dp"
 		android:layout_marginEnd="16dp"
 		android:layout_marginBottom="32dp"
 		android:textAppearance="@style/TextAppearance.Material3.DisplayMedium"
 		app:layout_constraintBottom_toTopOf="@+id/nav_buttons"
 		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		tools:text="Tower Hill"
+		app:layout_constraintStart_toStartOf="@+id/final_stop_label"
+		tools:text="Tower Hill (Underground Station)"
 		tools:textColor="#000000" />
 
 	<com.google.android.material.button.MaterialButtonGroup
@@ -211,6 +221,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginBottom="16dp"
+		android:visibility="gone"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent">

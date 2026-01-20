@@ -767,6 +767,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		val now = ZonedDateTime.now()
 		val leg = journey.legs[currentLegIndex]
 		val t = UnitSystem.getSelected(application).let { us ->
+			// TODO friendlyUnit + 'in %s'
 			us.timeUnit(
 				Second(Duration.between(now, leg.start.departureTime).seconds.toDouble())
 			).contentDescription(

@@ -57,8 +57,6 @@ import java.time.Duration
 import java.time.ZonedDateTime
 import kotlin.math.abs
 
-// FIXME step (other than WAIT) is not updated in landscape; TEST
-// TODO if currentStep.direction == WAIT -> show vehicle on map <- convert shape+times to position from transitous; TEST
 class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	private lateinit var companionActivity: CompanionActivity
 	private lateinit var viewModel: CompanionViewModel
@@ -133,21 +131,26 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		draw()
 		primeButtons()
 
+		// TODO test with 3-button nav
 		ViewCompat.setOnApplyWindowInsetsListener(rootView) { _, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			directions?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				topMargin = insets.top + dpToPixelI(8f)
+				windowInsets.displayCutout?.safeInsetRight?.let {
+					rightMargin = it + dpToPixelI(8f)
+				}
+				windowInsets.displayCutout?.safeInsetLeft?.let {
+					leftMargin = it + dpToPixelI(8f)
+				}
+			}
 			if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
 				nextLeg.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-					topMargin = insets.top + dpToPixelI(16f)
+					topMargin = insets.top + dpToPixelI(8f)
 				}
 				navButtons.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 					bottomMargin = insets.bottom + dpToPixelI(32f)
 				}
 			} else {
-				directions?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-					topMargin = insets.top + dpToPixelI(8f)
-					rightMargin = insets.right + dpToPixelI(8f)
-					leftMargin = insets.left + dpToPixelI(8f)
-				}
 				navButtons.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 					bottomMargin = insets.bottom + dpToPixelI(16f)
 				}
@@ -467,7 +470,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 					val e = shape.maxBy { it.positionLongitude }.positionLongitude
 					val s = shape.minBy { it.positionLatitude }.positionLatitude
 					val w = shape.minBy { it.positionLongitude }.positionLongitude
-					// TODO zoom to shape or position?
+					// TODO zoom to location + position
 					map.zoomToBoundingBox(
 						BoundingBox(
 							n, e, s, w

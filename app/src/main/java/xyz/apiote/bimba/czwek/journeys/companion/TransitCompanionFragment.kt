@@ -6,6 +6,7 @@ package xyz.apiote.bimba.czwek.journeys.companion
 
 import android.annotation.SuppressLint
 import android.content.res.ColorStateList
+import android.content.res.Configuration
 import android.graphics.Paint
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -77,12 +78,32 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		draw()
 		primeNavButtons()
 
+		// TODO test with 3-button nav
 		ViewCompat.setOnApplyWindowInsetsListener(rootView) { _, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-			rootView.findViewById<MaterialCardView>(R.id.line_plate)
-				.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-					topMargin = insets.top + dpToPixelI(16f)
+			linePlate.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				topMargin = insets.top + dpToPixelI(8f)
+			}
+			if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+				thisStopLabel.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+					topMargin = insets.top + dpToPixelI(8f)
 				}
+			}
+			intermediateStopsLabel.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				windowInsets.displayCutout?.safeInsetLeft?.let {
+					leftMargin = it + dpToPixelI(16f)
+				}
+			}
+			intermediateStopsHeader.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				windowInsets.displayCutout?.safeInsetLeft?.let {
+					leftMargin = it + dpToPixelI(16f)
+				}
+			}
+			intermediateStops.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+				windowInsets.displayCutout?.safeInsetLeft?.let {
+					leftMargin = it + dpToPixelI(16f)
+				}
+			}
 			rootView.findViewById<MaterialButtonGroup>(R.id.nav_buttons)
 				.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 					bottomMargin = insets.bottom + dpToPixelI(32f)
@@ -128,7 +149,8 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		val textColour = leg.start.vehicle.Line.textColour(leg.start.vehicle.Line.colour)
 
 		previousButton.isEnabled = viewModel.currentStop != 0
-		nextButton.isEnabled = !(viewModel.leg!!.getStopAt(viewModel.currentStop+1) == null && viewModel.nextLeg == null)
+		nextButton.isEnabled =
+			!(viewModel.leg!!.getStopAt(viewModel.currentStop + 1) == null && viewModel.nextLeg == null)
 
 		context?.let { context ->
 			rootView.setBackgroundColor(lineColour)
@@ -327,6 +349,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		}
 
 		previousButton.isEnabled = viewModel.currentStop != 0
-		nextButton.isEnabled = !(viewModel.leg!!.getStopAt(viewModel.currentStop+1) == null && viewModel.nextLeg == null)
+		nextButton.isEnabled =
+			!(viewModel.leg!!.getStopAt(viewModel.currentStop + 1) == null && viewModel.nextLeg == null)
 	}
 }

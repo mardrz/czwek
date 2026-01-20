@@ -64,6 +64,7 @@ data class Shape(
 
 	// TODO interpolate between points
 	fun interpolate(): Position {
+		// TODO if now is before 0th point -> select 0th point; analog. with last
 		val now = ZonedDateTime.now()
 		val shapeDuration = Duration.between(start, end)
 		val upTillNow = Duration.between(start, now)

@@ -151,6 +151,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Xsmall.Square"
 		tools:strokeColor="#000000" />
 
+	<!-- TODO scrolling -->
 	<LinearLayout
 		android:id="@+id/intermediate_stops"
 		android:layout_width="wrap_content"
@@ -202,6 +203,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<com.google.android.material.button.MaterialButtonGroup
 		android:id="@+id/nav_buttons"
 		android:layout_width="wrap_content"
+		android:visibility="gone"
 		android:layout_height="wrap_content"
 		android:layout_marginBottom="32dp"
 		app:layout_constraintBottom_toBottomOf="parent"
