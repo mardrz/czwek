@@ -81,11 +81,13 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		const val ANNOUNCE_STEPS_KEY = "announce_steps"
 		const val ANNOUNCE_STEPS_EVERY = "every"
 		const val ANNOUNCE_STEPS_MAJOR = "major"
+		const val ANNOUNCE_STEPS_NONE = "none"
 		const val DEFAULT_ANNOUNCE_STEPS = ANNOUNCE_STEPS_EVERY
 		const val ANNOUNCE_STOPS_KEY = "announce_stops"
 		const val ANNOUNCE_STOPS_EVERY = "every"
 		const val ANNOUNCE_STOPS_LAST_TWO = "last_two"
 		const val ANNOUNCE_STOPS_LAST_ONE = "last_one"
+		const val ANNOUNCE_STOPS_NONE = "none"
 		const val DEFAULT_ANNOUNCE_STOPS = ANNOUNCE_STOPS_EVERY
 
 		const val POSITION_CROWDSOURCING_KEY = "crowdsource_position"
@@ -789,11 +791,18 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			}
 
 			ANNOUNCE_STEPS_MAJOR -> {}
+			ANNOUNCE_STEPS_NONE -> {}
 			else -> IllegalArgumentException("announce_steps got $v")
 		}
 	}
 
 	private fun announceWait() {
+		val v = PreferenceManager.getDefaultSharedPreferences(application)
+			.getString(ANNOUNCE_STEPS_KEY, DEFAULT_ANNOUNCE_STEPS) ?: DEFAULT_ANNOUNCE_STEPS
+		if (v == ANNOUNCE_STEPS_NONE) {
+			return
+		}
+
 		val now = ZonedDateTime.now()
 		val leg = journey.legs[currentLegIndex]
 		// TODO friendlyUnit + 'in %s'; TEST
@@ -816,41 +825,51 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		startAnnounced = true
 		val leg = journey.legs[currentLegIndex]
 		val texts = if (leg.isTransit()) {
-			listOf(
-				(SpannableStringBuilder(getText(R.string.companion_transit_start) as SpannedString).applyArgsToSpan(
-					leg.start.vehicle.Line.name,
-					leg.origin.getName(),
-					leg.start.vehicle.Headsign,
-					"${leg.intermediateStops.size + 1}",
-					leg.destination.getName()
-				).applyOrdinal(leg.intermediateStops.size + 1, application))
-			)
-		} else {
-			listOf(journey.legs.getOrNull(currentLegIndex + 1)?.let { nextLeg ->
-				if (nextLeg.start.platform != null) {
-					SpannableStringBuilder(getText(R.string.companion_next_leg_platform) as SpannedString).applyArgsToSpan(
-						nextLeg.origin.getName(),
-						nextLeg.start.platform,
-						nextLeg.start.vehicle.Line.name,
-						nextLeg.start.vehicle.Headsign
-					)
-				} else {
-					SpannableStringBuilder(getText(R.string.companion_next_leg_no_platform) as SpannedString).applyArgsToSpan(
-						nextLeg.origin.getName(),
-						nextLeg.start.vehicle.Line.name,
-						nextLeg.start.vehicle.Headsign
-					)
-				}
-			}).mapNotNull { it } + when (val v =
-				PreferenceManager.getDefaultSharedPreferences(application)
-					.getString(ANNOUNCE_STEPS_KEY, DEFAULT_ANNOUNCE_STEPS) ?: DEFAULT_ANNOUNCE_STEPS) {
-				ANNOUNCE_STEPS_EVERY -> leg.steps[currentStepIndex!!].getStepTextDescription(
-					application,
-					leg.steps.getOrNull(currentStepIndex!! + 1)
+			val announceStop = PreferenceManager.getDefaultSharedPreferences(application)
+				.getString(ANNOUNCE_STOPS_KEY, DEFAULT_ANNOUNCE_STOPS) ?: DEFAULT_ANNOUNCE_STOPS
+			if (announceStop == ANNOUNCE_STOPS_NONE) {
+				emptyList()
+			} else {
+				listOf(
+					(SpannableStringBuilder(getText(R.string.companion_transit_start) as SpannedString).applyArgsToSpan(
+						leg.start.vehicle.Line.name,
+						leg.origin.getName(),
+						leg.start.vehicle.Headsign,
+						"${leg.intermediateStops.size + 1}",
+						leg.destination.getName()
+					).applyOrdinal(leg.intermediateStops.size + 1, application))
 				)
+			}
+		} else {
+			val announceStep = PreferenceManager.getDefaultSharedPreferences(application)
+				.getString(ANNOUNCE_STEPS_KEY, DEFAULT_ANNOUNCE_STEPS) ?: DEFAULT_ANNOUNCE_STEPS
+			if (announceStep == ANNOUNCE_STEPS_NONE) {
+				emptyList()
+			} else {
+				listOf(journey.legs.getOrNull(currentLegIndex + 1)?.let { nextLeg ->
+					if (nextLeg.start.platform != null) {
+						SpannableStringBuilder(getText(R.string.companion_next_leg_platform) as SpannedString).applyArgsToSpan(
+							nextLeg.origin.getName(),
+							nextLeg.start.platform,
+							nextLeg.start.vehicle.Line.name,
+							nextLeg.start.vehicle.Headsign
+						)
+					} else {
+						SpannableStringBuilder(getText(R.string.companion_next_leg_no_platform) as SpannedString).applyArgsToSpan(
+							nextLeg.origin.getName(),
+							nextLeg.start.vehicle.Line.name,
+							nextLeg.start.vehicle.Headsign
+						)
+					}
+				}).mapNotNull { it } + when (announceStep) {
+					ANNOUNCE_STEPS_EVERY -> leg.steps[currentStepIndex!!].getStepTextDescription(
+						application,
+						leg.steps.getOrNull(currentStepIndex!! + 1)
+					)
 
-				ANNOUNCE_STEPS_MAJOR -> emptyList()
-				else -> throw IllegalArgumentException("announce_steps got $v")
+					ANNOUNCE_STEPS_MAJOR -> emptyList()
+					else -> throw IllegalArgumentException("announce_steps got $announceStep")
+				}
 			}
 		}
 

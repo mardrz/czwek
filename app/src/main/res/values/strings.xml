@@ -588,9 +588,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="announce_every_step">Announce every step</string>
 	<!-- destination is e.g. ‘Board Bakerloo towards Queen's Park at stop Baker Street at 13:45’ spoken at the start of walking navigation; waiting is is ‘Wait for Bakerloo towards Queen's Park arriving in 1 minute’ spoken upon arriving at stop on foot -->
 	<string name="announce_major_step">Announce destination and waiting</string>
+	<string name="announce_no_step">Don’t announce steps</string>
 	<string name="announce_every_stop">Announce every stop</string>
 	<string name="announce_last_two_stops">Announce last two stops</string>
 	<string name="announce_last_one_stop">Announce last stop</string>
+	<string name="announce_no_stop">Don’t announce stops</string>
 	<!-- argument is formatted time (e.g. 13:45) -->
 	<string name="then_at">then, at %1$s:</string>
 	<string name="then">then:</string>
