@@ -145,26 +145,14 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			}
 
 			override fun onFinish() {
-				val (legToUpdate, legIndex) = if (journey.legs[currentLegIndex].isTransit()) {
-					selectCurrentStop()
-					Pair(journey.legs[currentLegIndex], currentLegIndex)
-				} else {
-					MainScope().launch {
-						sendStep()
+				updateLeg {
+					if (journey.legs[currentLegIndex].isTransit()) {
+						selectCurrentStop()
+					} else {
+						MainScope().launch {
+							sendStep()
+						}
 					}
-					Pair(journey.legs.getOrNull(currentLegIndex + 1), currentLegIndex + 1)
-				}
-
-				if (currentLegIndex > journey.legs.lastIndex) {
-					stopSelf()
-					MainScope().launch {
-						updates.send(ExitMessage())
-					}
-					return
-				}
-
-				legToUpdate?.let { leg ->
-					updateLeg(leg, legIndex)
 				}
 
 				updateNotification()
@@ -204,6 +192,15 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		listenForLocation()
 		MainScope().launch {
 			sendNextLeg()
+		}
+		updateLeg {
+			if (journey.legs[currentLegIndex].isTransit()) {
+				selectCurrentStop()
+			} else {
+				MainScope().launch {
+					sendStep()
+				}
+			}
 		}
 
 		try {
@@ -475,7 +472,19 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		notificationManager.cancel(NOTIFICATION_ID)
 	}
 
-	private fun updateLeg(leg: Leg, legIndex: Int) {
+	private fun updateLeg(then: () -> Unit) {
+		val (leg, legIndex) = if (journey.legs[currentLegIndex].isTransit()) {
+			Log.d("update leg", "update current leg")
+			Pair(journey.legs[currentLegIndex], currentLegIndex)
+		} else {
+			Log.d("update leg", "update next leg")
+			Pair(journey.legs.getOrNull(currentLegIndex + 1), currentLegIndex + 1)
+		}
+
+		if (leg == null) {
+			return
+		}
+
 		MainScope().launch(Dispatchers.IO) {
 			val flowResult =
 				Transitous().getTrip(application, leg.start.id).firstOrNull()
@@ -494,6 +503,8 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			Log.d("Comp/JS/ann. testing", "leg updated end at ${flowResult.end.arrivalTime}")
 			Log.d("Comp/JS/full shape", "leg with full shape ${flowResult.fullShape}")
 			Log.d("Comp/JS/full shape", "leg between with full shape ${journey.legs[legIndex].fullShape}")
+
+			then()
 		}
 	}
 
@@ -622,10 +633,6 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			}
 		} else {
 			listenForLocation()
-			if (journey.legs[currentLegIndex].isTransit()) {
-				// FIXME then send leg
-				updateLeg(journey.legs[currentLegIndex], currentLegIndex)
-			}
 			val now = ZonedDateTime.now()
 			// TODO to leg method
 			if (now.isBefore(journey.legs[currentLegIndex].start.departureTime!!)) {

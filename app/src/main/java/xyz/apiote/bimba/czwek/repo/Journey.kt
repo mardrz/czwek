@@ -49,7 +49,7 @@ data class Journey(
 
 @Parcelize
 data class Shape(
-	val points: List<Position>,
+	private val points: List<Position>,
 	val start: ZonedDateTime? = null,
 	val end: ZonedDateTime? = null
 ) : Parcelable {
@@ -64,8 +64,13 @@ data class Shape(
 
 	// TODO interpolate between points
 	fun interpolate(): Position {
-		// TODO if now is before 0th point -> select 0th point; analog. with last
 		val now = ZonedDateTime.now()
+		if (now.isBefore(start)) {
+			return points[0]
+		}
+		if (now.isAfter(end)) {
+			return points.last()
+		}
 		val shapeDuration = Duration.between(start, end)
 		val upTillNow = Duration.between(start, now)
 		val ratio = upTillNow.seconds.toFloat() / shapeDuration.seconds.toFloat()
