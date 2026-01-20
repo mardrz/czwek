@@ -153,7 +153,8 @@ suspend fun getJourney(
 							Metre(step.distance.toDouble()),
 							step.fromLevel,
 							step.toLevel,
-							step.streetName
+							step.streetName,
+							decode(step.polyline.points, step.polyline.precision),
 						)
 					} ?: emptyList(),
 				)

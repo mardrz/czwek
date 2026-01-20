@@ -6,17 +6,21 @@ package xyz.apiote.bimba.czwek.journeys.companion
 
 import android.content.Context
 import android.content.Intent
+import android.location.Location
+import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.location.LocationListenerCompat
 import androidx.fragment.app.Fragment
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.repo.Journey
 import kotlin.math.min
 
-class CompanionActivity : AppCompatActivity() {
+class CompanionActivity : AppCompatActivity(), LocationListenerCompat {
 	companion object {
 		const val LEG_INDEX = "leg_index"
 		const val STEP_INDEX = "step_index"
@@ -46,6 +50,7 @@ class CompanionActivity : AppCompatActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		setContentView(R.layout.activity_companion)
+		enableEdgeToEdge()
 
 		viewModel.legs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 			intent.extras!!.getParcelable<Journey>(JOURNEY, Journey::class.java)!!.legs
@@ -60,6 +65,12 @@ class CompanionActivity : AppCompatActivity() {
 		supportFragmentManager.beginTransaction()
 			.replace(R.id.container, makeFragment(stepIndex))
 			.commitNow()
+
+
+		val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
+		locationManager.requestLocationUpdates(
+			LocationManager.GPS_PROVIDER, 1000 * 10, 100f, this
+		)
 	}
 
 	fun moveToNextLeg() {
@@ -71,7 +82,7 @@ class CompanionActivity : AppCompatActivity() {
 
 	private fun makeFragment(stepIndex: Int): Fragment {
 		viewModel.legs[viewModel.currentLeg].let { currentLeg ->
-			return if (currentLeg.start.vehicle.Line.kind.isActive()) {
+			viewModel.currentFragment = if (currentLeg.start.vehicle.Line.kind.isActive()) {
 				ActiveCompanionFragment.newInstance(
 					currentLeg.steps,
 					stepIndex,
@@ -84,7 +95,11 @@ class CompanionActivity : AppCompatActivity() {
 					currentLeg.destination
 				)
 			}
+			return viewModel.currentFragment as Fragment
 		}
 	}
 
+	override fun onLocationChanged(location: Location) {
+		viewModel.currentFragment?.onLocationChanged(location)
+	}
 }

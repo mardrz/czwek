@@ -4,6 +4,7 @@
 
 package xyz.apiote.bimba.czwek.journeys.companion
 
+import android.location.Location
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -18,7 +19,7 @@ class TransitCompanionFragment(
 	val origin: Place,
 	val intermediateStops: List<StopTime>,
 	val destination: Place
-) : Fragment() {
+) : Fragment(), CompanionFragment {
 
 	companion object {
 		fun newInstance(origin: Place, intermediateStops: List<StopTime>, destination: Place) =
@@ -38,5 +39,9 @@ class TransitCompanionFragment(
 		savedInstanceState: Bundle?
 	): View {
 		return inflater.inflate(R.layout.fragment_transit_companion, container, false)
+	}
+
+	override fun onLocationChanged(location: Location) {
+		TODO("Not yet implemented")
 	}
 }

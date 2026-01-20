@@ -62,6 +62,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:layout_constraintTop_toTopOf="@id/start_time"
 			tools:text="40min" />
 
+		<com.google.android.material.button.MaterialButton
+			android:id="@+id/accompany"
+			style="?attr/materialIconButtonFilledStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:contentDescription="@string/start_journey_companion"
+			app:icon="@drawable/journey_black"
+			app:layout_constraintEnd_toEndOf="@+id/lines"
+			app:layout_constraintTop_toBottomOf="@+id/lines"
+			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small.Square" />
+
 		<LinearLayout
 			android:id="@+id/legs"
 			android:layout_width="match_parent"
@@ -70,9 +81,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:orientation="vertical"
 			android:visibility="gone"
 			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toBottomOf="@+id/lines" />
-
-
+			app:layout_constraintTop_toBottomOf="@+id/accompany" />
 	</androidx.constraintlayout.widget.ConstraintLayout>
-
 </com.google.android.material.card.MaterialCardView>

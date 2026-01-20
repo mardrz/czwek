@@ -8,6 +8,11 @@ import android.content.res.Configuration.UI_MODE_NIGHT_MASK
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.graphics.Bitmap
 import android.graphics.Paint
+import android.graphics.Paint.Cap
+import android.graphics.Paint.Join
+import android.graphics.Path
+import android.graphics.PathDashPathEffect
+import android.location.Location
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -17,12 +22,20 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toBitmap
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnPreDraw
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import com.google.android.material.button.MaterialButtonGroup
 import com.google.android.material.card.MaterialCardView
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.BoundingBox
+import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Polyline
 import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
@@ -31,17 +44,28 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.data.traffic.Step
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.formatTimeHM
+import xyz.apiote.bimba.czwek.isTimeSame
+import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.Leg
+import xyz.apiote.bimba.czwek.repo.Position
+import xyz.apiote.bimba.czwek.units.UnitSystem
 import java.math.BigDecimal
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
 
-// TODO check if steps include boarding the vehicle at platform
+// TODO add boarding step
+// TODO refresh trip for nextLeg
+// TODO test 90, 180, 270
 class ActiveCompanionFragment(val steps: List<Step>, val stepIndex: Int, val nextLeg: Leg?) :
-	Fragment() {
+	Fragment(), CompanionFragment {
 	lateinit var rootView: View
+	lateinit var map: MapView
+	lateinit var previousButton: Button
+	lateinit var nextButton: Button
+
+	lateinit var locationOverlay: MyLocationNewOverlay
 
 	companion object {
 		fun newInstance(steps: List<Step>, stepIndex: Int, nextLeg: Leg?) =
@@ -62,56 +86,108 @@ class ActiveCompanionFragment(val steps: List<Step>, val stepIndex: Int, val nex
 		inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
 	): View {
 		rootView = inflater.inflate(R.layout.fragment_active_companion, container, false)
-		fillView()
+		map = rootView.findViewById<MapView>(R.id.map)
+		fillView(true)
+		// TODO announce(first time); with next leg
 		primeButtons()
+		// TODO edge-to-edge, rotated, with bottom bar
+		ViewCompat.setOnApplyWindowInsetsListener(rootView) { _, windowInsets ->
+			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
+			rootView.findViewById<MaterialCardView>(R.id.next_leg)
+				.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+					topMargin += insets.top
+				}
+			rootView.findViewById<MaterialButtonGroup>(R.id.nav_buttons)
+				.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+					bottomMargin += insets.bottom
+				}
+			windowInsets
+		}
 		return rootView
 	}
 
+	override fun onResume() {
+		super.onResume()
+		locationOverlay.enableMyLocation()
+	}
+
+	override fun onPause() {
+		super.onPause()
+		locationOverlay.disableMyLocation()
+
+	}
+
 	private fun primeButtons() {
-		rootView.findViewById<Button>(R.id.next).setOnClickListener {
-			if (viewModel.stepIndex + 1 == viewModel.steps.size) {
-				(activity as CompanionActivity).moveToNextLeg()
-			} else {
-				viewModel.stepIndex = min(viewModel.stepIndex + 1, viewModel.steps.size)
+		nextButton = rootView.findViewById<Button>(R.id.next)
+
+		nextButton.apply {
+			if (viewModel.stepIndex == viewModel.steps.lastIndex && nextLeg == null) {
+				isEnabled = false
+			}
+			setOnClickListener {
+				if (viewModel.stepIndex == viewModel.steps.lastIndex) {
+					(activity as CompanionActivity).moveToNextLeg()
+				} else {
+					moveStep(+1)
+					fillView()
+				}
+			}
+		}
+
+		previousButton = rootView.findViewById<Button>(R.id.previous)
+		previousButton.apply {
+			if (viewModel.stepIndex == 0) {
+				isEnabled = false
+			}
+			setOnClickListener {
+				moveStep(-1)
 				fillView()
 			}
 		}
 
-		rootView.findViewById<Button>(R.id.previous).setOnClickListener {
-			viewModel.stepIndex = max(viewModel.stepIndex - 1, 0)
-			fillView()
+		rootView.findViewById<Button>(R.id.skip).setOnClickListener {
+			(activity as CompanionActivity).moveToNextLeg()
 		}
 	}
 
-	private fun fillView() {
-		rootView.findViewById<MapView>(R.id.map).let { map ->
-			map.setTileSource(TileSourceFactory.MAPNIK)
-			if ((resources.configuration.uiMode and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES) {
-				map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
-			}
-			map.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
-			map.maxZoomLevel = 21.5
-			map.minZoomLevel = 5.5
-			map.setMultiTouchControls(true)
-			map.overlays.add(RotationGestureOverlay(map).apply { isEnabled = true })
-			val locationOverlay = MyLocationNewOverlay(GpsMyLocationProvider(context), map)
-			context?.let {
-				// TODO centre
-				locationOverlay.setDirectionIcon(
-					AppCompatResources.getDrawable(it, R.drawable.navigation_arrow)?.mutate()
-						?.toBitmap(dpToPixelI(36f), dpToPixelI(36f), Bitmap.Config.ARGB_8888)
-				)
-				locationOverlay.setDirectionAnchor(.5f, .5f)
-				locationOverlay.setPersonIcon(
-					AppCompatResources.getDrawable(it, R.drawable.navigation_circle)?.mutate()
-						?.toBitmap(dpToPixelI(24f), dpToPixelI(24f), Bitmap.Config.ARGB_8888)
-				)
-				locationOverlay.setPersonAnchor(.5f, .5f)
-			}
-			// TODO polyline
+	private fun moveStep(delta: Int) {
+		// TODO announce
+
+		viewModel.stepIndex = min(max(viewModel.stepIndex + delta, 0), viewModel.steps.size)
+
+		previousButton.isEnabled = if (viewModel.stepIndex == 0) {
+			false
+		} else {
+			true
 		}
+		nextButton.isEnabled =
+			if (viewModel.stepIndex == viewModel.steps.lastIndex && nextLeg == null) {
+				false
+			} else {
+				true
+			}
+	}
+
+	private fun fillView(firstTime: Boolean = false) {
+		if (firstTime) {
+			prepareMap()
+		}
+		map.doOnPreDraw {
+			centreMap(!firstTime)
+		}
+		showShape()
 
 		val currentStep = viewModel.steps[viewModel.stepIndex]
+		val distance = context?.let { context ->
+			UnitSystem.getSelected(context).let { us ->
+				Pair(
+					us.toString(context, currentStep.distance),
+					us.distanceUnit(currentStep.distance).contentDescription(context, us.base)
+				)
+			}
+		}
+
+
 		viewModel.steps.getOrNull(viewModel.stepIndex)?.streetName.let { nextStreetName ->
 			val (icon, text) = when (currentStep.direction) {
 				Step.Direction.DEPART -> Pair(R.drawable.ac, R.string.step_depart)
@@ -207,18 +283,25 @@ class ActiveCompanionFragment(val steps: List<Step>, val stepIndex: Int, val nex
 				Step.Direction.UTURN_RIGHT -> Pair(R.drawable.ac, R.string.step_uturn_right)
 			}
 			rootView.findViewById<ImageView>(R.id.icon).setImageResource(icon)
-			rootView.findViewById<TextView>(R.id.content).text = getString(
-				text,
-				currentStep.distance,
-				nextStreetName,
-				abs(currentStep.toLevel.toInt() - currentStep.fromLevel.toInt())
-			)
+			rootView.findViewById<TextView>(R.id.content).apply {
+				this.text = getString(
+					text,
+					distance?.first,
+					nextStreetName,
+					abs(currentStep.toLevel.toInt() - currentStep.fromLevel.toInt())
+				)
+				contentDescription = getString(
+					text,
+					distance?.second, nextStreetName,
+					abs(currentStep.toLevel.toInt() - currentStep.fromLevel.toInt())
+				)
+			}
 
 			rootView.findViewById<MaterialCardView>(R.id.next_leg).apply {
 				if (viewModel.nextLeg == null) {
 					visibility = View.GONE
 				} else {
-					setBackgroundColor(viewModel.nextLeg!!.start.vehicle.Line.colour.toInt())
+					setCardBackgroundColor(viewModel.nextLeg!!.start.vehicle.Line.colour.toInt())
 				}
 			}
 
@@ -242,8 +325,11 @@ class ActiveCompanionFragment(val steps: List<Step>, val stepIndex: Int, val nex
 					this.text = nextLeg.start.departureTime!!.formatTimeHM()
 					setTextColor(nextLeg.start.vehicle.Line.textColour(nextLeg.start.vehicle.Line.colour))
 				}
-				rootView.findViewById<TextView>(R.id.next_leg_time).apply {
-					if (nextLeg.start.scheduledDeparture != null) {
+				rootView.findViewById<TextView>(R.id.next_leg_time_schedule).apply {
+					if (nextLeg.start.scheduledDeparture != null && !nextLeg.start.scheduledDeparture.isTimeSame(
+							nextLeg.start.departureTime!!
+						)
+					) {
 						this.text = nextLeg.start.scheduledDeparture.formatTimeHM()
 						setTextColor(nextLeg.start.vehicle.Line.textColour(nextLeg.start.vehicle.Line.colour))
 						paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
@@ -263,6 +349,105 @@ class ActiveCompanionFragment(val steps: List<Step>, val stepIndex: Int, val nex
 					)
 				}
 			}
+		}
+	}
+
+	private fun prepareMap() {
+		map.setTileSource(TileSourceFactory.MAPNIK)
+		if ((resources.configuration.uiMode and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES) {
+			map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
+		}
+		map.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
+		map.maxZoomLevel = 21.5
+		map.minZoomLevel = 5.5
+		map.setMultiTouchControls(true)
+		map.overlays.add(RotationGestureOverlay(map).apply { isEnabled = true })
+		locationOverlay = MyLocationNewOverlay(GpsMyLocationProvider(context), map)
+		// locationOverlay.enableFollowLocation()
+		context?.let {
+			locationOverlay.setDirectionIcon(
+				AppCompatResources.getDrawable(it, R.drawable.navigation_arrow)?.mutate()
+					?.toBitmap(dpToPixelI(36f), dpToPixelI(36f), Bitmap.Config.ARGB_8888)
+			)
+			locationOverlay.setDirectionAnchor(.5f, .5f)
+			locationOverlay.setPersonIcon(
+				AppCompatResources.getDrawable(it, R.drawable.navigation_circle)?.mutate()
+					?.toBitmap(dpToPixelI(24f), dpToPixelI(24f), Bitmap.Config.ARGB_8888)
+			)
+			locationOverlay.setPersonAnchor(.5f, .5f)
+		}
+		map.overlays.add(locationOverlay)
+	}
+
+	private fun centreMap(animated: Boolean = false) {
+		val shape = viewModel.steps[viewModel.stepIndex].shape
+		val n = shape.maxBy { it.positionLatitude }.positionLatitude
+		val e = shape.maxBy { it.positionLongitude }.positionLongitude
+		val s = shape.minBy { it.positionLatitude }.positionLatitude
+		val w = shape.minBy { it.positionLongitude }.positionLongitude
+		map.zoomToBoundingBox(
+			BoundingBox(
+				n, e, s, w
+			), animated, dpToPixelI(16f)
+		)
+	}
+
+	private fun showShape() {
+		// TODO distinguish begining, end
+		context?.let { context ->
+			map.overlays.remove(viewModel.currentShape)
+			map.overlays.remove(viewModel.currentShapeContrast)
+
+			val shapePoints = viewModel.steps[viewModel.stepIndex].shape.map {
+				GeoPoint(it.positionLatitude, it.positionLongitude)
+			}
+			viewModel.currentShapeContrast = Polyline()
+			val contrastPaint = viewModel.currentShapeContrast!!.outlinePaint
+			contrastPaint.strokeCap = Cap.ROUND
+			contrastPaint.strokeJoin = Join.ROUND
+			contrastPaint.color =
+				Colour.getThemeColour(com.google.android.material.R.attr.colorOnBackground, context)
+			contrastPaint.strokeWidth *= 1.5f
+			viewModel.currentShapeContrast!!.setPoints(shapePoints)
+			map.overlays.add(viewModel.currentShapeContrast)
+
+			val arrow = Path().apply {
+				setFillType(Path.FillType.EVEN_ODD)
+				moveTo(0f, -5f)
+				lineTo(0f, 5f)
+				lineTo(20f, 0f)
+				close()
+			}
+
+			viewModel.currentShape = Polyline()
+			val paint = viewModel.currentShape!!.outlinePaint
+			paint.strokeCap = Cap.ROUND
+			paint.strokeJoin = Join.ROUND
+			paint.pathEffect = PathDashPathEffect(arrow, 40f, 0f, PathDashPathEffect.Style.ROTATE)
+			paint.color = Colour.getThemeColour(
+				com.google.android.material.R.attr.colorSurfaceContainer, context
+			)
+			viewModel.currentShape!!.setPoints(shapePoints)
+			map.overlays.add(viewModel.currentShape)
+		}
+	}
+
+	override fun onLocationChanged(location: Location) {
+		// TODO threshold
+		val threshold = 10
+		val here = Position(location)
+		val shape = viewModel.steps[viewModel.stepIndex].shape
+		var minDistance = Float.MAX_VALUE
+		var minDistanceIndex = -1
+		shape.forEachIndexed { i, shapePoint ->
+			val d = shapePoint.distanceTo(here)
+			if (d < minDistance) {
+				minDistance = d
+				minDistanceIndex = i
+			}
+		}
+		if (minDistance <= threshold && minDistanceIndex == shape.lastIndex) {
+			(activity as CompanionActivity).moveToNextLeg()
 		}
 	}
 }

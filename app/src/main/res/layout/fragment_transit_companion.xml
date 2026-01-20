@@ -181,14 +181,14 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_marginEnd="16dp"
 		android:layout_marginBottom="32dp"
 		android:textAppearance="@style/TextAppearance.Material3.DisplayMedium"
-		app:layout_constraintBottom_toTopOf="@+id/buttonGroup"
+		app:layout_constraintBottom_toTopOf="@+id/nav_buttons"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		tools:text="Tower Hill"
 		tools:textColor="#000000" />
 
 	<com.google.android.material.button.MaterialButtonGroup
-		android:id="@+id/buttonGroup"
+		android:id="@+id/nav_buttons"
 		style="@style/Widget.Material3.MaterialButtonGroup.Connected"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"

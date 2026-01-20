@@ -162,7 +162,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_marginTop="32dp"
 		android:layout_marginEnd="16dp"
 		android:layout_marginBottom="32dp"
-		app:layout_constraintBottom_toTopOf="@+id/buttonGroup"
+		app:layout_constraintBottom_toTopOf="@+id/nav_buttons"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/content">
@@ -175,8 +175,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</com.google.android.material.card.MaterialCardView>
 
 	<com.google.android.material.button.MaterialButtonGroup
-		android:id="@+id/buttonGroup"
-		style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+		android:id="@+id/nav_buttons"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginBottom="32dp"
@@ -186,19 +185,29 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 		<Button
 			android:id="@+id/previous"
-			style="?attr/materialButtonOutlinedStyle"
+			style="?attr/materialIconButtonOutlinedStyle"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
-			android:text="@string/previous_step"
-			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Medium" />
+			android:contentDescription="@string/previous_step"
+			app:icon="@drawable/ac"
+			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Square" />
 
 		<Button
 			android:id="@+id/next"
+			style="?attr/materialIconButtonFilledStyle"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
-			android:text="@string/next_step"
-			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Medium" />
+			android:contentDescription="@string/next_step"
+			app:icon="@drawable/ac"
+			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Wide.Square" />
 
+		<Button
+			android:id="@+id/skip"
+			style="?attr/materialIconButtonOutlinedStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:contentDescription="@string/skip_to_next_leg"
+			app:icon="@drawable/ac"
+			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Narrow" />
 	</com.google.android.material.button.MaterialButtonGroup>
-
 </androidx.constraintlayout.widget.ConstraintLayout>

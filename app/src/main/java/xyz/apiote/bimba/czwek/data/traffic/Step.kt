@@ -6,6 +6,7 @@ package xyz.apiote.bimba.czwek.data.traffic
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
+import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.units.DistanceUnit
 import java.math.BigDecimal
 
@@ -15,7 +16,8 @@ data class Step(
 	val distance: DistanceUnit,
 	val fromLevel: BigDecimal,
 	val toLevel: BigDecimal,
-	val streetName: String
+	val streetName: String,
+	val shape: List<Position>
 ) : Parcelable {
 	enum class Direction {
 		DEPART, HARD_LEFT, LEFT, SLIGHTLY_LEFT, CONTINUE, SLIGHTLY_RIGHT, RIGHT, HARD_RIGHT,

@@ -409,15 +409,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="step_slightly_right">In %1$s, turn slightly right</string>
 	<string name="step_circle_clockwise">In %1$s, circle clockwise</string>
 	<string name="step_circle_counterclockwise">In %1$s, circle counterclockwise</string>
-	<string name="step_hard_left_onto">In %1$s, turn sharply left onto %s</string>
-	<string name="step_left_onto">In %1$s, turn left onto %s</string>
-	<string name="step_slightly_left_onto">In %1$s, turn slightly left onto %s</string>
-	<string name="step_continue_onto">Continue for %1$s onto %s</string>
-	<string name="step_hard_right_onto">In %1$s, turn sharply right onto %s</string>
-	<string name="step_right_onto">In %1$s, turn right onto %s</string>
-	<string name="step_slightly_right_onto">In %1$s, turn slightly right onto %2s</string>
-	<string name="step_circle_clockwise_onto">In %1$s, circle clockwise onto %2s</string>
-	<string name="step_circle_counterclockwise_onto">In %1$s, circle counterclockwise onto %2s</string>
+	<string name="step_hard_left_onto">In %1$s, turn sharply left onto %2$s</string>
+	<string name="step_left_onto">In %1$s, turn left onto %2$s</string>
+	<string name="step_slightly_left_onto">In %1$s, turn slightly left onto %2$s</string>
+	<string name="step_continue_onto">Continue for %1$s onto %2$s</string>
+	<string name="step_hard_right_onto">In %1$s, turn sharply right onto %2$s</string>
+	<string name="step_right_onto">In %1$s, turn right onto %2$s</string>
+	<string name="step_slightly_right_onto">In %1$s, turn slightly right onto %2$s</string>
+	<string name="step_circle_clockwise_onto">In %1$s, circle clockwise onto %2$s</string>
+	<string name="step_circle_counterclockwise_onto">In %1$s, circle counterclockwise onto %2$s</string>
 	<string name="step_stairs_down">Take the stairs down %3$d levels</string>
 	<string name="step_lift_down">Take the lift down %3$d levels</string>
 	<string name="step_stairs_up">Take the stairs up %3$d levels</string>
@@ -425,4 +425,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="step_uturn_left">In %1$s, make a U-turn left</string>
 	<string name="step_uturn_right">In %1$s, make a U-turn right</string>
 	<string name="stop_information">stop information</string>
+	<string name="start_journey_companion">start journey companion</string>
+	<string name="skip_to_next_leg">skip to next leg</string>
 </resources>

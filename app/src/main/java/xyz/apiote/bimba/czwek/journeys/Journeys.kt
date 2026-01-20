@@ -26,6 +26,7 @@ import xyz.apiote.bimba.czwek.formatDate
 import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.bimba.czwek.isDateSame
 import xyz.apiote.bimba.czwek.isTimeSame
+import xyz.apiote.bimba.czwek.journeys.companion.CompanionActivity
 import xyz.apiote.bimba.czwek.repo.Journey
 import xyz.apiote.bimba.czwek.repo.Stop.LineDecoration
 import xyz.apiote.bimba.czwek.units.UnitSystem
@@ -36,6 +37,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 	val startTime: TextView = itemView.findViewById(R.id.start_time)
 	val lines: TextView = itemView.findViewById(R.id.lines)
 	val endTime: TextView = itemView.findViewById(R.id.end_time)
+	val accompanyButton: Button = itemView.findViewById(R.id.accompany)
 	val legs: LinearLayout = itemView.findViewById(R.id.legs)
 	val duration: TextView = itemView.findViewById(R.id.duration)
 
@@ -54,6 +56,11 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 			}
 			holder.startTime.text = journey.startTime.formatTimeHM()
 			holder.endTime.text = journey.endTime.formatTimeHM()
+			holder.accompanyButton.setOnClickListener {
+				// TODO check location permission
+				context.startActivity(CompanionActivity.getIntent(context, journey))
+			}
+
 			holder.lines.text = journey.legs.filter { it.start.vehicle.Line.name.isNotBlank() }
 				.fold(SpannableStringBuilder("")) { acc, leg ->
 					if (acc.isNotBlank()) {
@@ -191,7 +198,6 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 
 				val alertsButton = legView.findViewById<Button?>(R.id.alerts)
 				// FIXME alerts should be on leg, not event
-				Log.i("Alerts", "alerts: ${leg.start.alerts}")
 				if (leg.start.alerts.isNotEmpty()) {
 					alertsButton?.visibility = View.VISIBLE
 					alertsButton?.setOnClickListener {

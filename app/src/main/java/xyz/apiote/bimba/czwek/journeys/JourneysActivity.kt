@@ -224,7 +224,7 @@ class JourneysActivity : AppCompatActivity() {
 				contrastPaint.strokeJoin = Join.ROUND
 				contrastPaint.color =
 					Colour.getThemeColour(com.google.android.material.R.attr.colorOnBackground, this)
-				contrastPaint.strokeWidth = contrastPaint.strokeWidth * 1.5f
+				contrastPaint.strokeWidth *= 1.5f
 				contrastShape.setPoints(shapePoints)
 				binding.map.overlays.add(contrastShape)
 

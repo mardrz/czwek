@@ -10,4 +10,6 @@ import xyz.apiote.bimba.czwek.repo.Leg
 class CompanionViewModel : ViewModel() {
 	lateinit var legs: List<Leg>
 	var currentLeg: Int = 0
+
+	var currentFragment: CompanionFragment? = null
 }
