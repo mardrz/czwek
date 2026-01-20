@@ -232,7 +232,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		val activityPendingIntent = PendingIntent.getActivity(
 			application,
 			ACTIVITY_REQUEST_CODE,
-			// TODO wait step
+			// TODO wait step; test
 			CompanionActivity.getIntent(application, journey, currentLegIndex, currentStepIndex ?: 0)
 				.apply {
 					flags = flags or FLAG_ACTIVITY_NEW_TASK
@@ -377,13 +377,6 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			null -> {
 				moveToNextLeg()
 			}
-
-			/*0 if now.isBefore(journey.legs[currentLegIndex].start.departureTime) -> {
-				announceWait()
-				MainScope().launch {
-					sendWait()
-				}
-			}*/
 
 			else -> {
 				announceStop()

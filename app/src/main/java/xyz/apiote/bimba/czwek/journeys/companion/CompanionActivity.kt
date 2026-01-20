@@ -173,11 +173,16 @@ class CompanionActivity : AppCompatActivity() {
 	private fun makeFragment(): Fragment {
 		if (viewModel.currentStep != null) {
 			viewModel.currentFragment = ActiveCompanionFragment.newInstance()
-			return viewModel.currentFragment as Fragment
 		}
 
 		if (viewModel.leg != null) {
-			viewModel.currentFragment = TransitCompanionFragment.newInstance()
+			if (viewModel.leg!!.steps.isEmpty()) {
+				viewModel.currentFragment = TransitCompanionFragment.newInstance()
+			} else {
+				viewModel.currentFragment = ActiveCompanionFragment.newInstance()
+			}
+		}
+		if (viewModel.currentFragment != null) {
 			return viewModel.currentFragment as Fragment
 		}
 
