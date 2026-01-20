@@ -600,7 +600,10 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 				updates.send(ExitMessage())
 			}
 		} else {
-			// TODO update leg with full shape
+			// TODO update leg with full shape; TEST
+			if (journey.legs[currentLegIndex].isTransit()) {
+				updateLeg(journey.legs[currentLegIndex], currentLegIndex)
+			}
 			val now = ZonedDateTime.now()
 			// TODO to leg method
 			if (now.isBefore(journey.legs[currentLegIndex].start.departureTime!!)) {
