@@ -35,6 +35,14 @@ class Tim(val tims: Long) : TimeUnit {
 	constructor(other: TimeUnit) : this((other.milliseconds() * 144 / 25 / 1000))
 
 	override fun milliseconds(): Long = tims * 25 * 1000 / 144
+
+	private fun number(): Pair<Double, Int> {
+		return Pair(
+			abs(tims.toDouble() / 144 / 12 % 12),
+			abs(tims / 144 / 12 / 12).toInt()
+		)
+	}
+
 	override fun toString(context: Context, base: Int, relative: Boolean): String {
 		val res = if (relative) {
 			if (tims < 0) {
@@ -47,8 +55,7 @@ class Tim(val tims: Long) : TimeUnit {
 		}
 
 		// TODO base
-		val dunaTims = abs(tims.toDouble() / 144 / 12 % 12)
-		val quedraTims = abs(tims / 144 / 12 / 12)
+		val (dunaTims, quedraTims) = number()
 		val s = if (quedraTims > 0) {
 			quedraTims.toString(12).lowercase().replace("a", "↊").replace("b", "↋")
 		} else {
@@ -58,26 +65,74 @@ class Tim(val tims: Long) : TimeUnit {
 	}
 
 	override fun contentDescription(context: Context, base: Int, relative: Boolean): String {
-		return if (base == 10) {
-			context.resources.getQuantityString(
-				R.plurals.time_in_tm_cd,
-				tims.toInt(),
-				tims.toInt()
-			)
-		} else {
-			if (tims > base.toDouble().pow(4)) {
-				val t = abs(tims / base.toDouble().pow(4))
-				context.resources.getQuantityString(
-					R.plurals.time_in_4tm_12_cd,
-					t.toInt(),
-					t.toInt().toDozenalString(context)
-				)
+		val (dunaTims, quedraTims) = number()
+
+		return if (base == 12) {
+			if (relative) {
+				if (tims > 0) {
+					if (abs(quedraTims) > 0) {
+						context.resources.getQuantityString(
+							R.plurals.time_in_qtm_future_cd,
+							quedraTims,
+							quedraTims.toDozenalString(context)
+						)
+					} else {
+						context.resources.getQuantityString(
+							R.plurals.time_in_dtm_future_cd,
+							dunaTims.toInt(),
+							dunaTims.toInt().toDozenalString(context)
+						)
+					}
+				} else {
+					if (abs(quedraTims) > 0) {
+						context.resources.getQuantityString(
+							R.plurals.time_in_qtm_past_cd,
+							abs(quedraTims),
+							abs(quedraTims).toDozenalString(context)
+						)
+					} else {
+						context.resources.getQuantityString(
+							R.plurals.time_in_dtm_future_cd,
+							abs(dunaTims.toInt()),
+							abs(dunaTims.toInt()).toDozenalString(context)
+						)
+					}
+				}
 			} else {
-				val t = abs(tims / base.toDouble().pow(2))
+				if (abs(quedraTims) > 0) {
+					context.resources.getQuantityString(
+						R.plurals.time_in_qtm_cd,
+						abs(quedraTims),
+						abs(quedraTims).toDozenalString(context)
+					)
+				} else {
+					context.resources.getQuantityString(
+						R.plurals.time_in_dtm_cd,
+						abs(dunaTims.toInt()),
+						abs(dunaTims.toInt()).toDozenalString(context)
+					)
+				}
+			}
+		} else {
+			if (relative) {
+				if (tims > 0) {
+					context.resources.getQuantityString(
+						R.plurals.time_in_10tm_future_cd,
+						tims.toInt(),
+						tims
+					)
+				} else {
+					context.resources.getQuantityString(
+						R.plurals.time_in_10tm_past_cd,
+						abs(tims.toInt()),
+						abs(tims)
+					)
+				}
+			} else {
 				context.resources.getQuantityString(
-					R.plurals.time_in_2tm_12_cd,
-					t.toInt(),
-					t.toInt().toDozenalString(context)
+					R.plurals.time_in_10tm_cd,
+					abs(tims.toInt()),
+					abs(tims)
 				)
 			}
 		}
@@ -186,7 +241,6 @@ fun Double.toString(radix: Int, precision: Int): String {
 }
 
 fun Int.toDozenalString(context: Context): String {
-	@Suppress("KotlinConstantConditions")
 	if (this == 0) {
 		return context.resources.getStringArray(R.array.dozenal_digits)[0]
 	}

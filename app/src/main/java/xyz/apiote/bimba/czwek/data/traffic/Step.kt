@@ -13,10 +13,14 @@ import android.util.Log
 import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.applyArgsToSpan
+import xyz.apiote.bimba.czwek.repo.Leg
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.units.DistanceUnit
+import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.UnitSystem
 import java.math.BigDecimal
+import java.time.Duration
+import java.time.ZonedDateTime
 import kotlin.math.abs
 
 @Parcelize
@@ -29,6 +33,7 @@ data class Step(
 	val shape: List<Position>
 ) : Parcelable {
 	enum class Direction {
+		WAIT,
 		DEPART, HARD_LEFT, LEFT, SLIGHTLY_LEFT, CONTINUE, SLIGHTLY_RIGHT, RIGHT, HARD_RIGHT,
 		CIRCLE_CLOCKWISE, CIRCLE_COUNTERCLOCKWISE, STAIRS, ELEVATOR, UTURN_LEFT, UTURN_RIGHT;
 
@@ -56,7 +61,7 @@ data class Step(
 
 	fun snapPosition(freePosition: Position): Pair<Position?, Boolean> {
 		// TODO threshold
-		var minDistance = 10f
+		var minDistance = 50f
 		var minDistanceIndex = -1
 		shape.forEachIndexed { i, shapePoint ->
 			val d = shapePoint.distanceTo(freePosition)
@@ -94,6 +99,7 @@ data class Step(
 
 	fun selectIconAndText(currentStep: Step, nextStreetName: String?): Pair<Int, Int> {
 		return when (currentStep.direction) {
+			Direction.WAIT -> Pair(R.drawable.il_wait_at_stop, R.string.step_wait)
 			Direction.DEPART -> Pair(R.drawable.ac, R.string.step_depart)
 			Direction.HARD_LEFT -> {
 				if (!nextStreetName.isNullOrBlank() && currentStep.streetName != nextStreetName) {

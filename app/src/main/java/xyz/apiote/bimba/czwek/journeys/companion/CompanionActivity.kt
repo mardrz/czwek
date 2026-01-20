@@ -13,16 +13,20 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.channels.ClosedReceiveChannelException
 import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.repo.Journey
+import java.time.ZonedDateTime
 
 // TODO on rotate phone, select correct leg: TEST
 // TODO clear viewModel in onBack ?
 class CompanionActivity : AppCompatActivity() {
 	val viewModel: CompanionViewModel by viewModels()
+	private var legsJob: Job? = null
+	private var positionsJob: Job? = null
 
 	companion object {
 		const val LEG_INDEX = "leg_index"
@@ -76,7 +80,7 @@ class CompanionActivity : AppCompatActivity() {
 				}
 
 				SOURCE_NOTIFICATION -> {
-					// TODO blank screen
+					// TODO when in Step shows blank Leg
 					supportFragmentManager.beginTransaction()
 						.replace(R.id.container, makeFragment())
 						.commitNow()
@@ -85,27 +89,42 @@ class CompanionActivity : AppCompatActivity() {
 		}
 
 		viewModel.started = true
+	}
 
-		MainScope().launch {
+	override fun onResume() {
+		super.onResume()
+		receiveUpdates()
+	}
+
+	override fun onPause() {
+		super.onPause()
+
+		legsJob?.cancel()
+		positionsJob?.cancel()
+	}
+
+	private fun receiveUpdates() {
+		legsJob = MainScope().launch {
 			while (true) {
 				try {
 					when (val message = JourneyService.updates.receive()) {
 						is LegMessage -> {
-							if (viewModel.leg != null && message.leg.start.id == viewModel.leg!!.start.id) {
-								viewModel.currentStop = message.currentStop
-								viewModel.currentFragment?.draw()
+							viewModel.leg = message.leg
+							viewModel.currentStop = message.currentStop
+							viewModel.nextLeg = message.nextLeg
+							val (cs, csi) = if (ZonedDateTime.now().isBefore(message.leg.start.departureTime)) {
+								Pair(message.leg.steps.getOrNull(0), 0)
 							} else {
-								viewModel.leg = message.leg
-								viewModel.currentStop = message.currentStop
-								viewModel.nextLeg = message.nextLeg
-								viewModel.currentStep = null
-								viewModel.nextStep = null
-								viewModel.currentStepIndex = null
-								runOnUiThread {
-									supportFragmentManager.beginTransaction()
-										.replace(R.id.container, makeFragment())
-										.commitNow()
-								}
+								Pair(null, null)
+							}
+							viewModel.currentStep = cs
+							viewModel.currentStepIndex = csi
+							viewModel.nextStep = null
+							runOnUiThread {
+								// FIXME java.lang.IllegalStateException: FragmentManager has been destroyed; as in StepMessage; TEST
+								supportFragmentManager.beginTransaction()
+									.replace(R.id.container, makeFragment())
+									.commitNow()
 							}
 						}
 
@@ -117,6 +136,7 @@ class CompanionActivity : AppCompatActivity() {
 							viewModel.nextStep = message.nextStep
 							viewModel.currentStepIndex = message.index
 							runOnUiThread {
+								// FIXME Can not perform this action after onSaveInstanceState; do in bg if screen is off or activity is offscreen; TEST
 								if (previousCurrentLeg == null) {
 									viewModel.currentFragment?.draw()
 								} else {
@@ -137,7 +157,7 @@ class CompanionActivity : AppCompatActivity() {
 			}
 		}
 
-		MainScope().launch {
+		positionsJob = MainScope().launch {
 			while (true) {
 				try {
 					val message = JourneyService.snapPositions.receive()

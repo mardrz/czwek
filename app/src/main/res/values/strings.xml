@@ -103,7 +103,15 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="time_in_tm">in %1$s %2$sTm</string>
 	<string name="time_in_tm_past">%1$s %2$sTm ago</string>
 	<string name="time_in_tm_duration">%1$s %2$sTm</string>
+	<plurals name="time_tm_cd">
+		<item quantity="one">%1$d tim</item>
+		<item quantity="other">%1$d tims</item>
+	</plurals>
 	<plurals name="time_in_tm_cd">
+		<item quantity="one">in %1$d tim</item>
+		<item quantity="other">in %1$d tims</item>
+	</plurals>
+	<plurals name="time_in_tm_past_cd">
 		<item quantity="one">in %1$d tim</item>
 		<item quantity="other">in %1$d tims</item>
 	</plurals>
@@ -114,6 +122,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<plurals name="time_in_2tm_12_cd">
 		<item quantity="one">%1$s dunatim</item>
 		<item quantity="other">%1$s dunatims</item>
+	</plurals>
+	<plurals name="time_in_4tm_12_future_cd">
+		<item quantity="one">in %1$s quedratim</item>
+		<item quantity="other">in %1$s quedratims</item>
+	</plurals>
+	<plurals name="time_in_2tm_12_future_cd">
+		<item quantity="one">in %1$s dunatim</item>
+		<item quantity="other">in %1$s dunatims</item>
+	</plurals>
+	<plurals name="time_in_4tm_12_past_cd">
+		<item quantity="one">%1$s quedratim ago</item>
+		<item quantity="other">%1$s quedratims ago</item>
+	</plurals>
+	<plurals name="time_in_2tm_12_past_cd">
+		<item quantity="one">%1$s dunatim ago</item>
+		<item quantity="other">%1$s dunatims ago</item>
 	</plurals>
 	<string name="speed_in_km_per_h">%1$s km/h</string>
 	<string name="speed_in_m_per_s">%1$s m/s</string>
@@ -399,6 +423,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_information">stop information</string>
 	<string name="previous_step">Previous step</string>
 	<string name="next_step">Next step</string>
+	<string name="step_wait"><annotation lang="phone">Wait for <annotatnio arg="3">%4$s</annotatnio> towards</annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation></annotation> <annotation lang="phone">arriving <annotation arg="5">%6$s</annotation></annotation></string>
 	<string name="step_depart">Start moving</string>
 	<string name="step_hard_left">In %1$s, turn sharply left</string>
 	<string name="step_left">In %1$s, turn left</string>
@@ -435,10 +460,47 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="alight_at_this_stop">Alight at this stop.</string>
 	<string name="companion_next_leg_platform"><annotation lang="phone">Head to stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation></annotation><annotation lang="phone">, platform <annotation arg="1">%2$s</annotation> and board <annotation arg="2">%3$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="3">%4$s</annotation></annotation></string>
 	<string name="companion_next_leg_no_platform"><annotation lang="phone">Head to stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation></annotation> <annotation lang="phone">and board <annotation arg="1">%2$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation></annotation></string>
-	<string name="companion_transit_start"><annotation lang="phone">This is <annotation arg="0">%1$s</annotation> at stop</annotation> <annotation lang="stop"><annotation arg="1">$2%s</annotation></annotation> <annotation lang="phone">towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation>.</annotation> <annotation lang="phone">Alight at <annotation number="ordinal"><annotation arg="3">%4$s</annotation></annotation> stop, </annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation>.</annotation></string>
+	<string name="companion_transit_start"><annotation lang="phone">This is <annotation arg="0">%1$s</annotation> at stop</annotation> <annotation lang="stop"><annotation arg="1">%2$s</annotation></annotation> <annotation lang="phone">towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation>.</annotation> <annotation lang="phone">Alight at <annotation number="ordinal"><annotation arg="3">%4$s</annotation></annotation> stop, </annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation>.</annotation></string>
 	<string name="journey_companion_channel">Journey companion channel</string>
 	<string name="journey_companion_channel_description">Shows progress of current journey</string>
 	<string name="stop_journey">Stop journey</string>
 	<!-- https://www.saxonica.com/html/documentation12/localization/ICU-numbers-and-dates/ICU-numbering.html -->
 	<string name="icu_format_for_ordinal_stop">%spellout-ordinal</string>
+	<string name="companion_wait"><annotation lang="phone">Wait for <annotation arg="0">%1$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="1">%2$s</annotation></annotation> <annotation lang="phone">arriving <annotation arg="2">%3$s</annotation></annotation></string>
+	<plurals name="time_in_qtm_future_cd">
+		<item quantity="one">in %1$s quedratim</item>
+		<item quantity="other">in %1$s quedratims</item>
+	</plurals>
+	<plurals name="time_in_dtm_future_cd">
+		<item quantity="one">in %1$s trinatim</item>
+		<item quantity="other">in %1$s trinatims</item>
+	</plurals>
+	<plurals name="time_in_qtm_past_cd">
+		<item quantity="one">%1$s quedratim ago</item>
+		<item quantity="other">%1$s quedratims ago</item>
+	</plurals>
+	<plurals name="time_in_dtm_past_cd">
+		<item quantity="one">%1$s trinatim ago</item>
+		<item quantity="other">%1$s trinatims ago</item>
+	</plurals>
+	<plurals name="time_in_qtm_cd">
+		<item quantity="one">%1$s quedratim</item>
+		<item quantity="other">%1$s quedratims</item>
+	</plurals>
+	<plurals name="time_in_dtm_cd">
+		<item quantity="one">%1$s trinatim</item>
+		<item quantity="other">%1$s trinatims</item>
+	</plurals>
+	<plurals name="time_in_10tm_future_cd">
+		<item quantity="one">in %1$s tim</item>
+		<item quantity="other">in %1$s tims</item>
+	</plurals>
+	<plurals name="time_in_10tm_past_cd">
+		<item quantity="one">%1$s tim ago</item>
+		<item quantity="other">%1$s tims ago</item>
+	</plurals>
+	<plurals name="time_in_10tm_cd">
+		<item quantity="one">%1$s tim</item>
+		<item quantity="other">%1$s tims</item>
+	</plurals>
 </resources>

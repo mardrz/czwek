@@ -14,6 +14,7 @@ import android.graphics.Paint.Join
 import android.graphics.Path
 import android.graphics.PathDashPathEffect
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -44,13 +45,18 @@ import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.data.traffic.Step
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.bimba.czwek.isTimeSame
 import xyz.apiote.bimba.czwek.repo.Colour
+import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.UnitSystem
+import java.time.Duration
+import java.time.ZonedDateTime
 import kotlin.math.abs
 
+// TODO if currentStep.direction == WAIT -> show vehicle on map; convert shape+times to position from transitous
 // FIXME Fragment not attached to a context (while calling draw from CompanionActivity:124)
 class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	private lateinit var companionActivity: CompanionActivity
@@ -205,6 +211,27 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 		// TODO findViewById -> findViews()
 		viewModel.nextStep?.streetName.let { nextStreetName ->
+			if (context == null) {
+				return@let
+			}
+			val now = ZonedDateTime.now()
+			val leg = if (viewModel.leg?.isTransit() == true) {
+				viewModel.leg
+			} else {
+				viewModel.nextLeg
+			}
+			val t = Second(Duration.between(now, leg?.start?.departureTime).seconds.toDouble())
+			val (time, timeCD) = UnitSystem.getSelected(requireContext()).let { us ->
+				Pair(
+					us.timeUnit(t).toString(requireContext(), us.base, true),
+					us.timeUnit(t).contentDescription(
+						requireContext(),
+						UnitSystem.getSelected(requireContext()).base,
+						true
+					)
+				)
+			}
+
 			val (icon, text) = viewModel.currentStep!!.selectIconAndText(
 				viewModel.currentStep!!,
 				nextStreetName
@@ -215,24 +242,30 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 					text,
 					distance?.first,
 					nextStreetName,
-					abs(viewModel.currentStep!!.toLevel.toInt() - viewModel.currentStep!!.fromLevel.toInt())
+					abs(viewModel.currentStep!!.toLevel.toInt() - viewModel.currentStep!!.fromLevel.toInt()),
+					leg?.start?.vehicle?.Line?.name,
+					leg?.start?.vehicle?.Headsign,
+					time
 				)
 				contentDescription = getString(
 					text,
 					distance?.second, nextStreetName,
-					abs(viewModel.currentStep!!.toLevel.toInt() - viewModel.currentStep!!.fromLevel.toInt())
+					abs(viewModel.currentStep!!.toLevel.toInt() - viewModel.currentStep!!.fromLevel.toInt()),
+					leg?.start?.vehicle?.Line?.name,
+					leg?.start?.vehicle?.Headsign,
+					timeCD
 				)
 			}
 
 			rootView.findViewById<MaterialCardView>(R.id.next_leg).apply {
-				if (viewModel.nextLeg == null) {
+				if (leg == null) {
 					visibility = View.GONE
 				} else {
-					setCardBackgroundColor(viewModel.nextLeg!!.start.vehicle.Line.colour.toInt())
+					setCardBackgroundColor(leg.start.vehicle.Line.colour.toInt())
 				}
 			}
 
-			viewModel.nextLeg?.let { nextLeg ->
+			leg?.let { nextLeg ->
 				val lineTextColour =
 					nextLeg.start.vehicle.Line.textColour(nextLeg.start.vehicle.Line.colour)
 				nextLegLabel.setTextColor(lineTextColour)
@@ -314,16 +347,43 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun centreMap(animated: Boolean) {
-		val shape = viewModel.currentStep!!.shape
-		val n = shape.maxBy { it.positionLatitude }.positionLatitude
-		val e = shape.maxBy { it.positionLongitude }.positionLongitude
-		val s = shape.minBy { it.positionLatitude }.positionLatitude
-		val w = shape.minBy { it.positionLongitude }.positionLongitude
-		map.zoomToBoundingBox(
-			BoundingBox(
-				n, e, s, w
-			), animated, dpToPixelI(16f)
+		Log.i(
+			"Companion",
+			"current leg: ${viewModel.leg}; position: ${viewModel.leg?.start?.vehicle?.Position}"
 		)
+		val shape = viewModel.currentStep!!.shape
+		if (viewModel.currentStep!!.direction == Step.Direction.WAIT) {
+			viewModel.leg?.start?.vehicle?.Position.let { position ->
+				if (position != null && !position.isZero()) {
+					map.zoomToBoundingBox(
+						BoundingBox(
+							position.positionLatitude,
+							position.positionLongitude,
+							position.positionLatitude,
+							position.positionLongitude
+						), animated
+					)
+					map.visibility = View.VISIBLE
+				} else {
+					map.visibility = View.INVISIBLE
+				}
+			}
+		} else {
+			if (viewModel.currentStep!!.shape.isNotEmpty()) {
+				val n = shape.maxBy { it.positionLatitude }.positionLatitude
+				val e = shape.maxBy { it.positionLongitude }.positionLongitude
+				val s = shape.minBy { it.positionLatitude }.positionLatitude
+				val w = shape.minBy { it.positionLongitude }.positionLongitude
+				map.zoomToBoundingBox(
+					BoundingBox(
+						n, e, s, w
+					), animated, dpToPixelI(16f)
+				)
+				map.visibility = View.VISIBLE
+			} else {
+				map.visibility = View.INVISIBLE
+			}
+		}
 	}
 
 	private fun showShape() {
