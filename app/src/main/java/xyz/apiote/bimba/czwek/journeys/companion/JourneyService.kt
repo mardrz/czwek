@@ -431,7 +431,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 						)
 					}
 				} else {
-					getString(R.string.arrive_at_your_destination_at, leg.end.arrivalTime)
+					getString(R.string.arrive_at_your_destination_at, leg.end.arrivalTime!!.formatTimeHM())
 				},
 				leg.steps[currentStepIndex!!].getStepText(
 					application,
