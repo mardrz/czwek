@@ -91,9 +91,7 @@ class CompanionActivity : AppCompatActivity() {
 				}
 
 				SOURCE_NOTIFICATION -> {
-					supportFragmentManager.beginTransaction()
-						.replace(R.id.container, makeFragment())
-						.commitNow()
+					draw()
 				}
 			}
 		}
@@ -110,6 +108,7 @@ class CompanionActivity : AppCompatActivity() {
 	override fun onResume() {
 		super.onResume()
 		receiveUpdates()
+		viewModel.currentFragment = supportFragmentManager.fragments.lastOrNull() as CompanionFragment?
 	}
 
 	override fun onPause() {
@@ -136,11 +135,7 @@ class CompanionActivity : AppCompatActivity() {
 							viewModel.currentStep = cs
 							viewModel.currentStepIndex = csi
 							viewModel.nextStep = null
-							runOnUiThread {
-								supportFragmentManager.beginTransaction()
-									.replace(R.id.container, makeFragment())
-									.commitNow()
-							}
+							draw()
 						}
 
 						is StepMessage -> {
@@ -150,11 +145,7 @@ class CompanionActivity : AppCompatActivity() {
 							viewModel.nextStep = message.nextStep
 							viewModel.currentStepIndex = message.index
 							viewModel.intermediateOpen = false
-							runOnUiThread {
-								supportFragmentManager.beginTransaction()
-									.replace(R.id.container, makeFragment())
-									.commitNow()
-							}
+							draw()
 						}
 
 						is ExitMessage -> {
@@ -182,22 +173,27 @@ class CompanionActivity : AppCompatActivity() {
 		}
 	}
 
-	private fun makeFragment(): Fragment {
-		if (viewModel.currentStep != null) {
-			viewModel.currentFragment = ActiveCompanionFragment.newInstance()
-		}
-
-		if (viewModel.leg != null) {
-			if (viewModel.leg!!.steps.isEmpty()) {
-				viewModel.currentFragment = TransitCompanionFragment.newInstance()
+	private fun draw() {
+		runOnUiThread {
+			if (viewModel.currentStep != null) {
+				if (viewModel.currentFragment is ActiveCompanionFragment) {
+					(viewModel.currentFragment as ActiveCompanionFragment).draw()
+				} else {
+					viewModel.currentFragment = ActiveCompanionFragment.newInstance()
+					supportFragmentManager.beginTransaction()
+						.replace(R.id.container, viewModel.currentFragment as Fragment)
+						.commitNow()
+				}
 			} else {
-				viewModel.currentFragment = ActiveCompanionFragment.newInstance()
+				if (viewModel.currentFragment is TransitCompanionFragment) {
+					(viewModel.currentFragment as TransitCompanionFragment).draw()
+				} else {
+					viewModel.currentFragment = TransitCompanionFragment.newInstance()
+					supportFragmentManager.beginTransaction()
+						.replace(R.id.container, viewModel.currentFragment as Fragment)
+						.commitNow()
+				}
 			}
 		}
-		if (viewModel.currentFragment != null) {
-			return viewModel.currentFragment as Fragment
-		}
-
-		throw IllegalStateException("current leg or step must not be null")
 	}
 }
