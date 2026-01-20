@@ -30,6 +30,10 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.google.android.material.button.MaterialButtonGroup
 import com.google.android.material.card.MaterialCardView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.launch
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
@@ -41,6 +45,8 @@ import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
+import xyz.apiote.bimba.czwek.data.sources.Transitous
 import xyz.apiote.bimba.czwek.data.traffic.Step
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.formatTimeHM
@@ -114,7 +120,22 @@ class ActiveCompanionFragment(val steps: List<Step>, val stepIndex: Int, val nex
 	override fun onPause() {
 		super.onPause()
 		locationOverlay.disableMyLocation()
+	}
 
+	private fun updateNextLeg() {
+		if (context != null && viewModel.nextLeg != null) {
+			MainScope().launch(Dispatchers.IO) {
+				val flowResult = Transitous().getTrip(context!!, viewModel.nextLeg!!.start.id).firstOrNull()
+					?: return@launch
+
+				if (flowResult is BimbaException) {
+					// TODO
+					return@launch
+				}
+
+				viewModel.nextLeg = flowResult as Leg
+			}
+		}
 	}
 
 	private fun primeButtons() {
