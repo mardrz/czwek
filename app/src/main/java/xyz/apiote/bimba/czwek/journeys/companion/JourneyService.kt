@@ -129,6 +129,9 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 				if (currentLegIndex > journey.legs.lastIndex) {
 					stopSelf()
+					MainScope().launch {
+						updates.send(ExitMessage())
+					}
 					return
 				}
 
@@ -148,6 +151,9 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 				if (currentLegIndex > journey.legs.lastIndex) {
 					stopSelf()
+					MainScope().launch {
+						updates.send(ExitMessage())
+					}
 					return
 				}
 
@@ -171,6 +177,9 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 		if (intent.action == ACTION_STOP) {
 			stopSelf()
+			MainScope().launch {
+				updates.send(ExitMessage())
+			}
 			return START_NOT_STICKY
 		}
 
@@ -587,9 +596,13 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		currentStepIndex = 0
 		if (currentLegIndex > journey.legs.lastIndex) {
 			stopSelf()
+			MainScope().launch {
+				updates.send(ExitMessage())
+			}
 		} else {
 			// TODO update leg with full shape
 			val now = ZonedDateTime.now()
+			// TODO to leg method
 			if (now.isBefore(journey.legs[currentLegIndex].start.departureTime!!)) {
 				announceWait()
 			} else {
