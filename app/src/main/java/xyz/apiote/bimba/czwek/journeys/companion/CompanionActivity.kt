@@ -156,7 +156,7 @@ class CompanionActivity : AppCompatActivity() {
 						}
 
 						is ExitMessage -> {
-							// TODO exit
+							finish()
 						}
 					}
 				} catch (_: ClosedReceiveChannelException) {
