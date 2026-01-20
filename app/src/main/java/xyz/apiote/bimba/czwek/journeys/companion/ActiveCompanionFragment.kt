@@ -57,7 +57,6 @@ import java.time.ZonedDateTime
 import kotlin.math.abs
 
 // TODO if currentStep.direction == WAIT -> show vehicle on map; convert shape+times to position from transitous
-// FIXME Fragment not attached to a context (while calling draw from CompanionActivity:124)
 class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	private lateinit var companionActivity: CompanionActivity
 	private lateinit var viewModel: CompanionViewModel
@@ -220,21 +219,27 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			} else {
 				viewModel.nextLeg
 			}
-			val t = Second(Duration.between(now, leg?.start?.departureTime).seconds.toDouble())
-			val (time, timeCD) = UnitSystem.getSelected(requireContext()).let { us ->
-				Pair(
-					us.timeUnit(t).toString(requireContext(), us.base, true),
-					us.timeUnit(t).contentDescription(
-						requireContext(),
-						UnitSystem.getSelected(requireContext()).base,
-						true
+
+			val (time, timeCD) = if (leg != null) {
+				val t = Second(Duration.between(now, leg.start.departureTime).seconds.toDouble())
+				UnitSystem.getSelected(requireContext()).let { us ->
+					Pair(
+						us.timeUnit(t).toString(requireContext(), us.base, false),
+						us.timeUnit(t).contentDescription(
+							requireContext(),
+							UnitSystem.getSelected(requireContext()).base,
+							false
+						)
 					)
-				)
+				}
+			} else {
+				Pair(null, null)
 			}
 
 			val (icon, text) = viewModel.currentStep!!.selectIconAndText(
 				viewModel.currentStep!!,
-				nextStreetName
+				nextStreetName,
+				time
 			)
 			rootView.findViewById<ImageView>(R.id.icon).setImageResource(icon)
 			rootView.findViewById<TextView>(R.id.content).apply {
@@ -245,7 +250,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 					abs(viewModel.currentStep!!.toLevel.toInt() - viewModel.currentStep!!.fromLevel.toInt()),
 					leg?.start?.vehicle?.Line?.name,
 					leg?.start?.vehicle?.Headsign,
-					time
+					time ?: ""
 				)
 				contentDescription = getString(
 					text,
@@ -253,7 +258,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 					abs(viewModel.currentStep!!.toLevel.toInt() - viewModel.currentStep!!.fromLevel.toInt()),
 					leg?.start?.vehicle?.Line?.name,
 					leg?.start?.vehicle?.Headsign,
-					timeCD
+					timeCD ?: ""
 				)
 			}
 

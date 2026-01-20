@@ -121,7 +121,6 @@ class CompanionActivity : AppCompatActivity() {
 							viewModel.currentStepIndex = csi
 							viewModel.nextStep = null
 							runOnUiThread {
-								// FIXME java.lang.IllegalStateException: FragmentManager has been destroyed; as in StepMessage; TEST
 								supportFragmentManager.beginTransaction()
 									.replace(R.id.container, makeFragment())
 									.commitNow()
@@ -136,7 +135,6 @@ class CompanionActivity : AppCompatActivity() {
 							viewModel.nextStep = message.nextStep
 							viewModel.currentStepIndex = message.index
 							runOnUiThread {
-								// FIXME Can not perform this action after onSaveInstanceState; do in bg if screen is off or activity is offscreen; TEST
 								if (previousCurrentLeg == null) {
 									viewModel.currentFragment?.draw()
 								} else {

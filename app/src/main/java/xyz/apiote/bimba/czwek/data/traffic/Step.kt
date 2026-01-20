@@ -13,14 +13,10 @@ import android.util.Log
 import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.applyArgsToSpan
-import xyz.apiote.bimba.czwek.repo.Leg
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.units.DistanceUnit
-import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.UnitSystem
 import java.math.BigDecimal
-import java.time.Duration
-import java.time.ZonedDateTime
 import kotlin.math.abs
 
 @Parcelize
@@ -97,7 +93,7 @@ data class Step(
 			us.distanceUnit(distance).contentDescription(context, us.base)
 		} // TODO ?: unknown distance
 
-		val (_, text) = selectIconAndText(this, nextStep?.streetName)
+		val (_, text) = selectIconAndText(this, nextStep?.streetName, null)
 		val spannedText =
 			SpannableStringBuilder(context.getText(text) as SpannedString).applyArgsToSpan(
 				distanceString,
@@ -109,9 +105,20 @@ data class Step(
 		return texts
 	}
 
-	fun selectIconAndText(currentStep: Step, nextStreetName: String?): Pair<Int, Int> {
+	fun selectIconAndText(
+		currentStep: Step,
+		nextStreetName: String?,
+		time: String?
+	): Pair<Int, Int> {
 		return when (currentStep.direction) {
-			Direction.WAIT -> Pair(R.drawable.il_wait_at_stop, R.string.step_wait)
+			Direction.WAIT -> {
+				if (time != null) {
+					Pair(R.drawable.il_wait_at_stop, R.string.step_wait)
+				} else {
+					Pair(R.drawable.il_wait_at_stop, R.string.step_wait_no_time)
+				}
+			}
+
 			Direction.DEPART -> Pair(R.drawable.ac, R.string.step_depart)
 			Direction.HARD_LEFT -> {
 				if (!nextStreetName.isNullOrBlank() && currentStep.streetName != nextStreetName) {

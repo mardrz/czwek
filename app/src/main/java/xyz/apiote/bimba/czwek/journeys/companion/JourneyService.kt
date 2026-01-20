@@ -480,21 +480,6 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		)
 	}
 
-	/*
-	private suspend fun sendWait() {
-		updates.send(
-			StepMessage(
-				Step(
-					Step.Direction.WAIT, Metre(0.0),
-					BigDecimal(0), BigDecimal(0),
-					"", emptyList()
-				),
-				null, journey.legs[currentLegIndex], 0
-			)
-		)
-	}
-	 */
-
 	override fun onInit(status: Int) {
 		if (status == TextToSpeech.ERROR) {
 			// TODO
