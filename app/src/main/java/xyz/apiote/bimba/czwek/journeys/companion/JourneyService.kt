@@ -128,11 +128,14 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 	private val countdown =
 		object : CountDownTimer(Second(30).milliseconds(), Second(15).milliseconds()) {
 			override fun onTick(millisUntilFinished: Long) {
-				if (journey.legs[currentLegIndex].isTransit()) {
-					selectCurrentStop()
-				} else {
-					MainScope().launch {
-						sendStep()
+				Log.i("Journey Service", "countdown tick")
+				journey.legs.getOrNull(currentLegIndex)?.let { leg ->
+					if (leg.isTransit()) {
+						selectCurrentStop()
+					} else {
+						MainScope().launch {
+							sendStep()
+						}
 					}
 				}
 
@@ -148,12 +151,15 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			}
 
 			override fun onFinish() {
+				Log.i("Journey Service", "countdown finish")
 				updateLeg {
-					if (journey.legs[currentLegIndex].isTransit()) {
-						selectCurrentStop()
-					} else {
-						MainScope().launch {
-							sendStep()
+					journey.legs.getOrNull(currentLegIndex)?.let { leg ->
+						if (leg.isTransit()) {
+							selectCurrentStop()
+						} else {
+							MainScope().launch {
+								sendStep()
+							}
 						}
 					}
 				}
@@ -173,6 +179,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		}
 
 		if (intent.action == ACTION_STOP) {
+			Log.i("Journey Service", "STOP")
 			stopSelf()
 			MainScope().launch {
 				updates.send(ExitMessage())
@@ -180,6 +187,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			return START_NOT_STICKY
 		}
 
+		Log.i("Journey Service", "START")
 		journey = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 			intent.extras!!.getParcelable(JOURNEY, Journey::class.java)!!
 		} else {
@@ -477,10 +485,8 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 	private fun updateLeg(then: () -> Unit) {
 		val (leg, legIndex) = if (journey.legs[currentLegIndex].isTransit()) {
-			Log.d("update leg", "update current leg")
 			Pair(journey.legs[currentLegIndex], currentLegIndex)
 		} else {
-			Log.d("update leg", "update next leg")
 			Pair(journey.legs.getOrNull(currentLegIndex + 1), currentLegIndex + 1)
 		}
 
@@ -503,10 +509,6 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			journey =
 				journey.updateLeg((flowResult as Leg).between(origin.id(), destination.id()), legIndex)
 
-			Log.d("Comp/JS/ann. testing", "leg updated end at ${flowResult.end.arrivalTime}")
-			Log.d("Comp/JS/full shape", "leg with full shape ${flowResult.fullShape}")
-			Log.d("Comp/JS/full shape", "leg between with full shape ${journey.legs[legIndex].fullShape}")
-
 			then()
 		}
 	}
@@ -518,6 +520,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 	@OptIn(ExperimentalUuidApi::class)
 	override fun onLocationChanged(location: Location) {
 		val u = Uuid.random().toString()
+		Log.d("Journey Service", "$u :: location changed")
 		val here = Position(location)
 		val now = ZonedDateTime.now()
 		val currentLeg = journey.legs.getOrNull(currentLegIndex) ?: return
@@ -531,11 +534,11 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			val timeInTrip = now.isAfter(currentLeg.start.departureTime)
 			val distanceFromStart = here.distanceTo(currentLeg.origin.getPosition()) > Metre(100.0).m
 			Log.d(
-				"Comp/JS/gps testing",
+				"Journey Service",
 				"$u :: location: ${location.latitude}x${location.longitude}; snap: ${snapPosition?.positionLatitude}x${snapPosition?.positionLongitude}; distance: $distance"
 			)
 			Log.d(
-				"Comp/JS/gps testing",
+				"Journey Service",
 				"$u :: enabled: $enabled; nonsensibleShape: $sensibleShape; timeInTrip: $timeInTrip, distanceFromStart: $distanceFromStart"
 			)
 			if (
@@ -546,7 +549,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 				now.isAfter(currentLeg.start.departureTime) &&
 				here.distanceTo(currentLeg.origin.getPosition()) > Metre(100.0).m
 			) {
-				Log.i("Comp/JS/gps testing", "$u :: would send to crowdsourcing")
+				Log.i("Journey Service", "$u :: would send to crowdsourcing")
 
 				MainScope().launch {
 					crowdsourcingEnabledMessages.send(true)
@@ -555,6 +558,8 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 					}
 				}
 			} else {
+				Log.i("Journey Service", "$u :: would NOT send to crowdsourcing")
+
 				MainScope().launch {
 					crowdsourcingEnabledMessages.send(false)
 				}
@@ -589,6 +594,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		val now = ZonedDateTime.now()
 		val currentLeg = journey.legs[currentLegIndex]
 		val newCurrentStopIndex = currentLeg.selectCurrentStop()
+		Log.d("Journey Service", "selected stop: $newCurrentStopIndex")
 		if (currentStepIndex == newCurrentStopIndex) {
 			val withWait = (currentStepIndex == 0 && now.isBefore(currentLeg.start.departureTime!!))
 			MainScope().launch {
@@ -805,7 +811,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		if (
 			announceStops == ANNOUNCE_STOPS_EVERY ||
 			(announceStops == ANNOUNCE_STOPS_LAST_TWO
-					&& (leg.isPenultimate(currentStepIndex!!) || leg.isLast(currentStepIndex!!))) ||
+				&& (leg.isPenultimate(currentStepIndex!!) || leg.isLast(currentStepIndex!!))) ||
 			(announceStops == ANNOUNCE_STOPS_LAST_ONE && leg.isLast(currentStepIndex!!))
 		) {
 			val texts = mutableListOf(
