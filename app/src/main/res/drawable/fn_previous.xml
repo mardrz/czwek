@@ -1,0 +1,19 @@
+<!--
+SPDX-FileCopyrightText: 2025 DB Systel GmbH
+
+SPDX-License-Identifier: Apache-2.0
+
+source: https://github.com/db-ui/base/blob/main/assets/icons/functional/images/av/db_ic_chevron_left_32.svg
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="24dp"
+	android:height="24dp"
+	android:tint="?attr/colorOnSurface"
+	android:viewportWidth="32"
+	android:viewportHeight="32">
+
+	<path
+		android:fillColor="@android:color/white"
+		android:pathData="m20,24c0,0.562 -0.406,1 -1,1a1.1,1.1 0,0 1,-0.719 -0.282l-8,-8a1.101,1.101 0,0 1,-0.281 -0.718c0,-0.25 0.094,-0.5 0.281,-0.719l8,-8c0.219,-0.187 0.469,-0.281 0.719,-0.281s0.5,0.094 0.719,0.281a1.1,1.1 0,0 1,0.28 0.72c0,0.249 -0.093,0.499 -0.28,0.718l-7.313,7.28 7.313,7.282c0.187,0.219 0.28,0.469 0.281,0.719z" />
+
+</vector>

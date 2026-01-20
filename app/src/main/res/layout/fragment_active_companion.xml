@@ -189,7 +189,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:contentDescription="@string/previous_step"
-			app:icon="@drawable/ac"
+			app:icon="@drawable/fn_previous"
 			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Square" />
 
 		<Button
@@ -198,7 +198,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:contentDescription="@string/next_step"
-			app:icon="@drawable/ac"
+			app:icon="@drawable/fn_next"
 			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Wide.Square" />
 
 		<Button
@@ -207,7 +207,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:contentDescription="@string/skip_to_next_leg"
-			app:icon="@drawable/ac"
+			app:icon="@drawable/fn_next_leg"
 			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Narrow" />
 	</com.google.android.material.button.MaterialButtonGroup>
 </androidx.constraintlayout.widget.ConstraintLayout>
