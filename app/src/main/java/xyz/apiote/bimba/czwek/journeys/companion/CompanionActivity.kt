@@ -67,8 +67,21 @@ class CompanionActivity : AppCompatActivity() {
 				@Suppress("DEPRECATION")
 				intent.extras!!.getParcelable(JOURNEY)!!
 			}
+
 			viewModel.leg = viewModel.journey.legs[intent.extras!!.getInt(LEG_INDEX)]
-			viewModel.currentStop = intent.extras!!.getInt(STEP_INDEX)
+			if (viewModel.leg!!.isTransit()) {
+				viewModel.currentStep = if (viewModel.leg!!.steps.isNotEmpty()) {
+					viewModel.leg!!.steps.first()
+				} else {
+					null
+				}
+				viewModel.currentStop = intent.extras!!.getInt(STEP_INDEX)
+			} else {
+				viewModel.nextLeg = viewModel.journey.legs.getOrNull(intent.extras!!.getInt(LEG_INDEX) + 1)
+				viewModel.currentStep = viewModel.leg!!.steps[intent.extras!!.getInt(STEP_INDEX)]
+				viewModel.currentStepIndex = intent.extras!!.getInt(STEP_INDEX)
+				viewModel.nextStep = viewModel.leg!!.steps.getOrNull(intent.extras!!.getInt(STEP_INDEX) + 1)
+			}
 			val source = intent.extras!!.getString(SOURCE)
 
 			when (source) {
@@ -79,7 +92,6 @@ class CompanionActivity : AppCompatActivity() {
 				}
 
 				SOURCE_NOTIFICATION -> {
-					// TODO when in Step shows blank Leg
 					supportFragmentManager.beginTransaction()
 						.replace(R.id.container, makeFragment())
 						.commitNow()
