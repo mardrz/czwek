@@ -63,6 +63,7 @@ import java.time.format.DateTimeFormatter
 import kotlin.math.max
 
 // TODO if starting at stop -> announce wait, not announce leg
+// TODO when moving from wait to Leg -> announce start leg
 // foreground service (https://developer.android.com/develop/background-work/services/fgs) with progress notification https://developer.android.com/about/versions/16/features/progress-centric-notifications
 class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitListener {
 	companion object {
@@ -103,13 +104,21 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 	private val countdown =
 		object : CountDownTimer(Second(30).milliseconds(), Second(15).milliseconds()) {
-			override fun onTick(millisUntilFinished: Long) {}
+			override fun onTick(millisUntilFinished: Long) {
+				if (journey.legs[currentLegIndex].isTransit()) {
+					selectCurrentStop()
+				} else {
+					// TODO update views (step)
+				}
+				updateNotification()
+			}
 
 			override fun onFinish() {
 				val (legToUpdate, legIndex) = if (journey.legs[currentLegIndex].isTransit()) {
 					selectCurrentStop()
 					Pair(journey.legs[currentLegIndex], currentLegIndex)
 				} else {
+					// TODO update views (step)
 					Pair(journey.legs.getOrNull(currentLegIndex + 1), currentLegIndex + 1)
 				}
 
@@ -337,7 +346,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		val here = Position(location)
 		val currentLeg = journey.legs[currentLegIndex]
 		if (currentLeg.isTransit()) {
-			// TODO send to crowdsourcing if enabled && if time is probably within trip && (if sensible shape -> GPS on shape)
+			// TODO send to crowdsourcing if enabled && if time is probably within trip && (if sensible shape => GPS on shape)
 		} else {
 			val (shapePosition, isLast) = currentLeg.steps[currentStepIndex!!].snapPosition(here)
 			if (shapePosition == null) {
