@@ -70,7 +70,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		rootView = inflater.inflate(R.layout.fragment_transit_companion, container, false)
 		findViews()
 		fillView()
-		primeButtons()
+		primeNavButtons()
 
 		ViewCompat.setOnApplyWindowInsetsListener(rootView) { _, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -100,22 +100,22 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun findViews() {
-		linePlate = rootView.findViewById<MaterialCardView>(R.id.line_plate)
-		lineIcon = rootView.findViewById<ImageView>(R.id.line_icon)
-		line = rootView.findViewById<TextView>(R.id.line)
-		headsign = rootView.findViewById<TextView>(R.id.departure_headsign)
+		linePlate = rootView.findViewById(R.id.line_plate)
+		lineIcon = rootView.findViewById(R.id.line_icon)
+		line = rootView.findViewById(R.id.line)
+		headsign = rootView.findViewById(R.id.departure_headsign)
 
-		thisStop = rootView.findViewById<TextView>(R.id.this_stop)
-		intermediateStopsLabel = rootView.findViewById<TextView>(R.id.intermediate_stops_number_label)
-		intermediateStopsHeader = rootView.findViewById<TextView>(R.id.intermediate_stops_number)
-		intermediateStopsButton = rootView.findViewById<MaterialButton>(R.id.stops_expand)
-		alightLabel = rootView.findViewById<TextView>(R.id.final_stop_label)
-		scheduleTime = rootView.findViewById<TextView>(R.id.schedule_time)
-		finalStop = rootView.findViewById<TextView>(R.id.final_stop)
+		thisStop = rootView.findViewById(R.id.this_stop)
+		intermediateStopsLabel = rootView.findViewById(R.id.intermediate_stops_number_label)
+		intermediateStopsHeader = rootView.findViewById(R.id.intermediate_stops_number)
+		intermediateStopsButton = rootView.findViewById(R.id.stops_expand)
+		alightLabel = rootView.findViewById(R.id.final_stop_label)
+		scheduleTime = rootView.findViewById(R.id.schedule_time)
+		finalStop = rootView.findViewById(R.id.final_stop)
 
-		nextButton = rootView.findViewById<MaterialButton>(R.id.next)
-		previousButton = rootView.findViewById<MaterialButton>(R.id.previous)
-		skipButton = rootView.findViewById<MaterialButton>(R.id.skip)
+		nextButton = rootView.findViewById(R.id.next)
+		previousButton = rootView.findViewById(R.id.previous)
+		skipButton = rootView.findViewById(R.id.skip)
 	}
 
 	private fun fillView() {

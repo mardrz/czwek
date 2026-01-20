@@ -4,6 +4,7 @@
 
 package xyz.apiote.bimba.czwek.journeys.companion
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.location.Location
@@ -27,7 +28,7 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat {
 		const val JOURNEY = "journey"
 
 		fun getIntent(context: Context, journey: Journey): Intent {
-			return Intent(context, xyz.apiote.bimba.czwek.journeys.companion.CompanionActivity::class.java).apply {
+			return Intent(context, CompanionActivity::class.java).apply {
 				putExtra(JOURNEY, journey as Parcelable)
 			}
 		}
@@ -53,7 +54,7 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat {
 		enableEdgeToEdge()
 
 		viewModel.legs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-			intent.extras!!.getParcelable<Journey>(JOURNEY, Journey::class.java)!!.legs
+			intent.extras!!.getParcelable(JOURNEY, Journey::class.java)!!.legs
 		} else {
 			@Suppress("DEPRECATION")
 			intent.extras!!.getParcelable<Journey>(JOURNEY)!!.legs
@@ -68,12 +69,14 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat {
 
 
 		val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
+		@SuppressLint("MissingPermission")  // NOTE checked before starting activity
 		locationManager.requestLocationUpdates(
 			LocationManager.GPS_PROVIDER, 1000 * 10, 100f, this
 		)
 	}
 
 	fun moveToNextLeg() {
+		// TODO end of journey
 		viewModel.currentLeg = min(viewModel.currentLeg + 1, viewModel.legs.size)
 		supportFragmentManager.beginTransaction()
 			.replace(R.id.container, makeFragment(0))

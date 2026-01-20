@@ -88,7 +88,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
 	): View {
 		rootView = inflater.inflate(R.layout.fragment_active_companion, container, false)
-		map = rootView.findViewById<MapView>(R.id.map)
+		map = rootView.findViewById(R.id.map)
 		fillView(true)
 		// TODO announce(first time); with next leg
 		primeButtons()
@@ -151,7 +151,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			}
 		}
 
-		previousButton = rootView.findViewById<Button>(R.id.previous)
+		previousButton = rootView.findViewById(R.id.previous)
 		previousButton.apply {
 			if (viewModel.stepIndex == 0) {
 				isEnabled = false
@@ -402,7 +402,6 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun showShape() {
-		// TODO distinguish begining, end
 		context?.let { context ->
 			map.overlays.remove(viewModel.currentShape)
 			map.overlays.remove(viewModel.currentShapeContrast)
@@ -421,7 +420,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			map.overlays.add(viewModel.currentShapeContrast)
 
 			val arrow = Path().apply {
-				setFillType(Path.FillType.EVEN_ODD)
+				fillType = Path.FillType.EVEN_ODD
 				moveTo(0f, -5f)
 				lineTo(0f, 5f)
 				lineTo(20f, 0f)
