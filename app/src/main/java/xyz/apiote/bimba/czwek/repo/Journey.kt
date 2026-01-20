@@ -205,6 +205,9 @@ data class Leg(
 
 	fun isTransit() = start.vehicle.Line.kind != LineType.WALK
 
+	fun isLast(index: Int) = index == intermediateStops.lastIndex + 2
+	fun isPenultimate(index: Int) = index == intermediateStops.lastIndex + 1
+
 	fun getStopAt(stopIndex: Int): StopTime? {
 		return when (stopIndex) {
 			0 -> StopTime(origin, start)

@@ -85,7 +85,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<string-array name="announce_steps_values">
 		<item>every</item>
-		<item>last_two</item>
+		<item>major</item>
 		<item>none</item>
 	</string-array>
 

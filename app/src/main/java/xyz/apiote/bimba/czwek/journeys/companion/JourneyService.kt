@@ -782,9 +782,11 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		val stop = leg.getStopAt(currentStepIndex!!)!!
 		val announceStops = PreferenceManager.getDefaultSharedPreferences(application)
 			.getString(ANNOUNCE_STOPS_KEY, DEFAULT_ANNOUNCE_STOPS) ?: DEFAULT_ANNOUNCE_STOPS
-		if (announceStops == ANNOUNCE_STOPS_EVERY ||
-			(announceStops == ANNOUNCE_STOPS_LAST_TWO && currentStepIndex!! >= leg.intermediateStops.size + 1) ||
-			(announceStops == ANNOUNCE_STOPS_LAST_ONE && currentStepIndex!! == leg.intermediateStops.size + 2)
+		if (
+			announceStops == ANNOUNCE_STOPS_EVERY ||
+			(announceStops == ANNOUNCE_STOPS_LAST_TWO
+					&& (leg.isPenultimate(currentStepIndex!!) || leg.isLast(currentStepIndex!!))) ||
+			(announceStops == ANNOUNCE_STOPS_LAST_ONE && leg.isLast(currentStepIndex!!))
 		) {
 			val texts = mutableListOf(
 				SpannableStringBuilder(getText(R.string.approaching_stop) as SpannedString).applyArgsToSpan(

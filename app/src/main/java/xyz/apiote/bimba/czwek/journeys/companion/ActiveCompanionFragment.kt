@@ -112,6 +112,8 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			close()
 		}
 
+		const val VEHICLE_MARKER_ID = "vehicle"
+		const val SNAP_MARKER_ID = "shapePoint"
 	}
 
 	private fun restartCountdown() {
@@ -219,7 +221,8 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		}
 
 		nextButton.apply {
-			isEnabled = !(viewModel.leg?.isTransit() == true || (viewModel.nextStep == null && viewModel.nextLeg == null))
+			isEnabled =
+				!(viewModel.leg?.isTransit() == true || (viewModel.nextStep == null && viewModel.nextLeg == null))
 			setOnClickListener {
 				if (viewModel.nextStep == null) {
 					MainScope().launch {
@@ -265,8 +268,10 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			}
 		}
 
-		previousButton.isEnabled = !(viewModel.leg?.isTransit() == true || viewModel.currentStepIndex == 0)
-		nextButton.isEnabled = !(viewModel.leg?.isTransit() == true || (viewModel.nextStep == null && viewModel.nextLeg == null))
+		previousButton.isEnabled =
+			!(viewModel.leg?.isTransit() == true || viewModel.currentStepIndex == 0)
+		nextButton.isEnabled =
+			!(viewModel.leg?.isTransit() == true || (viewModel.nextStep == null && viewModel.nextLeg == null))
 
 		viewModel.nextStep?.streetName.let { nextStreetName ->
 			if (context == null) {
@@ -378,9 +383,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 	private fun drawWaitPosition() {
 		// Log.i("Comp/ACF/full shape", "draw wait: context: $context, leg: ${viewModel.leg}, shape: ${viewModel.leg?.fullShape}")
-		if (viewModel.currentPoint != null) {
-			map.overlays.remove(viewModel.currentPoint)
-		}
+		map.overlays.removeIf { it is Marker && it.id == VEHICLE_MARKER_ID }
 
 		context?.let { context ->
 			viewModel.leg?.let { leg ->
@@ -396,7 +399,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 						viewModel.currentPoint = Marker(map).apply {
 							this.position = GeoPoint(position.positionLatitude, position.positionLongitude)
 							icon = leg.start.vehicle.Line.icon(context)
-							id = "vehicle"
+							id = VEHICLE_MARKER_ID
 							setAnchor(.5f, .5f)
 							setOnMarkerClickListener { _, _ -> true }
 						}
@@ -483,15 +486,13 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun showShape() {
-		if (viewModel.currentPoint != null) {
-			map.overlays.remove(viewModel.currentPoint)
-		}
+		map.overlays.removeIf { it is Marker && it.id == SNAP_MARKER_ID }
 
 		context?.let { context ->
 			if (viewModel.snapPosition != null) {
 				viewModel.currentPoint = Marker(map).apply {
 					icon = AppCompatResources.getDrawable(context, R.drawable.ui_circle)
-					id = "shapePoint"
+					id = SNAP_MARKER_ID
 					setAnchor(.5f, .5f)
 					position = GeoPoint(
 						viewModel.snapPosition!!.positionLatitude,
