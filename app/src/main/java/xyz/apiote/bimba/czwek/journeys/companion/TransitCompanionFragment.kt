@@ -40,6 +40,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	private lateinit var lineIcon: ImageView
 	private lateinit var line: TextView
 	private lateinit var headsign: TextView
+	private lateinit var rtIcon: ImageView
 
 	private lateinit var thisStopLabel: TextView
 	private lateinit var thisStop: TextView
@@ -103,6 +104,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		lineIcon = rootView.findViewById(R.id.line_icon)
 		line = rootView.findViewById(R.id.line)
 		headsign = rootView.findViewById(R.id.departure_headsign)
+		rtIcon = rootView.findViewById(R.id.rt_icon)
 
 		thisStopLabel = rootView.findViewById(R.id.this_stop_label)
 		thisStop = rootView.findViewById(R.id.this_stop)
@@ -138,6 +140,15 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 				text = getString(R.string.line_headsign, leg.start.vehicle.Headsign)
 				setTextColor(textColour)
 			}
+			rtIcon.apply {
+				// TODO TEST colour
+				this.imageTintList = ColorStateList.valueOf(textColour)
+				visibility = if (leg.start.isRealtime) {
+					View.VISIBLE
+				} else {
+					View.GONE
+				}
+			}
 
 			thisStopLabel.apply {
 				setTextColor(textColour)
@@ -158,7 +169,10 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 
 				3 -> {
 					intermediateStopsLabel.visibility = View.VISIBLE
-					intermediateStopsLabel.text = getString(R.string.then_at, leg.intermediateStops.last().event.arrivalTime!!.formatTimeHM())
+					intermediateStopsLabel.text = getString(
+						R.string.then_at,
+						leg.intermediateStops.last().event.arrivalTime!!.formatTimeHM()
+					)
 					intermediateStopsHeader.visibility = View.VISIBLE
 					intermediateStopsButton.visibility = View.GONE
 					intermediateStops.visibility = View.GONE

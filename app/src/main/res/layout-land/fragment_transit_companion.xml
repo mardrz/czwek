@@ -67,6 +67,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 				app:layout_constraintTop_toBottomOf="@id/line"
 				tools:text="» Tower Hill"
 				tools:textColor="#000000" />
+
+			<ImageView
+				android:id="@+id/rt_icon"
+				android:layout_width="24dp"
+				android:layout_height="24dp"
+				android:layout_marginEnd="8dp"
+				android:layout_marginBottom="8dp"
+				android:contentDescription="@string/realtime_content_description"
+				android:src="@drawable/radar"
+				android:visibility="gone"
+				app:layout_constraintBottom_toBottomOf="parent"
+				app:layout_constraintEnd_toEndOf="parent"
+				app:layout_constraintTop_toBottomOf="@id/line" />
 		</androidx.constraintlayout.widget.ConstraintLayout>
 
 	</com.google.android.material.card.MaterialCardView>
@@ -111,10 +124,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginBottom="4dp"
-		tools:text="then:"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintBottom_toTopOf="@id/intermediate_stops_number"
 		app:layout_constraintStart_toStartOf="parent"
+		tools:text="then:"
 		tools:textColor="#000000" />
 
 	<com.google.android.material.textview.MaterialTextView
@@ -124,11 +137,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_marginStart="16dp"
 		android:layout_marginEnd="8dp"
 		android:layout_marginBottom="16dp"
-		tools:text="6 stops"
 		android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
 		app:layout_constraintBottom_toTopOf="@id/intermediate_stops"
 		app:layout_constraintEnd_toStartOf="@id/stops_expand"
 		app:layout_constraintStart_toStartOf="parent"
+		tools:text="6 stops"
 		tools:textColor="#000000" />
 
 	<com.google.android.material.button.MaterialButton
@@ -161,10 +174,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		android:layout_marginStart="16dp"
 		android:layout_marginBottom="4dp"
-		tools:text="Alight at destination at 13:55"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintBottom_toTopOf="@id/final_stop"
 		app:layout_constraintStart_toStartOf="parent"
+		tools:text="Alight at destination at 13:55"
 		tools:textColor="#000000" />
 
 	<com.google.android.material.textview.MaterialTextView
