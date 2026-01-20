@@ -51,6 +51,7 @@ import xyz.apiote.bimba.czwek.applyOrdinal
 import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.sources.Transitous
 import xyz.apiote.bimba.czwek.data.traffic.Step
+import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.bimba.czwek.journeys.companion.CompanionActivity.Companion.JOURNEY
 import xyz.apiote.bimba.czwek.repo.Journey
 import xyz.apiote.bimba.czwek.repo.Leg
@@ -65,8 +66,6 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.max
 
-// TODO if starting at stop -> announce wait, not announce leg; TEST
-// TODO when moving from wait to Leg -> announce start leg; TEST
 // foreground service (https://developer.android.com/develop/background-work/services/fgs) with progress notification https://developer.android.com/about/versions/16/features/progress-centric-notifications
 class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitListener {
 	companion object {
@@ -113,7 +112,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 	private var currentLegIndex = 0
 	private lateinit var journey: Journey
 
-	var startAnnounced = false
+	private var startAnnounced = false
 
 	private lateinit var notificationManager: NotificationManager
 
@@ -243,6 +242,8 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 							moveToNextLeg()
 						}
 					}
+					updateNotification()
+
 				} catch (_: ClosedReceiveChannelException) {
 					break
 				}
@@ -404,13 +405,15 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		} else {
 			Pair(
 				if (nextLeg != null) {
-					"Board ${nextLeg.start.vehicle.Line.name} towards ${nextLeg.start.vehicle.Headsign} at stop ${nextLeg.origin.getName()} (${nextLeg.start.platform}) at ${nextLeg.start.departureTime}"
+					// TODO platform null
+					"Board ${nextLeg.start.vehicle.Line.name} towards ${nextLeg.start.vehicle.Headsign} at stop ${nextLeg.origin.getName()} (${nextLeg.start.platform}) at ${nextLeg.start.departureTime!!.formatTimeHM()}"
 				} else {
 					"Arrive at your destination at ${leg.end.arrivalTime}"
 				},
 				leg.steps[currentStepIndex!!].getStepText(
 					application,
-					leg.steps.getOrNull(currentStepIndex!! + 1)
+					leg.steps.getOrNull(currentStepIndex!! + 1),
+					true
 				)[0].toString()
 			)
 		}
@@ -710,7 +713,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		when (val v = PreferenceManager.getDefaultSharedPreferences(application)
 			.getString(ANNOUNCE_STEPS_KEY, DEFAULT_ANNOUNCE_STEPS) ?: DEFAULT_ANNOUNCE_STEPS) {
 			ANNOUNCE_STEPS_EVERY -> {
-				val texts = journey.legs[currentLegIndex].steps[currentStepIndex!!].getStepText(
+				val texts = journey.legs[currentLegIndex].steps[currentStepIndex!!].getStepTextDescription(
 					application,
 					journey.legs[currentLegIndex].steps.getOrNull(currentStepIndex!! + 1)
 				)
@@ -775,7 +778,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 				}
 			}).mapNotNull { it } + when (val v = PreferenceManager.getDefaultSharedPreferences(application)
 				.getString(ANNOUNCE_STEPS_KEY, DEFAULT_ANNOUNCE_STEPS) ?: DEFAULT_ANNOUNCE_STEPS) {
-				ANNOUNCE_STEPS_EVERY -> leg.steps[currentStepIndex!!].getStepText(
+				ANNOUNCE_STEPS_EVERY -> leg.steps[currentStepIndex!!].getStepTextDescription(
 					application,
 					leg.steps.getOrNull(currentStepIndex!! + 1)
 				)

@@ -23,7 +23,7 @@ object Imperial : UnitSystem(10) {
 	override fun toString(context: Context, t: TimeUnit, relative: Boolean, safeFont: Boolean) =
 		FriendlyDuration(t).toString(context, base, relative, safeFont)
 
-	override fun toString(context: Context, d: DistanceUnit): String = MiYd(d).toString(context, base)
+	override fun toString(context: Context, d: DistanceUnit, safeFont: Boolean): String = MiYd(d).toString(context, base)
 }
 
 @Parcelize
@@ -50,7 +50,7 @@ class MiYd(val mi: Double) : DistanceUnit {
 
 	override fun meters(): Double = mi * 1609.344
 
-	override fun toString(context: Context, base: Int): String =
+	override fun toString(context: Context, base: Int, safeFont: Boolean): String =
 		if (mi < 1) {
 			context.getString(
 				R.string.distance_in_yd,

@@ -27,7 +27,7 @@ object Metric : UnitSystem(10) {
 	override fun toString(context: Context, t: TimeUnit, relative: Boolean, safeFont: Boolean) =
 		FriendlyDuration(t).toString(context, base, relative, safeFont)
 
-	override fun toString(context: Context, d: DistanceUnit): String = Km(d).toString(context, base)
+	override fun toString(context: Context, d: DistanceUnit, safeFont: Boolean): String = Km(d).toString(context, base)
 }
 
 @Parcelize
@@ -35,7 +35,7 @@ class Km(val km: Double) : DistanceUnit {
 	constructor(other: DistanceUnit) : this(other.meters() / 1000)
 
 	override fun meters(): Double = km * 1000
-	override fun toString(context: Context, base: Int): String =
+	override fun toString(context: Context, base: Int, safeFont: Boolean): String =
 		if (km < 1) {
 			context.getString(
 				R.string.distance_in_m,
@@ -70,7 +70,7 @@ class Metre(val m: Double) : DistanceUnit {
 
 	override fun meters(): Double = m
 
-	override fun toString(context: Context, base: Int): String =
+	override fun toString(context: Context, base: Int, safeFont: Boolean): String =
 		context.getString(R.string.distance_in_m, NumberFormat.getIntegerInstance().format(m.toInt()))
 
 	override fun contentDescription(context: Context, base: Int): String =

@@ -26,8 +26,8 @@ class TGM(base: Int) : UnitSystem(base) {
 	override fun toString(context: Context, t: TimeUnit, relative: Boolean, safeFont: Boolean) =
 		Tim(t).toString(context, base, relative, safeFont)
 
-	override fun toString(context: Context, d: DistanceUnit): String =
-		Grafut(d).toString(context, base)
+	override fun toString(context: Context, d: DistanceUnit, safeFont: Boolean): String =
+		Grafut(d).toString(context, base, safeFont)
 }
 
 private fun replaceDigits(old: String, safeFont: Boolean): String {
@@ -68,7 +68,7 @@ class Tim(val tims: Long) : TimeUnit {
 			replaceDigits(quedraTims.toString(12), safeFont)
 		} else {
 			""
-		} + " " + dunaTims.toString(12, 2)
+		} + " " + dunaTims.toString(12, 2, safeFont)
 		return context.getString(res, s, "³")
 	}
 
@@ -153,7 +153,7 @@ class Grafut(val grafut: Double) : DistanceUnit {
 
 	override fun meters(): Double = grafut * .295682912
 
-	override fun toString(context: Context, base: Int): String {
+	override fun toString(context: Context, base: Int, safeFont: Boolean): String {
 		val (g, m) = if (grafut > base.toDouble().pow(3)) {
 			Pair(grafut / base.toDouble().pow(3), "³")
 		} else {
@@ -169,7 +169,7 @@ class Grafut(val grafut: Double) : DistanceUnit {
 		} else {
 			context.getString(
 				R.string.distance_in_gf,
-				replaceDigits(g.toString(12, 2), false),
+				g.toString(12, 2, safeFont),
 				m
 			)
 		}
@@ -227,7 +227,7 @@ class Vlos(val vlos: Double) : SpeedUnit {
 	}
 }
 
-fun Double.toString(radix: Int, precision: Int): String {
+fun Double.toString(radix: Int, precision: Int, safeFont: Boolean = false): String {
 	var x = this
 	var result = ""
 	if (x < 0) {
@@ -245,7 +245,7 @@ fun Double.toString(radix: Int, precision: Int): String {
 		frac -= frac.toInt()
 		digits++
 	}
-	return replaceDigits(result, false)
+	return replaceDigits(result, safeFont)
 }
 
 fun Int.toDozenalString(context: Context): String {

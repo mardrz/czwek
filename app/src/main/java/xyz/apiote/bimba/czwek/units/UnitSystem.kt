@@ -74,7 +74,7 @@ abstract class UnitSystem(val base: Int) {
 
 	abstract fun toString(context: Context, s: SpeedUnit): String
 	abstract fun toString(context: Context, t: TimeUnit, relative: Boolean, safeFont: Boolean = false): String
-	abstract fun toString(context: Context, d: DistanceUnit): String
+	abstract fun toString(context: Context, d: DistanceUnit, safeFont: Boolean = false): String
 }
 
 interface TimeUnit : Parcelable {
@@ -91,6 +91,6 @@ interface SpeedUnit : Parcelable {
 
 interface DistanceUnit : Parcelable {
 	fun meters(): Double
-	fun toString(context: Context, base: Int): String
+	fun toString(context: Context, base: Int, safeFont: Boolean = false): String
 	fun contentDescription(context: Context, base: Int): String
 }

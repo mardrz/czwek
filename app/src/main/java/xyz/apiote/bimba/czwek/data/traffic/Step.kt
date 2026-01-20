@@ -86,12 +86,30 @@ data class Step(
 		}
 	}
 
-	fun getStepText(context: Context, nextStep: Step?): List<Spannable> {
+	fun getStepTextDescription(context: Context, nextStep: Step?): List<Spannable> {
 		val texts = mutableListOf<Spannable>()
 
 		val distanceString = UnitSystem.getSelected(context).let { us ->
 			us.distanceUnit(distance).contentDescription(context, us.base)
 		} // TODO ?: unknown distance
+
+		val (_, text) = selectIconAndText(this, nextStep?.streetName, null)
+		val spannedText =
+			SpannableStringBuilder(context.getText(text) as SpannedString).applyArgsToSpan(
+				distanceString,
+				nextStep?.streetName ?: "",
+				"${abs(toLevel.toInt() - fromLevel.toInt())}"
+			)
+
+		texts.add(spannedText)
+		return texts
+	}
+
+	fun getStepText(context: Context, nextStep: Step?, safeFont: Boolean = false): List<Spannable> {
+		val texts = mutableListOf<Spannable>()
+
+		val distanceString =
+			UnitSystem.getSelected(context).toString(context, distance, safeFont) // TODO ?: unknown distance
 
 		val (_, text) = selectIconAndText(this, nextStep?.streetName, null)
 		val spannedText =
