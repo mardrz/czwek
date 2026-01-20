@@ -32,11 +32,13 @@ import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.units.DistanceUnit
 import xyz.apiote.bimba.czwek.units.Km
 import xyz.apiote.bimba.czwek.units.Metre
+import java.io.File
 import java.io.IOException
 import java.net.UnknownHostException
 import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.net.ssl.X509TrustManager
 import kotlin.math.PI
@@ -77,10 +79,14 @@ class Transitous {
 		}
 	}
 
-	fun sendPositionUpdate(context: Context, position: Position, tripID: String) {
+	fun sendPositionUpdate(context: Context, position: Position, tripID: String, logFile: File?) {
 		val now = ZonedDateTime.now().toEpochSecond()
 		if (now - lastUploadedPosition < 15) {
-			Log.e("Tr/cr/delay", "Too early to send position: ${now-lastUploadedPosition} < 15")
+			logFile?.appendText(
+				"${
+					ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+				}; Transitous; Too early to send position: ${now - lastUploadedPosition} < 15\n"
+			)
 			return
 		}
 		val json =
@@ -106,13 +112,25 @@ class Transitous {
 		try {
 			val response = call.execute()
 			if (response.code !in 200..<300) {
-				Log.e("Tr/cr/delay", "Could not send position: ${response.code} ${response.message}")
+				logFile?.appendText(
+					"${
+						ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+					}; Transitous; Could not send position: ${response.code} ${response.message}\n"
+				)
 			} else {
-				Log.i("Tr/cr/delay", "Sent position: ${response.code} ${response.message}")
+				logFile?.appendText(
+					"${
+						ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+					}; Transitous; Sent position: ${response.code} ${response.message}\n"
+				)
 				lastUploadedPosition = now
 			}
 		} catch (e: Exception) {
-			Log.e("Tr/cr/delay", "Exception while sending position: ${e.message}")
+			logFile?.appendText(
+				"${
+					ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+				}; Transitous; Exception while sending position: ${e.message}\n"
+			)
 		}
 	}
 

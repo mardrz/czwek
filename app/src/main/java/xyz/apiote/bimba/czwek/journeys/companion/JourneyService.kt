@@ -662,7 +662,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			MainScope().launch {
 				crowdsourcingEnabledMessages.send(true)
 				withContext(Dispatchers.IO) {
-					transitous.sendPositionUpdate(application, here, currentLeg.start.id)
+					transitous.sendPositionUpdate(application, here, currentLeg.start.id, logFile)
 				}
 			}
 		} else {
