@@ -455,7 +455,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 				contrastNextPaint.strokeJoin = Join.ROUND
 				contrastNextPaint.color =
 					Colour.getThemeColour(com.google.android.material.R.attr.colorOnBackground, context)
-				contrastNextPaint.alpha = (255f * .66f).toInt()
+				contrastNextPaint.alpha = (255f * .62f).toInt()
 				contrastNextPaint.strokeWidth *= 1.5f
 				viewModel.nextShapeContrast!!.setPoints(nextShapePoints)
 				map.overlays.add(viewModel.nextShapeContrast)
@@ -468,7 +468,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			nextPaint.color = Colour.getThemeColour(
 				com.google.android.material.R.attr.colorSurfaceContainer, context
 			)
-			nextPaint.alpha = (255f * .66f).toInt()
+			nextPaint.alpha = (255f * .62f).toInt()
 			viewModel.nextShape!!.setPoints(nextShapePoints)
 			map.overlays.add(viewModel.nextShape)
 		}

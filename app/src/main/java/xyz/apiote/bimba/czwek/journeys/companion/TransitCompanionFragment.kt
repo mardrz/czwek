@@ -127,6 +127,9 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		val lineColour = leg.start.vehicle.Line.colour.toInt()
 		val textColour = leg.start.vehicle.Line.textColour(leg.start.vehicle.Line.colour)
 
+		previousButton.isEnabled = viewModel.currentStop != 0
+		nextButton.isEnabled = !(viewModel.leg!!.getStopAt(viewModel.currentStop+1) == null && viewModel.nextLeg == null)
+
 		context?.let { context ->
 			rootView.setBackgroundColor(lineColour)
 
@@ -265,7 +268,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 				scheduleTime.apply {
 					text = leg.end.scheduledArrival.formatTimeHM()
 					setTextColor(textColour)
-					alpha = .66f
+					alpha = .62f
 					paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
 				}
 			} else {
@@ -281,23 +284,32 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	private fun primeNavButtons() {
 		val textColour =
 			viewModel.leg!!.start.vehicle.Line.textColour(viewModel.leg!!.start.vehicle.Line.colour)
+		val colourStateList = ColorStateList(
+			arrayOf(
+				intArrayOf(android.R.attr.state_enabled),
+				intArrayOf(-android.R.attr.state_enabled),
+			),
+			intArrayOf(textColour, textColour or ((.62 * 255f).toInt().shl(24)))
+		)
+
 		nextButton.apply {
 			setOnClickListener {
 				MainScope().launch {
 					JourneyService.requests.send(+1)
 				}
 			}
-			strokeColor = ColorStateList.valueOf(textColour)
-			iconTint = ColorStateList.valueOf(textColour)
+			strokeColor = colourStateList
+			iconTint = colourStateList
 		}
 		previousButton.apply {
+			isEnabled = viewModel.currentStop != 0
 			setOnClickListener {
 				MainScope().launch {
 					JourneyService.requests.send(-1)
 				}
 			}
-			strokeColor = ColorStateList.valueOf(textColour)
-			iconTint = ColorStateList.valueOf(textColour)
+			strokeColor = colourStateList
+			iconTint = colourStateList
 		}
 		skipButton.apply {
 			visibility = if (viewModel.nextLeg != null) {
@@ -310,8 +322,11 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 					JourneyService.requests.send(+2)
 				}
 			}
-			strokeColor = ColorStateList.valueOf(textColour)
-			iconTint = ColorStateList.valueOf(textColour)
+			strokeColor = colourStateList
+			iconTint = colourStateList
 		}
+
+		previousButton.isEnabled = viewModel.currentStop != 0
+		nextButton.isEnabled = !(viewModel.leg!!.getStopAt(viewModel.currentStop+1) == null && viewModel.nextLeg == null)
 	}
 }

@@ -82,7 +82,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 				android:layout_width="wrap_content"
 				android:layout_height="wrap_content"
 				android:layout_marginEnd="8dp"
-				android:alpha=".66"
+				android:alpha=".62"
 				android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 				app:layout_constraintEnd_toStartOf="@id/next_leg_time"
 				app:layout_constraintTop_toBottomOf="@id/next_leg_stop"

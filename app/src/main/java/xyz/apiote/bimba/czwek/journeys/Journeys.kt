@@ -268,7 +268,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 								this == 0.toUByte() -> {
 									icon.maxWidth = icon.width
 									icon.visibility = View.INVISIBLE
-									stopName.alpha = 0.66f
+									stopName.alpha = 0.62f
 								}
 
 								// TODO yyyy…
