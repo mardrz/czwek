@@ -564,7 +564,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
 	<string name="companion_next_leg_no_platform"><annotation lang="phone">Head to stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation></annotation> <annotation lang="phone">and board <annotation arg="1">%2$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation></annotation></string>
 	<!-- parts inside annotations with lang other than "stop" (language must be specified) will be read in the specified language; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
-	<string name="companion_transit_start"><annotation lang="en-GB">This is <annotation arg="0">%1$s</annotation> at stop</annotation> <annotation lang="stop"><annotation arg="1">%2$s</annotation></annotation> <annotation lang="en-GB">towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation>.</annotation> <annotation lang="en-GB">Alight at <annotation number="ordinal"><annotation arg="3">%4$s</annotation></annotation> stop, </annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation>.</annotation></string>
+	<string name="companion_transit_start"><annotation lang="en">This is <annotation arg="0">%1$s</annotation> at stop</annotation> <annotation lang="stop"><annotation arg="1">%2$s</annotation></annotation> <annotation lang="en">towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation>.</annotation> <annotation lang="en">Alight at <annotation number="ordinal"><annotation arg="3">%4$s</annotation></annotation> stop, </annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation>.</annotation></string>
 	<string name="journey_companion_channel">Journey companion channel</string>
 	<string name="journey_companion_channel_description">Shows progress of current journey</string>
 	<string name="stop_journey">Stop journey</string>
@@ -605,4 +605,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<!-- leg of a journey, not of a human -->
 	<string name="next_leg">Next leg:</string>
 	<string name="no_location_message_journey">Permission to use location is needed to guide you in the companion mode. Other features will work without it. It can be enabled and disabled in system settings any time.</string>
+	<!-- leg of a journey, not of a human -->
+	<string name="leg_is_not_rt"><annotation lang="en">This leg doesn't have realtime data. Follow onboard instructions and mind the surroundings</annotation></string>
 </resources>

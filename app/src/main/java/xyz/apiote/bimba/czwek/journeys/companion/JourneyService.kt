@@ -64,6 +64,7 @@ import java.math.BigDecimal
 import java.time.Duration
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlin.math.max
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
@@ -739,6 +740,13 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			return
 		}
 
+		// TODO unlock more languages
+		val result = tts.setLanguage(Locale.ENGLISH)
+		if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) {
+			Log.e("JourneyService", "Language not supported")
+			return
+		}
+
 		ttsInit = true
 		announce()
 	}
@@ -879,7 +887,11 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 						"${leg.intermediateStops.size + 1}",
 						leg.destination.getName()
 					).applyOrdinal(leg.intermediateStops.size + 1, application))
-				)
+				) + if (leg.end.isRealtime) {
+					listOf(SpannableStringBuilder(getText(R.string.companion_transit_start)))
+				} else {
+					emptyList()
+				}
 			}
 		} else {
 			val announceStep = PreferenceManager.getDefaultSharedPreferences(application)
