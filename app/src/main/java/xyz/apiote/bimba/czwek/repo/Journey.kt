@@ -30,8 +30,8 @@ data class Journey(
 data class Leg(
 	val start: Event,
 	val end: Event,
-	val origin: xyz.apiote.bimba.czwek.data.traffic.Place,
-	val destination: xyz.apiote.bimba.czwek.data.traffic.Place,
+	val origin: Place,
+	val destination: Place,
 	val agencyName: String?,
 	val distance: DistanceUnit?,
 	val duration: TimeUnit,
@@ -134,5 +134,56 @@ data class Leg(
 				} ?: emptyList(),
 			)
 		}
+	}
+
+	fun between(beginning: String, end: String): Leg {
+		if (this.origin !is Stop && this.destination !is Stop) {
+			// TODO throw must be transit leg
+		}
+		var newBeginning: StopTime? = null
+		var newEnd: StopTime? = null
+		val newIntermediateStops = mutableListOf<StopTime>()
+		var copy = false
+
+		if (beginning == (this.origin as Stop).id()) {
+			newBeginning = StopTime(this.origin, this.start)
+			copy = true
+		}
+
+		this.intermediateStops.forEach {
+			if (beginning == (it.place as Stop).id()) {
+				newBeginning =
+					it.copy(event = it.event.copy(id = this.start.id, vehicle = this.start.vehicle))
+				copy = true
+			} else if (end == it.place.id()) {
+				newEnd = it
+				copy = false
+			} else if (copy) {
+				newIntermediateStops.add(it)
+			}
+		}
+
+		if (end == (this.destination as Stop).id()) {
+			newEnd = StopTime(this.destination, this.end)
+		}
+
+		if (newBeginning == null || newEnd == null) {
+			throw IllegalStateException("beginning or end not found")
+		}
+
+		val newDuration = Second(
+			java.time.Duration.between(
+				newBeginning.event.departureTime!!,
+				newEnd.event.arrivalTime!!
+			).seconds.toDouble()
+		)
+		// TODO shape
+		val leg = Leg(
+			newBeginning.event, newEnd.event,
+			newBeginning.place, newEnd.place,
+			this.agencyName, null, newDuration, newIntermediateStops,
+			shape, isScheduled, isCanceled, emptyList()
+		)
+		return leg
 	}
 }

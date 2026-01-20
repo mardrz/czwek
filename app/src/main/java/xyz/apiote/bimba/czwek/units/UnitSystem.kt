@@ -77,19 +77,19 @@ abstract class UnitSystem(val base: Int) {
 	abstract fun toString(context: Context, d: DistanceUnit): String
 }
 
-interface TimeUnit: Parcelable {
+interface TimeUnit : Parcelable {
 	fun milliseconds(): Long
 	fun toString(context: Context, base: Int, relative: Boolean): String
 	fun contentDescription(context: Context, base: Int, relative: Boolean): String
 }
 
-interface SpeedUnit: Parcelable {
+interface SpeedUnit : Parcelable {
 	fun mps(): Double
 	fun toString(context: Context, base: Int): String
 	fun contentDescription(context: Context, base: Int): String
 }
 
-interface DistanceUnit: Parcelable {
+interface DistanceUnit : Parcelable {
 	fun meters(): Double
 	fun toString(context: Context, base: Int): String
 	fun contentDescription(context: Context, base: Int): String

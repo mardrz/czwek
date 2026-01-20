@@ -14,24 +14,25 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<org.osmdroid.views.MapView
 		android:id="@+id/map"
-		app:layout_constraintTop_toTopOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintBottom_toBottomOf="parent"
 		android:layout_width="match_parent"
-		android:layout_height="match_parent" />
+		android:layout_height="match_parent"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent" />
 
 	<com.google.android.material.card.MaterialCardView
+		android:id="@+id/directions"
+		style="?attr/materialCardViewElevatedStyle"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		app:layout_constraintTop_toTopOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintEnd_toEndOf="parent"
 		android:layout_marginStart="8dp"
 		android:layout_marginTop="8dp"
 		android:layout_marginEnd="8dp"
-		android:id="@+id/directions"
-		style="?attr/materialCardViewElevatedStyle">
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent">
+
 		<androidx.constraintlayout.widget.ConstraintLayout
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content">
@@ -57,25 +58,25 @@ SPDX-License-Identifier: GPL-3.0-or-later
 				android:layout_marginTop="8dp"
 				android:layout_marginEnd="8dp"
 				android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+				app:layout_constraintBottom_toBottomOf="@id/icon"
 				app:layout_constraintEnd_toEndOf="@id/guideline"
 				app:layout_constraintStart_toEndOf="@id/icon"
-				app:layout_constraintBottom_toBottomOf="@id/icon"
 				app:layout_constraintTop_toTopOf="@id/icon"
 				tools:text="Continue for 256 m, along a very long street with a very long name" />
 
 			<androidx.constraintlayout.widget.Guideline
 				android:id="@+id/guideline"
 				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
 				android:orientation="vertical"
-				app:layout_constraintGuide_percent=".5"
-				android:layout_height="wrap_content"/>
+				app:layout_constraintGuide_percent=".5" />
 
 			<com.google.android.material.card.MaterialCardView
 				android:id="@+id/next_leg"
 				style="?attr/materialCardViewElevatedStyle"
-				app:cardElevation="0dp"
 				android:layout_width="0dp"
 				android:layout_height="wrap_content"
+				app:cardElevation="0dp"
 				app:layout_constraintEnd_toEndOf="parent"
 				app:layout_constraintStart_toStartOf="@id/guideline"
 				app:layout_constraintTop_toTopOf="parent"

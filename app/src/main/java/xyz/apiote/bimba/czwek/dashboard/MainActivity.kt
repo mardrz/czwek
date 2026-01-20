@@ -144,7 +144,7 @@ class MainActivity : AppCompatActivity() {
 		) { permissions ->
 			when {
 				permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-					permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true -> {
+						permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true -> {
 					when (permissionAsker) {
 						is HomeFragment -> {
 							showResults(Query(Query.Mode.LOCATION))

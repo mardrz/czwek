@@ -22,7 +22,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_marginTop="16dp"
 		android:layout_marginEnd="16dp"
 		app:cardElevation="3dp"
-		app:layout_constraintEnd_toEndOf="@id/guideline"
+		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="parent"
 		tools:backgroundTint="#ffcd00">
@@ -71,13 +71,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	</com.google.android.material.card.MaterialCardView>
 
-	<androidx.constraintlayout.widget.Guideline
-		android:id="@+id/guideline"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:orientation="vertical"
-		app:layout_constraintGuide_percent=".50" />
-
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/this_stop_label"
 		android:layout_width="wrap_content"
@@ -86,8 +79,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_marginTop="16dp"
 		android:text="Current stop:"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-		app:layout_constraintStart_toStartOf="@id/guideline"
-		app:layout_constraintTop_toTopOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@id/line_plate"
 		tools:textColor="#000000" />
 
 	<com.google.android.material.textview.MaterialTextView
@@ -100,10 +93,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:textAlignment="center"
 		android:textAppearance="@style/TextAppearance.Material3.DisplayMedium"
 		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="@id/guideline"
-		app:layout_constraintTop_toBottomOf="@id/this_stop_label"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/this_stop_label"
 		tools:text="Westminster"
 		tools:textColor="#000000" />
+
+	<!-- TODO current platform -->
+	<!-- TODO current arrival time -->
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/intermediate_stops_number_label"
@@ -173,7 +169,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		android:layout_marginStart="8dp"
 		android:alpha=".66"
-		tools:text="13:45"
+		android:text="13:45"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintStart_toEndOf="@id/final_stop_label"
 		app:layout_constraintTop_toTopOf="@id/final_stop_label"

@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.units
 
 import android.content.Context
-import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.R
 import java.lang.Long.MAX_VALUE

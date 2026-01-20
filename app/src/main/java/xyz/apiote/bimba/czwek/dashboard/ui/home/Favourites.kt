@@ -57,9 +57,9 @@ class BimbaFavouritesAdapter(
 			}
 
 			val favouritesSame = oldFav.feedName == newFav.feedName &&
-				oldFav.stopName == newFav.stopName &&
-				oldFav.sequence == newFav.sequence &&
-				oldFav.lines == newFav.lines
+					oldFav.stopName == newFav.stopName &&
+					oldFav.sequence == newFav.sequence &&
+					oldFav.lines == newFav.lines
 
 			if (!favouritesSame) {
 				return false
@@ -74,13 +74,13 @@ class BimbaFavouritesAdapter(
 			}
 
 			return oldDeparture!!.get().id == newDeparture!!.get().id &&
-				oldDeparture!!.get().vehicle.Line == newDeparture!!.get().vehicle.Line &&
-				oldDeparture!!.get().vehicle.Headsign == newDeparture!!.get().vehicle.Headsign &&
-				oldDeparture!!.get().statusText(
-					context,
-					false,
-					lastUpdate
-				) == newDeparture!!.get().statusText(context, false)
+					oldDeparture!!.get().vehicle.Line == newDeparture!!.get().vehicle.Line &&
+					oldDeparture!!.get().vehicle.Headsign == newDeparture!!.get().vehicle.Headsign &&
+					oldDeparture!!.get().statusText(
+						context,
+						false,
+						lastUpdate
+					) == newDeparture!!.get().statusText(context, false)
 		}
 	}
 

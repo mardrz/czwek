@@ -26,8 +26,9 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.min
 
+// TODO on rotate phone, select correct leg
 class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpeech.OnInitListener {
-	private val tts = TextToSpeech(this, this)
+	lateinit var tts: TextToSpeech
 
 	companion object {
 		const val LEG_INDEX = "leg_index"
@@ -35,7 +36,7 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpe
 		const val JOURNEY = "journey"
 
 		fun getIntent(context: Context, journey: Journey): Intent {
-			return Intent(context, xyz.apiote.bimba.czwek.journeys.companion.CompanionActivity::class.java).apply {
+			return Intent(context, CompanionActivity::class.java).apply {
 				putExtra(JOURNEY, journey as Parcelable)
 			}
 		}
@@ -59,6 +60,8 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpe
 		super.onCreate(savedInstanceState)
 		setContentView(R.layout.activity_companion)
 		enableEdgeToEdge()
+
+		tts = TextToSpeech(this, this)
 
 		viewModel.legs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
 			intent.extras!!.getParcelable(JOURNEY, Journey::class.java)!!.legs

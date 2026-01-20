@@ -14,6 +14,7 @@ import android.graphics.Path
 import android.graphics.PathDashPathEffect
 import android.location.Location
 import android.os.Bundle
+import android.os.CountDownTimer
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -27,7 +28,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.button.MaterialButtonGroup
 import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +55,8 @@ import xyz.apiote.bimba.czwek.isTimeSame
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.Leg
 import xyz.apiote.bimba.czwek.repo.Position
+import xyz.apiote.bimba.czwek.repo.Stop
+import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.UnitSystem
 import java.math.BigDecimal
 import kotlin.math.abs
@@ -63,10 +66,14 @@ import kotlin.math.min
 
 // TODO add boarding step?
 // TODO insets in landscape
+// TODO light up current snap position
 class ActiveCompanionFragment() : Fragment(), CompanionFragment {
-	private val viewModel: ActiveCompanionViewModel by viewModels()
+	private lateinit var viewModel: ActiveCompanionViewModel
+	private var steps: List<Step>? = null
+	private var stepIndex: Int? = null
+	private var nextLeg: Leg? = null
 
-	private val companionActivity = activity as CompanionActivity
+	private lateinit var companionActivity: CompanionActivity
 
 	lateinit var rootView: View
 
@@ -78,10 +85,20 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 	lateinit var locationOverlay: MyLocationNewOverlay
 
+	private val countdown =
+		object : CountDownTimer(Second(30).milliseconds(), Second(15).milliseconds()) {
+			override fun onTick(millisUntilFinished: Long) {}
+
+			override fun onFinish() {
+				updateNextLeg()
+			}
+		}
+
+
 	constructor(steps: List<Step>, stepIndex: Int, nextLeg: Leg?) : this() {
-		viewModel.steps = steps
-		viewModel.stepIndex = stepIndex
-		viewModel.nextLeg = nextLeg
+		this.steps = steps
+		this.stepIndex = stepIndex
+		this.nextLeg = nextLeg
 	}
 
 	companion object {
@@ -89,25 +106,34 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			ActiveCompanionFragment(steps, stepIndex, nextLeg)
 	}
 
+	override fun onCreate(savedInstanceState: Bundle?) {
+		super.onCreate(savedInstanceState)
+
+		companionActivity = activity as CompanionActivity
+		viewModel = ViewModelProvider(this)[ActiveCompanionViewModel::class.java]
+		viewModel.steps = this.steps!!
+		viewModel.stepIndex = this.stepIndex!!
+		viewModel.nextLeg = nextLeg
+	}
+
 	override fun onCreateView(
 		inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
 	): View {
 		rootView = inflater.inflate(R.layout.fragment_active_companion, container, false)
-		map = rootView.findViewById(R.id.map)
-		nextLegLabel = rootView.findViewById<TextView>(R.id.next_leg_label)
+		findViews()
 		fillView(true)
-		moveStep(0)
 		primeButtons()
+		moveStep(0)
 		// TODO edge-to-edge, rotated, with bottom bar
 		ViewCompat.setOnApplyWindowInsetsListener(rootView) { _, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 			rootView.findViewById<MaterialCardView>(R.id.next_leg)
 				.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-					topMargin += insets.top  // FIXME gets bigger with every rotation
+					topMargin = insets.top + dpToPixelI(16f)
 				}
 			rootView.findViewById<MaterialButtonGroup>(R.id.nav_buttons)
 				.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-					bottomMargin += insets.bottom  // FIXME gets bigger with every rotation
+					bottomMargin = insets.bottom + dpToPixelI(23f)
 				}
 			windowInsets
 		}
@@ -117,25 +143,43 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	override fun onResume() {
 		super.onResume()
 		locationOverlay.enableMyLocation()
+		countdown.start()
 	}
 
 	override fun onPause() {
 		super.onPause()
 		locationOverlay.disableMyLocation()
+		countdown.cancel()
+	}
+
+	private fun findViews() {
+
+		nextLegLabel = rootView.findViewById(R.id.next_leg_label)
+		map = rootView.findViewById(R.id.map)
+		previousButton = rootView.findViewById(R.id.previous)
+		nextButton = rootView.findViewById(R.id.next)
 	}
 
 	private fun updateNextLeg() {
+		countdown.start()
+
 		if (context != null && viewModel.nextLeg != null) {
 			MainScope().launch(Dispatchers.IO) {
-				val flowResult = Transitous().getTrip(context!!, viewModel.nextLeg!!.start.id).firstOrNull()
-					?: return@launch
+				val flowResult =
+					Transitous().getTrip(requireContext(), viewModel.nextLeg!!.start.id).firstOrNull()
+						?: return@launch
 
 				if (flowResult is BimbaException) {
 					// TODO
 					return@launch
 				}
 
-				viewModel.nextLeg = flowResult as Leg
+				val origin = viewModel.nextLeg!!.origin as Stop
+				val destination = viewModel.nextLeg!!.destination as Stop
+				viewModel.nextLeg = (flowResult as Leg).between(origin.id(), destination.id())
+				activity?.runOnUiThread {
+					fillView()
+				}
 			}
 		}
 	}
@@ -237,7 +281,6 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun primeButtons() {
-		nextButton = rootView.findViewById(R.id.next)
 
 		nextButton.apply {
 			if (viewModel.stepIndex == viewModel.steps.lastIndex && viewModel.nextLeg == null) {
@@ -253,7 +296,6 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			}
 		}
 
-		previousButton = rootView.findViewById(R.id.previous)
 		previousButton.apply {
 			if (viewModel.stepIndex == 0) {
 				isEnabled = false

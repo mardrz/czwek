@@ -4,6 +4,7 @@
 
 package xyz.apiote.bimba.czwek.journeys.companion
 
+import android.annotation.SuppressLint
 import android.content.res.ColorStateList
 import android.graphics.Paint
 import android.location.Location
@@ -17,26 +18,39 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonGroup
 import com.google.android.material.card.MaterialCardView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
+import xyz.apiote.bimba.czwek.data.sources.Transitous
+import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.bimba.czwek.isTimeSame
 import xyz.apiote.bimba.czwek.repo.Leg
+import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.StopTime
+import xyz.apiote.bimba.czwek.units.Second
+import java.time.Duration
 import java.time.ZonedDateTime
 import kotlin.math.max
 import kotlin.math.min
 
 class TransitCompanionFragment() : Fragment(), CompanionFragment {
-	private val viewModel: TransitCompanionViewModel by viewModels()
+	private lateinit var viewModel: TransitCompanionViewModel
+	private var leg: Leg? = null
 
 	lateinit var inflater: LayoutInflater
 
-	val companionActivity = activity as CompanionActivity
+	private lateinit var companionActivity: CompanionActivity
 
 	lateinit var rootView: View
 	lateinit var linePlate: MaterialCardView
@@ -58,15 +72,38 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	lateinit var previousButton: MaterialButton
 	lateinit var skipButton: MaterialButton
 
-	constructor(leg: Leg) : this() {
-		viewModel.leg = leg
+	private val countdown =
+		object : CountDownTimer(Second(30).milliseconds(), Second(15).milliseconds()) {
+			override fun onTick(millisUntilFinished: Long) {}
 
-		selectCurrentStop()
+			override fun onFinish() {
+				// TODO next leg, select current stop will overflow index of intermediateStops+2
+				selectCurrentStop()
+				updateLeg()
+				fillView()
+			}
+		}
+
+	constructor(leg: Leg) : this() {
+		this.leg = leg
 	}
 
 	companion object {
 		fun newInstance(leg: Leg) =
 			TransitCompanionFragment(leg)
+	}
+
+	override fun onCreate(savedInstanceState: Bundle?) {
+		super.onCreate(savedInstanceState)
+
+		companionActivity = activity as CompanionActivity
+
+		viewModel = ViewModelProvider(this)[TransitCompanionViewModel::class.java]
+		this.leg?.let { leg ->
+			viewModel.leg = leg
+		}
+
+		selectCurrentStop()
 	}
 
 	override fun onCreateView(
@@ -83,16 +120,53 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 			rootView.findViewById<MaterialCardView>(R.id.line_plate)
 				.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-					topMargin += insets.top
+					topMargin = insets.top + dpToPixelI(16f)
 				}
 			rootView.findViewById<MaterialButtonGroup>(R.id.nav_buttons)
 				.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-					bottomMargin += insets.bottom
+					bottomMargin = insets.bottom + dpToPixelI(32f)
 				}
 			windowInsets
 		}
 
+		WindowInsetsControllerCompat(
+			requireActivity().window,
+			requireActivity().window.decorView
+		).isAppearanceLightStatusBars =
+			(viewModel.leg.start.vehicle.Line.textColour(viewModel.leg.start.vehicle.Line.colour) and 0x111111 == 0x0)
+
 		return rootView
+	}
+
+	override fun onResume() {
+		super.onResume()
+
+		countdown.start()
+	}
+
+	override fun onPause() {
+		super.onPause()
+
+		countdown.cancel()
+	}
+
+	private fun updateLeg() {
+		countdown.start()
+
+		MainScope().launch(Dispatchers.IO) {
+			val flowResult =
+				Transitous().getTrip(requireContext(), viewModel.leg.start.id).firstOrNull()
+					?: return@launch
+
+			if (flowResult is BimbaException) {
+				// TODO
+				return@launch
+			}
+
+			val origin = viewModel.leg.origin as Stop
+			val destination = viewModel.leg.destination as Stop
+			viewModel.leg = (flowResult as Leg).between(origin.id(), destination.id())
+		}
 	}
 
 	private fun moveStop(delta: Int) {
@@ -142,23 +216,24 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun findViews() {
-		linePlate = rootView.findViewById<MaterialCardView>(R.id.line_plate)
-		lineIcon = rootView.findViewById<ImageView>(R.id.line_icon)
-		line = rootView.findViewById<TextView>(R.id.line)
-		headsign = rootView.findViewById<TextView>(R.id.departure_headsign)
+		linePlate = rootView.findViewById(R.id.line_plate)
+		lineIcon = rootView.findViewById(R.id.line_icon)
+		line = rootView.findViewById(R.id.line)
+		headsign = rootView.findViewById(R.id.departure_headsign)
 
-		thisStopLabel = rootView.findViewById<TextView>(R.id.this_stop_label)
-		thisStop = rootView.findViewById<TextView>(R.id.this_stop)
-		intermediateStopsLabel = rootView.findViewById<TextView>(R.id.intermediate_stops_number_label)
-		intermediateStopsHeader = rootView.findViewById<TextView>(R.id.intermediate_stops_number)
-		intermediateStopsButton = rootView.findViewById<MaterialButton>(R.id.stops_expand)
-		alightLabel = rootView.findViewById<TextView>(R.id.final_stop_label)
-		scheduleTime = rootView.findViewById<TextView>(R.id.schedule_time)
-		finalStop = rootView.findViewById<TextView>(R.id.final_stop)
+		thisStopLabel = rootView.findViewById(R.id.this_stop_label)
+		thisStop = rootView.findViewById(R.id.this_stop)
+		intermediateStopsLabel = rootView.findViewById(R.id.intermediate_stops_number_label)
+		intermediateStopsHeader = rootView.findViewById(R.id.intermediate_stops_number)
+		intermediateStopsButton = rootView.findViewById(R.id.stops_expand)
+		intermediateStops = rootView.findViewById(R.id.intermediate_stops)
+		alightLabel = rootView.findViewById(R.id.final_stop_label)
+		scheduleTime = rootView.findViewById(R.id.schedule_time)
+		finalStop = rootView.findViewById(R.id.final_stop)
 
-		nextButton = rootView.findViewById<MaterialButton>(R.id.next)
-		previousButton = rootView.findViewById<MaterialButton>(R.id.previous)
-		skipButton = rootView.findViewById<MaterialButton>(R.id.skip)
+		nextButton = rootView.findViewById(R.id.next)
+		previousButton = rootView.findViewById(R.id.previous)
+		skipButton = rootView.findViewById(R.id.skip)
 	}
 
 	private fun fillView() {
@@ -175,7 +250,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 				setTextColor(textColour)
 			}
 			headsign.apply {
-				text = getString(R.string.line_headsign, leg.start.vehicle.Headsign)
+				text = getString(R.string.line_headsign, viewModel.leg.start.vehicle.Headsign)
 				setTextColor(textColour)
 			}
 
@@ -193,12 +268,14 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 					intermediateStopsLabel.visibility = View.GONE
 					intermediateStopsHeader.visibility = View.GONE
 					intermediateStopsButton.visibility = View.GONE
+					intermediateStops.visibility = View.GONE
 				}
 
 				3 -> {
 					intermediateStopsLabel.visibility = View.VISIBLE
 					intermediateStopsHeader.visibility = View.VISIBLE
 					intermediateStopsButton.visibility = View.GONE
+					intermediateStops.visibility = View.GONE
 					intermediateStopsHeader.text = viewModel.leg.intermediateStops.last().place.getName()
 				}
 
@@ -206,19 +283,26 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 					intermediateStopsLabel.visibility = View.VISIBLE
 					intermediateStopsHeader.visibility = View.VISIBLE
 					intermediateStopsButton.visibility = View.VISIBLE
+					val remainingStopNumber =
+						viewModel.leg.intermediateStops.size - viewModel.currentStopIndex!!
 					intermediateStopsHeader.text = context.resources.getQuantityString(
 						R.plurals.number_stops,
-						viewModel.leg.intermediateStops.size,
-						viewModel.leg.intermediateStops.size
+						remainingStopNumber,
+						remainingStopNumber
 					)
+					intermediateStops.removeAllViews()
 					viewModel.leg.intermediateStops.takeLast(viewModel.leg.intermediateStops.size - viewModel.currentStopIndex!!)
 						.forEach { stopTime ->
+							@SuppressLint("InflateParams")
 							val intermediateRow = inflater.inflate(R.layout.intermediate_row, null, false)
 
 							val arrival = intermediateRow.findViewById<TextView>(R.id.arrival_time)
 							stopTime.event.arrivalTime?.let {
-								arrival.text = it.formatTimeHM()
-								arrival.visibility = View.VISIBLE
+								arrival.apply {
+									text = it.formatTimeHM()
+									visibility = View.VISIBLE
+									setTextColor(textColour)
+								}
 							} ?: {
 								arrival.visibility = View.GONE
 							}
@@ -226,18 +310,25 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 							if (stopTime.event.departureTime == null || stopTime.event.departureTime == stopTime.event.arrivalTime) {
 								departure.visibility = View.GONE
 							} else {
-								departure.visibility = View.VISIBLE
-								departure.text =
-									stopTime.event.departureTime.formatTimeHM()
+								departure.apply {
+									setTextColor(textColour)
+									visibility = View.VISIBLE
+									text =
+										stopTime.event.departureTime.formatTimeHM()
+								}
 							}
 							val stopName = intermediateRow.findViewById<TextView>(R.id.stop)
-							stopName.text = stopTime.place.getName()
+							stopName.apply {
+								text = stopTime.place.getName()
+								setTextColor(textColour)
+							}
 
 							val icon = intermediateRow.findViewById<ImageView>(R.id.stop_icon)
 							icon.visibility = View.GONE
+							val iconBg = intermediateRow.findViewById<ImageView>(R.id.stop_icon_bg)
+							iconBg.visibility = View.GONE
 
 							intermediateStops.addView(intermediateRow)
-							intermediateStops.visibility = View.GONE
 						}
 					val f = {
 						val isVisible = intermediateStops.visibility
@@ -321,7 +412,10 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		var previousStopIndex: Int? = null
 		val stops = listOf(start) + viewModel.leg.intermediateStops + listOf(end)
 		stops.forEachIndexed { i, stopTime ->
-			if (now.isBefore(stopTime.event.arrivalTime ?: stopTime.event.departureTime)) {
+			if (previousStopIndex == null && now.isBefore(
+					stopTime.event.arrivalTime ?: stopTime.event.departureTime
+				)
+			) {
 				previousStopIndex = i - 1
 				return@forEachIndexed
 			}
@@ -333,7 +427,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 			null
 		}
 		val nextStop = if (previousStopIndex + 1 <= stops.lastIndex) {
-			stops[previousStopIndex]
+			stops[previousStopIndex + 1]
 		} else {
 			null
 		}
@@ -359,6 +453,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 			viewModel.currentStop = previousStop
 			viewModel.currentStopIndex = previousStopIndex
 		}
+
 	}
 
 	override fun onLocationChanged(location: Location) {

@@ -32,10 +32,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:id="@+id/stop_description"
 		style="@style/TextAppearance.Material3.BodySmall"
 		android:layout_width="0dp"
-		android:layout_marginStart="8dp"
-		android:layout_marginEnd="8dp"
 		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
 		android:layout_marginTop="4dp"
+		android:layout_marginEnd="8dp"
 		android:textAlignment="center"
 		app:layout_constraintEnd_toStartOf="@+id/button_save"
 		app:layout_constraintStart_toEndOf="@+id/button_reset"
@@ -100,11 +100,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		tools:text="last updated: 12:00" />
 
 	<ImageView
-		android:importantForAccessibility="no"
 		android:id="@+id/wastebasket_icon"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="16dp"
+		android:importantForAccessibility="no"
 		android:src="@drawable/il_wastebasket"
 		app:layout_constraintStart_toStartOf="@id/wastebasket_label"
 		app:layout_constraintTop_toBottomOf="@id/wastebasket_label" />
@@ -158,11 +158,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		tools:text="last updated: 12:00" />
 
 	<ImageView
-		android:importantForAccessibility="no"
 		android:id="@+id/shelter_icon"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="16dp"
+		android:importantForAccessibility="no"
 		android:src="@drawable/il_shelter"
 		app:layout_constraintStart_toStartOf="@id/shelter_label"
 		app:layout_constraintTop_toBottomOf="@id/shelter_label" />
@@ -213,11 +213,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		tools:text="last updated: 12:00" />
 
 	<ImageView
-		android:importantForAccessibility="no"
 		android:id="@+id/bench_icon"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="16dp"
+		android:importantForAccessibility="no"
 		android:src="@drawable/il_bench"
 		app:layout_constraintStart_toStartOf="@id/bench_label"
 		app:layout_constraintTop_toBottomOf="@id/bench_label" />
@@ -319,11 +319,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		tools:text="last updated: 12:00" />
 
 	<ImageView
-		android:importantForAccessibility="no"
 		android:id="@+id/rtid_icon"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginTop="16dp"
+		android:importantForAccessibility="no"
 		android:src="@drawable/il_rtid"
 		app:layout_constraintStart_toStartOf="@id/rtid_label"
 		app:layout_constraintTop_toBottomOf="@id/rtid_label" />
