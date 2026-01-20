@@ -347,14 +347,37 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			val stop = leg.getStopAt(currentStepIndex!!)!!
 			val stopsLeft = leg.intermediateStops.size - currentStepIndex!! + 1
 			when (currentStepIndex) {
-				leg.steps.lastIndex + 2 -> {
+				// TODO TEST small intermediate stops with WAIT
+				0 if now.isBefore(stop.event.arrivalTime ?: stop.event.departureTime!!) -> {
+					// TODO dozenal digits safe (X, E)
+					val timeToArrival = UnitSystem.getSelected(application).let { us ->
+						us.timeUnit(
+							Second(
+								Duration.between(
+									now,
+									stop.event.arrivalTime ?: stop.event.departureTime!!
+								).seconds.toDouble()
+							)
+						).toString(application, us.base, false)
+					}
+					Pair(
+						getString(
+							R.string.board_towards,
+							leg.start.vehicle.Line.name,
+							leg.start.vehicle.Headsign
+						),
+						getString(R.string.arriving_in, timeToArrival)
+					)
+				}
+				
+				leg.intermediateStops.lastIndex + 2 -> {
 					Pair(
 						getString(R.string.alight_at_this_stop),
 						getString(R.string.approaching_final_stop, stop.place.getName())
 					)
 				}
 
-				leg.steps.lastIndex + 1 -> {
+				leg.intermediateStops.lastIndex + 1 -> {
 					Pair(
 						getString(R.string.alight_at_next_stop),
 						getString(R.string.approaching_penultimate_stop, stop.place.getName())
@@ -362,31 +385,10 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 				}
 
 				else -> {
-					if (now.isBefore(stop.event.arrivalTime ?: stop.event.departureTime!!)) {
-						val timeToArrival = UnitSystem.getSelected(application).let { us ->
-							us.timeUnit(
-								Second(
-									Duration.between(
-										now,
-										stop.event.arrivalTime ?: stop.event.departureTime!!
-									).seconds.toDouble()
-								)
-							).toString(application, us.base, false)
-						}
-						Pair(
-							getString(
-								R.string.board_towards,
-								leg.start.vehicle.Line.name,
-								leg.start.vehicle.Headsign
-							),
-							getString(R.string.arriving_in, timeToArrival)
-						)
-					} else {
-						Pair(
-							getString(R.string.alight_at_stop, leg.destination.getName()),
-							getString(R.string.approaching_stop_then_stops, stop.place.getName(), stopsLeft)
-						)
-					}
+					Pair(
+						getString(R.string.alight_at_stop, leg.destination.getName()),
+						getString(R.string.approaching_stop_then_stops, stop.place.getName(), stopsLeft)
+					)
 				}
 			}
 		} else {
