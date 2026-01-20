@@ -12,6 +12,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -34,6 +35,8 @@ import kotlin.math.min
 class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	private val viewModel: TransitCompanionViewModel by viewModels()
 
+	lateinit var inflater: LayoutInflater
+
 	lateinit var rootView: View
 	lateinit var linePlate: MaterialCardView
 	lateinit var lineIcon: ImageView
@@ -44,6 +47,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	lateinit var intermediateStopsLabel: TextView
 	lateinit var intermediateStopsHeader: TextView
 	lateinit var intermediateStopsButton: MaterialButton
+	lateinit var intermediateStops: LinearLayout
 	lateinit var alightLabel: TextView
 	lateinit var scheduleTime: TextView
 	lateinit var finalStop: TextView
@@ -68,6 +72,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		savedInstanceState: Bundle?
 	): View {
 		rootView = inflater.inflate(R.layout.fragment_transit_companion, container, false)
+		this.inflater = inflater
 		findViews()
 		fillView()
 		primeNavButtons()
@@ -109,6 +114,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		intermediateStopsLabel = rootView.findViewById(R.id.intermediate_stops_number_label)
 		intermediateStopsHeader = rootView.findViewById(R.id.intermediate_stops_number)
 		intermediateStopsButton = rootView.findViewById(R.id.stops_expand)
+		intermediateStops = rootView.findViewById<LinearLayout>(R.id.intermediate_stops)
 		alightLabel = rootView.findViewById(R.id.final_stop_label)
 		scheduleTime = rootView.findViewById(R.id.schedule_time)
 		finalStop = rootView.findViewById(R.id.final_stop)
@@ -149,17 +155,57 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 				}
 
 				3 -> {
+					intermediateStopsLabel.visibility = View.VISIBLE
+					intermediateStopsHeader.visibility = View.VISIBLE
 					intermediateStopsButton.visibility = View.GONE
 					intermediateStopsHeader.text = viewModel.leg.intermediateStops.last().place.getName()
 				}
 
 				in 4..Int.MAX_VALUE -> {
+					intermediateStopsLabel.visibility = View.VISIBLE
+					intermediateStopsHeader.visibility = View.VISIBLE
+					intermediateStopsButton.visibility = View.VISIBLE
 					intermediateStopsHeader.text = context.resources.getQuantityString(
 						R.plurals.number_stops,
 						viewModel.leg.intermediateStops.size,
 						viewModel.leg.intermediateStops.size
 					)
-					// TODO button
+					viewModel.leg.intermediateStops.takeLast(viewModel.leg.intermediateStops.size - viewModel.currentStopIndex!!)
+						.forEach { stopTime ->
+							val intermediateRow = inflater.inflate(R.layout.intermediate_row, null, false)
+
+							val arrival = intermediateRow.findViewById<TextView>(R.id.arrival_time)
+							stopTime.event.arrivalTime?.let {
+								arrival.text = it.formatTimeHM()
+								arrival.visibility = View.VISIBLE
+							} ?: {
+								arrival.visibility = View.GONE
+							}
+							val departure = intermediateRow.findViewById<TextView>(R.id.departure_time)
+							if (stopTime.event.departureTime == null || stopTime.event.departureTime == stopTime.event.arrivalTime) {
+								departure.visibility = View.GONE
+							} else {
+								departure.visibility = View.VISIBLE
+								departure.text =
+									stopTime.event.departureTime.formatTimeHM()
+							}
+							val stopName = intermediateRow.findViewById<TextView>(R.id.stop)
+							stopName.text = stopTime.place.getName()
+
+							val icon = intermediateRow.findViewById<ImageView>(R.id.stop_icon)
+							icon.visibility = View.GONE
+
+							intermediateStops.addView(intermediateRow)
+							intermediateStops.visibility = View.GONE
+						}
+					val f = {
+						val isVisible = intermediateStops.visibility
+						intermediateStops.visibility =
+							if (isVisible == View.GONE) View.VISIBLE else View.GONE
+						intermediateStopsButton.rotation += 180
+					}
+					intermediateStopsHeader.setOnClickListener { f() }
+					intermediateStopsButton.setOnClickListener { f() }
 				}
 			}
 			intermediateStopsLabel.setTextColor(textColour)
