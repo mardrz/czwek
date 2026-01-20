@@ -383,7 +383,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 	private fun drawWaitPosition() {
 		// Log.i("Comp/ACF/full shape", "draw wait: context: $context, leg: ${viewModel.leg}, shape: ${viewModel.leg?.fullShape}")
-		map.overlays.removeIf { it is Marker && it.id == VEHICLE_MARKER_ID }
+		map.overlays.removeIf { it is Marker }
 
 		context?.let { context ->
 			viewModel.leg?.let { leg ->
@@ -396,14 +396,14 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 							"Comp/ACF/full shape",
 							"draw wait shape at ${position.positionLatitude}, ${position.positionLongitude}"
 						)
-						viewModel.currentPoint = Marker(map).apply {
+						val vehicleMarker = Marker(map).apply {
 							this.position = GeoPoint(position.positionLatitude, position.positionLongitude)
 							icon = leg.start.vehicle.Line.icon(context)
 							id = VEHICLE_MARKER_ID
 							setAnchor(.5f, .5f)
 							setOnMarkerClickListener { _, _ -> true }
 						}
-						map.overlays.add(viewModel.currentPoint)
+						map.overlays.add(vehicleMarker)
 					}
 					map.invalidate()
 				}
@@ -486,11 +486,11 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun showShape() {
-		map.overlays.removeIf { it is Marker && it.id == SNAP_MARKER_ID }
+		map.overlays.removeIf { it is Marker }
 
 		context?.let { context ->
-			if (viewModel.snapPosition != null) {
-				viewModel.currentPoint = Marker(map).apply {
+			val currentPoint = if (viewModel.snapPosition != null) {
+				Marker(map).apply {
 					icon = AppCompatResources.getDrawable(context, R.drawable.ui_circle)
 					id = SNAP_MARKER_ID
 					setAnchor(.5f, .5f)
@@ -501,7 +501,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 					setOnMarkerClickListener { _, _ -> true }
 				}
 			} else {
-				viewModel.currentPoint = null
+				null
 			}
 			viewModel.currentShape?.let { map.overlays.remove(it) }
 			viewModel.currentShapeContrast?.let { map.overlays.remove(it) }
@@ -564,10 +564,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			}
 			map.overlays.add(viewModel.currentShapeContrast)
 			map.overlays.add(viewModel.currentShape)
-		}
-
-		if (viewModel.currentPoint != null) {
-			map.overlays.add(viewModel.currentPoint)
+			map.overlays.add(currentPoint)
 		}
 
 		map.invalidate()
