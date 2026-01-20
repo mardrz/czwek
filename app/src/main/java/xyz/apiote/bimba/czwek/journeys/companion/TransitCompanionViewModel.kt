@@ -14,4 +14,5 @@ class TransitCompanionViewModel : ViewModel() {
 	lateinit var currentStop: StopTime
 	var currentStopIndex: Int? = null
 
+	var hasNextLeg = false
 }

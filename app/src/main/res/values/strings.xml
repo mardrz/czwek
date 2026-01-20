@@ -418,19 +418,23 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="step_slightly_right_onto">In <annotation arg="0">%1$s</annotation>, turn slightly right onto <annotation arg="1">%2$s</annotation></string>
 	<string name="step_circle_clockwise_onto">In <annotation arg="0">%1$s</annotation>, circle clockwise onto <annotation arg="1">%2$s</annotation></string>
 	<string name="step_circle_counterclockwise_onto">In <annotation arg="0">%1$s</annotation>, circle counterclockwise onto <annotation arg="1">%2$s</annotation></string>
-	<string name="step_stairs_down">Take the stairs down <annotation arg="2">%3$d</annotation> levels</string>
-	<string name="step_lift_down">Take the lift down <annotation arg="2">%3$d</annotation> levels</string>
-	<string name="step_stairs_up">Take the stairs up <annotation arg="2">%3$d</annotation> levels</string>
-	<string name="step_lift_up">Take the lift up <annotation arg="2">%3$d</annotation> levels</string>
+	<string name="step_stairs_down">Take the stairs down <annotation arg="2">%3$s</annotation> levels</string>
+	<string name="step_stairs"><annotation lang="phone">Take the stairs</annotation></string>
+	<string name="step_lift_down">Take the lift down <annotation arg="2">%3$s</annotation> levels</string>
+	<string name="step_lift"><annotation lang="phone">Take the lift</annotation></string>
+	<string name="step_stairs_up">Take the stairs up <annotation arg="2">%3$s</annotation> levels</string>
+	<string name="step_lift_up">Take the lift up <annotation arg="2">%3$s</annotation> levels</string>
 	<string name="step_uturn_left">In <annotation arg="0">%1$s</annotation>, make a U-turn left</string>
 	<string name="step_uturn_right">In <annotation arg="0">%1$s</annotation>, make a U-turn right</string>
 	<string name="stop_information">stop information</string>
 	<string name="start_journey_companion">start journey companion</string>
 	<string name="skip_to_next_leg">skip to next leg</string>
 	<string name="alight_at_destination_at">Alight at destination at %1$s</string>
-	<string name="approaching_stop">Approaching a stop: %1$s.</string>
+	<string name="approaching_stop"><annotation lang="phone">Approaching stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation>.</annotation></string>
 	<string name="this_will_be_penultimate_stop">This will be the penultimate stop.</string>
 	<string name="alight_at_this_stop">Alight at this stop.</string>
 	<string name="companion_next_leg_platform"><annotation lang="phone">Head to stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation></annotation><annotation lang="phone">, platform <annotation arg="1">%2$s</annotation> and board <annotation arg="2">%3$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="3">%4$s</annotation></annotation></string>
 	<string name="companion_next_leg_no_platform"><annotation lang="phone">Head to stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation></annotation> <annotation lang="phone">and board <annotation arg="1">%2$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation></annotation></string>
+	<!-- TODO %4$s is TTS ordinal -->
+	<string name="companion_transit_start"><annotation lang="phone">This is <annotation arg="0">%1$s</annotation> at stop</annotation> <annotation lang="stop"><annotation arg="1">$2%s</annotation></annotation> <annotation lang="phone">towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation>.</annotation> <annotation lang="phone">Alight at <annotation arg="3">%4$s</annotation> stop, </annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation>.</annotation></string>
 </resources>

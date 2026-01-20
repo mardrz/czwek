@@ -382,8 +382,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="start_journey_companion">start journey companion</string>
 	<string name="skip_to_next_leg">skip to next leg</string>
 	<string name="alight_at_destination_at">Alight at destination at %1$s</string>
-	<string name="approaching_stop">Approaching a stop: %1$s.</string>
 	<string name="this_will_be_penultimate_stop">This will be the penultimate stop.</string>
 	<string name="alight_at_this_stop">Alight at this stop.</string>
-	<string name="companion_next_leg_platform">Head to stop %1$s, platform %2$s and board %3$s towards %4$s</string>
 </resources>

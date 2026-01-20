@@ -16,9 +16,7 @@ import android.graphics.PathDashPathEffect
 import android.location.Location
 import android.os.Bundle
 import android.os.CountDownTimer
-import android.text.Annotation
 import android.text.Spannable
-import android.text.SpannableStringBuilder
 import android.text.SpannedString
 import android.util.Log
 import android.view.LayoutInflater
@@ -31,6 +29,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
@@ -53,6 +52,7 @@ import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.applyArgsToSpan
 import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.sources.Transitous
 import xyz.apiote.bimba.czwek.data.traffic.Step
@@ -122,9 +122,14 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 		}
 		if (!companionActivity.viewModel.legStartAnnounced) {
-			Log.i("Companion", "announce start")
 			announceStart()
 		}
+
+		WindowInsetsControllerCompat(
+			requireActivity().window,
+			requireActivity().window.decorView
+		).isAppearanceLightStatusBars =
+			(resources.configuration.uiMode and UI_MODE_NIGHT_MASK) != UI_MODE_NIGHT_YES
 	}
 
 	override fun onCreateView(
@@ -283,18 +288,24 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			}
 
 			Step.Direction.STAIRS -> {
+				Log.i("Companion", "${currentStep.fromLevel} -> ${currentStep.toLevel}; $currentStep")
 				if (currentStep.toLevel - currentStep.fromLevel > BigDecimal(0)) {
 					Pair(R.drawable.il_stairs_up, R.string.step_stairs_up)
-				} else {
+				} else if (currentStep.toLevel - currentStep.fromLevel < BigDecimal(0)) {
 					Pair(R.drawable.il_stairs_down, R.string.step_stairs_down)
+				} else {
+					// TODO ? neutral icon of stairs
+					Pair(R.drawable.il_stairs, R.string.step_stairs)
 				}
 			}
 
 			Step.Direction.ELEVATOR -> {
 				if (currentStep.toLevel - currentStep.fromLevel > BigDecimal(0)) {
 					Pair(R.drawable.il_lift_up, R.string.step_lift_up)
-				} else {
+				} else if (currentStep.toLevel - currentStep.fromLevel < BigDecimal(0)) {
 					Pair(R.drawable.il_lift_down, R.string.step_lift_down)
+				} else {
+					Pair(R.drawable.il_lift, R.string.step_lift)
 				}
 			}
 
@@ -344,8 +355,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		} // TODO ?: unknown distance
 		viewModel.steps!!.getOrNull(viewModel.stepIndex)?.streetName?.let { nextStreetName ->
 			val (_, text) = selectIconAndText(currentStep, nextStreetName)
-			val spannedText = applyArgsToSpan(
-				getText(text) as SpannedString,
+			val spannedText = (getText(text) as SpannedString).applyArgsToSpan(
 				distance!!,
 				nextStreetName,
 				"${abs(currentStep.toLevel.toInt() - currentStep.fromLevel.toInt())}"
@@ -353,23 +363,6 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			texts.add(spannedText)
 		}
 		return texts
-	}
-
-	private fun applyArgsToSpan(s: SpannedString, vararg args: String): Spannable {
-		val str = SpannableStringBuilder(s)
-		val annotations = str.getSpans(0, str.length, Annotation::class.java)
-		annotations.forEach {
-			when (it.key) {
-				"arg" -> {
-					if (args.isEmpty()) {
-						return@forEach
-					}
-					val argIndex = Integer.parseInt(it.value)
-					str.replace(str.getSpanStart(it), str.getSpanEnd(it), args[argIndex])
-				}
-			}
-		}
-		return str
 	}
 
 	private fun moveStep(delta: Int) {
@@ -513,16 +506,14 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		companionActivity.viewModel.legStartAnnounced = true
 		val texts = listOf(viewModel.nextLeg?.let { nextLeg ->
 			if (nextLeg.start.platform != null) {
-				applyArgsToSpan(
-					getText(R.string.companion_next_leg_platform) as SpannedString,
+				(getText(R.string.companion_next_leg_platform) as SpannedString).applyArgsToSpan(
 					nextLeg.origin.getName(),
 					nextLeg.start.platform,
 					nextLeg.start.vehicle.Line.name,
 					nextLeg.start.vehicle.Headsign
 				)
 			} else {
-				applyArgsToSpan(
-					getText(R.string.companion_next_leg_no_platform) as SpannedString,
+				(getText(R.string.companion_next_leg_no_platform) as SpannedString).applyArgsToSpan(
 					nextLeg.origin.getName(),
 					nextLeg.start.vehicle.Line.name,
 					nextLeg.start.vehicle.Headsign
@@ -613,7 +604,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		} else {
 			context?.let { context ->
 				viewModel.currentPoint = Marker(map).apply {
-					icon = context.getDrawable(R.drawable.ui_circle)
+					icon = AppCompatResources.getDrawable(context, R.drawable.ui_circle)
 					id = "shapePoint"
 					setAnchor(.5f, .5f)
 					position =

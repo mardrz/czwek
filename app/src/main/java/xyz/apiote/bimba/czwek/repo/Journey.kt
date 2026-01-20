@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.os.Parcelable
+import android.util.Log
 import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.api.decode
 import xyz.apiote.bimba.czwek.data.LegFlowItem
@@ -123,6 +124,7 @@ data class Leg(
 				leg.cancelled == true,
 				/*it.rental,*/
 				leg.steps?.map { step ->
+					Log.i("Companion", "raw step: $step")
 					Step(
 						Step.Direction.of(step.relativeDirection),
 						Metre(step.distance.toDouble()),

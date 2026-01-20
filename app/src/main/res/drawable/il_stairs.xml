@@ -1,0 +1,17 @@
+<!--
+SPDX-FileCopyrightText: Adam Evyčędo
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+<!-- TODO -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="64dp"
+	android:height="64dp"
+	android:viewportWidth="64"
+	android:viewportHeight="64">
+	<path
+		android:fillColor="?attr/colorOnSurface"
+		android:pathData="m17.371,16.322c3.04,0 5.504,2.464 5.504,5.504l-0,8.132c-0,1.67 1.357,3.027 3.027,3.027l12.195,0c3.04,0 5.504,2.464 5.504,5.504l-0,8.132c-0,1.67 1.357,3.023 3.027,3.023l8.132,0c1.653,0 1.653,2.48 -0,2.48l-8.132,0c-3.04,0 -5.504,-2.464 -5.504,-5.504l-0,-8.132c-0,-1.67 -1.357,-3.027 -3.027,-3.027l-12.195,0c-3.04,0 -5.504,-2.464 -5.504,-5.504l-0,-8.132c-0,-1.67 -1.357,-3.023 -3.027,-3.023l-8.132,0c-1.653,0 -1.653,-2.48 -0,-2.48z"
+		android:strokeWidth="1.24" />
+</vector>

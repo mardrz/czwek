@@ -28,8 +28,10 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.min
 
-// TODO on rotate phone, select correct leg
+// TODO on rotate phone, select correct leg: TEST
 class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpeech.OnInitListener {
+	val viewModel: CompanionViewModel by viewModels()
+
 	private lateinit var tts: TextToSpeech
 	private var ttsInit = false
 	private var announcements: List<Spannable> = emptyList()
@@ -59,7 +61,6 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpe
 		}
 	}
 
-	val viewModel: CompanionViewModel by viewModels()
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -68,20 +69,21 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpe
 
 		tts = TextToSpeech(this, this)
 
-		viewModel.legs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-			intent.extras!!.getParcelable(JOURNEY, Journey::class.java)!!.legs
-		} else {
-			@Suppress("DEPRECATION")
-			intent.extras!!.getParcelable<Journey>(JOURNEY)!!.legs
-		}
+		if (viewModel.currentLeg == 0) {
+			viewModel.legs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+				intent.extras!!.getParcelable(JOURNEY, Journey::class.java)!!.legs
+			} else {
+				@Suppress("DEPRECATION")
+				intent.extras!!.getParcelable<Journey>(JOURNEY)!!.legs
+			}
 
-		viewModel.currentLeg = intent.extras!!.getInt(LEG_INDEX)
+			viewModel.currentLeg = intent.extras!!.getInt(LEG_INDEX)
+		}
 		val stepIndex = intent.extras!!.getInt(STEP_INDEX)
 
 		supportFragmentManager.beginTransaction()
 			.replace(R.id.container, makeFragment(stepIndex))
 			.commitNow()
-
 
 		val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
 		@SuppressLint("MissingPermission")  // NOTE checked before starting activity
@@ -110,7 +112,8 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpe
 				)
 			} else {
 				TransitCompanionFragment.newInstance(
-					viewModel.legs[viewModel.currentLeg]
+					viewModel.legs[viewModel.currentLeg],
+					viewModel.currentLeg < viewModel.legs.lastIndex
 				)
 			}
 			return viewModel.currentFragment as Fragment

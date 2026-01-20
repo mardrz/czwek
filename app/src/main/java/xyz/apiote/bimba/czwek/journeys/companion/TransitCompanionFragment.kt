@@ -10,6 +10,9 @@ import android.graphics.Paint
 import android.location.Location
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.text.SpannableString
+import android.text.SpannedString
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -30,6 +33,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.applyArgsToSpan
 import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.sources.Transitous
 import xyz.apiote.bimba.czwek.dpToPixelI
@@ -47,50 +51,51 @@ import kotlin.math.min
 class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	private lateinit var viewModel: TransitCompanionViewModel
 	private var leg: Leg? = null
+	private var hasNextLeg = false
 
-	lateinit var inflater: LayoutInflater
+	private lateinit var inflater: LayoutInflater
 
 	private lateinit var companionActivity: CompanionActivity
 
-	lateinit var rootView: View
-	lateinit var linePlate: MaterialCardView
-	lateinit var lineIcon: ImageView
-	lateinit var line: TextView
-	lateinit var headsign: TextView
+	private lateinit var rootView: View
+	private lateinit var linePlate: MaterialCardView
+	private lateinit var lineIcon: ImageView
+	private lateinit var line: TextView
+	private lateinit var headsign: TextView
 
-	lateinit var thisStopLabel: TextView
-	lateinit var thisStop: TextView
-	lateinit var intermediateStopsLabel: TextView
-	lateinit var intermediateStopsHeader: TextView
-	lateinit var intermediateStopsButton: MaterialButton
-	lateinit var intermediateStops: LinearLayout
-	lateinit var alightLabel: TextView
-	lateinit var scheduleTime: TextView
-	lateinit var finalStop: TextView
+	private lateinit var thisStopLabel: TextView
+	private lateinit var thisStop: TextView
+	private lateinit var intermediateStopsLabel: TextView
+	private lateinit var intermediateStopsHeader: TextView
+	private lateinit var intermediateStopsButton: MaterialButton
+	private lateinit var intermediateStops: LinearLayout
+	private lateinit var alightLabel: TextView
+	private lateinit var scheduleTime: TextView
+	private lateinit var finalStop: TextView
 
-	lateinit var nextButton: MaterialButton
-	lateinit var previousButton: MaterialButton
-	lateinit var skipButton: MaterialButton
+	private lateinit var nextButton: MaterialButton
+	private lateinit var previousButton: MaterialButton
+	private lateinit var skipButton: MaterialButton
 
 	private val countdown =
 		object : CountDownTimer(Second(30).milliseconds(), Second(15).milliseconds()) {
 			override fun onTick(millisUntilFinished: Long) {}
 
 			override fun onFinish() {
-				// TODO next leg, select current stop will overflow index of intermediateStops+2
 				selectCurrentStop()
 				updateLeg()
 				fillView()
 			}
 		}
 
-	constructor(leg: Leg) : this() {
+	constructor(leg: Leg, hasNextLeg: Boolean) : this() {
 		this.leg = leg
+		this.hasNextLeg = hasNextLeg
 	}
 
 	companion object {
-		fun newInstance(leg: Leg) =
-			TransitCompanionFragment(leg)
+		fun newInstance(leg: Leg, hasNextLeg: Boolean) =
+			TransitCompanionFragment(leg, hasNextLeg)
 	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -101,9 +106,15 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		viewModel = ViewModelProvider(this)[TransitCompanionViewModel::class.java]
 		this.leg?.let { leg ->
 			viewModel.leg = leg
+			viewModel.hasNextLeg = hasNextLeg
 		}
 
 		selectCurrentStop()
+
+		if (!companionActivity.viewModel.legStartAnnounced) {
+			announceStart()
+		}
+
 	}
 
 	override fun onCreateView(
@@ -150,6 +161,20 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		countdown.cancel()
 	}
 
+	private fun announceStart() {
+		val texts = listOf(
+			(getText(R.string.companion_transit_start) as SpannedString).applyArgsToSpan(
+				viewModel.leg.start.vehicle.Line.name,
+				viewModel.leg.origin.getName(),
+				viewModel.leg.start.vehicle.Headsign,
+				"${viewModel.leg.intermediateStops.size}",
+				viewModel.leg.destination.getName()
+			)
+		)
+
+		companionActivity.announce(texts, 0)
+	}
+
 	private fun updateLeg() {
 		countdown.start()
 
@@ -172,8 +197,16 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	private fun moveStop(delta: Int) {
 		viewModel.currentStopIndex =
 			min(max(viewModel.currentStopIndex!! + delta, 0), viewModel.leg.intermediateStops.size + 2)
+
+		Log.i("Companion", "current: ${viewModel.currentStopIndex!!}, last: ${viewModel.leg.intermediateStops.lastIndex}")
+		if (viewModel.currentStopIndex!! - 1 > viewModel.leg.intermediateStops.lastIndex + 1) {
+			companionActivity.moveToNextLeg()
+			return
+		}
+
 		viewModel.currentStop = when (viewModel.currentStopIndex) {
 			0 -> StopTime(viewModel.leg.origin, viewModel.leg.start)
+
 			viewModel.leg.intermediateStops.lastIndex + 2 -> StopTime(
 				viewModel.leg.destination,
 				viewModel.leg.end
@@ -183,36 +216,32 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		}
 		viewModel.currentStop
 
+		// TODO if button is not enabled -> alpha lower
 		previousButton.isEnabled = viewModel.currentStopIndex != 0
 		nextButton.isEnabled =
-			!(viewModel.currentStopIndex == viewModel.leg.intermediateStops.lastIndex + 2 /* TODO && viewModel.nextLeg == null*/)
+			viewModel.currentStopIndex != viewModel.leg.intermediateStops.lastIndex + 2 || viewModel.hasNextLeg
 
 		// TODO https://developer.android.com/about/versions/14/features/grammatical-inflection
 		// TODO if announce every stop or (stop is penultimate and announce penultimate stop)
 		val texts = mutableListOf(
-			getString(
-				R.string.approaching_stop,
+			(getText(R.string.approaching_stop) as SpannedString).applyArgsToSpan(
 				viewModel.currentStop.place.getName()
 			)
 		)
 		val importance = when (viewModel.currentStopIndex) {
 			viewModel.leg.intermediateStops.lastIndex + 1 -> {
-				texts.add(
-					getString(R.string.this_will_be_penultimate_stop)
-				)
+				texts.add(SpannableString(getString(R.string.this_will_be_penultimate_stop)))
 				1
 			}
 
 			viewModel.leg.intermediateStops.lastIndex + 2 -> {
-				texts.add(
-					getString(R.string.alight_at_this_stop)
-				)
+				texts.add(SpannableString(getString(R.string.alight_at_this_stop)))
 				2
 			}
 
 			else -> 0
 		}
-		// TODO companionActivity.announce(texts, importance)
+		companionActivity.announce(texts, importance)
 	}
 
 	private fun findViews() {
@@ -396,6 +425,11 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 			iconTint = ColorStateList.valueOf(textColour)
 		}
 		skipButton.apply {
+			visibility = if (viewModel.hasNextLeg) {
+				View.VISIBLE
+			} else {
+				View.GONE
+			}
 			setOnClickListener {
 				companionActivity.moveToNextLeg()
 			}
@@ -421,7 +455,12 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 			}
 		}
 
-		val previousStop = if (previousStopIndex!! >= 0) {
+		if (previousStopIndex == null) {
+			companionActivity.moveToNextLeg()
+			return
+		}
+
+		val previousStop = if (previousStopIndex >= 0) {
 			stops[previousStopIndex]
 		} else {
 			null
@@ -432,6 +471,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 			null
 		}
 
+		// TODO only if new current is further along than old current?
 		if (previousStop == null) {
 			viewModel.currentStop = nextStop!!
 			viewModel.currentStopIndex = previousStopIndex + 1
