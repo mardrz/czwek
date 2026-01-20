@@ -520,7 +520,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		val u = Uuid.random().toString()
 		val here = Position(location)
 		val now = ZonedDateTime.now()
-		val currentLeg = journey.legs[currentLegIndex]
+		val currentLeg = journey.legs.getOrNull(currentLegIndex) ?: return
 		if (currentLeg.isTransit()) {
 			val (snapPosition, _) = currentLeg.snapPosition(here)
 			val distance = snapPosition?.distanceTo(here)
