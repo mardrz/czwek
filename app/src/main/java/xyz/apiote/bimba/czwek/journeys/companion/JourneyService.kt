@@ -269,9 +269,9 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 		countdown.cancel()
 		removeNotification()
-		MainScope().launch {
+		/*MainScope().launch {
 			updates.send(ExitMessage())
-		}
+		}*/
 	}
 
 	private fun createNotification(): Notification {
