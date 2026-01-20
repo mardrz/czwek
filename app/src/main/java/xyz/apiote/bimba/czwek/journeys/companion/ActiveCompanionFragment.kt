@@ -66,6 +66,8 @@ import kotlin.math.min
 class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	private val viewModel: ActiveCompanionViewModel by viewModels()
 
+	private val companionActivity = activity as CompanionActivity
+
 	lateinit var rootView: View
 	lateinit var map: MapView
 	lateinit var previousButton: Button
@@ -90,7 +92,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		rootView = inflater.inflate(R.layout.fragment_active_companion, container, false)
 		map = rootView.findViewById(R.id.map)
 		fillView(true)
-		// TODO announce(first time); with next leg
+		moveStep(0)
 		primeButtons()
 		// TODO edge-to-edge, rotated, with bottom bar
 		ViewCompat.setOnApplyWindowInsetsListener(rootView) { _, windowInsets ->
@@ -134,6 +136,102 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		}
 	}
 
+	private fun selectIconAndText(currentStep: Step, nextStreetName: String?): Pair<Int, Int> {
+		return when (currentStep.direction) {
+			Step.Direction.DEPART -> Pair(R.drawable.ac, R.string.step_depart)
+			Step.Direction.HARD_LEFT -> {
+				if (nextStreetName != null && currentStep.streetName != nextStreetName) {
+					Pair(R.drawable.ac, R.string.step_hard_left_onto)
+				} else {
+					Pair(R.drawable.ac, R.string.step_hard_left)
+				}
+			}
+
+			Step.Direction.LEFT -> {
+				if (nextStreetName != null && currentStep.streetName != nextStreetName) {
+					Pair(R.drawable.il_left, R.string.step_left_onto)
+				} else {
+					Pair(R.drawable.il_left, R.string.step_left)
+				}
+			}
+
+			Step.Direction.SLIGHTLY_LEFT -> {
+				if (nextStreetName != null && currentStep.streetName != nextStreetName) {
+					Pair(R.drawable.ac, R.string.step_slightly_left_onto)
+				} else {
+					Pair(R.drawable.ac, R.string.step_slightly_left)
+				}
+			}
+
+			Step.Direction.CONTINUE -> {
+				if (nextStreetName != null && currentStep.streetName != nextStreetName) {
+					Pair(R.drawable.il_continue, R.string.step_continue_onto)
+				} else {
+					Pair(R.drawable.il_continue, R.string.step_continue)
+				}
+			}
+
+			Step.Direction.SLIGHTLY_RIGHT -> {
+				if (nextStreetName != null && currentStep.streetName != nextStreetName) {
+					Pair(R.drawable.ac, R.string.step_slightly_right_onto)
+				} else {
+					Pair(R.drawable.ac, R.string.step_slightly_right)
+				}
+			}
+
+			Step.Direction.RIGHT -> {
+				if (nextStreetName != null && currentStep.streetName != nextStreetName) {
+					Pair(R.drawable.il_right, R.string.step_right_onto)
+				} else {
+					Pair(R.drawable.il_right, R.string.step_right)
+				}
+			}
+
+			Step.Direction.HARD_RIGHT -> {
+				if (nextStreetName != null && currentStep.streetName != nextStreetName) {
+					Pair(R.drawable.ac, R.string.step_hard_right_onto)
+				} else {
+					Pair(R.drawable.ac, R.string.step_hard_right)
+				}
+			}
+
+			Step.Direction.CIRCLE_CLOCKWISE -> {
+				if (nextStreetName != null && currentStep.streetName != nextStreetName) {
+					Pair(R.drawable.ac, R.string.step_circle_clockwise_onto)
+				} else {
+					Pair(R.drawable.ac, R.string.step_circle_clockwise)
+				}
+			}
+
+			Step.Direction.CIRCLE_COUNTERCLOCKWISE -> {
+				if (nextStreetName != null && currentStep.streetName != nextStreetName) {
+					Pair(R.drawable.ac, R.string.step_circle_counterclockwise_onto)
+				} else {
+					Pair(R.drawable.ac, R.string.step_circle_counterclockwise)
+				}
+			}
+
+			Step.Direction.STAIRS -> {
+				if (currentStep.toLevel - currentStep.fromLevel > BigDecimal(0)) {
+					Pair(R.drawable.il_stairs_up, R.string.step_stairs_up)
+				} else {
+					Pair(R.drawable.il_stairs_down, R.string.step_stairs_down)
+				}
+			}
+
+			Step.Direction.ELEVATOR -> {
+				if (currentStep.toLevel - currentStep.fromLevel > BigDecimal(0)) {
+					Pair(R.drawable.il_lift_up, R.string.step_lift_up)
+				} else {
+					Pair(R.drawable.il_lift_down, R.string.step_lift_down)
+				}
+			}
+
+			Step.Direction.UTURN_LEFT -> Pair(R.drawable.il_u_left, R.string.step_uturn_left)
+			Step.Direction.UTURN_RIGHT -> Pair(R.drawable.il_u_right, R.string.step_uturn_right)
+		}
+	}
+
 	private fun primeButtons() {
 		nextButton = rootView.findViewById(R.id.next)
 
@@ -168,13 +266,43 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun moveStep(delta: Int) {
-		// TODO announce
-
 		viewModel.stepIndex = min(max(viewModel.stepIndex + delta, 0), viewModel.steps.size)
 
 		previousButton.isEnabled = viewModel.stepIndex != 0
 		nextButton.isEnabled =
 			!(viewModel.stepIndex == viewModel.steps.lastIndex && viewModel.nextLeg == null)
+
+		val texts = mutableListOf<String>()
+		val noFlush = if (delta == 0) {
+			// TODO next leg
+			texts.add("")
+			true
+		} else {
+			false
+		}
+
+		// TODO if announce steps
+		val currentStep = viewModel.steps[viewModel.stepIndex]
+		val distance = context?.let { context ->
+			UnitSystem.getSelected(context).let { us ->
+				Pair(
+					us.toString(context, currentStep.distance),
+					us.distanceUnit(currentStep.distance).contentDescription(context, us.base)
+				)
+			}
+		}
+		viewModel.steps.getOrNull(viewModel.stepIndex)?.streetName.let { nextStreetName ->
+			val (_, text) = selectIconAndText(currentStep, nextStreetName)
+			texts.add(
+				getString(
+					text,
+					distance?.first,
+					nextStreetName,
+					abs(currentStep.toLevel.toInt() - currentStep.fromLevel.toInt())
+				)
+			)
+			companionActivity.announce(texts, 0, noFlush)
+		}
 	}
 
 	private fun fillView(firstTime: Boolean = false) {
@@ -198,99 +326,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 
 		viewModel.steps.getOrNull(viewModel.stepIndex)?.streetName.let { nextStreetName ->
-			val (icon, text) = when (currentStep.direction) {
-				Step.Direction.DEPART -> Pair(R.drawable.ac, R.string.step_depart)
-				Step.Direction.HARD_LEFT -> {
-					if (nextStreetName != null && currentStep.streetName != nextStreetName) {
-						Pair(R.drawable.ac, R.string.step_hard_left_onto)
-					} else {
-						Pair(R.drawable.ac, R.string.step_hard_left)
-					}
-				}
-
-				Step.Direction.LEFT -> {
-					if (nextStreetName != null && currentStep.streetName != nextStreetName) {
-						Pair(R.drawable.il_left, R.string.step_left_onto)
-					} else {
-						Pair(R.drawable.il_left, R.string.step_left)
-					}
-				}
-
-				Step.Direction.SLIGHTLY_LEFT -> {
-					if (nextStreetName != null && currentStep.streetName != nextStreetName) {
-						Pair(R.drawable.ac, R.string.step_slightly_left_onto)
-					} else {
-						Pair(R.drawable.ac, R.string.step_slightly_left)
-					}
-				}
-
-				Step.Direction.CONTINUE -> {
-					if (nextStreetName != null && currentStep.streetName != nextStreetName) {
-						Pair(R.drawable.il_continue, R.string.step_continue_onto)
-					} else {
-						Pair(R.drawable.il_continue, R.string.step_continue)
-					}
-				}
-
-				Step.Direction.SLIGHTLY_RIGHT -> {
-					if (nextStreetName != null && currentStep.streetName != nextStreetName) {
-						Pair(R.drawable.ac, R.string.step_slightly_right_onto)
-					} else {
-						Pair(R.drawable.ac, R.string.step_slightly_right)
-					}
-				}
-
-				Step.Direction.RIGHT -> {
-					if (nextStreetName != null && currentStep.streetName != nextStreetName) {
-						Pair(R.drawable.il_right, R.string.step_right_onto)
-					} else {
-						Pair(R.drawable.il_right, R.string.step_right)
-					}
-				}
-
-				Step.Direction.HARD_RIGHT -> {
-					if (nextStreetName != null && currentStep.streetName != nextStreetName) {
-						Pair(R.drawable.ac, R.string.step_hard_right_onto)
-					} else {
-						Pair(R.drawable.ac, R.string.step_hard_right)
-					}
-				}
-
-				Step.Direction.CIRCLE_CLOCKWISE -> {
-					if (nextStreetName != null && currentStep.streetName != nextStreetName) {
-						Pair(R.drawable.ac, R.string.step_circle_clockwise_onto)
-					} else {
-						Pair(R.drawable.ac, R.string.step_circle_clockwise)
-					}
-				}
-
-				Step.Direction.CIRCLE_COUNTERCLOCKWISE -> {
-					if (nextStreetName != null && currentStep.streetName != nextStreetName) {
-						Pair(R.drawable.ac, R.string.step_circle_counterclockwise_onto)
-					} else {
-						Pair(R.drawable.ac, R.string.step_circle_counterclockwise)
-					}
-				}
-
-				Step.Direction.STAIRS -> {
-					if (currentStep.toLevel - currentStep.fromLevel > BigDecimal(0)) {
-						Pair(R.drawable.il_stairs_up, R.string.step_stairs_up)
-					} else {
-						Pair(R.drawable.il_stairs_down, R.string.step_stairs_down)
-					}
-				}
-
-				Step.Direction.ELEVATOR -> {
-					if (currentStep.toLevel - currentStep.fromLevel > BigDecimal(0)) {
-						Pair(R.drawable.il_lift_up, R.string.step_lift_up)
-					} else {
-						Pair(R.drawable.il_lift_down, R.string.step_lift_down)
-					}
-				}
-
-				Step.Direction.UTURN_LEFT -> Pair(R.drawable.il_u_left, R.string.step_uturn_left)
-				Step.Direction.UTURN_RIGHT -> Pair(R.drawable.il_u_right, R.string.step_uturn_right)
-			}
+			val (icon, text) = selectIconAndText(currentStep, nextStreetName)
 			rootView.findViewById<ImageView>(R.id.icon).setImageResource(icon)
 			rootView.findViewById<TextView>(R.id.content).apply {
 				this.text = getString(
@@ -455,7 +491,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			}
 		}
 		if (minDistance <= threshold && minDistanceIndex == shape.lastIndex) {
-			(activity as CompanionActivity).moveToNextLeg()
+			companionActivity.moveToNextLeg()
 		}
 	}
 }

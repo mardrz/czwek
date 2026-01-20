@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+SPDX-FileCopyrightText: Adam Evyčędo
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:id="@+id/root"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	tools:background="#ffcd00"
+	tools:context=".journeys.companion.TransitCompanionFragment">
+
+	<com.google.android.material.card.MaterialCardView
+		android:id="@+id/line_plate"
+		style="?attr/materialCardViewElevatedStyle"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="16dp"
+		android:layout_marginTop="16dp"
+		android:layout_marginEnd="16dp"
+		app:cardElevation="3dp"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent"
+		tools:backgroundTint="#ffcd00">
+
+		<androidx.constraintlayout.widget.ConstraintLayout
+			android:layout_width="match_parent"
+			android:layout_height="match_parent">
+
+			<ImageView
+				android:id="@+id/line_icon"
+				android:layout_width="24dp"
+				android:layout_height="24dp"
+				android:layout_marginStart="8dp"
+				android:src="@drawable/vehicle_black"
+				app:layout_constraintBottom_toBottomOf="@id/line"
+				app:layout_constraintStart_toStartOf="parent"
+				app:layout_constraintTop_toTopOf="@id/line"
+				tools:ignore="ContentDescription" />
+
+			<com.google.android.material.textview.MaterialTextView
+				android:id="@+id/line"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="8dp"
+				android:layout_marginTop="8dp"
+				android:layout_marginEnd="8dp"
+				android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
+				app:layout_constraintEnd_toEndOf="parent"
+				app:layout_constraintStart_toEndOf="@id/line_icon"
+				app:layout_constraintTop_toTopOf="parent"
+				tools:text="Circle"
+				tools:textColor="#000000" />
+
+			<com.google.android.material.textview.MaterialTextView
+				android:id="@+id/departure_headsign"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginBottom="8dp"
+				android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+				app:layout_constraintBottom_toBottomOf="parent"
+				app:layout_constraintStart_toStartOf="@+id/line"
+				app:layout_constraintTop_toBottomOf="@id/line"
+				tools:text="» Tower Hill"
+				tools:textColor="#000000" />
+		</androidx.constraintlayout.widget.ConstraintLayout>
+
+	</com.google.android.material.card.MaterialCardView>
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/this_stop_label"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="16dp"
+		android:layout_marginTop="16dp"
+		android:text="Current stop:"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@id/line_plate"
+		tools:textColor="#000000" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/this_stop"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="16dp"
+		android:layout_marginTop="8dp"
+		android:layout_marginEnd="16dp"
+		android:textAlignment="center"
+		android:textAppearance="@style/TextAppearance.Material3.DisplayMedium"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/this_stop_label"
+		tools:text="Westminster"
+		tools:textColor="#000000" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/intermediate_stops_number_label"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="16dp"
+		android:layout_marginBottom="4dp"
+		android:text="then:"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintBottom_toTopOf="@id/intermediate_stops_number"
+		app:layout_constraintStart_toStartOf="parent"
+		tools:textColor="#000000" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/intermediate_stops_number"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="16dp"
+		android:layout_marginEnd="8dp"
+		android:layout_marginBottom="16dp"
+		android:text="6 stops"
+		android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium"
+		app:layout_constraintBottom_toTopOf="@id/intermediate_stops"
+		app:layout_constraintEnd_toStartOf="@id/stops_expand"
+		app:layout_constraintStart_toStartOf="parent"
+		tools:textColor="#000000" />
+
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/stops_expand"
+		style="?attr/materialIconButtonOutlinedStyle"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:contentDescription="@string/expand_intermediate_stops"
+		app:icon="@drawable/dropdown"
+		app:iconTint="#000000"
+		app:layout_constraintBottom_toBottomOf="@id/intermediate_stops_number"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="@id/intermediate_stops_number"
+		app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Xsmall.Square"
+		tools:strokeColor="#000000" />
+
+	<LinearLayout
+		android:id="@+id/intermediate_stops"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginBottom="16dp"
+		android:orientation="vertical"
+		android:visibility="gone"
+		app:layout_constraintBottom_toTopOf="@id/final_stop_label"
+		app:layout_constraintStart_toStartOf="@id/final_stop_label" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/final_stop_label"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="16dp"
+		android:layout_marginBottom="4dp"
+		android:text="Alight at destination at 13:55"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintBottom_toTopOf="@id/final_stop"
+		app:layout_constraintStart_toStartOf="parent"
+		tools:textColor="#000000" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/schedule_time"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
+		android:alpha=".66"
+		android:text="13:45"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintStart_toEndOf="@id/final_stop_label"
+		app:layout_constraintTop_toTopOf="@id/final_stop_label"
+		tools:textColor="#000000" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/final_stop"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="16dp"
+		android:layout_marginEnd="16dp"
+		android:layout_marginBottom="32dp"
+		android:textAppearance="@style/TextAppearance.Material3.DisplayMedium"
+		app:layout_constraintBottom_toTopOf="@+id/nav_buttons"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		tools:text="Tower Hill"
+		tools:textColor="#000000" />
+
+	<com.google.android.material.button.MaterialButtonGroup
+		android:id="@+id/nav_buttons"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginBottom="32dp"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent">
+
+		<Button
+			android:id="@+id/previous"
+			style="?attr/materialIconButtonOutlinedStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:contentDescription="@string/previous_step"
+			app:icon="@drawable/fn_previous"
+			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Square"
+			tools:iconTint="#000000"
+			tools:strokeColor="#000000" />
+
+		<Button
+			android:id="@+id/next"
+			style="?attr/materialIconButtonOutlinedStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:contentDescription="@string/next_step"
+			app:icon="@drawable/fn_next"
+			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Wide.Square"
+			tools:iconTint="#000000"
+			tools:strokeColor="#000000" />
+
+		<Button
+			android:id="@+id/skip"
+			style="?attr/materialIconButtonOutlinedStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:contentDescription="@string/skip_to_next_leg"
+			app:icon="@drawable/fn_next_leg"
+			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Narrow"
+			tools:iconTint="#000000"
+			tools:strokeColor="#000000" />
+	</com.google.android.material.button.MaterialButtonGroup>
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -12,6 +12,9 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
+import android.speech.tts.TextToSpeech
+import android.speech.tts.TextToSpeech.QUEUE_ADD
+import android.speech.tts.TextToSpeech.QUEUE_FLUSH
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -19,9 +22,13 @@ import androidx.core.location.LocationListenerCompat
 import androidx.fragment.app.Fragment
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.repo.Journey
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import kotlin.math.min
 
-class CompanionActivity : AppCompatActivity(), LocationListenerCompat {
+class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpeech.OnInitListener {
+	private val tts = TextToSpeech(this, this)
+
 	companion object {
 		const val LEG_INDEX = "leg_index"
 		const val STEP_INDEX = "step_index"
@@ -102,5 +109,39 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat {
 
 	override fun onLocationChanged(location: Location) {
 		viewModel.currentFragment?.onLocationChanged(location)
+	}
+
+	override fun onInit(status: Int) {
+		// TODO on init TTS
+	}
+
+	fun announce(texts: List<String>, importance: Int, noFlush: Boolean = false): String {
+		val id = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+		when (importance) {
+			0 -> {
+				// TODO no jingle, default params
+			}
+
+			1 -> {
+				// TODO short jingle, default params
+			}
+
+			2 -> {
+				// TODO long jingle, default params
+			}
+
+			3 -> {
+				// TODO long jingle over alarm stream
+			}
+		}
+		texts.forEachIndexed { i, text ->
+			val queueMode = if (i == 0 && !noFlush) {
+				QUEUE_FLUSH
+			} else {
+				QUEUE_ADD
+			}
+			tts.speak(text, queueMode, null, "${i}_$id")
+		}
+		return id
 	}
 }

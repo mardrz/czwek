@@ -37,6 +37,8 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 
 	lateinit var inflater: LayoutInflater
 
+	val companionActivity = activity as CompanionActivity
+
 	lateinit var rootView: View
 	lateinit var linePlate: MaterialCardView
 	lateinit var lineIcon: ImageView
@@ -94,14 +96,49 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun moveStop(delta: Int) {
-		// TODO announce
-
 		viewModel.currentStopIndex =
 			min(max(viewModel.currentStopIndex!! + delta, 0), viewModel.leg.intermediateStops.size + 2)
+		viewModel.currentStop = when (viewModel.currentStopIndex) {
+			0 -> StopTime(viewModel.leg.origin, viewModel.leg.start)
+			viewModel.leg.intermediateStops.lastIndex + 2 -> StopTime(
+				viewModel.leg.destination,
+				viewModel.leg.end
+			)
+
+			else -> viewModel.leg.intermediateStops[viewModel.currentStopIndex!! - 1]
+		}
+		viewModel.currentStop
 
 		previousButton.isEnabled = viewModel.currentStopIndex != 0
 		nextButton.isEnabled =
 			!(viewModel.currentStopIndex == viewModel.leg.intermediateStops.lastIndex + 2 /* TODO && viewModel.nextLeg == null*/)
+
+		// TODO https://developer.android.com/about/versions/14/features/grammatical-inflection
+		// TODO if announce every stop or (stop is penultimate and announce penultimate stop)
+		val texts = mutableListOf(
+			getString(
+				R.string.approaching_stop,
+				viewModel.currentStop.place.getName()
+			)
+		)
+		val importance = when (viewModel.currentStopIndex) {
+			viewModel.leg.intermediateStops.lastIndex + 1 -> {
+				texts.add(
+					getString(R.string.this_will_be_penultimate_stop)
+				)
+				1
+			}
+
+			viewModel.leg.intermediateStops.lastIndex + 2 -> {
+				texts.add(
+					getString(R.string.alight_at_this_stop)
+				)
+				2
+			}
+
+			else -> 0
+		}
+		companionActivity.announce(texts, importance)
 	}
 
 	private fun findViews() {
@@ -114,7 +151,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		intermediateStopsLabel = rootView.findViewById(R.id.intermediate_stops_number_label)
 		intermediateStopsHeader = rootView.findViewById(R.id.intermediate_stops_number)
 		intermediateStopsButton = rootView.findViewById(R.id.stops_expand)
-		intermediateStops = rootView.findViewById<LinearLayout>(R.id.intermediate_stops)
+		intermediateStops = rootView.findViewById(R.id.intermediate_stops)
 		alightLabel = rootView.findViewById(R.id.final_stop_label)
 		scheduleTime = rootView.findViewById(R.id.schedule_time)
 		finalStop = rootView.findViewById(R.id.final_stop)
@@ -263,7 +300,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		}
 		skipButton.apply {
 			setOnClickListener {
-				(activity as CompanionActivity).moveToNextLeg()
+				companionActivity.moveToNextLeg()
 			}
 			strokeColor = ColorStateList.valueOf(textColour)
 			iconTint = ColorStateList.valueOf(textColour)
