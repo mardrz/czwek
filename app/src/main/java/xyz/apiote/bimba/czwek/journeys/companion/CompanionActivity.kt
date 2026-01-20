@@ -15,7 +15,7 @@ import android.os.Parcelable
 import android.speech.tts.TextToSpeech
 import android.speech.tts.TextToSpeech.QUEUE_ADD
 import android.speech.tts.TextToSpeech.QUEUE_FLUSH
-import android.speech.tts.UtteranceProgressListener
+import android.text.Spannable
 import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
@@ -32,7 +32,7 @@ import kotlin.math.min
 class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpeech.OnInitListener {
 	private lateinit var tts: TextToSpeech
 	private var ttsInit = false
-	private var announcements: List<String> = emptyList()
+	private var announcements: List<Spannable> = emptyList()
 	private var importance: Int = 0
 
 	companion object {
@@ -130,23 +130,23 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpe
 	}
 
 	private fun announce() {
-		Log.i("Companion","announce()")
+		Log.i("Companion", "announce()")
 		if (announcements.isNotEmpty()) {
-			Log.i("Companion","announce() -> announce")
+			Log.i("Companion", "announce() -> announce")
 			announce(announcements, importance)
 		}
 	}
 
 	// TODO multiple languages
-	fun announce(texts: List<String>, importance: Int, noFlush: Boolean = false) {
-		Log.i("Companion","announce(t, i, n)")
+	fun announce(texts: List<Spannable>, importance: Int, noFlush: Boolean = false) {
+		Log.i("Companion", "announce(t, i, n)")
 		if (!ttsInit) {
-			Log.i("Companion","announce(t, i, n): tts not init")
+			Log.i("Companion", "announce(t, i, n): tts not init")
 			announcements = texts
 			this.importance = importance
 			return
 		}
-		Log.i("Companion","announce(t, i, n): init")
+		Log.i("Companion", "announce(t, i, n): init")
 
 		val id = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
 		when (importance) {
@@ -172,6 +172,8 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpe
 			} else {
 				QUEUE_ADD
 			}
+
+
 			val r = tts.speak(text, queueMode, null, "${i}_$id")
 			Log.i("Companion", "speak: $r")
 		}

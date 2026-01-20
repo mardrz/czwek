@@ -16,6 +16,10 @@ import android.graphics.PathDashPathEffect
 import android.location.Location
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.text.Annotation
+import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.SpannedString
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -329,28 +333,43 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		}
 	}
 
-	private fun getStepText(): List<String> {
-		val texts = mutableListOf<String>()
+	private fun getStepText(): List<Spannable> {
+		val texts = mutableListOf<Spannable>()
 
 		val currentStep = viewModel.steps!![viewModel.stepIndex]
 		val distance = context?.let { context ->
 			UnitSystem.getSelected(context).let { us ->
 				us.distanceUnit(currentStep.distance).contentDescription(context, us.base)
 			}
-		}
-		viewModel.steps!!.getOrNull(viewModel.stepIndex)?.streetName.let { nextStreetName ->
+		} // TODO ?: unknown distance
+		viewModel.steps!!.getOrNull(viewModel.stepIndex)?.streetName?.let { nextStreetName ->
 			val (_, text) = selectIconAndText(currentStep, nextStreetName)
-			texts.add(
-				getString(
-					text,
-					distance,
-					nextStreetName,
-					abs(currentStep.toLevel.toInt() - currentStep.fromLevel.toInt())
-				)
+			val spannedText = applyArgsToSpan(
+				getText(text) as SpannedString,
+				distance!!,
+				nextStreetName,
+				"${abs(currentStep.toLevel.toInt() - currentStep.fromLevel.toInt())}"
 			)
-
-			return texts
+			texts.add(spannedText)
 		}
+		return texts
+	}
+
+	private fun applyArgsToSpan(s: SpannedString, vararg args: String): Spannable {
+		val str = SpannableStringBuilder(s)
+		val annotations = str.getSpans(0, str.length, Annotation::class.java)
+		annotations.forEach {
+			when (it.key) {
+				"arg" -> {
+					if (args.isEmpty()) {
+						return@forEach
+					}
+					val argIndex = Integer.parseInt(it.value)
+					str.replace(str.getSpanStart(it), str.getSpanEnd(it), args[argIndex])
+				}
+			}
+		}
+		return str
 	}
 
 	private fun moveStep(delta: Int) {
@@ -494,16 +513,16 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		companionActivity.viewModel.legStartAnnounced = true
 		val texts = listOf(viewModel.nextLeg?.let { nextLeg ->
 			if (nextLeg.start.platform != null) {
-				getString(
-					R.string.companion_next_leg_platform,
+				applyArgsToSpan(
+					getText(R.string.companion_next_leg_platform) as SpannedString,
 					nextLeg.origin.getName(),
 					nextLeg.start.platform,
 					nextLeg.start.vehicle.Line.name,
 					nextLeg.start.vehicle.Headsign
 				)
 			} else {
-				getString(
-					R.string.companion_next_leg_no_platform,
+				applyArgsToSpan(
+					getText(R.string.companion_next_leg_no_platform) as SpannedString,
 					nextLeg.origin.getName(),
 					nextLeg.start.vehicle.Line.name,
 					nextLeg.start.vehicle.Headsign

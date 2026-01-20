@@ -212,7 +212,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 
 			else -> 0
 		}
-		companionActivity.announce(texts, importance)
+		// TODO companionActivity.announce(texts, importance)
 	}
 
 	private fun findViews() {
