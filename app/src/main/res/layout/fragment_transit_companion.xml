@@ -160,17 +160,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:layout_constraintStart_toStartOf="parent"
 		tools:textColor="#000000" />
 
-	<!-- TODO cross out -->
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/schedule_time"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="8dp"
+		android:alpha=".66"
 		android:text="13:45"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintStart_toEndOf="@id/final_stop_label"
 		app:layout_constraintTop_toTopOf="@id/final_stop_label"
-		android:alpha=".66"
 		tools:textColor="#000000" />
 
 	<com.google.android.material.textview.MaterialTextView
@@ -189,7 +188,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<com.google.android.material.button.MaterialButtonGroup
 		android:id="@+id/nav_buttons"
-		style="@style/Widget.Material3.MaterialButtonGroup.Connected"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginBottom="32dp"
@@ -199,23 +197,35 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 		<Button
 			android:id="@+id/previous"
-			style="?attr/materialButtonOutlinedStyle"
+			style="?attr/materialIconButtonOutlinedStyle"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
-			android:text="Previous"
-			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Medium"
-			tools:strokeColor="#000000"
-			tools:textColor="#000000" />
+			android:contentDescription="@string/previous_step"
+			app:icon="@drawable/fn_previous"
+			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Square"
+			tools:iconTint="#000000"
+			tools:strokeColor="#000000" />
 
 		<Button
 			android:id="@+id/next"
-			style="?attr/materialButtonOutlinedStyle"
+			style="?attr/materialIconButtonOutlinedStyle"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
-			android:text="Next stop"
-			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.Medium"
-			tools:strokeColor="#000000"
-			tools:textColor="#000000" />
-	</com.google.android.material.button.MaterialButtonGroup>
+			android:contentDescription="@string/next_step"
+			app:icon="@drawable/fn_next"
+			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Wide.Square"
+			tools:iconTint="#000000"
+			tools:strokeColor="#000000" />
 
+		<Button
+			android:id="@+id/skip"
+			style="?attr/materialIconButtonOutlinedStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:contentDescription="@string/skip_to_next_leg"
+			app:icon="@drawable/fn_next_leg"
+			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Narrow"
+			tools:iconTint="#000000"
+			tools:strokeColor="#000000" />
+	</com.google.android.material.button.MaterialButtonGroup>
 </androidx.constraintlayout.widget.ConstraintLayout>

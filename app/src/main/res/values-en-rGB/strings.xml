@@ -382,4 +382,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_information">stop information</string>
 	<string name="start_journey_companion">start journey companion</string>
 	<string name="skip_to_next_leg">skip to next leg</string>
+	<string name="alight_at_destination_at">Alight at destination at %1$s</string>
 </resources>

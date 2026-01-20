@@ -27,7 +27,7 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat {
 		const val JOURNEY = "journey"
 
 		fun getIntent(context: Context, journey: Journey): Intent {
-			return Intent(context, CompanionActivity::class.java).apply {
+			return Intent(context, xyz.apiote.bimba.czwek.journeys.companion.CompanionActivity::class.java).apply {
 				putExtra(JOURNEY, journey as Parcelable)
 			}
 		}
@@ -90,9 +90,7 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat {
 				)
 			} else {
 				TransitCompanionFragment.newInstance(
-					currentLeg.origin,
-					currentLeg.intermediateStops,
-					currentLeg.destination
+					viewModel.legs[viewModel.currentLeg]
 				)
 			}
 			return viewModel.currentFragment as Fragment

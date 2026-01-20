@@ -5,7 +5,8 @@
 package xyz.apiote.bimba.czwek.journeys.companion
 
 import androidx.lifecycle.ViewModel
+import xyz.apiote.bimba.czwek.repo.Leg
 
 class TransitCompanionViewModel : ViewModel() {
-	// TODO: Implement the ViewModel
+	lateinit var leg: Leg
 }
