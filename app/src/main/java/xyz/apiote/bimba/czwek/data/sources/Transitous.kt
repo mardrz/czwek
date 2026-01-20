@@ -100,6 +100,8 @@ class Transitous {
 			val response = call.execute()
 			if (response.code !in 200..<300) {
 				Log.e("Tr/cr/delay", "Could not send position: ${response.code} ${response.message}")
+			} else {
+				Log.i("Tr/cr/delay", "Sent position: ${response.code} ${response.message}")
 			}
 		} catch (e: Exception) {
 			Log.e("Tr/cr/delay", "Exception while sending position: ${e.message}")

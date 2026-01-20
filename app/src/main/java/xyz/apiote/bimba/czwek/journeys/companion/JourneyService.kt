@@ -89,7 +89,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		const val ANNOUNCE_STOPS_LAST_TWO = "last_two"
 		const val ANNOUNCE_STOPS_LAST_ONE = "last_one"
 		const val ANNOUNCE_STOPS_NONE = "none"
-		const val DEFAULT_ANNOUNCE_STOPS = ANNOUNCE_STOPS_EVERY
+		const val DEFAULT_ANNOUNCE_STOPS = ANNOUNCE_STOPS_LAST_TWO
 
 		const val POSITION_CROWDSOURCING_KEY = "crowdsource_position"
 
@@ -147,6 +147,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 					return
 				}
 
+				requestSingleLocation()
 				updateNotification()
 			}
 
@@ -164,6 +165,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 					}
 				}
 
+				requestSingleLocation()
 				updateNotification()
 				restartCountdown()
 			}
@@ -287,6 +289,25 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 		countdown.cancel()
 		removeNotification()
+	}
+
+	private fun requestSingleLocation() {
+		@SuppressLint("MissingPermission")
+		(getSystemService(LOCATION_SERVICE) as LocationManager).let { locationManager ->
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+				Log.i("Journey Service", "requesting current position (>=R)")
+				locationManager.getCurrentLocation(
+					LocationManager.GPS_PROVIDER, null,
+					ContextCompat.getMainExecutor(application)
+				) {
+					onLocationChanged(it)
+				}
+			} else {
+				Log.i("Journey Service", "requesting current position (<R)")
+				@Suppress("DEPRECATION")
+				locationManager.requestSingleUpdate(LocationManager.GPS_PROVIDER, this, null)
+			}
+		}
 	}
 
 	private fun createNotification(): Notification {
@@ -522,48 +543,9 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		val u = Uuid.random().toString()
 		Log.d("Journey Service", "$u :: location changed")
 		val here = Position(location)
-		val now = ZonedDateTime.now()
 		val currentLeg = journey.legs.getOrNull(currentLegIndex) ?: return
 		if (currentLeg.isTransit()) {
-			val (snapPosition, _) = currentLeg.snapPosition(here)
-			val distance = snapPosition?.distanceTo(here)
-			val enabled = PreferenceManager.getDefaultSharedPreferences(this).getBoolean(
-				POSITION_CROWDSOURCING_KEY, false
-			)
-			val sensibleShape = currentLeg.shape.size <= currentLeg.intermediateStops.size + 2
-			val timeInTrip = now.isAfter(currentLeg.start.departureTime)
-			val distanceFromStart = here.distanceTo(currentLeg.origin.getPosition()) > Metre(100.0).m
-			Log.d(
-				"Journey Service",
-				"$u :: location: ${location.latitude}x${location.longitude}; snap: ${snapPosition?.positionLatitude}x${snapPosition?.positionLongitude}; distance: $distance"
-			)
-			Log.d(
-				"Journey Service",
-				"$u :: enabled: $enabled; nonsensibleShape: $sensibleShape; timeInTrip: $timeInTrip, distanceFromStart: $distanceFromStart"
-			)
-			if (
-				PreferenceManager.getDefaultSharedPreferences(this).getBoolean(
-					POSITION_CROWDSOURCING_KEY, false
-				) &&
-				(currentLeg.shape.size <= currentLeg.intermediateStops.size + 2 || snapPosition != null) &&
-				now.isAfter(currentLeg.start.departureTime) &&
-				here.distanceTo(currentLeg.origin.getPosition()) > Metre(100.0).m
-			) {
-				Log.i("Journey Service", "$u :: would send to crowdsourcing")
-
-				MainScope().launch {
-					crowdsourcingEnabledMessages.send(true)
-					withContext(Dispatchers.IO) {
-						Transitous().sendPositionUpdate(application, here, currentLeg.start.id)
-					}
-				}
-			} else {
-				Log.i("Journey Service", "$u :: would NOT send to crowdsourcing")
-
-				MainScope().launch {
-					crowdsourcingEnabledMessages.send(false)
-				}
-			}
+			uploadPosition(here, currentLeg, u)
 		} else {
 			val (shapePosition, isLast) = currentLeg.steps[currentStepIndex!!].snapPosition(here)
 			if (shapePosition == null) {
@@ -587,6 +569,49 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			}
 
 			updateNotification()
+		}
+	}
+
+	private fun uploadPosition(here: Position, currentLeg: Leg, u: String) {
+		val now = ZonedDateTime.now()
+		val (snapPosition, _) = currentLeg.snapPosition(here)
+		val distance = snapPosition?.distanceTo(here)
+		val enabled = PreferenceManager.getDefaultSharedPreferences(this).getBoolean(
+			POSITION_CROWDSOURCING_KEY, false
+		)
+		val sensibleShape = currentLeg.shape.size <= currentLeg.intermediateStops.size + 2
+		val timeInTrip = now.isAfter(currentLeg.start.departureTime)
+		val distanceFromStart = here.distanceTo(currentLeg.origin.getPosition()) > Metre(100.0).m
+		Log.d(
+			"Journey Service",
+			"$u :: location: ${here.positionLatitude}x${here.positionLongitude}; snap: ${snapPosition?.positionLatitude}x${snapPosition?.positionLongitude}; distance: $distance"
+		)
+		Log.d(
+			"Journey Service",
+			"$u :: enabled: $enabled; nonsensibleShape: $sensibleShape; timeInTrip: $timeInTrip, distanceFromStart: $distanceFromStart"
+		)
+		if (
+			PreferenceManager.getDefaultSharedPreferences(this).getBoolean(
+				POSITION_CROWDSOURCING_KEY, false
+			) &&
+			(currentLeg.shape.size <= currentLeg.intermediateStops.size + 2 || snapPosition != null) &&
+			now.isAfter(currentLeg.start.departureTime) &&
+			here.distanceTo(currentLeg.origin.getPosition()) > Metre(100.0).m
+		) {
+			Log.i("Journey Service", "$u :: would send to crowdsourcing")
+
+			MainScope().launch {
+				crowdsourcingEnabledMessages.send(true)
+				withContext(Dispatchers.IO) {
+					Transitous().sendPositionUpdate(application, here, currentLeg.start.id)
+				}
+			}
+		} else {
+			Log.i("Journey Service", "$u :: would NOT send to crowdsourcing")
+
+			MainScope().launch {
+				crowdsourcingEnabledMessages.send(false)
+			}
 		}
 	}
 
@@ -811,7 +836,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		if (
 			announceStops == ANNOUNCE_STOPS_EVERY ||
 			(announceStops == ANNOUNCE_STOPS_LAST_TWO
-				&& (leg.isPenultimate(currentStepIndex!!) || leg.isLast(currentStepIndex!!))) ||
+					&& (leg.isPenultimate(currentStepIndex!!) || leg.isLast(currentStepIndex!!))) ||
 			(announceStops == ANNOUNCE_STOPS_LAST_ONE && leg.isLast(currentStepIndex!!))
 		) {
 			val texts = mutableListOf(
