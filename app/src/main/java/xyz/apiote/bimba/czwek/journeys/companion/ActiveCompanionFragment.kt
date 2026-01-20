@@ -14,6 +14,7 @@ import android.graphics.Paint.Join
 import android.graphics.Path
 import android.graphics.PathDashPathEffect
 import android.os.Bundle
+import android.os.CountDownTimer
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -56,7 +57,7 @@ import java.time.ZonedDateTime
 import kotlin.math.abs
 
 // FIXME step (other than WAIT) is not updated in landscape; TEST
-// TODO if currentStep.direction == WAIT -> show vehicle on map <- convert shape+times to position from transitous
+// TODO if currentStep.direction == WAIT -> show vehicle on map <- convert shape+times to position from transitous; TEST
 class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	private lateinit var companionActivity: CompanionActivity
 	private lateinit var viewModel: CompanionViewModel
@@ -85,6 +86,15 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	private lateinit var skipButton: Button
 
 	private lateinit var locationOverlay: MyLocationNewOverlay
+
+	private val countdown =
+		object : CountDownTimer(Second(30).milliseconds(), Second(.5).milliseconds()) {
+			override fun onTick(millisUntilFinished: Long) {
+				drawWaitShape()
+			}
+
+			override fun onFinish() {}
+		}
 
 	companion object {
 		fun newInstance() = ActiveCompanionFragment()
@@ -142,11 +152,15 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	override fun onResume() {
 		super.onResume()
 		locationOverlay.enableMyLocation()
+		if (viewModel.currentStep!!.direction == Step.Direction.WAIT) {
+			countdown.start()
+		}
 	}
 
 	override fun onPause() {
 		super.onPause()
 		locationOverlay.disableMyLocation()
+		countdown.cancel()
 	}
 
 	private fun findViews() {
@@ -346,6 +360,51 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		}
 	}
 
+	private fun drawWaitShape() {
+		if (viewModel.currentPoint != null) {
+			map.overlays.remove(viewModel.currentPoint)
+		}
+
+		context?.let { context ->
+			viewModel.nextLeg?.let { leg ->
+				leg.fullShape?.interpolate()?.let { position ->
+					viewModel.currentPoint = Marker(map).apply {
+						this.position = GeoPoint(position.positionLatitude, position.positionLongitude)
+						icon = leg.start.vehicle.Line.icon(context)
+						id = "vehicle"
+						setAnchor(.5f, .5f)
+						setOnMarkerClickListener { _, _ -> true }
+					}
+
+					viewModel.currentShape?.let { map.overlays.remove(it) }
+					viewModel.currentShapeContrast?.let { map.overlays.remove(it) }
+
+					val shapePoints = leg.fullShape.asGeoPoints()
+					val contrastPaint = viewModel.currentShapeContrast!!.outlinePaint
+					contrastPaint.strokeCap = Cap.ROUND
+					contrastPaint.strokeJoin = Join.ROUND
+					contrastPaint.color =
+						Colour.getThemeColour(com.google.android.material.R.attr.colorOnSurface, context)
+					contrastPaint.strokeWidth *= 1.5f
+					viewModel.currentShapeContrast!!.setPoints(shapePoints)
+					map.overlays.add(viewModel.currentShapeContrast)
+
+
+					viewModel.currentShape = Polyline()
+					val paint = viewModel.currentShape!!.outlinePaint
+					paint.strokeCap = Cap.ROUND
+					paint.strokeJoin = Join.ROUND
+					paint.color = leg.start.vehicle.Line.colour.toInt()
+					viewModel.currentShape!!.setPoints(shapePoints)
+					map.overlays.add(viewModel.currentShape)
+
+					map.overlays.add(viewModel.currentPoint)
+				}
+			}
+		}
+
+	}
+
 	private fun prepareMap() {
 		map.setTileSource(TileSourceFactory.MAPNIK)
 		if ((resources.configuration.uiMode and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES) {
@@ -378,17 +437,19 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun centreMap(animated: Boolean) {
+		// TODO when leg.shape is Shape -> select shape and do once
 		val shape = viewModel.currentStep!!.shape
 		if (viewModel.currentStep!!.direction == Step.Direction.WAIT) {
-			viewModel.leg?.start?.vehicle?.Position.let { position ->
-				if (position != null && !position.isZero()) {
+			viewModel.leg?.fullShape?.let { shape ->
+				if (shape.isNotEmpty()) {
+					val n = shape.maxBy { it.positionLatitude }.positionLatitude
+					val e = shape.maxBy { it.positionLongitude }.positionLongitude
+					val s = shape.minBy { it.positionLatitude }.positionLatitude
+					val w = shape.minBy { it.positionLongitude }.positionLongitude
 					map.zoomToBoundingBox(
 						BoundingBox(
-							position.positionLatitude,
-							position.positionLongitude,
-							position.positionLatitude,
-							position.positionLongitude
-						), animated
+							n, e, s, w
+						), animated, dpToPixelI(16f)
 					)
 					map.visibility = View.VISIBLE
 				} else {
@@ -396,7 +457,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 				}
 			}
 		} else {
-			if (viewModel.currentStep!!.shape.isNotEmpty()) {
+			if (shape.isNotEmpty()) {
 				val n = shape.maxBy { it.positionLatitude }.positionLatitude
 				val e = shape.maxBy { it.positionLongitude }.positionLongitude
 				val s = shape.minBy { it.positionLatitude }.positionLatitude
@@ -446,7 +507,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			contrastPaint.strokeCap = Cap.ROUND
 			contrastPaint.strokeJoin = Join.ROUND
 			contrastPaint.color =
-				Colour.getThemeColour(com.google.android.material.R.attr.colorOnBackground, context)
+				Colour.getThemeColour(com.google.android.material.R.attr.colorOnSurface, context)
 			contrastPaint.strokeWidth *= 1.5f
 			viewModel.currentShapeContrast!!.setPoints(shapePoints)
 			map.overlays.add(viewModel.currentShapeContrast)
@@ -479,7 +540,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 				contrastNextPaint.strokeCap = Cap.ROUND
 				contrastNextPaint.strokeJoin = Join.ROUND
 				contrastNextPaint.color =
-					Colour.getThemeColour(com.google.android.material.R.attr.colorOnBackground, context)
+					Colour.getThemeColour(com.google.android.material.R.attr.colorOnSurface, context)
 				contrastNextPaint.alpha = (255f * .62f).toInt()
 				contrastNextPaint.strokeWidth *= 1.5f
 				viewModel.nextShapeContrast!!.setPoints(nextShapePoints)

@@ -5,7 +5,9 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.os.Parcelable
+import android.util.Log
 import kotlinx.parcelize.Parcelize
+import org.osmdroid.util.GeoPoint
 import xyz.apiote.bimba.czwek.api.decode
 import xyz.apiote.bimba.czwek.data.LegFlowItem
 import xyz.apiote.bimba.czwek.data.traffic.Place
@@ -18,7 +20,6 @@ import xyz.apiote.bimba.czwek.units.TimeUnit
 import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import android.util.Log
 
 @Parcelize
 data class Journey(
@@ -30,7 +31,6 @@ data class Journey(
 	fun selectCurrentLeg(): Int {
 		val now = ZonedDateTime.now()
 
-		// TODO correct?
 		legs.forEachIndexed { i, leg ->
 			if (now.isAfter(leg.start.departureTime) && now.isBefore(leg.end.arrivalTime)) {
 				return i
@@ -48,6 +48,30 @@ data class Journey(
 }
 
 @Parcelize
+data class Shape(
+	val points: List<Position>,
+	val start: ZonedDateTime? = null,
+	val end: ZonedDateTime? = null
+) : Parcelable {
+	operator fun get(i: Int) = points[i]
+	fun isNotEmpty() = points.isNotEmpty()
+	fun maxBy(selector: (Position) -> Double) = points.maxBy(selector)
+	fun minBy(selector: (Position) -> Double) = points.minBy(selector)
+	fun asGeoPoints(): List<GeoPoint> =
+		points.map { GeoPoint(it.positionLatitude, it.positionLongitude) }
+
+	// TODO fun snap
+
+	fun interpolate(): Position {
+		val now = ZonedDateTime.now()
+		val shapeDuration = Duration.between(start, end)
+		val upTillNow = Duration.between(start, now)
+		val ratio = upTillNow.seconds.toFloat() / shapeDuration.seconds.toFloat()
+		return points[(points.size * ratio).toInt()]
+	}
+}
+
+@Parcelize
 data class Leg(
 	val start: Event,
 	val end: Event,
@@ -57,7 +81,9 @@ data class Leg(
 	val distance: DistanceUnit?,
 	val duration: TimeUnit,
 	val intermediateStops: List<StopTime>,
+	// TODO make Shape
 	val shape: List<Position>,
+	val fullShape: Shape?,
 	val isScheduled: Boolean,
 	val isCanceled: Boolean,
 	/* TODO
@@ -65,9 +91,22 @@ data class Leg(
 	val steps: List<Step>,
 ) : Parcelable, LegFlowItem {
 	companion object {
-		fun fromTransitous(leg: xyz.apiote.bimba.czwek.api.transitous.model.Leg): Leg {
+		fun fromTransitous(
+			leg: xyz.apiote.bimba.czwek.api.transitous.model.Leg,
+			shapeIsFull: Boolean = false
+		): Leg {
 			val fromZone = leg.from.tz?.let { ZoneId.of(it) } ?: ZoneId.systemDefault()
 			val toZone = leg.to.tz?.let { ZoneId.of(it) } ?: ZoneId.systemDefault()
+			val shape = decode(leg.legGeometry.points, leg.legGeometry.precision)
+			val fullShape = if (shapeIsFull) {
+				Shape(
+					shape,
+					leg.startTime.atZoneSameInstant(fromZone),
+					leg.endTime.atZoneSameInstant(toZone)
+				)
+			} else {
+				null
+			}
 			return Leg(
 				Event(
 					leg.tripId ?: "",
@@ -139,7 +178,7 @@ data class Leg(
 				leg.distance?.toDouble()?.let { distance -> Metre(distance) },
 				Second(leg.duration),
 				(leg.intermediateStops ?: emptyList()).map { stop -> StopTime(stop) },
-				decode(leg.legGeometry.points, leg.legGeometry.precision),
+				shape, fullShape,
 				leg.scheduled,
 				leg.cancelled == true,
 				/*it.rental,*/
@@ -192,7 +231,10 @@ data class Leg(
 		}
 
 		if (previousStopIndex == null) {
-			Log.d("Comp/JS/ann. testing", "now: $now, start: ${start.event.departureTime}, end: ${end.event.arrivalTime}; previous stop not found")
+			Log.d(
+				"Comp/JS/ann. testing",
+				"now: $now, start: ${start.event.departureTime}, end: ${end.event.arrivalTime}; previous stop not found"
+			)
 			return null
 		}
 
@@ -209,13 +251,21 @@ data class Leg(
 
 		// TODO only if new current is further along than old current?
 		if (previousStop == null) {
-			val next = stops[previousStopIndex+1].event.arrivalTime?:stops[previousStopIndex+1].event.departureTime
-			Log.d("Comp/JS/ann. testing", "now: $now, previous: null, next: ${next}; selecting: ${stops[previousStopIndex+1]}")
+			val next = stops[previousStopIndex + 1].event.arrivalTime
+				?: stops[previousStopIndex + 1].event.departureTime
+			Log.d(
+				"Comp/JS/ann. testing",
+				"now: $now, previous: null, next: ${next}; selecting: ${stops[previousStopIndex + 1]}"
+			)
 			return previousStopIndex + 1
 		}
 		if (nextStop == null) {
-			val previous = stops[previousStopIndex].event.arrivalTime?:stops[previousStopIndex].event.departureTime
-			Log.d("Comp/JS/ann. testing", "now: $now, previous: ${previous}, next: null; selecting: ${stops[previousStopIndex]}")
+			val previous =
+				stops[previousStopIndex].event.arrivalTime ?: stops[previousStopIndex].event.departureTime
+			Log.d(
+				"Comp/JS/ann. testing",
+				"now: $now, previous: ${previous}, next: null; selecting: ${stops[previousStopIndex]}"
+			)
 			return previousStopIndex
 		}
 		val stopsDelta =
@@ -223,12 +273,22 @@ data class Leg(
 		val timeFromPreviousStop = Duration.between(previousStop.event.departureTime, now)
 		// TODO what should be the part driven — threshold to move to next step
 		val previous = stops[previousStopIndex].event.departureTime
-		val next = stops[previousStopIndex+1].event.arrivalTime
+		val next = stops[previousStopIndex + 1].event.arrivalTime
 		return if (stopsDelta.dividedBy(timeFromPreviousStop) < 2) {
-			Log.d("Comp/JS/ann. testing", "now: $now, previous: ${previous}, next: ${next}; stopsDelta [s]: ${stopsDelta.seconds}, fromPrevious: ${timeFromPreviousStop.seconds}; selecting [s]: ${stops[previousStopIndex+1]}; divided: ${stopsDelta.dividedBy(timeFromPreviousStop)}; selecting: ${stops[previousStopIndex+1]}")
+			Log.d(
+				"Comp/JS/ann. testing",
+				"now: $now, previous: ${previous}, next: ${next}; stopsDelta [s]: ${stopsDelta.seconds}, fromPrevious: ${timeFromPreviousStop.seconds}; selecting [s]: ${stops[previousStopIndex + 1]}; divided: ${
+					stopsDelta.dividedBy(timeFromPreviousStop)
+				}; selecting: ${stops[previousStopIndex + 1]}"
+			)
 			previousStopIndex + 1
 		} else {
-			Log.d("Comp/JS/ann. testing", "now: $now, previous: ${previous}, next: ${next}; stopsDelta [s]: ${stopsDelta.seconds}, fromPrevious: ${timeFromPreviousStop.seconds}; selecting [s]: ${stops[previousStopIndex+1]}; divided: ${stopsDelta.dividedBy(timeFromPreviousStop)}; selecting: ${stops[previousStopIndex]}")
+			Log.d(
+				"Comp/JS/ann. testing",
+				"now: $now, previous: ${previous}, next: ${next}; stopsDelta [s]: ${stopsDelta.seconds}, fromPrevious: ${timeFromPreviousStop.seconds}; selecting [s]: ${stops[previousStopIndex + 1]}; divided: ${
+					stopsDelta.dividedBy(timeFromPreviousStop)
+				}; selecting: ${stops[previousStopIndex]}"
+			)
 			previousStopIndex
 		}
 	}
@@ -279,7 +339,7 @@ data class Leg(
 			newBeginning.event, newEnd.event,
 			newBeginning.place, newEnd.place,
 			this.agencyName, null, newDuration, newIntermediateStops,
-			shape, isScheduled, isCanceled, emptyList()
+			shape, fullShape, isScheduled, isCanceled, emptyList()
 		)
 		return leg
 	}
