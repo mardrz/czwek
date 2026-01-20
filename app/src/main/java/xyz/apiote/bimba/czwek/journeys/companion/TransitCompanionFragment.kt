@@ -134,27 +134,14 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 
 	override fun onResume() {
 		super.onResume()
-		val textColour = viewModel.leg!!.let { leg ->
-			leg.start.vehicle.Line.textColour(leg.start.vehicle.Line.colour)
-		}
+		setCrowdsourcingIcon(viewModel.crowdsourcing)
 		crowdsourcingJob = MainScope().launch {
 			while (true) {
 				try {
 					val message = JourneyService.crowdsourcingEnabledMessages.receive()
 					activity?.runOnUiThread {
-						if (message) {
-							crowdsourcingIcon.apply {
-								setImageResource(R.drawable.il_position_send)
-								this.imageTintList = ColorStateList.valueOf(textColour)
-								// TODO content description
-							}
-						} else {
-							crowdsourcingIcon.apply{
-								setImageResource(R.drawable.il_position_send_off)
-								this.imageTintList = ColorStateList.valueOf(textColour)
-								// TODO content description
-							}
-						}
+						viewModel.crowdsourcing = message
+						setCrowdsourcingIcon(message)
 					}
 				} catch (_: ClosedReceiveChannelException) {
 					break
@@ -166,6 +153,25 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	override fun onPause() {
 		super.onPause()
 		crowdsourcingJob?.cancel()
+	}
+
+	private fun setCrowdsourcingIcon(enabled: Boolean) {
+		val textColour = viewModel.leg!!.let { leg ->
+			leg.start.vehicle.Line.textColour(leg.start.vehicle.Line.colour)
+		}
+		if (enabled) {
+			crowdsourcingIcon.apply {
+				setImageResource(R.drawable.il_position_send)
+				this.imageTintList = ColorStateList.valueOf(textColour)
+				// TODO content description
+			}
+		} else {
+			crowdsourcingIcon.apply{
+				setImageResource(R.drawable.il_position_send_off)
+				this.imageTintList = ColorStateList.valueOf(textColour)
+				// TODO content description
+			}
+		}
 	}
 
 	private fun findViews() {

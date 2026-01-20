@@ -135,6 +135,7 @@ class CompanionActivity : AppCompatActivity() {
 							viewModel.currentStep = cs
 							viewModel.currentStepIndex = csi
 							viewModel.nextStep = null
+							viewModel.crowdsourcing = false
 							draw()
 						}
 
@@ -145,6 +146,7 @@ class CompanionActivity : AppCompatActivity() {
 							viewModel.nextStep = message.nextStep
 							viewModel.currentStepIndex = message.index
 							viewModel.intermediateOpen = false
+							viewModel.crowdsourcing = false
 							draw()
 						}
 

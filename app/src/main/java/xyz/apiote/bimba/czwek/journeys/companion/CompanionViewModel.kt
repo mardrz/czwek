@@ -32,4 +32,6 @@ class CompanionViewModel : ViewModel() {
 
 	var currentFragment: CompanionFragment? = null
 
+	var crowdsourcing = false
+
 }
