@@ -351,6 +351,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			.setSmallIcon(R.drawable.no_companion)
 			.setColor(ContextCompat.getColor(application, R.color.bimba_grey))
 			.setColorized(true)
+			.setOnlyAlertOnce(true)
 			.setContentIntent(activityPendingIntent)
 			.setVisibility(VISIBILITY_PUBLIC)
 			.setContentTitle(notificationContentTitle)
