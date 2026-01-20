@@ -370,16 +370,14 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			val stopsLeft = leg.intermediateStops.size - currentStepIndex!! + 1
 			when (currentStepIndex) {
 				0 if now.isBefore(stop.event.arrivalTime ?: stop.event.departureTime!!) -> {
-					val timeToArrival = UnitSystem.getSelected(application).let { us ->
-						us.timeUnit(
-							Second(
-								Duration.between(
-									now,
-									stop.event.arrivalTime ?: stop.event.departureTime!!
-								).seconds.toDouble()
-							)
-						).toString(application, us.base, relative = false, safeFont = true)
-					}
+					val timeToArrival = UnitSystem.getSelected(application).toString(
+						application, Second(
+							Duration.between(
+								now,
+								stop.event.arrivalTime ?: stop.event.departureTime!!
+							).seconds.toDouble()
+						), relative = false, safeFont = true
+					)
 					Pair(
 						getString(
 							R.string.board_towards,
@@ -500,7 +498,10 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		if (currentLeg.isTransit()) {
 			val (snapPosition, _) = currentLeg.snapPosition(here)
 			val distance = snapPosition?.distanceTo(here)
-			Log.d("Comp/JS/gps testing", "location: ${location.latitude}x${location.longitude}; snap: ${snapPosition?.positionLatitude}x${snapPosition?.positionLongitude}; distance: $distance")
+			Log.d(
+				"Comp/JS/gps testing",
+				"location: ${location.latitude}x${location.longitude}; snap: ${snapPosition?.positionLatitude}x${snapPosition?.positionLongitude}; distance: $distance"
+			)
 			// TODO send to crowdsourcing if enabled && if time is probably within trip && (if sensible shape => GPS on shape)
 		} else {
 			val (shapePosition, isLast) = currentLeg.steps[currentStepIndex!!].snapPosition(here)

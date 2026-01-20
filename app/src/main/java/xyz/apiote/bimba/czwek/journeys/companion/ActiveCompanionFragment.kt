@@ -263,7 +263,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 				val t = Second(Duration.between(now, leg.start.departureTime).seconds.toDouble())
 				UnitSystem.getSelected(requireContext()).let { us ->
 					Pair(
-						us.timeUnit(t).toString(requireContext(), us.base, false),
+						us.toString(requireContext(), t, relative = false),
 						us.timeUnit(t).contentDescription(
 							requireContext(),
 							UnitSystem.getSelected(requireContext()).base,
