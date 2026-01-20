@@ -14,7 +14,6 @@ import android.graphics.Paint.Join
 import android.graphics.Path
 import android.graphics.PathDashPathEffect
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -354,10 +353,6 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun centreMap(animated: Boolean) {
-		Log.i(
-			"Companion",
-			"current leg: ${viewModel.leg}; position: ${viewModel.leg?.start?.vehicle?.Position}"
-		)
 		val shape = viewModel.currentStep!!.shape
 		if (viewModel.currentStep!!.direction == Step.Direction.WAIT) {
 			viewModel.leg?.start?.vehicle?.Position.let { position ->

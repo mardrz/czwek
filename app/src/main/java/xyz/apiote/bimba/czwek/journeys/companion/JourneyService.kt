@@ -126,6 +126,12 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 						sendStep()
 					}
 				}
+
+				if (currentLegIndex > journey.legs.lastIndex) {
+					stopSelf()
+					return
+				}
+
 				updateNotification()
 			}
 
@@ -138,6 +144,11 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 						sendStep()
 					}
 					Pair(journey.legs.getOrNull(currentLegIndex + 1), currentLegIndex + 1)
+				}
+
+				if (currentLegIndex > journey.legs.lastIndex) {
+					stopSelf()
+					return
 				}
 
 				legToUpdate?.let { leg ->
@@ -776,8 +787,9 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 						nextLeg.start.vehicle.Headsign
 					)
 				}
-			}).mapNotNull { it } + when (val v = PreferenceManager.getDefaultSharedPreferences(application)
-				.getString(ANNOUNCE_STEPS_KEY, DEFAULT_ANNOUNCE_STEPS) ?: DEFAULT_ANNOUNCE_STEPS) {
+			}).mapNotNull { it } + when (val v =
+				PreferenceManager.getDefaultSharedPreferences(application)
+					.getString(ANNOUNCE_STEPS_KEY, DEFAULT_ANNOUNCE_STEPS) ?: DEFAULT_ANNOUNCE_STEPS) {
 				ANNOUNCE_STEPS_EVERY -> leg.steps[currentStepIndex!!].getStepTextDescription(
 					application,
 					leg.steps.getOrNull(currentStepIndex!! + 1)
