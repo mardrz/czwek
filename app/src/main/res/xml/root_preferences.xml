@@ -61,5 +61,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:key="announce_stops"
 			app:title="Stops announcements"
 			app:useSimpleSummaryProvider="true"	/>
+		<SwitchPreferenceCompat
+			app:defaultValue="false"
+			app:icon="@drawable/ac"
+			app:key="crowdsource_position"
+			app:title="Crowdsource vehicle position"
+			app:summary="Periodically send location to calculate realtime data for trips" />
 	</PreferenceCategory>
+	<!-- TODO https://codeberg.org/jbb/transitous-gps-collector -->
+	<EditTextPreference
+		app:defaultValue=""
+		app:icon="@drawable/ac"
+		app:key="crowdsourcing_address"
+		app:title="Trips crowdsourcing address"
+		app:useSimpleSummaryProvider="true" />
 </PreferenceScreen>

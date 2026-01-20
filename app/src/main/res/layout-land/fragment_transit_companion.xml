@@ -58,11 +58,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 			<com.google.android.material.textview.MaterialTextView
 				android:id="@+id/departure_headsign"
-				android:layout_width="wrap_content"
+				android:layout_width="0dp"
 				android:layout_height="wrap_content"
+				android:layout_marginEnd="8dp"
 				android:layout_marginBottom="8dp"
 				android:textAppearance="@style/TextAppearance.Material3.BodySmall"
 				app:layout_constraintBottom_toBottomOf="parent"
+				app:layout_constraintEnd_toStartOf="@+id/rt_icon"
 				app:layout_constraintStart_toStartOf="@+id/line"
 				app:layout_constraintTop_toBottomOf="@id/line"
 				tools:text="» Tower Hill"
@@ -78,8 +80,22 @@ SPDX-License-Identifier: GPL-3.0-or-later
 				android:src="@drawable/radar"
 				android:visibility="invisible"
 				app:layout_constraintBottom_toBottomOf="parent"
-				app:layout_constraintEnd_toEndOf="parent"
+				app:layout_constraintEnd_toStartOf="@id/crowdsourcing_icon"
 				app:layout_constraintTop_toBottomOf="@id/line" />
+
+			<!-- TODO content description in code -->
+			<!-- TODO icon in code -->
+			<ImageView
+				android:id="@+id/crowdsourcing_icon"
+				android:layout_width="24dp"
+				android:layout_height="24dp"
+				android:layout_marginEnd="8dp"
+				android:layout_marginBottom="8dp"
+				app:layout_constraintBottom_toBottomOf="parent"
+				app:layout_constraintEnd_toEndOf="parent"
+				app:layout_constraintTop_toBottomOf="@id/line"
+				tools:ignore="ContentDescription"
+				tools:src="@drawable/ac" />
 		</androidx.constraintlayout.widget.ConstraintLayout>
 
 	</com.google.android.material.card.MaterialCardView>
@@ -120,10 +136,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<androidx.constraintlayout.widget.Barrier
 		android:id="@+id/over_intermediate"
-		app:constraint_referenced_ids="this_stop,line_plate"
 		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
 		app:barrierDirection="bottom"
-		android:layout_height="wrap_content" />
+		app:constraint_referenced_ids="this_stop,line_plate" />
 
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/intermediate_stops_number_label"

@@ -65,6 +65,8 @@ import java.time.Duration
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import kotlin.math.max
+import kotlin.uuid.ExperimentalUuidApi
+import kotlin.uuid.Uuid
 
 // foreground service (https://developer.android.com/develop/background-work/services/fgs) with progress notification https://developer.android.com/about/versions/16/features/progress-centric-notifications
 class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitListener {
@@ -85,6 +87,8 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		const val ANNOUNCE_STOPS_LAST_TWO = "last_two"
 		const val ANNOUNCE_STOPS_LAST_ONE = "last_one"
 		const val DEFAULT_ANNOUNCE_STOPS = ANNOUNCE_STOPS_EVERY
+
+		const val POSITION_CROWDSOURCING_KEY = "crowdsource_position"
 
 		val updates = Channel<CompanionMessage>(onBufferOverflow = BufferOverflow.DROP_OLDEST)
 		val snapPositions = Channel<SnapPositionMessage>(onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -278,9 +282,6 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 
 		countdown.cancel()
 		removeNotification()
-		/*MainScope().launch {
-			updates.send(ExitMessage())
-		}*/
 	}
 
 	private fun createNotification(): Notification {
@@ -503,17 +504,30 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		countdown.start()
 	}
 
+	@OptIn(ExperimentalUuidApi::class)
 	override fun onLocationChanged(location: Location) {
+		val u = Uuid.random().toString()
 		val here = Position(location)
+		val now = ZonedDateTime.now()
 		val currentLeg = journey.legs[currentLegIndex]
 		if (currentLeg.isTransit()) {
 			val (snapPosition, _) = currentLeg.snapPosition(here)
 			val distance = snapPosition?.distanceTo(here)
 			Log.d(
 				"Comp/JS/gps testing",
-				"location: ${location.latitude}x${location.longitude}; snap: ${snapPosition?.positionLatitude}x${snapPosition?.positionLongitude}; distance: $distance"
+				"$u :: location: ${location.latitude}x${location.longitude}; snap: ${snapPosition?.positionLatitude}x${snapPosition?.positionLongitude}; distance: $distance"
 			)
-			// TODO send to crowdsourcing if enabled && if time is probably within trip && (if sensible shape => GPS on shape)
+			if (
+				PreferenceManager.getDefaultSharedPreferences(this).getBoolean(
+					POSITION_CROWDSOURCING_KEY, false
+				) &&
+				(currentLeg.shape.size <= currentLeg.intermediateStops.size+2 || snapPosition != null) &&
+				now.isAfter(currentLeg.start.departureTime) &&
+				here.distanceTo(currentLeg.origin.getPosition()) > Metre(100.0).m
+				) {
+				Log.i("Comp/JS/gps testing", "$u :: would send to crowdsourcing")
+				// TODO SEND
+			}
 		} else {
 			val (shapePosition, isLast) = currentLeg.steps[currentStepIndex!!].snapPosition(here)
 			if (shapePosition == null) {
