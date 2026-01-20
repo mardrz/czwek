@@ -743,9 +743,10 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 				updates.send(ExitMessage())
 			}
 		} else {
+			val leg = journey.legs[currentLegIndex]
 			val now = ZonedDateTime.now()
 			// TODO to leg method
-			if (now.isBefore(journey.legs[currentLegIndex].start.departureTime!!)) {
+			if (leg.isTransit() && now.isBefore(journey.legs[currentLegIndex].start.departureTime!!)) {
 				announceWait()
 			} else {
 				announceStart()
