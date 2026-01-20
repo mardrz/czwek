@@ -24,8 +24,8 @@ object Metric : UnitSystem(10) {
 	override fun distanceUnit(other: DistanceUnit): DistanceUnit = Km(other)
 
 	override fun toString(context: Context, s: SpeedUnit): String = s.toString(context, base)
-	override fun toString(context: Context, t: TimeUnit, relative: Boolean) =
-		FriendlyDuration(t).toString(context, base, relative)
+	override fun toString(context: Context, t: TimeUnit, relative: Boolean, safeFont: Boolean) =
+		FriendlyDuration(t).toString(context, base, relative, safeFont)
 
 	override fun toString(context: Context, d: DistanceUnit): String = Km(d).toString(context, base)
 }
@@ -83,7 +83,7 @@ class Second(val seconds: Double) : TimeUnit {
 	constructor(other: TimeUnit) : this((other.milliseconds().toDouble() / 1000))
 
 	override fun milliseconds(): Long = (seconds * 1000).toLong()
-	override fun toString(context: Context, base: Int, relative: Boolean): String =
+	override fun toString(context: Context, base: Int, relative: Boolean, safeFont: Boolean): String =
 		context.getString(
 			R.string.time_in_s,
 			NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(seconds)
@@ -101,7 +101,7 @@ class FriendlyDuration(val minutes: Double) : TimeUnit {
 		return minutes.toLong() * 60 * 1000
 	}
 
-	override fun toString(context: Context, base: Int, relative: Boolean): String {
+	override fun toString(context: Context, base: Int, relative: Boolean, safeFont: Boolean): String {
 		val h = abs(milliseconds() / 1000 / 3600)
 		val m_s = abs((milliseconds() / 1000) % 3600)
 		val m = m_s / 60

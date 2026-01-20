@@ -23,11 +23,19 @@ class TGM(base: Int) : UnitSystem(base) {
 	override fun distanceUnit(other: DistanceUnit): DistanceUnit = Grafut(other)
 
 	override fun toString(context: Context, s: SpeedUnit): String = s.toString(context, base)
-	override fun toString(context: Context, t: TimeUnit, relative: Boolean) =
-		Tim(t).toString(context, base, relative)
+	override fun toString(context: Context, t: TimeUnit, relative: Boolean, safeFont: Boolean) =
+		Tim(t).toString(context, base, relative, safeFont)
 
 	override fun toString(context: Context, d: DistanceUnit): String =
 		Grafut(d).toString(context, base)
+}
+
+private fun replaceDigits(old: String, safeFont: Boolean): String {
+	return if (!safeFont) {
+		old.lowercase().replace("a", "↊").replace("b", "↋")
+	} else {
+		old.lowercase().replace("a", "X").replace("b", "E")
+	}
 }
 
 @Parcelize
@@ -43,7 +51,7 @@ class Tim(val tims: Long) : TimeUnit {
 		)
 	}
 
-	override fun toString(context: Context, base: Int, relative: Boolean): String {
+	override fun toString(context: Context, base: Int, relative: Boolean, safeFont: Boolean): String {
 		val res = if (relative) {
 			if (tims < 0) {
 				R.string.time_in_tm_past
@@ -57,7 +65,7 @@ class Tim(val tims: Long) : TimeUnit {
 		// TODO base
 		val (dunaTims, quedraTims) = number()
 		val s = if (quedraTims > 0) {
-			quedraTims.toString(12).lowercase().replace("a", "↊").replace("b", "↋")
+			replaceDigits(quedraTims.toString(12), safeFont)
 		} else {
 			""
 		} + " " + dunaTims.toString(12, 2)
@@ -161,7 +169,7 @@ class Grafut(val grafut: Double) : DistanceUnit {
 		} else {
 			context.getString(
 				R.string.distance_in_gf,
-				g.toString(12, 2).lowercase().replace("a", "↊").replace("b", "↋"),
+				replaceDigits(g.toString(12, 2), false),
 				m
 			)
 		}
@@ -237,7 +245,7 @@ fun Double.toString(radix: Int, precision: Int): String {
 		frac -= frac.toInt()
 		digits++
 	}
-	return result.lowercase().replace("a", "↊").replace("b", "↋")
+	return replaceDigits(result, false)
 }
 
 fun Int.toDozenalString(context: Context): String {

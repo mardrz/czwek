@@ -349,7 +349,6 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			when (currentStepIndex) {
 				// TODO TEST small intermediate stops with WAIT
 				0 if now.isBefore(stop.event.arrivalTime ?: stop.event.departureTime!!) -> {
-					// TODO dozenal digits safe (X, E)
 					val timeToArrival = UnitSystem.getSelected(application).let { us ->
 						us.timeUnit(
 							Second(
@@ -358,7 +357,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 									stop.event.arrivalTime ?: stop.event.departureTime!!
 								).seconds.toDouble()
 							)
-						).toString(application, us.base, false)
+						).toString(application, us.base, false, true)
 					}
 					Pair(
 						getString(
