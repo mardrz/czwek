@@ -201,6 +201,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		if (journey.legs[currentLegIndex].isTransit()) {
 			journey.legs[currentLegIndex].selectCurrentStop()
 		}
+		listenForLocation()
 		MainScope().launch {
 			sendNextLeg()
 		}
@@ -239,13 +240,6 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 		super.onCreate()
 
 		countdown.start()
-
-		val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
-		@SuppressLint("MissingPermission")  // NOTE checked in JourneysActivity
-		// TODO change to 15s in transit leg
-		locationManager.requestLocationUpdates(
-			LocationManager.GPS_PROVIDER, Second(1).milliseconds(), Metre(2.5).m.toFloat(), this
-		)
 
 		tts = TextToSpeech(application, this)
 		notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
@@ -519,23 +513,25 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			val enabled = PreferenceManager.getDefaultSharedPreferences(this).getBoolean(
 				POSITION_CROWDSOURCING_KEY, false
 			)
-			val sensibleShape = currentLeg.shape.size <= currentLeg.intermediateStops.size+2
+			val sensibleShape = currentLeg.shape.size <= currentLeg.intermediateStops.size + 2
 			val timeInTrip = now.isAfter(currentLeg.start.departureTime)
 			val distanceFromStart = here.distanceTo(currentLeg.origin.getPosition()) > Metre(100.0).m
 			Log.d(
 				"Comp/JS/gps testing",
 				"$u :: location: ${location.latitude}x${location.longitude}; snap: ${snapPosition?.positionLatitude}x${snapPosition?.positionLongitude}; distance: $distance"
 			)
-			Log.d("Comp/JS/gps testing",
-				"$u :: enabled: $enabled; sensibleShape: $sensibleShape; timeInTrip: $timeInTrip, distanceFromStart: $distanceFromStart")
+			Log.d(
+				"Comp/JS/gps testing",
+				"$u :: enabled: $enabled; sensibleShape: $sensibleShape; timeInTrip: $timeInTrip, distanceFromStart: $distanceFromStart"
+			)
 			if (
 				PreferenceManager.getDefaultSharedPreferences(this).getBoolean(
 					POSITION_CROWDSOURCING_KEY, false
 				) &&
-				(currentLeg.shape.size <= currentLeg.intermediateStops.size+2 || snapPosition != null) &&
+				(currentLeg.shape.size <= currentLeg.intermediateStops.size + 2 || snapPosition != null) &&
 				now.isAfter(currentLeg.start.departureTime) &&
 				here.distanceTo(currentLeg.origin.getPosition()) > Metre(100.0).m
-				) {
+			) {
 				Log.i("Comp/JS/gps testing", "$u :: would send to crowdsourcing")
 				// TODO SEND
 			}
@@ -625,6 +621,7 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 				updates.send(ExitMessage())
 			}
 		} else {
+			listenForLocation()
 			if (journey.legs[currentLegIndex].isTransit()) {
 				// FIXME then send leg
 				updateLeg(journey.legs[currentLegIndex], currentLegIndex)
@@ -638,6 +635,22 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 			}
 			MainScope().launch {
 				sendNextLeg()
+			}
+		}
+	}
+
+	private fun listenForLocation() {
+		(getSystemService(LOCATION_SERVICE) as LocationManager).let { locationManager ->
+			locationManager.removeUpdates(this)
+			@SuppressLint("MissingPermission")  // NOTE checked in JourneysActivity
+			if (journey.legs[currentLegIndex].isTransit()) {
+				locationManager.requestLocationUpdates(
+					LocationManager.GPS_PROVIDER, Second(15).milliseconds(), Metre(100.0).m.toFloat(), this
+				)
+			} else {
+				locationManager.requestLocationUpdates(
+					LocationManager.GPS_PROVIDER, Second(1).milliseconds(), Metre(2.5).m.toFloat(), this
+				)
 			}
 		}
 	}
