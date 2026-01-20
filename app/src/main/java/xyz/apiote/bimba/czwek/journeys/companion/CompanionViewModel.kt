@@ -25,6 +25,8 @@ class CompanionViewModel : ViewModel() {
 
 	var currentShape: Polyline? = null
 	var currentShapeContrast: Polyline? = null
+	var nextShape: Polyline? = null
+	var nextShapeContrast: Polyline? = null
 	var currentPoint: Marker? = null
 	var currentStepIndex: Int? = null
 

@@ -410,6 +410,8 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			}
 			viewModel.currentShape?.let { map.overlays.remove(it) }
 			viewModel.currentShapeContrast?.let { map.overlays.remove(it) }
+			viewModel.nextShape?.let { map.overlays.remove(it) }
+			viewModel.nextShapeContrast?.let { map.overlays.remove(it) }
 
 			val shapePoints = viewModel.currentStep?.shape?.map {
 				GeoPoint(it.positionLatitude, it.positionLongitude)
@@ -442,6 +444,33 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			)
 			viewModel.currentShape!!.setPoints(shapePoints)
 			map.overlays.add(viewModel.currentShape)
+
+			val nextShapePoints = viewModel.nextStep?.shape?.map {
+				GeoPoint(it.positionLatitude, it.positionLongitude)
+			} ?: emptyList()
+			if (nextShapePoints.isNotEmpty()) {
+				viewModel.nextShapeContrast = Polyline()
+				val contrastNextPaint = viewModel.nextShapeContrast!!.outlinePaint
+				contrastNextPaint.strokeCap = Cap.ROUND
+				contrastNextPaint.strokeJoin = Join.ROUND
+				contrastNextPaint.color =
+					Colour.getThemeColour(com.google.android.material.R.attr.colorOnBackground, context)
+				contrastNextPaint.alpha = (255f * .66f).toInt()
+				contrastNextPaint.strokeWidth *= 1.5f
+				viewModel.nextShapeContrast!!.setPoints(nextShapePoints)
+				map.overlays.add(viewModel.nextShapeContrast)
+			}
+			viewModel.nextShape = Polyline()
+			val nextPaint = viewModel.nextShape!!.outlinePaint
+			nextPaint.strokeCap = Cap.ROUND
+			nextPaint.strokeJoin = Join.ROUND
+			nextPaint.pathEffect = PathDashPathEffect(arrow, 40f, 0f, PathDashPathEffect.Style.ROTATE)
+			nextPaint.color = Colour.getThemeColour(
+				com.google.android.material.R.attr.colorSurfaceContainer, context
+			)
+			nextPaint.alpha = (255f * .66f).toInt()
+			viewModel.nextShape!!.setPoints(nextShapePoints)
+			map.overlays.add(viewModel.nextShape)
 		}
 
 		if (viewModel.currentPoint != null) {
