@@ -134,7 +134,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_stub_on_demand">தேவைக்கேற்ப நிறுத்துங்கள்</string>
 	<string name="stop_stub_in_zone">மண்டலம் %1$s இல் நிறுத்துங்கள்</string>
 	<string name="vehicle_headsign_content_description">%1$s ஐ நோக்கி %2$s</string>
-	<string name="departure_headsign">» %1$s</string>
 	<string name="title_about">பற்றி</string>
 	<string name="translation_button_description">மொழிபெயர்ப்பு சேவைக்கான இணைப்பு</string>
 	<string name="app_description">ஃப்ளோச் பொது போக்குவரத்து பயணிகள் தோழர்; உங்கள் பாக்கெட்டில் ஒரு கால அட்டவணை.</string>

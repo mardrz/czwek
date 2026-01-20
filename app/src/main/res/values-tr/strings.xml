@@ -136,7 +136,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_stub_in_zone">%1$s bölgesinde dur</string>
 	<string name="vehicle_headsign_content_description">%1$s\'ye %2$s doğru</string>
 	<string name="vehicle_headsign_content_description_no_headsign">hat %1$s</string>
-	<string name="departure_headsign">» %1$s</string>
 	<string name="credits">Font yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) based on Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n Mastodon icon (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later\n\n Bimba logo created by https://github.com/tebriz159\n\n Material icons © Google, Apache-2.0\n\n Map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL-1.0\n\n Cities list used for geocoding short plus codes © Geonames (https://geonames.org), CC BY\n\n Matrix logo ™/® Matrix.org</string>
 	<string name="title_about">Hakkında</string>
 	<string name="translation_button_description">çeviri hizmetine bağlantı</string>

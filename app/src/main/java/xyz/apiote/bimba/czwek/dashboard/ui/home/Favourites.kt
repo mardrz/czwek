@@ -193,7 +193,7 @@ class FavouriteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				holder.lineIcon.contentDescription = vehicle.Line.kind.name
 				holder.lineName.text = vehicle.Line.name
 				holder.headsign.text = if (vehicle.Headsign.isNotBlank()) {
-					context.getString(R.string.departure_headsign, vehicle.Headsign)
+					context.getString(R.string.line_headsign, vehicle.Headsign)
 				} else {
 					""
 				}

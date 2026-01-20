@@ -42,7 +42,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="occupancy_full">pieno</string>
 	<string name="occupancy_wont_let">non fa entrare</string>
 	<string name="no_map_app">Nessuna app cartine</string>
-	<string name="departure_headsign">» %1$s</string>
 	<string name="departure_headsign_content_description">verso %1$s</string>
 	<string name="departure_momentarily">presto</string>
 	<string name="departure_departed">partito</string>

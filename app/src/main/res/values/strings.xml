@@ -82,16 +82,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</plurals>
 	<!-- argument is a number (possible with point or comma), ‘min’ is a unit of minute; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_min">%1$s min</string>
-	<!-- TODO plural, merge with time_in_minutes -->
-	<string name="time_in_min_cd">%1$s minutes</string>
 	<!-- argument is a number (possible with point or comma), ‘min’ is a unit of minute; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_min_past">%1$s min ago</string>
-	<!-- TODO plural -->
-	<string name="time_in_min_past_cd">%1$s minutes ago</string>
+	<plurals name="time_in_min_past_cd">
+		<item quantity="one">%1$s minute ago</item>
+		<item quantity="other">%1$s minutes ago</item>
+	</plurals>
 	<!-- argument is a number (possible with point or comma), ‘min’ is a unit of minute; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_min_future">in %1$s min</string>
-	<!-- TODO plural -->
-	<string name="time_in_min_future_cd">in %1$s minutes</string>
+	<plurals name="time_in_min_future_cd">
+		<item quantity="one">in %1$s minute</item>
+		<item quantity="other">in %1$s minutes</item>
+	</plurals>
 	<!-- argument is a number (possible with point or comma), ‘min’ is a unit of minute; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_min_future_less_than_one"><![CDATA[in <1 min]]></string>
 	<string name="time_in_min_future_less_than_one_cd">in less than one minute</string>
@@ -100,8 +102,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="other">%1$d hours</item>
 	</plurals>
 	<plurals name="time_in_minutes">
-		<item quantity="one">%1$d minute</item>
-		<item quantity="other">%1$d minutes</item>
+		<item quantity="one">%1$s minute</item>
+		<item quantity="other">%1$s minutes</item>
 	</plurals>
 	<!-- arguments are numbers (possible with point or comma), ‘h’ is a unit of hour, ‘min’ is a unit of minute; watch out for spacing, and for translating unit symbols for non-latin scripts -->
 	<string name="time_in_h_min">%1$s h %2$s min</string>
@@ -268,8 +270,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_stub_in_zone">Stop in zone %1$s</string>
 	<string name="vehicle_headsign_content_description">%1$s towards %2$s</string>
 	<string name="vehicle_headsign_content_description_no_headsign">line %1$s</string>
-	<!-- TODO merge with line_headsign -->
-	<string name="departure_headsign">» %1$s</string>
 	<string name="credits">Font yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) based on Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n Mastodon icon (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later\n\n Bimba logo created by https://github.com/tebriz159\n\n Material icons © Google, Apache-2.0\n\n Map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL-1.0\n\n Cities list used for geocoding short plus codes © Geonames (https://geonames.org), CC BY\n\n Matrix logo ™/® Matrix.org</string>
 	<string name="title_about">About</string>
 	<string name="translation_button_description">link to translations service</string>
@@ -493,76 +493,75 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="rtid_out_of_order">Out of order</string>
 	<string name="previous_step">Previous step</string>
 	<string name="next_step">Next step</string>
-	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
-	<string name="step_wait"><annotation lang="phone">Wait for <annotatnio arg="3">%4$s</annotatnio> towards</annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation></annotation> <annotation lang="phone">arriving in <annotation arg="5">%6$s</annotation></annotation></string>
-	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
-	<string name="step_wait_no_time"><annotation lang="phone">Wait for <annotatnio arg="3">%4$s</annotatnio> towards</annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation></annotation></string>
-	<!-- TODO lang and arg annotations -->
-	<string name="step_depart">Start moving</string>
+	<!-- parts inside annotations with lang="en" will be read in English; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
+	<string name="step_wait"><annotation lang="en">Wait for <annotatnio arg="3">%4$s</annotatnio> towards</annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation></annotation> <annotation lang="en">arriving in <annotation arg="5">%6$s</annotation></annotation></string>
+	<!-- parts inside annotations with lang="en" will be read in English; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
+	<string name="step_wait_no_time"><annotation lang="en">Wait for <annotation arg="3">%4$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation></annotation></string>
+	<string name="step_depart"><annotation lang="en">Start moving</annotation></string>
 	<!-- argument is distance with unit -->
-	<string name="step_hard_left">In %1$s, turn sharply left</string>
+	<string name="step_hard_left"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, turn sharply left</annotation></string>
 	<!-- argument is distance with unit -->
-	<string name="step_left">In %1$s, turn left</string>
+	<string name="step_left"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, turn left</annotation></string>
 	<!-- argument is distance with unit -->
-	<string name="step_slightly_left">In %1$s, turn slightly left</string>
+	<string name="step_slightly_left"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, turn slightly left</annotation></string>
 	<!-- argument is distance with unit -->
-	<string name="step_continue">Continue for <annotation arg="0">%1$s</annotation></string>
+	<string name="step_continue"><annotation lang="en">Continue for <annotation arg="0">%1$s</annotation></annotation></string>
 	<!-- argument is distance with unit -->
-	<string name="step_hard_right">In <annotation arg="0">%1$s</annotation>, turn sharply right</string>
+	<string name="step_hard_right"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, turn sharply right</annotation></string>
 	<!-- argument is distance with unit -->
-	<string name="step_right">In <annotation arg="0">%1$s</annotation>, turn right</string>
+	<string name="step_right"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, turn right</annotation></string>
 	<!-- argument is distance with unit -->
-	<string name="step_slightly_right">In <annotation arg="0">%1$s</annotation>, turn slightly right</string>
+	<string name="step_slightly_right"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, turn slightly right</annotation></string>
 	<!-- argument is distance with unit -->
-	<string name="step_circle_clockwise">In <annotation arg="0">%1$s</annotation>, circle clockwise</string>
+	<string name="step_circle_clockwise"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, circle clockwise</annotation></string>
 	<!-- argument is distance with unit -->
-	<string name="step_circle_counterclockwise">In <annotation arg="0">%1$s</annotation>, circle counterclockwise</string>
+	<string name="step_circle_counterclockwise"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, circle counterclockwise</annotation></string>
 	<!-- argument is distance with unit, second one is street name -->
-	<string name="step_hard_left_onto">In <annotation arg="0">%1$s</annotation>, turn sharply left onto <annotation arg="1">%2$s</annotation></string>
+	<string name="step_hard_left_onto"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, turn sharply left onto <annotation arg="1">%2$s</annotation></annotation></string>
 	<!-- argument is distance with unit, second one is street name -->
-	<string name="step_left_onto">In <annotation arg="0">%1$s</annotation>, turn left onto <annotation arg="1">%2$s</annotation></string>
+	<string name="step_left_onto"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, turn left onto <annotation arg="1">%2$s</annotation></annotation></string>
 	<!-- argument is distance with unit, second one is street name -->
-	<string name="step_slightly_left_onto">In <annotation arg="0">%1$s</annotation>, turn slightly left onto <annotation arg="1">%2$s</annotation></string>
+	<string name="step_slightly_left_onto"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, turn slightly left onto <annotation arg="1">%2$s</annotation></annotation></string>
 	<!-- argument is distance with unit, second one is street name -->
-	<string name="step_continue_onto">Continue for <annotation arg="0">%1$s</annotation> onto <annotation arg="1">%2$s</annotation></string>
+	<string name="step_continue_onto"><annotation lang="en">Continue for <annotation arg="0">%1$s</annotation> onto <annotation arg="1">%2$s</annotation></annotation></string>
 	<!-- argument is distance with unit, second one is street name -->
-	<string name="step_hard_right_onto">In <annotation arg="0">%1$s</annotation>, turn sharply right onto <annotation arg="1">%2$s</annotation></string>
+	<string name="step_hard_right_onto"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, turn sharply right onto <annotation arg="1">%2$s</annotation></annotation></string>
 	<!-- argument is distance with unit, second one is street name -->
-	<string name="step_right_onto">In <annotation arg="0">%1$s</annotation>, turn right onto <annotation arg="1">%2$s</annotation></string>
+	<string name="step_right_onto"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, turn right onto <annotation arg="1">%2$s</annotation></annotation></string>
 	<!-- argument is distance with unit, second one is street name -->
-	<string name="step_slightly_right_onto">In <annotation arg="0">%1$s</annotation>, turn slightly right onto <annotation arg="1">%2$s</annotation></string>
+	<string name="step_slightly_right_onto"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, turn slightly right onto <annotation arg="1">%2$s</annotation></annotation></string>
 	<!-- argument is distance with unit, second one is street name -->
-	<string name="step_circle_clockwise_onto">In <annotation arg="0">%1$s</annotation>, circle clockwise onto <annotation arg="1">%2$s</annotation></string>
+	<string name="step_circle_clockwise_onto"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, circle clockwise onto <annotation arg="1">%2$s</annotation></annotation></string>
 	<!-- argument is distance with unit, second one is street name -->
-	<string name="step_circle_counterclockwise_onto">In <annotation arg="0">%1$s</annotation>, circle counterclockwise onto <annotation arg="1">%2$s</annotation></string>
+	<string name="step_circle_counterclockwise_onto"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, circle counterclockwise onto <annotation arg="1">%2$s</annotation></annotation></string>
 	<!-- argument is number of levels-->
-	<string name="step_stairs_down">Take the stairs down <annotation arg="2">%3$s</annotation> levels</string>
-	<string name="step_stairs"><annotation lang="phone">Take the stairs</annotation></string>
+	<string name="step_stairs_down"><annotation lang="en">Take the stairs down <annotation arg="2">%3$s</annotation> levels</annotation></string>
+	<string name="step_stairs"><annotation lang="en">Take the stairs</annotation></string>
 	<!-- argument is number of levels-->
-	<string name="step_lift_down">Take the lift down <annotation arg="2">%3$s</annotation> levels</string>
-	<string name="step_lift"><annotation lang="phone">Take the lift</annotation></string>
+	<string name="step_lift_down"><annotation lang="en">Take the lift down <annotation arg="2">%3$s</annotation> levels</annotation></string>
+	<string name="step_lift"><annotation lang="en">Take the lift</annotation></string>
 	<!-- argument is number of levels-->
-	<string name="step_stairs_up">Take the stairs up <annotation arg="2">%3$s</annotation> levels</string>
+	<string name="step_stairs_up"><annotation lang="en">Take the stairs up <annotation arg="2">%3$s</annotation> levels</annotation></string>
 	<!-- argument is number of levels-->
-	<string name="step_lift_up">Take the lift up <annotation arg="2">%3$s</annotation> levels</string>
+	<string name="step_lift_up"><annotation lang="en">Take the lift up <annotation arg="2">%3$s</annotation> levels</annotation></string>
 	<!-- argument is distance with unit -->
-	<string name="step_uturn_left">In <annotation arg="0">%1$s</annotation>, make a U-turn left</string>
+	<string name="step_uturn_left"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, make a U-turn left</annotation></string>
 	<!-- argument is distance with unit -->
-	<string name="step_uturn_right">In <annotation arg="0">%1$s</annotation>, make a U-turn right</string>
+	<string name="step_uturn_right"><annotation lang="en">In <annotation arg="0">%1$s</annotation>, make a U-turn right</annotation></string>
 	<string name="stop_information">stop information</string>
 	<string name="start_journey_companion">start journey companion</string>
 	<!-- leg of a journey, not a human -->
 	<string name="skip_to_next_leg">skip to next leg</string>
 	<!-- argument is clock time (e.g. 13:45) -->
 	<string name="alight_at_destination_at">Alight at destination at %1$s</string>
-	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
-	<string name="approaching_stop"><annotation lang="phone">Approaching stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation>.</annotation></string>
-	<string name="this_will_be_penultimate_stop">This will be the penultimate stop.</string>
-	<string name="alight_at_this_stop">Alight at this stop.</string>
-	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
-	<string name="companion_next_leg_platform"><annotation lang="phone">Head to stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation></annotation><annotation lang="phone">, platform <annotation arg="1">%2$s</annotation> and board <annotation arg="2">%3$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="3">%4$s</annotation></annotation></string>
-	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
-	<string name="companion_next_leg_no_platform"><annotation lang="phone">Head to stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation></annotation> <annotation lang="phone">and board <annotation arg="1">%2$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation></annotation></string>
+	<!-- parts inside annotations with lang="en" will be read in English; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
+	<string name="approaching_stop"><annotation lang="en">Approaching stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation>.</annotation></string>
+	<string name="this_will_be_penultimate_stop"><annotation lang="en">This will be the penultimate stop.</annotation></string>
+	<string name="alight_at_this_stop"><annotation lang="en">Alight at this stop.</annotation></string>
+	<!-- parts inside annotations with lang="en" will be read in English; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
+	<string name="companion_next_leg_platform"><annotation lang="en">Head to stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation></annotation><annotation lang="en">, platform <annotation arg="1">%2$s</annotation> and board <annotation arg="2">%3$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="3">%4$s</annotation></annotation></string>
+	<!-- parts inside annotations with lang="en" will be read in English; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
+	<string name="companion_next_leg_no_platform"><annotation lang="en">Head to stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation></annotation> <annotation lang="en">and board <annotation arg="1">%2$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation></annotation></string>
 	<!-- parts inside annotations with lang other than "stop" (language must be specified) will be read in the specified language; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
 	<string name="companion_transit_start"><annotation lang="en">This is <annotation arg="0">%1$s</annotation> at stop</annotation> <annotation lang="stop"><annotation arg="1">%2$s</annotation></annotation> <annotation lang="en">towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation>.</annotation> <annotation lang="en">Alight at <annotation number="ordinal"><annotation arg="3">%4$s</annotation></annotation> stop, </annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation>.</annotation></string>
 	<string name="journey_companion_channel">Journey companion channel</string>
@@ -570,8 +569,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_journey">Stop journey</string>
 	<!-- FILL WITH PROPER ARGUMENT, DO NOT TRANSLATE! must describe ordinal of the word ‘stop’ in sentence ‘Alight at Xth stop’ (first stop, prima fermatta, pierwszym przystanku) in string `companion_transit_start`. cf. https://www.saxonica.com/html/documentation12/localization/ICU-numbers-and-dates/ICU-numbering.html -->
 	<string name="icu_format_for_ordinal_stop">%spellout-ordinal</string>
-	<!-- parts inside annotations with lang="phone" will be read in the language of the phone; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
-	<string name="companion_wait"><annotation lang="phone">Wait for <annotation arg="0">%1$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="1">%2$s</annotation></annotation> <annotation lang="phone">arriving <annotation arg="2">%3$s</annotation></annotation></string>
+	<!-- parts inside annotations with lang="en" will be read in English; parts inside annotations with lang="stop" will be read in the language of the stop (stop names, street names, &c) -->
+	<string name="companion_wait"><annotation lang="en">Wait for <annotation arg="0">%1$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="1">%2$s</annotation></annotation> <annotation lang="en">arriving <annotation arg="2">%3$s</annotation></annotation></string>
 	<string name="approaching_final_stop">Approaching final stop: %1$s</string>
 	<string name="alight_at_next_stop">Alight at next stop</string>
 	<string name="approaching_penultimate_stop">Approaching penultimate stop: %1$s</string>

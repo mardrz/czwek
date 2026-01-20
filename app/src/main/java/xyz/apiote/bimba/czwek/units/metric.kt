@@ -113,8 +113,8 @@ class FriendlyDuration(val minutes: Double) : TimeUnit {
 			val res = if (relative) {
 				when (milliseconds()) {
 					in MIN_VALUE..<0 -> R.string.time_in_min_past
-					in 0..<1 -> R.string.time_in_min_future_less_than_one
-					in 1..MAX_VALUE -> R.string.time_in_min_future
+					in 0..<60*1000 -> R.string.time_in_min_future_less_than_one
+					in 60*1000..MAX_VALUE -> R.string.time_in_min_future
 					else -> throw IllegalStateException("${milliseconds()} is not real")
 				}
 			} else {
@@ -151,20 +151,25 @@ class FriendlyDuration(val minutes: Double) : TimeUnit {
 		val m_s = abs((milliseconds() / 1000) % 3600)
 		val m = m_s / 60
 		return if (h == 0L) {
-			val res = if (relative) {
+			if (relative) {
 				when (milliseconds()) {
-					in MIN_VALUE..<0 -> R.string.time_in_min_past_cd
-					in 0..<1 -> R.string.time_in_min_future_less_than_one_cd
-					in 1..MAX_VALUE -> R.string.time_in_min_future_cd
+					in MIN_VALUE..<0 -> context.resources.getQuantityString(
+						R.plurals.time_in_min_past_cd,
+						m.toInt(),
+						NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(m)
+					)
+
+					in 0..<60 * 1000 -> context.getString(R.string.time_in_min_future_less_than_one_cd)
+					in 60 * 1000..MAX_VALUE -> context.resources.getQuantityString(
+						R.plurals.time_in_min_future_cd,
+						m.toInt(),
+						NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(m)
+					)
 					else -> throw IllegalStateException("${milliseconds()} is not real")
 				}
 			} else {
-				R.string.time_in_min_cd
+					context.resources.getQuantityString(R.plurals.time_in_minutes, m.toInt(), "$m")
 			}
-			context.getString(
-				res,
-				NumberFormat.getInstance().apply { maximumFractionDigits = 2 }.format(m),
-			)
 		} else {
 			val res = if (relative) {
 				if (milliseconds() < 0) {
@@ -176,7 +181,7 @@ class FriendlyDuration(val minutes: Double) : TimeUnit {
 				R.string.time_in_h_min_cd
 			}
 			val hoursCd = context.resources.getQuantityString(R.plurals.time_in_hours, h.toInt(), h)
-			val minutesCd = context.resources.getQuantityString(R.plurals.time_in_minutes, m.toInt(), m)
+			val minutesCd = context.resources.getQuantityString(R.plurals.time_in_minutes, m.toInt(), "$m")
 			context.getString(
 				res,
 				hoursCd, minutesCd

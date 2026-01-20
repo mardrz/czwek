@@ -325,5 +325,4 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="no_location_message">مطلوب إذن استخدام الموقع للعثور على المحطات القريبة وإظهار الموقع الحالي على الخريطة. ستعمل الميزات الأخرى بدون ذلك. يمكن تمكينه وتعطيله في إعدادات النظام في أي وقت.</string>
 	<string name="stop_stub_on_demand_in_zone">محطة عند الطلب في المنطقة %1$s</string>
 	<string name="vehicle_headsign_content_description">%1$s متجه إلى %2$s</string>
-	<string name="departure_headsign">» %1$s</string>
 </resources>

@@ -126,7 +126,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_stub_in_zone">Stop in zone %1$s</string>
 	<string name="vehicle_headsign_content_description">%1$s towards %2$s</string>
 	<string name="vehicle_headsign_content_description_no_headsign">line %1$s</string>
-	<string name="departure_headsign">» %1$s</string>
 	<string name="credits">Font yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) based on Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n Mastodon icon (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later\n\n Bimba logo created by https://github.com/tebriz159\n\n Material icons © Google, Apache-2.0\n\n Map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL-1.0\n\n Cities list used for geocoding short plus codes © Geonames (https://geonames.org), CC BY\n\n Matrix logo ™/® Matrix.org</string>
 	<string name="title_about">About</string>
 	<string name="translation_button_description">link to translations service</string>
@@ -315,7 +314,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="service_cancelled">Service cancelled</string>
 	<string name="expand_intermediate_stops">Expand intermediate stops</string>
 	<string name="show_alerts_for_this_leg">show alerts for this leg</string>
-	<string name="time_in_min_future_cd">in %1$s minutes</string>
 	<string name="time_in_min_future_less_than_one"><![CDATA[in <1 min]]></string>
 	<string name="time_in_min_future_less_than_one_cd">in less than one minute</string>
 	<string name="no_description">No description given</string>
@@ -340,9 +338,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="timetable_missing">Missing</string>
 	<string name="realtime_information_display">Realtime information display</string>
 	<string name="time_in_min">%1$s min</string>
-	<string name="time_in_min_cd">%1$s minutes</string>
 	<string name="time_in_min_past">%1$s min ago</string>
-	<string name="time_in_min_past_cd">%1$s minutes ago</string>
 	<string name="time_in_min_future">in %1$s min</string>
 	<string name="time_in_h_min">%1$s h %2$s min</string>
 	<string name="time_in_h_min_cd">%1$s and %2$s</string>

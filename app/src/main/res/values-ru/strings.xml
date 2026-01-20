@@ -121,7 +121,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="no_location_access">Доступ к местоположению не предоставлен</string>
 	<string name="no_location_message">Разрешение на использование местоположения необходимо для поиска ближайших остановок и отображения текущего положения на карте. Другие функции будут работать без него. Его можно включить и выключить в системных настройках в любое время.</string>
 	<string name="stop_stub_on_demand">Остановка по требованию</string>
-	<string name="departure_headsign">» %1$s</string>
 	<string name="title_about">О приложении</string>
 	<string name="translation_button_description">Ссылка на сервис перевода</string>
 	<string name="app_description">FLOSS — компаньон пассажира общественного транспорта; расписание в вашем кармане.</string>

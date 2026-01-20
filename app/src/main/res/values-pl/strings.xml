@@ -43,7 +43,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="occupancy_wont_let">nie wpuszcza</string>
 	<string name="no_map_app">Brak aplikacji map</string>
 	<string name="vehicle_headsign_content_description_no_headsign">linia %1$s</string>
-	<string name="departure_headsign">» %1$s</string>
 	<string name="departure_headsign_content_description">w kierunku przystanku %1$s</string>
 	<string name="departure_momentarily">za moment</string>
 	<string name="departure_departed">odjechał</string>

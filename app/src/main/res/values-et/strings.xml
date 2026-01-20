@@ -137,7 +137,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_stub_on_demand">Nõudepeatus</string>
 	<string name="stop_stub_in_zone">Peatus tsoonis %1$s</string>
 	<string name="vehicle_headsign_content_description">%1$s suunaga %2$s</string>
-	<string name="departure_headsign">» %1$s</string>
 	<string name="title_activity_results">Tulemused</string>
 	<string name="continue_">Jätka</string>
 	<string name="error_400">Rakendus tegi vigase päringu</string>

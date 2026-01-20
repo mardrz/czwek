@@ -84,7 +84,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_stub_on_demand_in_zone">Arrêt à la demande dans la zone %1$s</string>
 	<string name="stop_stub_in_zone">Arrêt dans la zone %1$s</string>
 	<string name="stop_stub_on_demand">Arrêt à la demande</string>
-	<string name="departure_headsign">» %1$s</string>
 	<string name="translation_button_description">Lien vers le service de traduction</string>
 	<string name="app_description">Assistant de transport public libre ; une fiche horaire dans votre poche.</string>
 	<string name="error_41">Cette localité n’est pas couverte par le serveur</string>

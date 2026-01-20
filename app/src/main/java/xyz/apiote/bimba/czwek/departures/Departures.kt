@@ -73,7 +73,7 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 			holder?.lineIcon?.contentDescription = stopTime.event.vehicle.Line.kind.name
 			holder?.lineName?.text = stopTime.event.vehicle.Line.name
 			holder?.headsign?.text = if (stopTime.event.vehicle.Headsign.isNotBlank()) {
-				context?.getString(R.string.departure_headsign, stopTime.event.vehicle.Headsign)
+				context?.getString(R.string.line_headsign, stopTime.event.vehicle.Headsign)
 			} else {
 				""
 			}
