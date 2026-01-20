@@ -12,4 +12,6 @@ class CompanionViewModel : ViewModel() {
 	var currentLeg: Int = 0
 
 	var currentFragment: CompanionFragment? = null
+
+	var legStartAnnounced: Boolean = false
 }

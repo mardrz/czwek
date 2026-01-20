@@ -4,6 +4,7 @@
 
 package xyz.apiote.bimba.czwek.journeys.companion
 
+import android.content.res.Configuration
 import android.content.res.Configuration.UI_MODE_NIGHT_MASK
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.graphics.Bitmap
@@ -15,6 +16,7 @@ import android.graphics.PathDashPathEffect
 import android.location.Location
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -40,6 +42,7 @@ import org.osmdroid.util.BoundingBox
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
@@ -64,9 +67,6 @@ import kotlin.math.max
 import kotlin.math.min
 
 
-// TODO add boarding step?
-// TODO insets in landscape
-// TODO light up current snap position
 class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	private lateinit var viewModel: ActiveCompanionViewModel
 	private var steps: List<Step>? = null
@@ -75,15 +75,15 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 	private lateinit var companionActivity: CompanionActivity
 
-	lateinit var rootView: View
+	private lateinit var rootView: View
 
-	lateinit var nextLegLabel: TextView
+	private lateinit var nextLegLabel: TextView
 
-	lateinit var map: MapView
-	lateinit var previousButton: Button
-	lateinit var nextButton: Button
+	private lateinit var map: MapView
+	private lateinit var previousButton: Button
+	private lateinit var nextButton: Button
 
-	lateinit var locationOverlay: MyLocationNewOverlay
+	private lateinit var locationOverlay: MyLocationNewOverlay
 
 	private val countdown =
 		object : CountDownTimer(Second(30).milliseconds(), Second(15).milliseconds()) {
@@ -111,9 +111,16 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 		companionActivity = activity as CompanionActivity
 		viewModel = ViewModelProvider(this)[ActiveCompanionViewModel::class.java]
-		viewModel.steps = this.steps!!
-		viewModel.stepIndex = this.stepIndex!!
-		viewModel.nextLeg = nextLeg
+		if (viewModel.steps == null) {
+			viewModel.steps = this.steps!!
+			viewModel.stepIndex = this.stepIndex!!
+			viewModel.nextLeg = nextLeg
+
+		}
+		if (!companionActivity.viewModel.legStartAnnounced) {
+			Log.i("Companion", "announce start")
+			announceStart()
+		}
 	}
 
 	override fun onCreateView(
@@ -121,20 +128,33 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	): View {
 		rootView = inflater.inflate(R.layout.fragment_active_companion, container, false)
 		findViews()
-		fillView(true)
+		prepareMap()
+		fillView()
 		primeButtons()
-		moveStep(0)
-		// TODO edge-to-edge, rotated, with bottom bar
+
 		ViewCompat.setOnApplyWindowInsetsListener(rootView) { _, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-			rootView.findViewById<MaterialCardView>(R.id.next_leg)
-				.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-					topMargin = insets.top + dpToPixelI(16f)
-				}
-			rootView.findViewById<MaterialButtonGroup>(R.id.nav_buttons)
-				.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-					bottomMargin = insets.bottom + dpToPixelI(23f)
-				}
+			if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
+				rootView.findViewById<MaterialCardView>(R.id.next_leg)
+					.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+						topMargin = insets.top + dpToPixelI(16f)
+					}
+				rootView.findViewById<MaterialButtonGroup>(R.id.nav_buttons)
+					.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+						bottomMargin = insets.bottom + dpToPixelI(32f)
+					}
+			} else {
+				rootView.findViewById<MaterialCardView>(R.id.directions)
+					.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+						topMargin = insets.top + dpToPixelI(8f)
+						rightMargin = insets.right + dpToPixelI(8f)
+						leftMargin = insets.left + dpToPixelI(8f)
+					}
+				rootView.findViewById<MaterialButtonGroup>(R.id.nav_buttons)
+					.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+						bottomMargin = insets.bottom + dpToPixelI(16f)
+					}
+			}
 			windowInsets
 		}
 		return rootView
@@ -153,7 +173,6 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun findViews() {
-
 		nextLegLabel = rootView.findViewById(R.id.next_leg_label)
 		map = rootView.findViewById(R.id.map)
 		previousButton = rootView.findViewById(R.id.previous)
@@ -281,13 +300,12 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun primeButtons() {
-
 		nextButton.apply {
-			if (viewModel.stepIndex == viewModel.steps.lastIndex && viewModel.nextLeg == null) {
+			if (viewModel.stepIndex == viewModel.steps!!.lastIndex && viewModel.nextLeg == null) {
 				isEnabled = false
 			}
 			setOnClickListener {
-				if (viewModel.stepIndex == viewModel.steps.lastIndex) {
+				if (viewModel.stepIndex == viewModel.steps!!.lastIndex) {
 					(activity as CompanionActivity).moveToNextLeg()
 				} else {
 					moveStep(+1)
@@ -311,56 +329,51 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		}
 	}
 
-	private fun moveStep(delta: Int) {
-		viewModel.stepIndex = min(max(viewModel.stepIndex + delta, 0), viewModel.steps.size)
-
-		previousButton.isEnabled = viewModel.stepIndex != 0
-		nextButton.isEnabled =
-			!(viewModel.stepIndex == viewModel.steps.lastIndex && viewModel.nextLeg == null)
-
+	private fun getStepText(): List<String> {
 		val texts = mutableListOf<String>()
-		val noFlush = if (delta == 0) {
-			// TODO next leg
-			texts.add("")
-			true
-		} else {
-			false
-		}
 
-		// TODO if announce steps
-		val currentStep = viewModel.steps[viewModel.stepIndex]
+		val currentStep = viewModel.steps!![viewModel.stepIndex]
 		val distance = context?.let { context ->
 			UnitSystem.getSelected(context).let { us ->
-				Pair(
-					us.toString(context, currentStep.distance),
-					us.distanceUnit(currentStep.distance).contentDescription(context, us.base)
-				)
+				us.distanceUnit(currentStep.distance).contentDescription(context, us.base)
 			}
 		}
-		viewModel.steps.getOrNull(viewModel.stepIndex)?.streetName.let { nextStreetName ->
+		viewModel.steps!!.getOrNull(viewModel.stepIndex)?.streetName.let { nextStreetName ->
 			val (_, text) = selectIconAndText(currentStep, nextStreetName)
 			texts.add(
 				getString(
 					text,
-					distance?.first,
+					distance,
 					nextStreetName,
 					abs(currentStep.toLevel.toInt() - currentStep.fromLevel.toInt())
 				)
 			)
-			companionActivity.announce(texts, 0, noFlush)
+
+			return texts
 		}
 	}
 
-	private fun fillView(firstTime: Boolean = false) {
-		if (firstTime) {
-			prepareMap()
-		}
-		map.doOnPreDraw {
-			centreMap(!firstTime)
-		}
+	private fun moveStep(delta: Int) {
+		viewModel.stepIndex = min(max(viewModel.stepIndex + delta, 0), viewModel.steps!!.size)
+
+		previousButton.isEnabled = viewModel.stepIndex != 0
+		nextButton.isEnabled =
+			!(viewModel.stepIndex == viewModel.steps!!.lastIndex && viewModel.nextLeg == null)
+
+		// TODO if announce steps
+		val texts = getStepText()
+		Log.i("Companion", "announce: ‘${texts}’")
+		companionActivity.announce(texts, 0)
+	}
+
+	private fun fillView() {
 		showShape()
 
-		val currentStep = viewModel.steps[viewModel.stepIndex]
+		map.doOnPreDraw {
+			centreMap(true)
+		}
+
+		val currentStep = viewModel.steps!![viewModel.stepIndex]
 		val distance = context?.let { context ->
 			UnitSystem.getSelected(context).let { us ->
 				Pair(
@@ -371,7 +384,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		}
 
 
-		viewModel.steps.getOrNull(viewModel.stepIndex)?.streetName.let { nextStreetName ->
+		viewModel.steps!!.getOrNull(viewModel.stepIndex)?.streetName.let { nextStreetName ->
 			val (icon, text) = selectIconAndText(currentStep, nextStreetName)
 			rootView.findViewById<ImageView>(R.id.icon).setImageResource(icon)
 			rootView.findViewById<TextView>(R.id.content).apply {
@@ -471,10 +484,37 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			locationOverlay.setPersonAnchor(.5f, .5f)
 		}
 		map.overlays.add(locationOverlay)
+
+		map.doOnPreDraw {
+			centreMap(false)
+		}
 	}
 
-	private fun centreMap(animated: Boolean = false) {
-		val shape = viewModel.steps[viewModel.stepIndex].shape
+	private fun announceStart() {
+		companionActivity.viewModel.legStartAnnounced = true
+		val texts = listOf(viewModel.nextLeg?.let { nextLeg ->
+			if (nextLeg.start.platform != null) {
+				getString(
+					R.string.companion_next_leg_platform,
+					nextLeg.origin.getName(),
+					nextLeg.start.platform,
+					nextLeg.start.vehicle.Line.name,
+					nextLeg.start.vehicle.Headsign
+				)
+			} else {
+				getString(
+					R.string.companion_next_leg_no_platform,
+					nextLeg.origin.getName(),
+					nextLeg.start.vehicle.Line.name,
+					nextLeg.start.vehicle.Headsign
+				)
+			}
+		}).mapNotNull { it } + getStepText()
+		companionActivity.announce(texts, 0)
+	}
+
+	private fun centreMap(animated: Boolean) {
+		val shape = viewModel.steps!![viewModel.stepIndex].shape
 		val n = shape.maxBy { it.positionLatitude }.positionLatitude
 		val e = shape.maxBy { it.positionLongitude }.positionLongitude
 		val s = shape.minBy { it.positionLatitude }.positionLatitude
@@ -491,7 +531,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			map.overlays.remove(viewModel.currentShape)
 			map.overlays.remove(viewModel.currentShapeContrast)
 
-			val shapePoints = viewModel.steps[viewModel.stepIndex].shape.map {
+			val shapePoints = viewModel.steps!![viewModel.stepIndex].shape.map {
 				GeoPoint(it.positionLatitude, it.positionLongitude)
 			}
 			viewModel.currentShapeContrast = Polyline()
@@ -523,13 +563,19 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			viewModel.currentShape!!.setPoints(shapePoints)
 			map.overlays.add(viewModel.currentShape)
 		}
+
+		if (viewModel.currentPoint != null) {
+			map.overlays.remove(viewModel.currentPoint)
+			map.overlays.add(viewModel.currentPoint)
+			map.invalidate()
+		}
 	}
 
 	override fun onLocationChanged(location: Location) {
 		// TODO threshold
 		val threshold = 10
 		val here = Position(location)
-		val shape = viewModel.steps[viewModel.stepIndex].shape
+		val shape = viewModel.steps!![viewModel.stepIndex].shape
 		var minDistance = Float.MAX_VALUE
 		var minDistanceIndex = -1
 		shape.forEachIndexed { i, shapePoint ->
@@ -540,7 +586,29 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			}
 		}
 		if (minDistance <= threshold && minDistanceIndex == shape.lastIndex) {
-			companionActivity.moveToNextLeg()
+			if (viewModel.stepIndex == viewModel.steps!!.lastIndex) {
+				companionActivity.moveToNextLeg()
+			} else {
+				moveStep(+1)
+			}
+		} else {
+			context?.let { context ->
+				viewModel.currentPoint = Marker(map).apply {
+					icon = context.getDrawable(R.drawable.ui_circle)
+					id = "shapePoint"
+					setAnchor(.5f, .5f)
+					position =
+						GeoPoint(
+							shape[minDistanceIndex].positionLatitude,
+							shape[minDistanceIndex].positionLongitude
+						)
+					setOnMarkerClickListener { _, _ -> true }
+				}
+
+				map.overlays.remove(viewModel.currentPoint)
+				map.overlays.add(viewModel.currentPoint)
+				map.invalidate()
+			}
 		}
 	}
 }

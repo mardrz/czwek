@@ -15,6 +15,8 @@ import android.os.Parcelable
 import android.speech.tts.TextToSpeech
 import android.speech.tts.TextToSpeech.QUEUE_ADD
 import android.speech.tts.TextToSpeech.QUEUE_FLUSH
+import android.speech.tts.UtteranceProgressListener
+import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -28,7 +30,10 @@ import kotlin.math.min
 
 // TODO on rotate phone, select correct leg
 class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpeech.OnInitListener {
-	lateinit var tts: TextToSpeech
+	private lateinit var tts: TextToSpeech
+	private var ttsInit = false
+	private var announcements: List<String> = emptyList()
+	private var importance: Int = 0
 
 	companion object {
 		const val LEG_INDEX = "leg_index"
@@ -54,7 +59,7 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpe
 		}
 	}
 
-	private val viewModel: CompanionViewModel by viewModels()
+	val viewModel: CompanionViewModel by viewModels()
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
@@ -87,6 +92,8 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpe
 
 	fun moveToNextLeg() {
 		// TODO end of journey
+		viewModel.legStartAnnounced = false
+
 		viewModel.currentLeg = min(viewModel.currentLeg + 1, viewModel.legs.size)
 		supportFragmentManager.beginTransaction()
 			.replace(R.id.container, makeFragment(0))
@@ -115,10 +122,32 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpe
 	}
 
 	override fun onInit(status: Int) {
-		// TODO on init TTS
+		Log.i("Companion", "init: $status")
+		if (status == TextToSpeech.SUCCESS) {
+			ttsInit = true
+			announce()
+		}
 	}
 
-	fun announce(texts: List<String>, importance: Int, noFlush: Boolean = false): String {
+	private fun announce() {
+		Log.i("Companion","announce()")
+		if (announcements.isNotEmpty()) {
+			Log.i("Companion","announce() -> announce")
+			announce(announcements, importance)
+		}
+	}
+
+	// TODO multiple languages
+	fun announce(texts: List<String>, importance: Int, noFlush: Boolean = false) {
+		Log.i("Companion","announce(t, i, n)")
+		if (!ttsInit) {
+			Log.i("Companion","announce(t, i, n): tts not init")
+			announcements = texts
+			this.importance = importance
+			return
+		}
+		Log.i("Companion","announce(t, i, n): init")
+
 		val id = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
 		when (importance) {
 			0 -> {
@@ -143,8 +172,9 @@ class CompanionActivity : AppCompatActivity(), LocationListenerCompat, TextToSpe
 			} else {
 				QUEUE_ADD
 			}
-			tts.speak(text, queueMode, null, "${i}_$id")
+			val r = tts.speak(text, queueMode, null, "${i}_$id")
+			Log.i("Companion", "speak: $r")
 		}
-		return id
+		announcements = emptyList()
 	}
 }

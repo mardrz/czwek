@@ -105,7 +105,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		tools:text="Westminster"
 		tools:textColor="#000000" />
 
-	<!-- TODO current platform -->
 	<!-- TODO current arrival time -->
 
 	<com.google.android.material.textview.MaterialTextView
@@ -200,7 +199,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:id="@+id/nav_buttons"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginBottom="32dp"
+		android:layout_marginBottom="16dp"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent">

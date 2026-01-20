@@ -98,7 +98,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		tools:text="Westminster"
 		tools:textColor="#000000" />
 
-	<!-- TODO current platform -->
 	<!-- TODO current arrival time -->
 
 	<com.google.android.material.textview.MaterialTextView
