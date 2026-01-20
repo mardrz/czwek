@@ -7,3 +7,5 @@ package xyz.apiote.bimba.czwek.data
 interface FeedInfoFlowItem
 
 interface ResultFlowItem
+
+interface LegFlowItem

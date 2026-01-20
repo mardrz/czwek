@@ -15,11 +15,14 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.api.transitous.api.GeocodeApi
 import xyz.apiote.bimba.czwek.api.transitous.api.MapApi
+import xyz.apiote.bimba.czwek.api.transitous.api.TimetableApi
 import xyz.apiote.bimba.czwek.api.transitous.model.LocationType
+import xyz.apiote.bimba.czwek.data.LegFlowItem
 import xyz.apiote.bimba.czwek.data.ResultFlowItem
 import xyz.apiote.bimba.czwek.data.exceptions.TransientException
 import xyz.apiote.bimba.czwek.data.traffic.PointOfInterest
 import xyz.apiote.bimba.czwek.network.getSslWithNewLetsEncryptRoot
+import xyz.apiote.bimba.czwek.repo.Leg
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.units.DistanceUnit
@@ -64,6 +67,48 @@ class Transitous {
 		}
 	}
 
+	fun getTrip(context: Context, tripID: String): Flow<LegFlowItem> = flow {
+		try {
+			emit(
+				Leg.fromTransitous(
+					TimetableApi(
+						basePath = PreferenceManager.getDefaultSharedPreferences(context).getString(
+							ADDRESS_KEY, DEFAULT_ADDRESS
+						) ?: DEFAULT_ADDRESS,
+						client = client(context)
+					).trip(tripID).legs[0]
+				)
+			)
+		} catch (e: ServerException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(e.statusCode, R.string.error_50x, R.drawable.error_server)
+				)
+			)
+		} catch (e: ClientException) {
+			emit(
+				xyz.apiote.bimba.czwek.data.exceptions.ClientException(
+					e.message,
+					Error(e.statusCode, R.string.error, R.drawable.error_app)
+				)
+			)
+		} catch (e: UnknownHostException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_offline, R.drawable.error_net)
+				)
+			)
+		} catch (e: IOException) {
+			emit(
+				TransientException(
+					e.message,
+					Error(0, R.string.error_50x, R.drawable.error_server)
+				)
+			)
+		}
+	}
 
 	fun queryPlaces(context: Context, query: String): Flow<ResultFlowItem> = flow {
 		try {

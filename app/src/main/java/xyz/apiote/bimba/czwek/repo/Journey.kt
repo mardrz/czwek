@@ -6,9 +6,16 @@ package xyz.apiote.bimba.czwek.repo
 
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
+import xyz.apiote.bimba.czwek.api.decode
+import xyz.apiote.bimba.czwek.data.LegFlowItem
+import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.data.traffic.Step
 import xyz.apiote.bimba.czwek.units.DistanceUnit
+import xyz.apiote.bimba.czwek.units.Metre
+import xyz.apiote.bimba.czwek.units.Mps
+import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.TimeUnit
+import java.time.ZoneId
 import java.time.ZonedDateTime
 
 @Parcelize
@@ -35,4 +42,97 @@ data class Leg(
 	/* TODO
 	val rental: Rental?,*/
 	val steps: List<Step>,
-) : Parcelable
+) : Parcelable, LegFlowItem {
+	companion object {
+		fun fromTransitous(leg: xyz.apiote.bimba.czwek.api.transitous.model.Leg): Leg {
+			val fromZone = leg.from.tz?.let { ZoneId.of(it) } ?: ZoneId.systemDefault()
+			val toZone = leg.to.tz?.let { ZoneId.of(it) } ?: ZoneId.systemDefault()
+			return Leg(
+				Event(
+					leg.tripId ?: "",
+					null,
+					null,
+					leg.startTime.atZoneSameInstant(fromZone),
+					leg.scheduledStartTime.atZoneSameInstant(fromZone),
+					0u,
+					leg.realTime,
+					Vehicle(
+						leg.tripId ?: "",
+						Position(0.0, 0.0),
+						0u,
+						Mps(0),
+						LineStub(
+							leg.displayName ?: "",
+							LineType.fromTransitous2(leg.mode, leg.routeType),
+							Colour.fromHex(leg.routeColor),
+							leg.routeShortName
+						),
+						leg.headsign ?: "",
+						CongestionLevel.UNKNOWN,
+						OccupancyStatus.UNKNOWN
+					),
+					boarding = Event.boardingFromTransitous(leg.from.pickupType, leg.from.dropoffType),
+					alerts = leg.alerts?.map { alert ->
+						Alert(alert)
+					} ?: emptyList(),
+					exact = true,
+					terminusArrival = false,
+					platform = leg.from.track,
+					platformScheduled = leg.from.scheduledTrack
+				),
+				Event(
+					leg.tripId ?: "",
+					leg.endTime.atZoneSameInstant(toZone),
+					leg.scheduledEndTime.atZoneSameInstant(toZone),
+					null,
+					null,
+					0u,
+					leg.realTime,
+					Vehicle(
+						leg.tripId ?: "",
+						Position(0.0, 0.0),
+						0u,
+						Mps(0),
+						LineStub(
+							leg.displayName ?: "",
+							LineType.fromTransitous2(leg.mode, leg.routeType),
+							Colour.fromHex(leg.routeColor),
+							leg.routeShortName
+						),
+						leg.headsign ?: "",
+						CongestionLevel.UNKNOWN,
+						OccupancyStatus.UNKNOWN
+					),
+					boarding = Event.boardingFromTransitous(leg.to.pickupType, leg.to.dropoffType),
+					alerts = leg.alerts?.map { alert ->
+						Alert(alert)
+					} ?: emptyList(),
+					exact = true,
+					terminusArrival = false,
+					platform = leg.to.track,
+					platformScheduled = leg.to.scheduledTrack
+				),
+				Place.fromTransitousPlace(leg.from),
+				Place.fromTransitousPlace(leg.to),
+				leg.agencyName,
+				leg.distance?.toDouble()?.let { distance -> Metre(distance) },
+				Second(leg.duration),
+				(leg.intermediateStops ?: emptyList()).map { stop -> StopTime(stop) },
+				decode(leg.legGeometry.points, leg.legGeometry.precision),
+				leg.scheduled,
+				leg.cancelled == true,
+				/*it.rental,*/
+				leg.steps?.map { step ->
+					Step(
+						Step.Direction.of(step.relativeDirection),
+						Metre(step.distance.toDouble()),
+						step.fromLevel,
+						step.toLevel,
+						step.streetName,
+						decode(step.polyline.points, step.polyline.precision),
+					)
+				} ?: emptyList(),
+			)
+		}
+	}
+}

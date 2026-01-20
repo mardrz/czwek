@@ -11,10 +11,11 @@ import org.acra.ktx.sendSilentlyWithAcra
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.data.FeedInfoFlowItem
+import xyz.apiote.bimba.czwek.data.LegFlowItem
 import xyz.apiote.bimba.czwek.data.ResultFlowItem
 
 abstract class BimbaException(override val message: String?, override val cause: Error) :
-	Exception(message, cause), FeedInfoFlowItem, ResultFlowItem {
+	Exception(message, cause), FeedInfoFlowItem, ResultFlowItem, LegFlowItem {
 	abstract fun isReportable(): Boolean
 
 	override fun equals(other: Any?): Boolean {
