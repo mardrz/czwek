@@ -20,7 +20,6 @@ import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.repo.Journey
 
-// TODO on rotate phone, select correct leg: TEST
 class CompanionActivity : AppCompatActivity() {
 	val viewModel: CompanionViewModel by viewModels()
 	private var legsJob: Job? = null

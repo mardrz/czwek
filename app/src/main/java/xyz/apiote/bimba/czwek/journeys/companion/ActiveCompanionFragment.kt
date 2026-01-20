@@ -55,6 +55,7 @@ import java.time.Duration
 import java.time.ZonedDateTime
 import kotlin.math.abs
 
+// FIXME step (other than WAIT) is not updated in landscape
 // TODO if currentStep.direction == WAIT -> show vehicle on map <- convert shape+times to position from transitous
 class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	private lateinit var companionActivity: CompanionActivity
@@ -62,9 +63,23 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 	private lateinit var rootView: View
 
+	private var directions: MaterialCardView? = null
+
+	private lateinit var nextLeg: MaterialCardView
 	private lateinit var nextLegLabel: TextView
+	private lateinit var nextLegStop: TextView
+	private lateinit var nextLegPlatform: TextView
+	private lateinit var nextLegTime: TextView
+	private lateinit var nextLegTimeScheduled: TextView
+	private lateinit var nextLegLine: TextView
+	private lateinit var nextLegHeadsign: TextView
+
+	private lateinit var stepIcon: ImageView
+	private lateinit var stepContent: TextView
 
 	private lateinit var map: MapView
+
+	private lateinit var navButtons: MaterialButtonGroup
 	private lateinit var previousButton: Button
 	private lateinit var nextButton: Button
 	private lateinit var skipButton: Button
@@ -103,25 +118,21 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		ViewCompat.setOnApplyWindowInsetsListener(rootView) { _, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 			if (resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
-				rootView.findViewById<MaterialCardView>(R.id.next_leg)
-					.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-						topMargin = insets.top + dpToPixelI(16f)
-					}
-				rootView.findViewById<MaterialButtonGroup>(R.id.nav_buttons)
-					.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-						bottomMargin = insets.bottom + dpToPixelI(32f)
-					}
+				nextLeg.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+					topMargin = insets.top + dpToPixelI(16f)
+				}
+				navButtons.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+					bottomMargin = insets.bottom + dpToPixelI(32f)
+				}
 			} else {
-				rootView.findViewById<MaterialCardView>(R.id.directions)
-					.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-						topMargin = insets.top + dpToPixelI(8f)
-						rightMargin = insets.right + dpToPixelI(8f)
-						leftMargin = insets.left + dpToPixelI(8f)
-					}
-				rootView.findViewById<MaterialButtonGroup>(R.id.nav_buttons)
-					.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-						bottomMargin = insets.bottom + dpToPixelI(16f)
-					}
+				directions?.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+					topMargin = insets.top + dpToPixelI(8f)
+					rightMargin = insets.right + dpToPixelI(8f)
+					leftMargin = insets.left + dpToPixelI(8f)
+				}
+				navButtons.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+					bottomMargin = insets.bottom + dpToPixelI(16f)
+				}
 			}
 			windowInsets
 		}
@@ -139,8 +150,22 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun findViews() {
+		directions = rootView.findViewById(R.id.directions)
+
+		nextLeg = rootView.findViewById(R.id.next_leg)
 		nextLegLabel = rootView.findViewById(R.id.next_leg_label)
+		nextLegStop = rootView.findViewById(R.id.next_leg_stop)
+		nextLegPlatform = rootView.findViewById(R.id.next_leg_platform)
+		nextLegTime = rootView.findViewById(R.id.next_leg_time)
+		nextLegTimeScheduled = rootView.findViewById(R.id.next_leg_time_schedule)
+		nextLegLine = rootView.findViewById(R.id.next_leg_line)
+		nextLegHeadsign = rootView.findViewById(R.id.next_leg_headsign)
+
+		stepIcon = rootView.findViewById(R.id.icon)
+		stepContent = rootView.findViewById(R.id.content)
 		map = rootView.findViewById(R.id.map)
+
+		navButtons = rootView.findViewById(R.id.nav_buttons)
 		previousButton = rootView.findViewById(R.id.previous)
 		nextButton = rootView.findViewById(R.id.next)
 		skipButton = rootView.findViewById(R.id.skip)
@@ -209,7 +234,6 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 		previousButton.isEnabled = viewModel.currentStepIndex != 0
 
-		// TODO findViewById -> findViews()
 		viewModel.nextStep?.streetName.let { nextStreetName ->
 			if (context == null) {
 				return@let
@@ -242,8 +266,9 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 				nextStreetName,
 				time
 			)
-			rootView.findViewById<ImageView>(R.id.icon).setImageResource(icon)
-			rootView.findViewById<TextView>(R.id.content).apply {
+
+			stepIcon.setImageResource(icon)
+			stepContent.apply {
 				this.text = getString(
 					text,
 					distance?.first,
@@ -263,7 +288,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 				)
 			}
 
-			rootView.findViewById<MaterialCardView>(R.id.next_leg).apply {
+			nextLeg.apply {
 				if (leg == null) {
 					visibility = View.GONE
 				} else {
@@ -275,11 +300,11 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 				val lineTextColour =
 					nextLeg.start.vehicle.Line.textColour(nextLeg.start.vehicle.Line.colour)
 				nextLegLabel.setTextColor(lineTextColour)
-				rootView.findViewById<TextView>(R.id.next_leg_stop).apply {
+				nextLegStop.apply {
 					this.text = nextLeg.origin.getName()
 					setTextColor(lineTextColour)
 				}
-				rootView.findViewById<TextView>(R.id.next_leg_platform).apply {
+				nextLegPlatform.apply {
 					if (nextLeg.start.platform != null) {
 						this.text = getString(
 							R.string.platform, nextLeg.start.platform
@@ -290,11 +315,11 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 					setTextColor(nextLeg.start.vehicle.Line.textColour(nextLeg.start.vehicle.Line.colour))
 				}
-				rootView.findViewById<TextView>(R.id.next_leg_time).apply {
+				nextLegTime.apply {
 					this.text = nextLeg.start.departureTime!!.formatTimeHM()
 					setTextColor(nextLeg.start.vehicle.Line.textColour(nextLeg.start.vehicle.Line.colour))
 				}
-				rootView.findViewById<TextView>(R.id.next_leg_time_schedule).apply {
+				nextLegTimeScheduled.apply {
 					if (nextLeg.start.scheduledDeparture != null && !nextLeg.start.scheduledDeparture.isTimeSame(
 							nextLeg.start.departureTime!!
 						)
@@ -306,11 +331,11 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 						visibility = View.GONE
 					}
 				}
-				rootView.findViewById<TextView>(R.id.next_leg_line).apply {
+				nextLegLine.apply {
 					this.text = nextLeg.start.vehicle.Line.name
 					setTextColor(nextLeg.start.vehicle.Line.textColour(nextLeg.start.vehicle.Line.colour))
 				}
-				rootView.findViewById<TextView>(R.id.next_leg_headsign).apply {
+				nextLegHeadsign.apply {
 					this.text = getString(R.string.line_headsign, nextLeg.start.vehicle.Headsign)
 					setTextColor(nextLeg.start.vehicle.Line.textColour(nextLeg.start.vehicle.Line.colour))
 					contentDescription = getString(
