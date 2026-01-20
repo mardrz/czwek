@@ -13,6 +13,7 @@ import android.graphics.Paint.Cap
 import android.graphics.Paint.Join
 import android.graphics.Path
 import android.graphics.PathDashPathEffect
+import android.graphics.PathEffect
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.util.Log
@@ -51,11 +52,14 @@ import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.bimba.czwek.isTimeSame
 import xyz.apiote.bimba.czwek.repo.Colour
+import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.UnitSystem
 import java.time.Duration
 import java.time.ZonedDateTime
 import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 
 class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	private lateinit var companionActivity: CompanionActivity
@@ -90,7 +94,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	private val countdown =
 		object : CountDownTimer(Second(30).milliseconds(), Second(1).milliseconds()) {
 			override fun onTick(millisUntilFinished: Long) {
-				drawWaitShape()
+				drawWaitPosition()
 			}
 
 			override fun onFinish() {
@@ -100,6 +104,14 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 	companion object {
 		fun newInstance() = ActiveCompanionFragment()
+		private val arrow = Path().apply {
+			fillType = Path.FillType.EVEN_ODD
+			moveTo(0f, -5f)
+			lineTo(0f, 5f)
+			lineTo(20f, 0f)
+			close()
+		}
+
 	}
 
 	private fun restartCountdown() {
@@ -367,41 +379,17 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		}
 	}
 
-	private fun drawWaitShape() {
+	private fun drawWaitPosition() {
 		// Log.i("Comp/ACF/full shape", "draw wait: context: $context, leg: ${viewModel.leg}, shape: ${viewModel.leg?.fullShape}")
 		if (viewModel.currentPoint != null) {
 			map.overlays.remove(viewModel.currentPoint)
 		}
 
-		// TODO shape once, position update
 		context?.let { context ->
 			viewModel.leg?.let { leg ->
 				leg.fullShape?.let { fullShape ->
 					Log.i("Comp/ACF/full shape", "draw wait shape")
 					map.visibility = View.VISIBLE
-
-					viewModel.currentShape?.let { map.overlays.remove(it) }
-					viewModel.currentShapeContrast?.let { map.overlays.remove(it) }
-
-					val shapePoints = fullShape.asGeoPoints()
-					viewModel.currentShapeContrast = Polyline()
-					val contrastPaint = viewModel.currentShapeContrast!!.outlinePaint
-					contrastPaint.strokeCap = Cap.ROUND
-					contrastPaint.strokeJoin = Join.ROUND
-					contrastPaint.color =
-						Colour.getThemeColour(com.google.android.material.R.attr.colorOnSurface, context)
-					contrastPaint.strokeWidth *= 1.5f
-					viewModel.currentShapeContrast!!.setPoints(shapePoints)
-					map.overlays.add(viewModel.currentShapeContrast)
-
-
-					viewModel.currentShape = Polyline()
-					val paint = viewModel.currentShape!!.outlinePaint
-					paint.strokeCap = Cap.ROUND
-					paint.strokeJoin = Join.ROUND
-					paint.color = leg.start.vehicle.Line.colour.toInt()
-					viewModel.currentShape!!.setPoints(shapePoints)
-					map.overlays.add(viewModel.currentShape)
 
 					fullShape.interpolate().let { position ->
 						Log.i(
@@ -461,11 +449,14 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			Log.i("Comp/ACF/full shape", "leg with full shape: ${viewModel.leg?.fullShape}")
 			map.visibility = viewModel.leg?.fullShape?.let { shape ->
 				if (shape.isNotEmpty()) {
-					val n = shape.maxBy { it.positionLatitude }.positionLatitude
-					val e = shape.maxBy { it.positionLongitude }.positionLongitude
-					val s = shape.minBy { it.positionLatitude }.positionLatitude
-					val w = shape.minBy { it.positionLongitude }.positionLongitude
-					// TODO zoom to location + position
+					val position = shape.interpolate()
+					val location = locationOverlay.myLocation?.let {
+						Position(it.latitude, it.longitude)
+					} ?: position
+					val n = max(position.positionLatitude, location.positionLatitude)
+					val e = max(position.positionLongitude, location.positionLongitude)
+					val s = min(position.positionLatitude, location.positionLatitude)
+					val w = min(position.positionLongitude, location.positionLongitude)
 					map.zoomToBoundingBox(
 						BoundingBox(
 							n, e, s, w
@@ -519,64 +510,62 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			viewModel.nextShape?.let { map.overlays.remove(it) }
 			viewModel.nextShapeContrast?.let { map.overlays.remove(it) }
 
-			val shapePoints = viewModel.currentStep?.shape?.map {
-				GeoPoint(it.positionLatitude, it.positionLongitude)
-			} ?: emptyList()
-			viewModel.currentShapeContrast = Polyline()
-			val contrastPaint = viewModel.currentShapeContrast!!.outlinePaint
-			contrastPaint.strokeCap = Cap.ROUND
-			contrastPaint.strokeJoin = Join.ROUND
-			contrastPaint.color =
-				Colour.getThemeColour(com.google.android.material.R.attr.colorOnSurface, context)
-			contrastPaint.strokeWidth *= 1.5f
-			viewModel.currentShapeContrast!!.setPoints(shapePoints)
+
+			if (viewModel.leg?.fullShape != null) {
+				val shapePoints = viewModel.leg!!.fullShape!!.asGeoPoints()
+
+				viewModel.currentShapeContrast = createShape(
+					shapePoints,
+					Colour.getThemeColour(com.google.android.material.R.attr.colorOnSurface, context),
+					1.5f
+				)
+
+				viewModel.currentShape = createShape(
+					shapePoints,
+					viewModel.leg!!.start.vehicle.Line.colour.toInt()
+				)
+			} else {
+				val shapePoints = viewModel.currentStep?.shape?.map {
+					GeoPoint(it.positionLatitude, it.positionLongitude)
+				} ?: emptyList()
+				viewModel.currentShapeContrast = createShape(
+					shapePoints,
+					Colour.getThemeColour(com.google.android.material.R.attr.colorOnSurface, context),
+					1.5f
+				)
+
+				viewModel.currentShape = createShape(
+					shapePoints, Colour.getThemeColour(
+						com.google.android.material.R.attr.colorSurfaceContainer, context
+					), pathEffect = PathDashPathEffect(arrow, 40f, 0f, PathDashPathEffect.Style.ROTATE)
+				)
+
+
+				val nextShapePoints = viewModel.nextStep?.shape?.map {
+					GeoPoint(it.positionLatitude, it.positionLongitude)
+				} ?: emptyList()
+				if (nextShapePoints.isNotEmpty()) {
+					viewModel.nextShapeContrast = createShape(
+						nextShapePoints,
+						Colour.getThemeColour(com.google.android.material.R.attr.colorOnSurface, context),
+						1.5f,
+						alpha = (255f * .62f).toInt()
+					)
+					map.overlays.add(viewModel.nextShapeContrast)
+
+					viewModel.nextShape = createShape(
+						nextShapePoints,
+						Colour.getThemeColour(
+							com.google.android.material.R.attr.colorSurfaceContainer, context
+						),
+						pathEffect = PathDashPathEffect(arrow, 40f, 0f, PathDashPathEffect.Style.ROTATE),
+						alpha = (255f * .62f).toInt()
+					)
+					map.overlays.add(viewModel.nextShape)
+				}
+			}
 			map.overlays.add(viewModel.currentShapeContrast)
-
-			val arrow = Path().apply {
-				fillType = Path.FillType.EVEN_ODD
-				moveTo(0f, -5f)
-				lineTo(0f, 5f)
-				lineTo(20f, 0f)
-				close()
-			}
-
-			viewModel.currentShape = Polyline()
-			val paint = viewModel.currentShape!!.outlinePaint
-			paint.strokeCap = Cap.ROUND
-			paint.strokeJoin = Join.ROUND
-			paint.pathEffect = PathDashPathEffect(arrow, 40f, 0f, PathDashPathEffect.Style.ROTATE)
-			paint.color = Colour.getThemeColour(
-				com.google.android.material.R.attr.colorSurfaceContainer, context
-			)
-			viewModel.currentShape!!.setPoints(shapePoints)
 			map.overlays.add(viewModel.currentShape)
-
-			val nextShapePoints = viewModel.nextStep?.shape?.map {
-				GeoPoint(it.positionLatitude, it.positionLongitude)
-			} ?: emptyList()
-			if (nextShapePoints.isNotEmpty()) {
-				viewModel.nextShapeContrast = Polyline()
-				val contrastNextPaint = viewModel.nextShapeContrast!!.outlinePaint
-				contrastNextPaint.strokeCap = Cap.ROUND
-				contrastNextPaint.strokeJoin = Join.ROUND
-				contrastNextPaint.color =
-					Colour.getThemeColour(com.google.android.material.R.attr.colorOnSurface, context)
-				contrastNextPaint.alpha = (255f * .62f).toInt()
-				contrastNextPaint.strokeWidth *= 1.5f
-				viewModel.nextShapeContrast!!.setPoints(nextShapePoints)
-				map.overlays.add(viewModel.nextShapeContrast)
-			}
-			viewModel.nextShape = Polyline()
-			val nextPaint = viewModel.nextShape!!.outlinePaint
-			nextPaint.strokeCap = Cap.ROUND
-			nextPaint.strokeJoin = Join.ROUND
-			nextPaint.pathEffect = PathDashPathEffect(arrow, 40f, 0f, PathDashPathEffect.Style.ROTATE)
-			nextPaint.color = Colour.getThemeColour(
-				com.google.android.material.R.attr.colorSurfaceContainer, context
-			)
-			nextPaint.alpha = (255f * .62f).toInt()
-			viewModel.nextShape!!.setPoints(nextShapePoints)
-			map.overlays.add(viewModel.nextShape)
 		}
 
 		if (viewModel.currentPoint != null) {
@@ -584,5 +573,24 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		}
 
 		map.invalidate()
+	}
+
+	private fun createShape(
+		points: List<GeoPoint>,
+		colour: Int,
+		width: Float = 1f,
+		pathEffect: PathEffect? = null,
+		alpha: Int = 255
+	): Polyline {
+		val shape = Polyline()
+		val paint = shape.outlinePaint
+		paint.strokeCap = Cap.ROUND
+		paint.strokeJoin = Join.ROUND
+		pathEffect?.let { paint.pathEffect = it }
+		paint.color = colour
+		paint.alpha = alpha
+		paint.strokeWidth = width
+		shape.setPoints(points)
+		return shape
 	}
 }
