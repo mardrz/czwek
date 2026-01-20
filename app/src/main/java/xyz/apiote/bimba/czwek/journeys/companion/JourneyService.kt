@@ -766,16 +766,12 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 	private fun announceWait() {
 		val now = ZonedDateTime.now()
 		val leg = journey.legs[currentLegIndex]
-		val t = UnitSystem.getSelected(application).let { us ->
-			// TODO friendlyUnit + 'in %s'
-			us.timeUnit(
-				Second(Duration.between(now, leg.start.departureTime).seconds.toDouble())
-			).contentDescription(
-				application,
-				us.base,
-				true
-			)
-		}
+		// TODO friendlyUnit + 'in %s'; TEST
+		val t = UnitSystem.getSelected(application).contentDescription(
+			application,
+			Second(Duration.between(now, leg.start.departureTime).seconds.toDouble()),
+			true
+		)
 		val texts = listOf(
 			(SpannableStringBuilder(getText(R.string.companion_wait) as SpannedString).applyArgsToSpan(
 				leg.start.vehicle.Line.name,

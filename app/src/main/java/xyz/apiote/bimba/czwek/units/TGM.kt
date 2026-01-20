@@ -28,6 +28,9 @@ class TGM(base: Int) : UnitSystem(base) {
 
 	override fun toString(context: Context, d: DistanceUnit, safeFont: Boolean): String =
 		Grafut(d).toString(context, base, safeFont)
+
+	override fun contentDescription(context: Context, t: TimeUnit, relative: Boolean) = Tim(t)
+		.contentDescription(context, base, relative)
 }
 
 private fun replaceDigits(old: String, safeFont: Boolean): String {

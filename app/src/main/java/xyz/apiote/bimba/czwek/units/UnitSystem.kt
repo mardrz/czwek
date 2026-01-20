@@ -74,6 +74,7 @@ abstract class UnitSystem(val base: Int) {
 
 	abstract fun toString(context: Context, s: SpeedUnit): String
 	abstract fun toString(context: Context, t: TimeUnit, relative: Boolean, safeFont: Boolean = false): String
+	abstract fun contentDescription(context: Context, t: TimeUnit, relative: Boolean): String
 	abstract fun toString(context: Context, d: DistanceUnit, safeFont: Boolean = false): String
 }
 

@@ -23,7 +23,11 @@ object Imperial : UnitSystem(10) {
 	override fun toString(context: Context, t: TimeUnit, relative: Boolean, safeFont: Boolean) =
 		FriendlyDuration(t).toString(context, base, relative, safeFont)
 
-	override fun toString(context: Context, d: DistanceUnit, safeFont: Boolean): String = MiYd(d).toString(context, base)
+	override fun toString(context: Context, d: DistanceUnit, safeFont: Boolean): String =
+		MiYd(d).toString(context, base)
+
+	override fun contentDescription(context: Context, t: TimeUnit, relative: Boolean) =
+		FriendlyDuration(t).contentDescription(context, base, relative)
 }
 
 @Parcelize

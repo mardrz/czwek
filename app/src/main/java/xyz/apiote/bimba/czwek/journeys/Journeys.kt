@@ -80,7 +80,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 					text =
 						us.toString(context, journey.duration, false)
 					contentDescription =
-						journey.duration.contentDescription(context, us.base, false)
+						us.contentDescription(context, journey.duration, false)
 				}
 			}
 

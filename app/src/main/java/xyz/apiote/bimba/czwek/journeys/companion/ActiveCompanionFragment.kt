@@ -275,11 +275,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 				UnitSystem.getSelected(requireContext()).let { us ->
 					Pair(
 						us.toString(requireContext(), t, relative = false),
-						us.timeUnit(t).contentDescription(
-							requireContext(),
-							UnitSystem.getSelected(requireContext()).base,
-							false
-						)
+						us.contentDescription(requireContext(), t, false)
 					)
 				}
 			} else {
@@ -439,7 +435,6 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		map.setMultiTouchControls(true)
 		map.overlays.add(RotationGestureOverlay(map).apply { isEnabled = true })
 		locationOverlay = MyLocationNewOverlay(GpsMyLocationProvider(context), map)
-		// locationOverlay.enableFollowLocation()
 		context?.let {
 			locationOverlay.setDirectionIcon(
 				AppCompatResources.getDrawable(it, R.drawable.navigation_arrow)?.mutate()
