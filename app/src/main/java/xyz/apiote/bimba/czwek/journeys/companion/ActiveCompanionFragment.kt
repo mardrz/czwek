@@ -198,11 +198,13 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		}
 
 		val distance = context?.let { context ->
-			UnitSystem.getSelected(context).let { us ->
-				Pair(
-					us.toString(context, viewModel.currentStep!!.distance),
-					us.distanceUnit(viewModel.currentStep!!.distance).contentDescription(context, us.base)
-				)
+			viewModel.currentStep?.let { currentStep ->
+				UnitSystem.getSelected(context).let { us ->
+					Pair(
+						us.toString(context, currentStep.distance),
+						us.distanceUnit(currentStep.distance).contentDescription(context, us.base)
+					)
+				}
 			}
 		}
 
