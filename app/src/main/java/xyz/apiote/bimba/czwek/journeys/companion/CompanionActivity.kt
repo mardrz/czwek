@@ -9,6 +9,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.Parcelable
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -98,6 +99,12 @@ class CompanionActivity : AppCompatActivity() {
 		}
 
 		viewModel.started = true
+
+		onBackPressedDispatcher.addCallback(object: OnBackPressedCallback(true) {
+			override fun handleOnBackPressed() {
+				finish()
+			}
+		})
 	}
 
 	override fun onResume() {
