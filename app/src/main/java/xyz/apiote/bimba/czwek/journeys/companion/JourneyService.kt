@@ -617,8 +617,8 @@ class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitLis
 				updates.send(ExitMessage())
 			}
 		} else {
-			// TODO update leg with full shape; TEST
 			if (journey.legs[currentLegIndex].isTransit()) {
+				// FIXME then send leg
 				updateLeg(journey.legs[currentLegIndex], currentLegIndex)
 			}
 			val now = ZonedDateTime.now()

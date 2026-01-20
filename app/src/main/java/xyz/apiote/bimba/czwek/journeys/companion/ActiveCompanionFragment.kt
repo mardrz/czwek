@@ -589,7 +589,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 		pathEffect?.let { paint.pathEffect = it }
 		paint.color = colour
 		paint.alpha = alpha
-		paint.strokeWidth = width
+		paint.strokeWidth *= width
 		shape.setPoints(points)
 		return shape
 	}
