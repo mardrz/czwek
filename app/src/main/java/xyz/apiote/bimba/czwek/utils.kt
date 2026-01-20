@@ -4,13 +4,16 @@
 
 package xyz.apiote.bimba.czwek
 
+import android.content.Context
 import android.content.res.Resources
 import android.text.Annotation
-import android.text.Spannable
 import android.text.SpannableStringBuilder
-import android.text.SpannedString
 import android.util.DisplayMetrics
+import android.util.Log
+import com.ibm.icu.text.RuleBasedNumberFormat
+import java.util.Locale
 import kotlin.math.roundToInt
+
 
 fun dpToPixel(dp: Float): Float {
 	val metrics: DisplayMetrics = Resources.getSystem().displayMetrics
@@ -19,9 +22,8 @@ fun dpToPixel(dp: Float): Float {
 
 fun dpToPixelI(dp: Float): Int = dpToPixel(dp).roundToInt()
 
-fun SpannedString.applyArgsToSpan(vararg args: String): Spannable {
-	val str = SpannableStringBuilder(this)
-	val annotations = str.getSpans(0, str.length, Annotation::class.java)
+fun SpannableStringBuilder.applyArgsToSpan(vararg args: String): SpannableStringBuilder {
+	val annotations = getSpans(0, length, Annotation::class.java)
 	annotations.forEach {
 		when (it.key) {
 			"arg" -> {
@@ -29,10 +31,26 @@ fun SpannedString.applyArgsToSpan(vararg args: String): Spannable {
 					return@forEach
 				}
 				val argIndex = Integer.parseInt(it.value)
-				str.replace(str.getSpanStart(it), str.getSpanEnd(it), args[argIndex])
+				replace(getSpanStart(it), getSpanEnd(it), args[argIndex])
 			}
 		}
 	}
-	return str
+	return this
 }
 
+// https://medium.com/@d.lopez.j/real-life-java-from-numbers-to-localized-text-ordinals-using-icu4j-f8146d64b0fd
+fun SpannableStringBuilder.applyOrdinal(number: Int, context: Context): SpannableStringBuilder {
+	val formatter = RuleBasedNumberFormat(Locale.getDefault(), RuleBasedNumberFormat.SPELLOUT)
+	Log.d("Ordinal", "rule set names: ${formatter.ruleSetNames}")
+	// TODO must exist in locale. describe in strings.xml; strings must exist for this and R.string.companion_transit_start
+	val format = context.getString(R.string.icu_format_for_ordinal_stop)
+
+	getSpans(
+		0,
+		length,
+		Annotation::class.java
+	).firstOrNull { it.key == "number" && it.value == "ordinal" }?.let { span ->
+		replace(getSpanStart(span), getSpanEnd(span), formatter.format(number.toLong(), format))
+	}
+	return this
+}

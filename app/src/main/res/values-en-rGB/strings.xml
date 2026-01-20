@@ -385,4 +385,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="alight_at_destination_at">Alight at destination at %1$s</string>
 	<string name="this_will_be_penultimate_stop">This will be the penultimate stop.</string>
 	<string name="alight_at_this_stop">Alight at this stop.</string>
+	<string name="journey_companion_channel">Journey companion channel</string>
+	<string name="journey_companion_channel_description">Shows progress of current journey</string>
+	<string name="stop_journey">Stop journey</string>
+	<string name="icu_format_for_ordinal_stop">%spellout-ordinal</string>
 </resources>

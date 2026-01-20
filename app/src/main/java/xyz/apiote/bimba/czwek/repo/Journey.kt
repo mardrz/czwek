@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.os.Parcelable
-import android.util.Log
 import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.api.decode
 import xyz.apiote.bimba.czwek.data.LegFlowItem
@@ -16,6 +15,7 @@ import xyz.apiote.bimba.czwek.units.Metre
 import xyz.apiote.bimba.czwek.units.Mps
 import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.TimeUnit
+import java.time.Duration
 import java.time.ZoneId
 import java.time.ZonedDateTime
 
@@ -25,7 +25,26 @@ data class Journey(
 	val endTime: ZonedDateTime,
 	val legs: List<Leg>,
 	val duration: TimeUnit
-) : Parcelable
+) : Parcelable {
+	fun selectCurrentLeg(): Int {
+		val now = ZonedDateTime.now()
+
+		// TODO correct?
+		legs.forEachIndexed { i, leg ->
+			if (now.isAfter(leg.start.departureTime) && now.isBefore(leg.end.arrivalTime)) {
+				return i
+			}
+		}
+
+		return 0
+	}
+
+	fun updateLeg(leg: Leg, index: Int): Journey {
+		return copy(legs = legs.toMutableList().apply {
+			this[index] = leg
+		})
+	}
+}
 
 @Parcelize
 data class Leg(
@@ -124,7 +143,6 @@ data class Leg(
 				leg.cancelled == true,
 				/*it.rental,*/
 				leg.steps?.map { step ->
-					Log.i("Companion", "raw step: $step")
 					Step(
 						Step.Direction.of(step.relativeDirection),
 						Metre(step.distance.toDouble()),
@@ -138,8 +156,75 @@ data class Leg(
 		}
 	}
 
+	fun isTransit() = start.vehicle.Line.kind != LineType.WALK
+
+	fun getStopAt(stopIndex: Int): StopTime? {
+		return when (stopIndex) {
+			0 -> StopTime(origin, start)
+			intermediateStops.lastIndex + 2 -> StopTime(destination, end)
+			in Int.MIN_VALUE until 0 -> null
+			in (intermediateStops.lastIndex + 3)..Int.MAX_VALUE -> null
+			else -> intermediateStops[stopIndex - 1]
+		}
+	}
+
+	fun selectCurrentStop(): Int? {
+		if (!isTransit()) {
+			// TODO throw must be transit leg
+		}
+
+
+		val now = ZonedDateTime.now()
+		val start = StopTime(origin, start)
+		val end = StopTime(destination, end)
+
+		var previousStopIndex: Int? = null
+		val stops = listOf(start) + intermediateStops + listOf(end)
+		stops.forEachIndexed { i, stopTime ->
+			if (previousStopIndex == null && now.isBefore(
+					stopTime.event.arrivalTime ?: stopTime.event.departureTime
+				)
+			) {
+				previousStopIndex = i - 1
+				return@forEachIndexed
+			}
+		}
+
+		if (previousStopIndex == null) {
+			return null
+		}
+
+		val previousStop = if (previousStopIndex >= 0) {
+			stops[previousStopIndex]
+		} else {
+			null
+		}
+		val nextStop = if (previousStopIndex + 1 <= stops.lastIndex) {
+			stops[previousStopIndex + 1]
+		} else {
+			null
+		}
+
+		// TODO only if new current is further along than old current?
+		if (previousStop == null) {
+			return previousStopIndex + 1
+		}
+		if (nextStop == null) {
+			return previousStopIndex
+		}
+		val stopsDelta =
+			Duration.between(previousStop.event.departureTime, nextStop.event.arrivalTime)
+		val timeFromPreviousStop = Duration.between(previousStop.event.departureTime, now)
+		// TODO what should be the part driven — threshold to move to next step
+		return if (stopsDelta.dividedBy(timeFromPreviousStop) < 3) {
+			previousStopIndex + 1
+		} else {
+			previousStopIndex
+		}
+	}
+
 	fun between(beginning: String, end: String): Leg {
-		if (this.origin !is Stop && this.destination !is Stop) {
+		if (!isTransit()) {
 			// TODO throw must be transit leg
 		}
 		var newBeginning: StopTime? = null
@@ -174,7 +259,7 @@ data class Leg(
 		}
 
 		val newDuration = Second(
-			java.time.Duration.between(
+			Duration.between(
 				newBeginning.event.departureTime!!,
 				newEnd.event.arrivalTime!!
 			).seconds.toDouble()

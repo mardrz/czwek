@@ -153,6 +153,7 @@ dependencies {
 	implementation("io.ktor:ktor-client-websocket:1.1.4")
 	implementation("io.ktor:ktor-client-cio:3.1.3")
 	implementation("net.orandja.obor:obor:2.1.3")
+	implementation("com.ibm.icu:icu4j:78.1")
 
 	implementation(project(":fruchtfleisch"))
 

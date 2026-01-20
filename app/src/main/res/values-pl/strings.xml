@@ -357,4 +357,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="geocoding_attribution">Dane geokodowania online z Transitous (https://transitous.org); dane geokodowania offline z GeoNames (https://geonames.org), na licencji CC BY</string>
 	<string name="server_info"><![CDATA[Serwer TRAFFIC to rodzaj serwera, który zbiera w jednym miejscu rozkłady jazdy od różnych dostawców i zapewnia je aplikacji. Wariant takiego serwera, o nazwie "szczanieckiej", jest hostowany pod adresem <a href="https://bimba.apiote.xyz/api">https://bimba.apiote.xyz/api</a>, a jego kod źródłowy jest dostępny pod adresem <a href="https://git.apiote.xyz/szczanieckiej.git">https://git.apiote.xyz/szczanieckiej.git</a>.\n\nPo informację, jak dodawać źródła rozkładów do serwera, zajrzyj tutaj: <a href="https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go">https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go</a>, lub skontaktuj się z jego moderatorami.]]></string>
 	<string name="greeting">%1$s\ndo przybycia</string>
+	<string name="icu_format_for_ordinal_stop">%spellout-ordinal-masculine-locative</string>
 </resources>

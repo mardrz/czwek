@@ -1,0 +1,566 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+package xyz.apiote.bimba.czwek.journeys.companion
+
+import android.annotation.SuppressLint
+import android.app.ForegroundServiceStartNotAllowedException
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.PendingIntent.FLAG_IMMUTABLE
+import android.app.PendingIntent.FLAG_UPDATE_CURRENT
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+import android.content.pm.ServiceInfo
+import android.location.Location
+import android.location.LocationManager
+import android.os.Build
+import android.os.CountDownTimer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.TextToSpeech.QUEUE_ADD
+import android.speech.tts.TextToSpeech.QUEUE_FLUSH
+import android.text.Spannable
+import android.text.SpannableString
+import android.text.SpannableStringBuilder
+import android.text.SpannedString
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.IconCompat
+import androidx.core.location.LocationListenerCompat
+import androidx.core.text.toSpannable
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.channels.ClosedReceiveChannelException
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.launch
+import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.applyArgsToSpan
+import xyz.apiote.bimba.czwek.applyOrdinal
+import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
+import xyz.apiote.bimba.czwek.data.sources.Transitous
+import xyz.apiote.bimba.czwek.journeys.companion.CompanionActivity.Companion.JOURNEY
+import xyz.apiote.bimba.czwek.repo.Journey
+import xyz.apiote.bimba.czwek.repo.Leg
+import xyz.apiote.bimba.czwek.repo.Position
+import xyz.apiote.bimba.czwek.repo.Stop
+import xyz.apiote.bimba.czwek.units.Second
+import java.time.Duration
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import kotlin.math.max
+
+// foreground service (https://developer.android.com/develop/background-work/services/fgs) with progress notification https://developer.android.com/about/versions/16/features/progress-centric-notifications
+class JourneyService : Service(), LocationListenerCompat, TextToSpeech.OnInitListener {
+	companion object {
+		const val NOTIFICATION_ID = 53
+		const val ACTIVITY_REQUEST_CODE = 64
+		const val CHANNEL_ID = "xyz.apiote.bimba.czwek.journeys.companion.progress_notification"
+
+		const val SERVICE_REQUEST_CODE = 91
+		const val ACTION_STOP = "STOP"
+
+		val updates = Channel<CompanionMessage>(onBufferOverflow = BufferOverflow.DROP_OLDEST)
+		val snapPositions = Channel<SnapPositionMessage>(onBufferOverflow = BufferOverflow.DROP_OLDEST)
+		val requests = Channel<Int>()
+
+		fun getIntent(context: Context, journey: Journey): Intent {
+			return Intent(context, JourneyService::class.java).apply {
+				putExtra(JOURNEY, journey)
+			}
+		}
+
+		fun getStopIntent(context: Context): Intent {
+			return Intent(context, JourneyService::class.java).apply {
+				action = ACTION_STOP
+			}
+		}
+	}
+
+	private lateinit var tts: TextToSpeech
+	private var ttsInit = false
+	private var announcements: List<Spannable> = emptyList()
+	private var importance: Int = 0
+
+	private var currentStepIndex: Int? = null
+	private var currentLegIndex = 0
+	private lateinit var journey: Journey
+
+	private lateinit var notificationManager: NotificationManager
+
+	private val countdown =
+		object : CountDownTimer(Second(30).milliseconds(), Second(15).milliseconds()) {
+			override fun onTick(millisUntilFinished: Long) {}
+
+			override fun onFinish() {
+				val (legToUpdate, legIndex) = if (journey.legs[currentLegIndex].isTransit()) {
+					selectCurrentStop()
+					Pair(journey.legs[currentLegIndex], currentLegIndex)
+				} else {
+					Pair(journey.legs.getOrNull(currentLegIndex + 1), currentLegIndex + 1)
+				}
+
+				legToUpdate?.let { leg ->
+					updateLeg(leg, legIndex)
+				}
+
+				updateNotification()
+				restartCountdown()
+			}
+		}
+
+	override fun onBind(intent: Intent?) = null
+
+	override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+		super.onStartCommand(intent, flags, startId)
+
+		if (intent == null) {
+			return START_REDELIVER_INTENT
+		}
+
+		if (intent.action == ACTION_STOP) {
+			stopSelf()
+			return START_NOT_STICKY
+		}
+
+		journey = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+			intent.extras!!.getParcelable(JOURNEY, Journey::class.java)!!
+		} else {
+			@Suppress("DEPRECATION")
+			intent.extras!!.getParcelable(JOURNEY)!!
+		}
+
+		currentLegIndex = journey.selectCurrentLeg()
+		currentStepIndex = 0
+		if (journey.legs[currentLegIndex].isTransit()) {
+			journey.legs[currentLegIndex].selectCurrentStop()
+		}
+		MainScope().launch {
+			sendNextLeg()
+		}
+
+		try {
+			ServiceCompat.startForeground(
+				this, NOTIFICATION_ID, createNotification(),
+				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+					ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+				} else {
+					0
+				},
+			)
+		} catch (e: Exception) {
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && e is ForegroundServiceStartNotAllowedException) {
+				// TODO App not in a valid state to start foreground service
+				// (e.g. started from bg)
+			}
+		}
+
+		announceStart()
+
+		updateNotification()
+
+		return START_REDELIVER_INTENT
+	}
+
+	override fun onCreate() {
+		super.onCreate()
+
+		countdown.start()
+
+		val locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
+		@SuppressLint("MissingPermission")  // NOTE checked in JourneysActivity
+		locationManager.requestLocationUpdates(
+			LocationManager.GPS_PROVIDER, 1000 * 10, 100f, this
+		)
+
+		tts = TextToSpeech(application, this)
+		notificationManager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+
+		MainScope().launch {
+			while (true) {
+				try {
+					when (requests.receive()) {
+						-1 -> {
+							currentStepIndex = max(0, (currentStepIndex ?: 0) - 1)
+							if (journey.legs[currentLegIndex].isTransit()) {
+								sendNextStop()
+							} else {
+								sendNextStep()
+							}
+						}
+
+						+1 -> {
+							moveToNextStepOrStop()
+						}
+
+						+2 -> {
+							moveToNextLeg()
+						}
+					}
+				} catch (_: ClosedReceiveChannelException) {
+					break
+				}
+			}
+		}
+	}
+
+	override fun onDestroy() {
+		super.onDestroy()
+
+		countdown.cancel()
+		removeNotification()
+		MainScope().launch {
+			updates.send(ExitMessage())
+		}
+	}
+
+	private fun createNotification(): Notification {
+		// TODO back stack https://developer.android.com/develop/ui/views/notifications/navigation
+		val activityPendingIntent = PendingIntent.getActivity(
+			application,
+			ACTIVITY_REQUEST_CODE,
+			CompanionActivity.getIntent(application, journey, currentLegIndex, currentStepIndex ?: 0)
+				.apply {
+					flags = flags or FLAG_ACTIVITY_NEW_TASK
+				},
+			FLAG_UPDATE_CURRENT or FLAG_IMMUTABLE
+		)
+
+		createNotificationChannel()
+
+
+		val action = NotificationCompat.Action.Builder(
+			IconCompat.createWithResource(application, R.drawable.cancel),
+			getString(R.string.stop_journey),
+			PendingIntent.getService(
+				application,
+				SERVICE_REQUEST_CODE,
+				getStopIntent(application),
+				FLAG_UPDATE_CURRENT or FLAG_IMMUTABLE
+			)
+		).build()
+
+
+		val style = NotificationCompat.ProgressStyle()
+			.setStyledByProgress(false)
+			.setProgress(Duration.between(journey.startTime, ZonedDateTime.now()).seconds.toInt())
+			.setProgressTrackerIcon(
+				IconCompat.createWithBitmap(
+					journey.legs[currentLegIndex].start.vehicle.Line.bitmapIcon(application)
+				)
+			)
+		journey.legs.forEach {
+			style.addProgressSegment(
+				NotificationCompat.ProgressStyle.Segment((it.duration.milliseconds() / 1000).toInt())
+					.setColor(it.start.vehicle.Line.colour.toInt())
+			)
+		}
+
+		return NotificationCompat.Builder(application, CHANNEL_ID)
+			.setSmallIcon(R.drawable.no_companion)
+			// TODO colour, colourised
+			.setColor(ContextCompat.getColor(application, R.color.bimba_grey))
+			.setColorized(true)
+			.setContentIntent(activityPendingIntent)
+			.setContentTitle(journey.legs.last().destination.getName()) // TODO destination
+			.setContentText("next step here") // TODO next step or transit leg final stop
+			.addAction(action)
+			.setStyle(style)
+			.build()
+	}
+
+	private fun createNotificationChannel() {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+			val name = getString(R.string.journey_companion_channel)
+			val importance = NotificationManager.IMPORTANCE_LOW // TODO shows, but makes no noise?
+			val channel = NotificationChannel(CHANNEL_ID, name, importance)
+			channel.description = getString(R.string.journey_companion_channel_description)
+			notificationManager.createNotificationChannel(channel)
+		}
+	}
+
+	private fun updateNotification() {
+		notificationManager.notify(NOTIFICATION_ID, createNotification())
+	}
+
+	private fun removeNotification() {
+		notificationManager.cancel(NOTIFICATION_ID)
+	}
+
+	private fun updateLeg(leg: Leg, legIndex: Int) {
+		MainScope().launch(Dispatchers.IO) {
+			val flowResult =
+				Transitous().getTrip(application, leg.start.id).firstOrNull()
+					?: return@launch
+
+			if (flowResult is BimbaException) {
+				// TODO
+				return@launch
+			}
+
+			val origin = leg.origin as Stop
+			val destination = leg.destination as Stop
+			journey =
+				journey.updateLeg((flowResult as Leg).between(origin.id(), destination.id()), legIndex)
+		}
+	}
+
+	private fun restartCountdown() {
+		countdown.start()
+	}
+
+	override fun onLocationChanged(location: Location) {
+		val here = Position(location)
+		val currentLeg = journey.legs[currentLegIndex]
+		if (currentLeg.isTransit()) {
+			// TODO send to crowdsourcing if enabled && if time is probably within trip && (if sensible shape -> GPS on shape)
+		} else {
+			val (shapePosition, isLast) = currentLeg.steps[currentStepIndex!!].snapPosition(here)
+			if (shapePosition == null) {
+				MainScope().launch {
+					snapPositions.send(SnapPositionMessage(null))
+				}
+				return
+			}
+			if (isLast) {
+				if (currentStepIndex == currentLeg.steps.lastIndex) {
+					moveToNextLeg()
+				} else {
+					MainScope().launch {
+						moveToNextStepOrStop()
+					}
+				}
+			} else {
+				MainScope().launch {
+					snapPositions.send(SnapPositionMessage(shapePosition))
+				}
+			}
+
+			updateNotification()
+		}
+	}
+
+	fun selectCurrentStop() {
+		val currentLeg = journey.legs[currentLegIndex]
+		val newCurrentStopIndex = currentLeg.selectCurrentStop()
+		if (currentStepIndex == newCurrentStopIndex) {
+			return
+		}
+
+		currentStepIndex = newCurrentStopIndex
+		if (currentStepIndex == null) {
+			moveToNextLeg()
+			return
+		} else {
+			announceStop()
+			MainScope().launch {
+				sendNextStop()
+			}
+		}
+	}
+
+	private suspend fun moveToNextStepOrStop() {
+		val lastStep = if (journey.legs[currentLegIndex].isTransit()) {
+			journey.legs[currentLegIndex].intermediateStops.lastIndex + 2
+		} else {
+			journey.legs[currentLegIndex].steps.lastIndex
+		}
+		currentStepIndex = (currentStepIndex ?: 0) + 1
+		if (currentStepIndex!! > lastStep) {
+			moveToNextLeg()
+		} else {
+			if (journey.legs[currentLegIndex].isTransit()) {
+				announceStop()
+				sendNextStop()
+			} else {
+				announceStep()
+				sendNextStep()
+			}
+		}
+	}
+
+	private fun moveToNextLeg() {
+		currentLegIndex += 1
+		currentStepIndex = 0
+		if (currentLegIndex > journey.legs.lastIndex) {
+			stopSelf()
+		} else {
+			announceStart()
+			MainScope().launch {
+				sendNextLeg()
+			}
+		}
+	}
+
+	private suspend fun sendNextLeg() {
+		updates.send(
+			if (journey.legs[currentLegIndex].isTransit()) {
+				LegMessage(
+					journey.legs[currentLegIndex],
+					currentStepIndex!!,
+					journey.legs.getOrNull(currentLegIndex + 1)
+				)
+			} else {
+				StepMessage(
+					journey.legs[currentLegIndex].steps[currentStepIndex!!],
+					journey.legs[currentLegIndex].steps.getOrNull(currentStepIndex!! + 1),
+					journey.legs.getOrNull(currentLegIndex + 1),
+					currentStepIndex!!
+				)
+			}
+		)
+	}
+
+	private suspend fun sendNextStep() {
+		updates.send(
+			StepMessage(
+				journey.legs[currentLegIndex].steps[currentStepIndex!!],
+				journey.legs[currentLegIndex].steps.getOrNull(currentStepIndex!! + 1),
+				journey.legs.getOrNull(currentLegIndex + 1),
+				currentStepIndex!!
+			)
+		)
+	}
+
+	private suspend fun sendNextStop() {
+		updates.send(
+			LegMessage(
+				journey.legs[currentLegIndex],
+				currentStepIndex!!,
+				journey.legs.getOrNull(currentLegIndex + 1)
+			)
+		)
+	}
+
+	override fun onInit(status: Int) {
+		if (status == TextToSpeech.ERROR) {
+			// TODO
+			return
+		}
+
+		ttsInit = true
+		announce()
+	}
+
+	private fun announce() {
+		if (announcements.isNotEmpty()) {
+			announce(announcements, importance)
+		}
+	}
+
+	// TODO multiple languages
+	private fun announce(texts: List<Spannable>, importance: Int) {
+		if (!ttsInit) {
+			announcements = texts
+			this.importance = importance
+			return
+		}
+
+		val id = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
+		when (importance) {
+			0 -> {
+				// TODO no jingle, default params
+			}
+
+			1 -> {
+				// TODO short jingle, default params
+			}
+
+			2 -> {
+				// TODO long jingle, default params
+			}
+
+			3 -> {
+				// TODO long jingle over alarm stream
+			}
+		}
+		texts.forEachIndexed { i, text ->
+			val queueMode = if (i == 0) {
+				QUEUE_FLUSH
+			} else {
+				QUEUE_ADD
+			}
+
+			val r = tts.speak(text, queueMode, null, "${i}_$id")
+		}
+		announcements = emptyList()
+	}
+
+	private fun announceStop() {
+		val leg = journey.legs[currentLegIndex]
+		val stop = leg.getStopAt(currentStepIndex!!)!!
+		// TODO if announce every stop or (stop is penultimate and announce penultimate stop)
+		val texts = mutableListOf(
+			SpannableStringBuilder(getText(R.string.approaching_stop) as SpannedString).applyArgsToSpan(
+				stop.place.getName()
+			).toSpannable()
+		)
+		val importance = when (currentStepIndex) {
+			leg.intermediateStops.lastIndex + 1 -> {
+				texts.add(SpannableString(getString(R.string.this_will_be_penultimate_stop)))
+				1
+			}
+
+			leg.intermediateStops.lastIndex + 2 -> {
+				texts.add(SpannableString(getString(R.string.alight_at_this_stop)))
+				2
+			}
+
+			else -> 0
+		}
+		announce(texts, importance)
+	}
+
+	private fun announceStep() {
+		// TODO if announce every step
+		val texts = journey.legs[currentLegIndex].steps[currentStepIndex!!].getStepText(
+			application,
+			journey.legs[currentLegIndex].steps.getOrNull(currentStepIndex!! + 1)
+		)
+		announce(texts, 0)
+	}
+
+	private fun announceStart() {
+		val leg = journey.legs[currentLegIndex]
+		val texts = if (leg.isTransit()) {
+			listOf(
+				(SpannableStringBuilder(getText(R.string.companion_transit_start) as SpannedString).applyArgsToSpan(
+					leg.start.vehicle.Line.name,
+					leg.origin.getName(),
+					leg.start.vehicle.Headsign,
+					"${leg.intermediateStops.size + 1}",
+					leg.destination.getName()
+				).applyOrdinal(leg.intermediateStops.size + 1, application))
+			)
+		} else {
+			listOf(journey.legs.getOrNull(currentLegIndex + 1)?.let { nextLeg ->
+				if (nextLeg.start.platform != null) {
+					SpannableStringBuilder(getText(R.string.companion_next_leg_platform) as SpannedString).applyArgsToSpan(
+						nextLeg.origin.getName(),
+						nextLeg.start.platform,
+						nextLeg.start.vehicle.Line.name,
+						nextLeg.start.vehicle.Headsign
+					)
+				} else {
+					SpannableStringBuilder(getText(R.string.companion_next_leg_no_platform) as SpannedString).applyArgsToSpan(
+						nextLeg.origin.getName(),
+						nextLeg.start.vehicle.Line.name,
+						nextLeg.start.vehicle.Headsign
+					)
+				}
+			}).mapNotNull { it } + leg.steps[currentStepIndex!!].getStepText(
+				application,
+				leg.steps.getOrNull(currentStepIndex!! + 1)
+			)
+		}
+
+		announce(texts, 0)
+	}
+}

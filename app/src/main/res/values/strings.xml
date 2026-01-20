@@ -435,6 +435,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="alight_at_this_stop">Alight at this stop.</string>
 	<string name="companion_next_leg_platform"><annotation lang="phone">Head to stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation></annotation><annotation lang="phone">, platform <annotation arg="1">%2$s</annotation> and board <annotation arg="2">%3$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="3">%4$s</annotation></annotation></string>
 	<string name="companion_next_leg_no_platform"><annotation lang="phone">Head to stop</annotation> <annotation lang="stop"><annotation arg="0">%1$s</annotation></annotation> <annotation lang="phone">and board <annotation arg="1">%2$s</annotation> towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation></annotation></string>
-	<!-- TODO %4$s is TTS ordinal -->
-	<string name="companion_transit_start"><annotation lang="phone">This is <annotation arg="0">%1$s</annotation> at stop</annotation> <annotation lang="stop"><annotation arg="1">$2%s</annotation></annotation> <annotation lang="phone">towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation>.</annotation> <annotation lang="phone">Alight at <annotation arg="3">%4$s</annotation> stop, </annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation>.</annotation></string>
+	<string name="companion_transit_start"><annotation lang="phone">This is <annotation arg="0">%1$s</annotation> at stop</annotation> <annotation lang="stop"><annotation arg="1">$2%s</annotation></annotation> <annotation lang="phone">towards</annotation> <annotation lang="stop"><annotation arg="2">%3$s</annotation>.</annotation> <annotation lang="phone">Alight at <annotation number="ordinal"><annotation arg="3">%4$s</annotation></annotation> stop, </annotation> <annotation lang="stop"><annotation arg="4">%5$s</annotation>.</annotation></string>
+	<string name="journey_companion_channel">Journey companion channel</string>
+	<string name="journey_companion_channel_description">Shows progress of current journey</string>
+	<string name="stop_journey">Stop journey</string>
+	<!-- https://www.saxonica.com/html/documentation12/localization/ICU-numbers-and-dates/ICU-numbering.html -->
+	<string name="icu_format_for_ordinal_stop">%spellout-ordinal</string>
 </resources>

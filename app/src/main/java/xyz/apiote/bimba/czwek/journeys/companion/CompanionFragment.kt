@@ -4,8 +4,6 @@
 
 package xyz.apiote.bimba.czwek.journeys.companion
 
-import android.location.Location
-
 interface CompanionFragment {
-	fun onLocationChanged(location: Location)
+	fun draw()
 }

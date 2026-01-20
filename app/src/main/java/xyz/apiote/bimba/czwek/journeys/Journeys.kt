@@ -56,8 +56,10 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 			holder.startTime.text = journey.startTime.formatTimeHM()
 			holder.endTime.text = journey.endTime.formatTimeHM()
 			holder.accompanyButton.setOnClickListener {
-				// TODO check location permission
-				context.startActivity(CompanionActivity.getIntent(context, journey))
+				// TODO check location and notification permissions
+				context.startActivity(CompanionActivity.getIntent(context, journey).apply {
+					putExtra(CompanionActivity.SOURCE, CompanionActivity.SOURCE_SEARCH)
+				})
 			}
 
 			holder.lines.text = journey.legs.filter { it.start.vehicle.Line.name.isNotBlank() }
