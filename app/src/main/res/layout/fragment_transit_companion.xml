@@ -95,7 +95,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 				app:layout_constraintEnd_toEndOf="parent"
 				app:layout_constraintTop_toBottomOf="@id/line"
 				tools:ignore="ContentDescription"
-				tools:src="@drawable/ac" />
+				tools:src="@drawable/il_position_send" />
 		</androidx.constraintlayout.widget.ConstraintLayout>
 
 	</com.google.android.material.card.MaterialCardView>

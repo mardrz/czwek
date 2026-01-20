@@ -606,5 +606,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="next_leg">Next leg:</string>
 	<string name="no_location_message_journey">Permission to use location is needed to guide you in the companion mode. Other features will work without it. It can be enabled and disabled in system settings any time.</string>
 	<!-- leg of a journey, not of a human -->
-	<string name="leg_is_not_rt"><annotation lang="en">This leg doesn't have realtime data. Follow onboard instructions and mind the surroundings</annotation></string>
+	<string name="leg_is_not_rt"><annotation lang="en">This leg doesn’t have realtime data. Follow onboard instructions and mind the surroundings</annotation></string>
 </resources>

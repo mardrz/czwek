@@ -127,19 +127,26 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 
 	override fun onResume() {
 		super.onResume()
+		val textColour = viewModel.leg!!.let { leg ->
+			leg.start.vehicle.Line.textColour(leg.start.vehicle.Line.colour)
+		}
 		crowdsourcingJob = MainScope().launch {
 			while (true) {
 				try {
 					val message = JourneyService.crowdsourcingEnabledMessages.receive()
 					activity?.runOnUiThread {
 						if (message) {
-							// TODO crowdsourcing icon
-							crowdsourcingIcon.setImageResource(R.drawable.ac)
-							// TODO content description
+							crowdsourcingIcon.apply {
+								setImageResource(R.drawable.il_position_send)
+								this.imageTintList = ColorStateList.valueOf(textColour)
+								// TODO content description
+							}
 						} else {
-							// TODO crowdsourcing icon disabled
-							crowdsourcingIcon.setImageResource(R.drawable.cancel)
-							// TODO content description
+							crowdsourcingIcon.apply{
+								setImageResource(R.drawable.il_position_send_off)
+								this.imageTintList = ColorStateList.valueOf(textColour)
+								// TODO content description
+							}
 						}
 					}
 				} catch (_: ClosedReceiveChannelException) {
