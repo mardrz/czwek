@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.units
 
 import android.content.Context
+import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.R
 import java.text.NumberFormat
 
@@ -25,6 +26,7 @@ object Imperial : UnitSystem(10) {
 	override fun toString(context: Context, d: DistanceUnit): String = MiYd(d).toString(context, base)
 }
 
+@Parcelize
 class Miph(val miph: Double) : SpeedUnit {
 	constructor(s: Int) : this(s.toDouble())
 	constructor(other: SpeedUnit) : this(other.mps() / 0.44704)
@@ -42,6 +44,7 @@ class Miph(val miph: Double) : SpeedUnit {
 		)
 }
 
+@Parcelize
 class MiYd(val mi: Double) : DistanceUnit {
 	constructor(other: DistanceUnit) : this(other.meters() / 1609.344)
 

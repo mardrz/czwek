@@ -5,6 +5,8 @@
 package xyz.apiote.bimba.czwek.units
 
 import android.content.Context
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.R
 import java.lang.Long.MAX_VALUE
 import java.lang.Long.MIN_VALUE
@@ -29,6 +31,7 @@ object Metric : UnitSystem(10) {
 	override fun toString(context: Context, d: DistanceUnit): String = Km(d).toString(context, base)
 }
 
+@Parcelize
 class Km(val km: Double) : DistanceUnit {
 	constructor(other: DistanceUnit) : this(other.meters() / 1000)
 
@@ -62,6 +65,7 @@ class Km(val km: Double) : DistanceUnit {
 		}
 }
 
+@Parcelize
 class Metre(val m: Double) : DistanceUnit {
 	constructor(other: DistanceUnit) : this(other.meters())
 
@@ -74,6 +78,7 @@ class Metre(val m: Double) : DistanceUnit {
 		context.resources.getQuantityString(R.plurals.distance_in_m_cd, m.toInt(), m.toInt())
 }
 
+@Parcelize
 class Second(val seconds: Double) : TimeUnit {
 	constructor(s: Int) : this(s.toDouble())
 	constructor(other: TimeUnit) : this((other.milliseconds().toDouble() / 1000))
@@ -89,6 +94,7 @@ class Second(val seconds: Double) : TimeUnit {
 		context.resources.getQuantityString(R.plurals.time_in_s_cd, seconds.toInt(), seconds.toInt())
 }
 
+@Parcelize
 class FriendlyDuration(val minutes: Double) : TimeUnit {
 	constructor(other: TimeUnit) : this((other.milliseconds().toDouble() / 1000 / 60))
 
@@ -176,6 +182,7 @@ class FriendlyDuration(val minutes: Double) : TimeUnit {
 	}
 }
 
+@Parcelize
 class Mps(val mps: Double) : SpeedUnit {
 	constructor(s: Int) : this(s.toDouble())
 	constructor(other: SpeedUnit) : this(other.mps())
@@ -191,6 +198,7 @@ class Mps(val mps: Double) : SpeedUnit {
 		context.resources.getQuantityString(R.plurals.speed_in_m_per_s_cd, mps.toInt(), mps)
 }
 
+@Parcelize
 class Kmph(val kmph: Double) : SpeedUnit {
 	constructor(s: Int) : this(s.toDouble())
 	constructor(other: SpeedUnit) : this(other.mps() * 3.6)

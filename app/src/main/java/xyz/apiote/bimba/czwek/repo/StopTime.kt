@@ -4,11 +4,14 @@
 
 package xyz.apiote.bimba.czwek.repo
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.units.Mps
 import java.time.ZoneId
 
-data class StopTime(val place: Place, val event: Event) {
+@Parcelize
+data class StopTime(val place: Place, val event: Event) : Parcelable {
 	constructor(p: xyz.apiote.bimba.czwek.api.transitous.model.Place) : this(
 		Stop(p),
 		Event(

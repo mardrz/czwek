@@ -1,17 +1,28 @@
+// SPDX-FileCopyrightText: Adam Evyčędo
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 package xyz.apiote.bimba.czwek.journeys.companion
 
-import androidx.fragment.app.viewModels
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.data.traffic.Place
+import xyz.apiote.bimba.czwek.repo.StopTime
 
-class TransitCompanionFragment : Fragment() {
+class TransitCompanionFragment(
+	val origin: Place,
+	val intermediateStops: List<StopTime>,
+	val destination: Place
+) : Fragment() {
 
 	companion object {
-		fun newInstance() = TransitCompanionFragment()
+		fun newInstance(origin: Place, intermediateStops: List<StopTime>, destination: Place) =
+			TransitCompanionFragment(origin, intermediateStops, destination)
 	}
 
 	private val viewModel: TransitCompanionViewModel by viewModels()

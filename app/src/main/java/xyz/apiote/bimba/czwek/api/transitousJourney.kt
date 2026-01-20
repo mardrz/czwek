@@ -13,6 +13,7 @@ import xyz.apiote.bimba.czwek.api.transitous.api.RoutingApi
 import xyz.apiote.bimba.czwek.api.transitous.model.PedestrianProfile
 import xyz.apiote.bimba.czwek.data.sources.Transitous
 import xyz.apiote.bimba.czwek.data.traffic.Place
+import xyz.apiote.bimba.czwek.data.traffic.Step
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.repo.Alert
 import xyz.apiote.bimba.czwek.repo.Colour
@@ -146,7 +147,15 @@ suspend fun getJourney(
 					leg.scheduled,
 					leg.cancelled == true,
 					/*it.rental,*/
-					leg.steps,
+					leg.steps?.map {
+						Step(
+							Step.Direction.of(it.relativeDirection),
+							Metre(it.distance.toDouble()),
+							it.fromLevel,
+							it.toLevel,
+							it.streetName
+						)
+					} ?: emptyList(),
 				)
 			}
 			Journey(

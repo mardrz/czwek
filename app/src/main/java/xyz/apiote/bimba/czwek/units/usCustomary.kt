@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.units
 
 import android.content.Context
+import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.R
 import java.text.NumberFormat
 
@@ -25,6 +26,7 @@ object USCustomary : UnitSystem(10) {
 	override fun toString(context: Context, d: DistanceUnit): String = MiFt(d).toString(context, base)
 }
 
+@Parcelize
 class MiFt(val mi: Double) : DistanceUnit {
 	constructor(other: DistanceUnit) : this(other.meters() / 1609.344)
 

@@ -397,4 +397,20 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="realtime_information_display">Realtime information display</string>
 	<string name="rtid_out_of_order">Out of order</string>
 	<string name="stop_information">stop information</string>
+	<string name="previous_step">Previous</string>
+	<string name="next_step">Next step</string>
+	<string name="step_depart">Start moving</string>
+	<string name="step_hard_left">In %1$s, turn sharply left</string>
+	<string name="step_left">In %1$s, turn left</string>
+	<string name="step_slightly_left">In %1$s, turn slightly left</string>
+	<string name="step_continue">Continue for %1$s</string>
+	<string name="step_hard_right">In %1$s, turn sharply right</string>
+	<string name="step_right">In %1$s, turn right</string>
+	<string name="step_slightly_right">In %1$s, turn slightly right</string>
+	<string name="step_circle_clockwise">In %1$s, circle clockwise</string>
+	<string name="step_circle_counterclockwise">In %1$s, circle counterclockwise</string>
+	<string name="step_stairs">Take the stairs from level %2$d to level %3$d</string>
+	<string name="step_lift">Take the lift from level %2$d to level %3$d</string>
+	<string name="step_uturn_left">In %1$s, make a U-turn left</string>
+	<string name="step_uturn_right">In %1$s, make a U-turn right</string>
 </resources>

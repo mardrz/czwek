@@ -1,4 +1,9 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?><!--
+SPDX-FileCopyrightText: Adam Evyčędo
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
@@ -28,14 +33,14 @@
 
 			<ImageView
 				android:id="@+id/line_icon"
-				tool:ignore="ContentDescription"
 				android:layout_width="24dp"
 				android:layout_height="24dp"
 				android:layout_marginStart="8dp"
+				android:src="@drawable/vehicle_black"
 				app:layout_constraintBottom_toBottomOf="@id/line"
 				app:layout_constraintStart_toStartOf="parent"
 				app:layout_constraintTop_toTopOf="@id/line"
-				tools:src="@drawable/bus_black" />
+				tools:ignore="ContentDescription" />
 
 			<com.google.android.material.textview.MaterialTextView
 				android:id="@+id/line"
@@ -120,17 +125,17 @@
 		tools:textColor="#000000" />
 
 	<com.google.android.material.button.MaterialButton
-		android:contentDescription="@string/expand_intermediate_stops"
 		android:id="@+id/stops_expand"
 		style="?attr/materialIconButtonOutlinedStyle"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
+		android:contentDescription="@string/expand_intermediate_stops"
 		app:icon="@drawable/dropdown"
+		app:iconTint="#000000"
 		app:layout_constraintBottom_toBottomOf="@id/intermediate_stops_number"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintTop_toTopOf="@id/intermediate_stops_number"
 		app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Xsmall.Square"
-		app:iconTint="#000000"
 		tools:strokeColor="#000000" />
 
 	<LinearLayout

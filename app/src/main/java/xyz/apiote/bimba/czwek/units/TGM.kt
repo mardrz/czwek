@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.units
 
 import android.content.Context
+import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.R
 import java.text.NumberFormat
 import kotlin.math.abs
@@ -29,6 +30,7 @@ class TGM(base: Int) : UnitSystem(base) {
 		Grafut(d).toString(context, base)
 }
 
+@Parcelize
 class Tim(val tims: Long) : TimeUnit {
 	constructor(other: TimeUnit) : this((other.milliseconds() * 144 / 25 / 1000))
 
@@ -82,6 +84,7 @@ class Tim(val tims: Long) : TimeUnit {
 	}
 }
 
+@Parcelize
 class Grafut(val grafut: Double) : DistanceUnit {
 	constructor(other: DistanceUnit) : this(other.meters() / .295682912)
 
@@ -135,6 +138,7 @@ class Grafut(val grafut: Double) : DistanceUnit {
 	}
 }
 
+@Parcelize
 class Vlos(val vlos: Double) : SpeedUnit {
 	constructor(other: SpeedUnit) : this(other.mps() / 1.703133986928105)
 

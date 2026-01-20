@@ -4,18 +4,22 @@
 
 package xyz.apiote.bimba.czwek.repo
 
-import xyz.apiote.bimba.czwek.api.transitous.model.StepInstruction
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+import xyz.apiote.bimba.czwek.data.traffic.Step
 import xyz.apiote.bimba.czwek.units.DistanceUnit
 import xyz.apiote.bimba.czwek.units.TimeUnit
 import java.time.ZonedDateTime
 
+@Parcelize
 data class Journey(
 	val startTime: ZonedDateTime,
 	val endTime: ZonedDateTime,
 	val legs: List<Leg>,
 	val duration: TimeUnit
-)
+) : Parcelable
 
+@Parcelize
 data class Leg(
 	val start: Event,
 	val end: Event,
@@ -30,5 +34,5 @@ data class Leg(
 	val isCanceled: Boolean,
 	/* TODO
 	val rental: Rental?,*/
-	val steps: List<StepInstruction>?,
-)
+	val steps: List<Step>,
+) : Parcelable
