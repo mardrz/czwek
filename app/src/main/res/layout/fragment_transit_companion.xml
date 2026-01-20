@@ -173,7 +173,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		android:layout_marginStart="8dp"
 		android:alpha=".66"
-		android:text="13:45"
+		tools:text="13:45"
 		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
 		app:layout_constraintStart_toEndOf="@id/final_stop_label"
 		app:layout_constraintTop_toTopOf="@id/final_stop_label"

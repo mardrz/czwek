@@ -62,13 +62,16 @@ import kotlin.math.min
 
 
 // TODO add boarding step?
-// TODO test 90, 180, 270
+// TODO insets in landscape
 class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	private val viewModel: ActiveCompanionViewModel by viewModels()
 
 	private val companionActivity = activity as CompanionActivity
 
 	lateinit var rootView: View
+
+	lateinit var nextLegLabel: TextView
+
 	lateinit var map: MapView
 	lateinit var previousButton: Button
 	lateinit var nextButton: Button
@@ -91,6 +94,7 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 	): View {
 		rootView = inflater.inflate(R.layout.fragment_active_companion, container, false)
 		map = rootView.findViewById(R.id.map)
+		nextLegLabel = rootView.findViewById<TextView>(R.id.next_leg_label)
 		fillView(true)
 		moveStep(0)
 		primeButtons()
@@ -99,11 +103,11 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
 			rootView.findViewById<MaterialCardView>(R.id.next_leg)
 				.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-					topMargin += insets.top
+					topMargin += insets.top  // FIXME gets bigger with every rotation
 				}
 			rootView.findViewById<MaterialButtonGroup>(R.id.nav_buttons)
 				.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-					bottomMargin += insets.bottom
+					bottomMargin += insets.bottom  // FIXME gets bigger with every rotation
 				}
 			windowInsets
 		}
@@ -351,9 +355,12 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 			}
 
 			viewModel.nextLeg?.let { nextLeg ->
+				val lineTextColour =
+					nextLeg.start.vehicle.Line.textColour(nextLeg.start.vehicle.Line.colour)
+				nextLegLabel.setTextColor(lineTextColour)
 				rootView.findViewById<TextView>(R.id.next_leg_stop).apply {
 					this.text = nextLeg.origin.getName()
-					setTextColor(nextLeg.start.vehicle.Line.textColour(nextLeg.start.vehicle.Line.colour))
+					setTextColor(lineTextColour)
 				}
 				rootView.findViewById<TextView>(R.id.next_leg_platform).apply {
 					if (nextLeg.start.platform != null) {

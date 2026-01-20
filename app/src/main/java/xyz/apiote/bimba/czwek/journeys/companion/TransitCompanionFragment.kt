@@ -8,6 +8,7 @@ import android.content.res.ColorStateList
 import android.graphics.Paint
 import android.location.Location
 import android.os.Bundle
+import android.os.CountDownTimer
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,7 +17,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.google.android.material.button.MaterialButton
@@ -27,7 +27,6 @@ import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.bimba.czwek.isTimeSame
 import xyz.apiote.bimba.czwek.repo.Leg
 import xyz.apiote.bimba.czwek.repo.StopTime
-import java.time.Duration
 import java.time.ZonedDateTime
 import kotlin.math.max
 import kotlin.math.min
@@ -45,6 +44,7 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	lateinit var line: TextView
 	lateinit var headsign: TextView
 
+	lateinit var thisStopLabel: TextView
 	lateinit var thisStop: TextView
 	lateinit var intermediateStopsLabel: TextView
 	lateinit var intermediateStopsHeader: TextView
@@ -142,23 +142,23 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 	}
 
 	private fun findViews() {
-		linePlate = rootView.findViewById(R.id.line_plate)
-		lineIcon = rootView.findViewById(R.id.line_icon)
-		line = rootView.findViewById(R.id.line)
-		headsign = rootView.findViewById(R.id.departure_headsign)
+		linePlate = rootView.findViewById<MaterialCardView>(R.id.line_plate)
+		lineIcon = rootView.findViewById<ImageView>(R.id.line_icon)
+		line = rootView.findViewById<TextView>(R.id.line)
+		headsign = rootView.findViewById<TextView>(R.id.departure_headsign)
 
-		thisStop = rootView.findViewById(R.id.this_stop)
-		intermediateStopsLabel = rootView.findViewById(R.id.intermediate_stops_number_label)
-		intermediateStopsHeader = rootView.findViewById(R.id.intermediate_stops_number)
-		intermediateStopsButton = rootView.findViewById(R.id.stops_expand)
-		intermediateStops = rootView.findViewById(R.id.intermediate_stops)
-		alightLabel = rootView.findViewById(R.id.final_stop_label)
-		scheduleTime = rootView.findViewById(R.id.schedule_time)
-		finalStop = rootView.findViewById(R.id.final_stop)
+		thisStopLabel = rootView.findViewById<TextView>(R.id.this_stop_label)
+		thisStop = rootView.findViewById<TextView>(R.id.this_stop)
+		intermediateStopsLabel = rootView.findViewById<TextView>(R.id.intermediate_stops_number_label)
+		intermediateStopsHeader = rootView.findViewById<TextView>(R.id.intermediate_stops_number)
+		intermediateStopsButton = rootView.findViewById<MaterialButton>(R.id.stops_expand)
+		alightLabel = rootView.findViewById<TextView>(R.id.final_stop_label)
+		scheduleTime = rootView.findViewById<TextView>(R.id.schedule_time)
+		finalStop = rootView.findViewById<TextView>(R.id.final_stop)
 
-		nextButton = rootView.findViewById(R.id.next)
-		previousButton = rootView.findViewById(R.id.previous)
-		skipButton = rootView.findViewById(R.id.skip)
+		nextButton = rootView.findViewById<MaterialButton>(R.id.next)
+		previousButton = rootView.findViewById<MaterialButton>(R.id.previous)
+		skipButton = rootView.findViewById<MaterialButton>(R.id.skip)
 	}
 
 	private fun fillView() {
@@ -168,14 +168,18 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 		context?.let { context ->
 			rootView.setBackgroundColor(lineColour)
 
-			linePlate.setBackgroundColor(lineColour)
+			linePlate.setCardBackgroundColor(lineColour)
 			lineIcon.setImageDrawable(viewModel.leg.start.vehicle.Line.icon(context))
 			line.apply {
 				text = viewModel.leg.start.vehicle.Line.name
 				setTextColor(textColour)
 			}
 			headsign.apply {
-				text = getString(R.string.line_headsign, viewModel.leg.start.vehicle.Headsign)
+				text = getString(R.string.line_headsign, leg.start.vehicle.Headsign)
+				setTextColor(textColour)
+			}
+
+			thisStopLabel.apply {
 				setTextColor(textColour)
 			}
 
@@ -269,6 +273,8 @@ class TransitCompanionFragment() : Fragment(), CompanionFragment {
 					alpha = .66f
 					paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
 				}
+			} else {
+				scheduleTime.visibility = View.GONE
 			}
 			finalStop.apply {
 				text = viewModel.leg.destination.getName()
