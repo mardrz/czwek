@@ -216,7 +216,7 @@ data class Leg(
 			Duration.between(previousStop.event.departureTime, nextStop.event.arrivalTime)
 		val timeFromPreviousStop = Duration.between(previousStop.event.departureTime, now)
 		// TODO what should be the part driven — threshold to move to next step
-		return if (stopsDelta.dividedBy(timeFromPreviousStop) < 3) {
+		return if (stopsDelta.dividedBy(timeFromPreviousStop) < 2) {
 			previousStopIndex + 1
 		} else {
 			previousStopIndex
