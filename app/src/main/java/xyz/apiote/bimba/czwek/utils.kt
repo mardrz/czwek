@@ -40,9 +40,13 @@ fun SpannableStringBuilder.applyArgsToSpan(vararg args: String): SpannableString
 
 // https://medium.com/@d.lopez.j/real-life-java-from-numbers-to-localized-text-ordinals-using-icu4j-f8146d64b0fd
 fun SpannableStringBuilder.applyOrdinal(number: Int, context: Context): SpannableStringBuilder {
-	// TODO locale must contain both strings
-	val formatter = RuleBasedNumberFormat(Locale.getDefault(), RuleBasedNumberFormat.SPELLOUT)
-	Log.d("Ordinal", "rule set names: ${formatter.ruleSetNames}")
+	val localeID = getSpans(0, length, Annotation::class.java).firstOrNull {
+		it.key == "lang" && it.value != "stop"
+	}?.value ?: return this
+	val locale = Locale.forLanguageTag(localeID)
+
+	val formatter = RuleBasedNumberFormat(locale, RuleBasedNumberFormat.SPELLOUT)
+	Log.d("Ordinal", "rule set names for locale $locale [$localeID]: ${formatter.ruleSetNames}")
 	val format = context.getString(R.string.icu_format_for_ordinal_stop)
 
 	getSpans(
