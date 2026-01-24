@@ -27,8 +27,8 @@ android {
 		applicationId = "xyz.apiote.bimba.czwek"
 		minSdk = 21
 		targetSdk = 36
-		versionCode = 46
-		versionName = "3.11.0"
+		versionCode = 47
+		versionName = "3.12.0-beta.1"
 
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 		manifestPlaceholders["appAuthRedirectScheme"] = "bimba"
