@@ -5,10 +5,8 @@
 package xyz.apiote.bimba.czwek.journeys
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.graphics.Paint
 import android.text.SpannableStringBuilder
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -36,6 +34,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 	val startTime: TextView = itemView.findViewById(R.id.start_time)
 	val lines: TextView = itemView.findViewById(R.id.lines)
 	val endTime: TextView = itemView.findViewById(R.id.end_time)
+	val accompanyButton: Button = itemView.findViewById(R.id.accompany)
 	val legs: LinearLayout = itemView.findViewById(R.id.legs)
 	val duration: TextView = itemView.findViewById(R.id.duration)
 
@@ -44,7 +43,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 			holder: JourneysViewHolder,
 			onClickListener: (Journey, Int) -> Unit,
 			journey: Journey,
-			context: Context,
+			context: JourneysActivity,
 			inflater: LayoutInflater,
 			isOpen: Boolean,
 			position: Int
@@ -54,6 +53,11 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 			}
 			holder.startTime.text = journey.startTime.formatTimeHM()
 			holder.endTime.text = journey.endTime.formatTimeHM()
+			holder.accompanyButton.setOnClickListener {
+				context.onCompanionClick(journey)
+
+			}
+
 			holder.lines.text = journey.legs.filter { it.start.vehicle.Line.name.isNotBlank() }
 				.fold(SpannableStringBuilder("")) { acc, leg ->
 					if (acc.isNotBlank()) {
@@ -72,7 +76,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 					text =
 						us.toString(context, journey.duration, false)
 					contentDescription =
-						journey.duration.contentDescription(context, us.base, false)
+						us.contentDescription(context, journey.duration, false)
 				}
 			}
 
@@ -191,7 +195,6 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 
 				val alertsButton = legView.findViewById<Button?>(R.id.alerts)
 				// FIXME alerts should be on leg, not event
-				Log.i("Alerts", "alerts: ${leg.start.alerts}")
 				if (leg.start.alerts.isNotEmpty()) {
 					alertsButton?.visibility = View.VISIBLE
 					alertsButton?.setOnClickListener {
@@ -261,7 +264,7 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 								this == 0.toUByte() -> {
 									icon.maxWidth = icon.width
 									icon.visibility = View.INVISIBLE
-									stopName.alpha = 0.66f
+									stopName.alpha = 0.62f
 								}
 
 								// TODO yyyy…
@@ -360,14 +363,14 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 
 class JourneysAdapter(
 	private val inflater: LayoutInflater,
-	private val context: Context,
+	private val context: JourneysActivity,
 	private var items: List<Journey>,
 	private val onClickListener: ((Journey, Boolean) -> Unit),
 ) :
 	RecyclerView.Adapter<JourneysViewHolder>() {
 	var openCard: Int = -1
 
-	val onClickListener2: ((Journey, Int) -> Unit) = { journey, position ->
+	private val onClickListener2: ((Journey, Int) -> Unit) = { journey, position ->
 		val previouslyOpen = openCard
 		openCard = if (position == openCard) -1 else position
 		notifyItemChanged(previouslyOpen)

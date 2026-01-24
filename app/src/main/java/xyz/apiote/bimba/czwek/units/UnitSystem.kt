@@ -9,6 +9,7 @@ import android.icu.util.LocaleData
 import android.icu.util.LocaleData.MeasurementSystem
 import android.icu.util.ULocale
 import android.os.Build
+import android.os.Parcelable
 import androidx.annotation.RequiresApi
 import androidx.preference.PreferenceManager
 import java.util.Locale
@@ -72,24 +73,25 @@ abstract class UnitSystem(val base: Int) {
 	abstract fun distanceUnit(other: DistanceUnit): DistanceUnit
 
 	abstract fun toString(context: Context, s: SpeedUnit): String
-	abstract fun toString(context: Context, t: TimeUnit, relative: Boolean): String
-	abstract fun toString(context: Context, d: DistanceUnit): String
+	abstract fun toString(context: Context, t: TimeUnit, relative: Boolean, safeFont: Boolean = false): String
+	abstract fun contentDescription(context: Context, t: TimeUnit, relative: Boolean): String
+	abstract fun toString(context: Context, d: DistanceUnit, safeFont: Boolean = false): String
 }
 
-interface TimeUnit {
+interface TimeUnit : Parcelable {
 	fun milliseconds(): Long
-	fun toString(context: Context, base: Int, relative: Boolean): String
+	fun toString(context: Context, base: Int, relative: Boolean, safeFont: Boolean = false): String
 	fun contentDescription(context: Context, base: Int, relative: Boolean): String
 }
 
-interface SpeedUnit {
+interface SpeedUnit : Parcelable {
 	fun mps(): Double
 	fun toString(context: Context, base: Int): String
 	fun contentDescription(context: Context, base: Int): String
 }
 
-interface DistanceUnit {
+interface DistanceUnit : Parcelable {
 	fun meters(): Double
-	fun toString(context: Context, base: Int): String
+	fun toString(context: Context, base: Int, safeFont: Boolean = false): String
 	fun contentDescription(context: Context, base: Int): String
 }

@@ -33,7 +33,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="last_update">Letzte Aktualisierung: %1$s</string>
 	<string name="title_cities">Örtlichkeiten</string>
 	<string name="ok">OK</string>
-	<string name="departure_headsign">» %1$s</string>
 	<string name="title_about">Über</string>
 	<string name="website_button_description">Link zu Webseite</string>
 	<string name="translation_button_description">Link zu Übersetzungsdienst</string>
@@ -60,25 +59,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="one">%1$s trinagrafuß</item>
 		<item quantity="other">%1$s trinagrafüße</item>
 	</plurals>
-	<plurals name="distance_in_gf_12_cd">
-		<item quantity="one">%1$s grafuß</item>
-		<item quantity="other">%1$s grafüße</item>
-	</plurals>
 	<plurals name="time_in_s_cd">
 		<item quantity="one">%1$d sekunde</item>
 		<item quantity="other">%1$d sekunden</item>
-	</plurals>
-	<plurals name="time_in_tm_cd">
-		<item quantity="one">%1$d tim</item>
-		<item quantity="other">%1$d tims</item>
-	</plurals>
-	<plurals name="time_in_4tm_12_cd">
-		<item quantity="one">%1$s quedratim</item>
-		<item quantity="other">%1$s quedratims</item>
-	</plurals>
-	<plurals name="time_in_2tm_12_cd">
-		<item quantity="one">%1$s dunatim</item>
-		<item quantity="other">%1$s dunatims</item>
 	</plurals>
 	<plurals name="speed_in_m_per_s_cd">
 		<item quantity="one">%1$d meter pro sekunde</item>
@@ -89,10 +72,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="other">%1$d kilometer pro stunde</item>
 	</plurals>
 	<plurals name="speed_in_vl_cd">
-		<item quantity="one">%1$d vlos</item>
-		<item quantity="other">%1$d vlos</item>
-	</plurals>
-	<plurals name="speed_in_vl_12_cd">
 		<item quantity="one">%1$s vlos</item>
 		<item quantity="other">%1$s vlos</item>
 	</plurals>
@@ -106,8 +85,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_content_description">Haltestelle</string>
 	<string name="stops_near_code">Haltestellen in der Nähe von %1$s</string>
 	<plurals name="distance_in_gf_cd">
-		<item quantity="one">%1$d grafuß</item>
-		<item quantity="other">%1$d grafüße</item>
+		<item quantity="one">%1$s grafuß</item>
+		<item quantity="other">%1$s grafüße</item>
 	</plurals>
 	<string name="distance_in_m">%1$s m</string>
 	<plurals name="distance_in_m_cd">
@@ -259,7 +238,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="downloading_cities_list">Lade Städteliste herunter</string>
 	<string name="none">keine</string>
 	<string name="italics">kursiv</string>
-	<string name="colour">Farbe</string>
 	<string name="acra_notification_channel_description">Benachrichtigungen über Abstürze und die Möglichkeit, Absturzberichte zu senden</string>
 	<string name="acra_notification_text">Ein unerwartetes Hindernis ist auf dem Weg von Bimba aufgetaucht. Möchten Sie einen Bericht senden?</string>
 	<string name="alerts">Meldungen</string>
@@ -287,7 +265,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="arrow">Nach oben zeigender Pfeil</string>
 	<string name="use_as_origin">Als Start verwenden</string>
 	<string name="origin_input_hint">Start</string>
-	<string name="other_options">Andere Optionen</string>
 	<string name="arrive_by">Ankommen um</string>
 	<string name="here">hier</string>
 	<string name="title_select_time_journey">Zeit der Fahrt auswählen</string>

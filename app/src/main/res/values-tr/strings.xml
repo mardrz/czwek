@@ -84,10 +84,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</plurals>
 	<string name="speed_in_vl">%1$s Vlos</string>
 	<plurals name="speed_in_vl_cd">
-		<item quantity="one">%1$d vlos (hız birimi)</item>
-		<item quantity="other">%1$d vlos (hız birimi)</item>
-	</plurals>
-	<plurals name="speed_in_vl_12_cd">
 		<item quantity="one">%1$s vlos (hız birimi)</item>
 		<item quantity="other">%1$s vlos (hız birimi)</item>
 	</plurals>
@@ -140,7 +136,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_stub_in_zone">%1$s bölgesinde dur</string>
 	<string name="vehicle_headsign_content_description">%1$s\'ye %2$s doğru</string>
 	<string name="vehicle_headsign_content_description_no_headsign">hat %1$s</string>
-	<string name="departure_headsign">» %1$s</string>
 	<string name="credits">Font yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) based on Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n Mastodon icon (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later\n\n Bimba logo created by https://github.com/tebriz159\n\n Material icons © Google, Apache-2.0\n\n Map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL-1.0\n\n Cities list used for geocoding short plus codes © Geonames (https://geonames.org), CC BY\n\n Matrix logo ™/® Matrix.org</string>
 	<string name="title_about">Hakkında</string>
 	<string name="translation_button_description">çeviri hizmetine bağlantı</string>
@@ -217,7 +212,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="filtered_stop_question">Seçilen hatlarla filtrelenmiş bir favorinizi kaydetmek ister misiniz?</string>
 	<string name="none">hiçbiri</string>
 	<string name="italics">italik</string>
-	<string name="colour">renk</string>
 	<string name="line_decorations">Hat adı ayarlama</string>
 	<string name="acra_notification_channel_description">Çökmeleri gösteren ve çökme raporlarının gönderilmesine izin veren bildirimler</string>
 	<string name="acra_notification_title">Bimba çöktü</string>
@@ -256,7 +250,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="no_journeys_found">Hiçbir yolculuk bulunamadı</string>
 	<string name="title_select_date_journey">Yolculuk tarihini seçin</string>
 	<string name="title_select_time_journey">Yolculuk süresini seçin</string>
-	<string name="other_options">Diğer seçenekler</string>
 	<string name="origin_input_hint">Başlangıç</string>
 	<string name="here">burada</string>
 	<string name="log_in_or_sign_up">Giriş yapın veya Kaydolun</string>
@@ -301,28 +294,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="distance_in_yd">%1$s yarda</string>
 	<string name="distance_in_gf">%1$s%2$s Grafut (ondalık biriminde mesafe)</string>
 	<plurals name="distance_in_gf_cd">
-		<item quantity="one">%1$d grafut (uzunluk birimi)</item>
-		<item quantity="other">%1$d grafut (uzunluk birimi)</item>
+		<item quantity="one">%1$s grafut (uzunluk birimi)</item>
+		<item quantity="other">%1$s grafut (uzunluk birimi)</item>
 	</plurals>
 	<plurals name="distance_in_3gf_12_cd">
 		<item quantity="one">%1$s trinagrafut</item>
 		<item quantity="other">%1$s trinagrafut</item>
-	</plurals>
-	<plurals name="distance_in_gf_12_cd">
-		<item quantity="one">%1$s grafut (uzunluk birimi)</item>
-		<item quantity="other">%1$s grafut (uzunluk birimi)</item>
-	</plurals>
-	<plurals name="time_in_tm_cd">
-		<item quantity="one">%1$d tim (zaman birimi) içerisinde</item>
-		<item quantity="other">%1$d tim (zaman birimi) içerisinde</item>
-	</plurals>
-	<plurals name="time_in_4tm_12_cd">
-		<item quantity="one">%1$s quedratim</item>
-		<item quantity="other">%1$s quedratim</item>
-	</plurals>
-	<plurals name="time_in_2tm_12_cd">
-		<item quantity="one">%1$s dunatim</item>
-		<item quantity="other">%1$s dunatim</item>
 	</plurals>
 	<string name="on_boarding">Bu durakta sadece biniş mümkündür, iniş yapılamaz</string>
 	<string name="off_boarding">Bu durakta sadece inmek mümkündür, binmek mümkün değildir</string>

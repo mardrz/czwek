@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.os.Parcelable
@@ -32,7 +33,11 @@ data class LineStub(
 	constructor(l: LineStubV3) : this(l.name, LineType.of(l.kind), Colour(l.colour))
 
 	fun icon(context: Context, scale: Float = 1f): Drawable {
-		return super.icon(context, kind, colour, scale).toDrawable(context.resources)
+		return bitmapIcon(context, scale).toDrawable(context.resources)
+	}
+
+	fun bitmapIcon(context: Context, scale: Float = 1f): Bitmap {
+		return super.icon(context, kind, colour, scale)
 	}
 
 	fun decorate(

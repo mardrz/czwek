@@ -5,23 +5,25 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
 <PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
-	<PreferenceCategory app:title="@string/units">
+	<PreferenceCategory
+		app:icon="@drawable/il_units"
+		app:title="@string/units">
 		<ListPreference
 			app:defaultValue="default"
 			app:entries="@array/unit_entries"
 			app:entryValues="@array/unit_values"
-			app:icon="@drawable/units"
 			app:key="unit_system"
 			app:title="@string/units_title"
 			app:useSimpleSummaryProvider="true" />
 	</PreferenceCategory>
 
-	<PreferenceCategory app:title="@string/appearance">
+	<PreferenceCategory
+		app:icon="@drawable/il_appearance"
+		app:title="@string/appearance">
 		<ListPreference
 			app:defaultValue="italics"
 			app:entries="@array/line_decorations"
 			app:entryValues="@array/line_decorations_values"
-			app:icon="@drawable/vehicle"
 			app:key="line_decoration"
 			app:title="@string/line_decorations"
 			app:useSimpleSummaryProvider="true" />
@@ -29,18 +31,47 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			app:defaultValue="grey_out"
 			app:entries="@array/terminus_arrival_showing"
 			app:entryValues="@array/terminus_arrival_showing_values"
-			app:icon="@drawable/terminus"
 			app:key="terminus_arrival_showing"
 			app:title="@string/terminus_arrival_showing"
 			app:useSimpleSummaryProvider="true" />
 	</PreferenceCategory>
 
-	<PreferenceCategory app:title="@string/transitous">
+	<PreferenceCategory
+		app:icon="@drawable/il_transitous"
+		app:title="@string/transitous">
 		<EditTextPreference
 			app:defaultValue="https://api.transitous.org"
-			app:icon="@drawable/transitous"
 			app:key="transitous_address"
 			app:title="@string/transitous_address"
+			app:useSimpleSummaryProvider="true" />
+	</PreferenceCategory>
+
+	<PreferenceCategory
+		app:icon="@drawable/il_companion"
+		app:title="Companion">
+		<ListPreference
+			app:defaultValue="every"
+			app:entries="@array/announce_steps"
+			app:entryValues="@array/announce_steps_values"
+			app:key="announce_steps"
+			app:title="Steps announcements"
+			app:useSimpleSummaryProvider="true" />
+		<ListPreference
+			app:defaultValue="last_two"
+			app:entries="@array/announce_stops"
+			app:entryValues="@array/announce_stops_values"
+			app:key="announce_stops"
+			app:title="Stops announcements"
+			app:useSimpleSummaryProvider="true" />
+		<SwitchPreferenceCompat
+			app:defaultValue="false"
+			app:key="crowdsource_position"
+			app:summary="Periodically send location to calculate realtime data for trips"
+			app:title="Crowdsource vehicle position" />
+		<EditTextPreference
+			app:defaultValue="https://crowdsourcing.transitous.org/api/v1/submit"
+			app:key="crowdsourcing_address"
+			app:title="Trips crowdsourcing address"
 			app:useSimpleSummaryProvider="true" />
 	</PreferenceCategory>
 </PreferenceScreen>

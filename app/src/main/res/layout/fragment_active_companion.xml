@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+SPDX-FileCopyrightText: Adam Evyčędo
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:id="@+id/active_companion"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	tools:context=".ui.companion.ActiveCompanionFragment">
+
+	<com.google.android.material.card.MaterialCardView
+		android:id="@+id/next_leg"
+		style="?attr/materialCardViewElevatedStyle"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="16dp"
+		android:layout_marginTop="16dp"
+		android:layout_marginEnd="16dp"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent"
+		tools:backgroundTint="#ffcd00">
+
+		<androidx.constraintlayout.widget.ConstraintLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content">
+
+			<com.google.android.material.textview.MaterialTextView
+				android:id="@+id/next_leg_label"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="8dp"
+				android:layout_marginTop="8dp"
+				android:alpha=".80"
+				android:text="@string/next_leg"
+				android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+				app:layout_constraintStart_toStartOf="parent"
+				app:layout_constraintTop_toTopOf="parent"
+				tools:textColor="#000000" />
+
+			<com.google.android.material.textview.MaterialTextView
+				android:id="@+id/next_leg_stop"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="8dp"
+				android:layout_marginEnd="8dp"
+				android:textAppearance="@style/TextAppearance.Material3.HeadlineLarge"
+				app:layout_constraintEnd_toEndOf="parent"
+				app:layout_constraintStart_toStartOf="parent"
+				app:layout_constraintTop_toBottomOf="@id/next_leg_label"
+				tools:text="Westminster"
+				tools:textColor="#000000" />
+
+			<com.google.android.material.textview.MaterialTextView
+				android:id="@+id/next_leg_platform"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="8dp"
+				android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+				app:layout_constraintStart_toStartOf="parent"
+				app:layout_constraintTop_toBottomOf="@id/next_leg_stop"
+				tools:text="Platform: 1"
+				tools:textColor="#000000" />
+
+			<com.google.android.material.textview.MaterialTextView
+				android:id="@+id/next_leg_time"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginEnd="8dp"
+				android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+				app:layout_constraintEnd_toEndOf="parent"
+				app:layout_constraintTop_toBottomOf="@id/next_leg_stop"
+				tools:text="13:45"
+				tools:textColor="#000000" />
+
+			<com.google.android.material.textview.MaterialTextView
+				android:id="@+id/next_leg_time_schedule"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginEnd="8dp"
+				android:alpha=".62"
+				android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+				app:layout_constraintEnd_toStartOf="@id/next_leg_time"
+				app:layout_constraintTop_toBottomOf="@id/next_leg_stop"
+				tools:text="13:45"
+				tools:textColor="#000000" />
+
+			<com.google.android.material.textview.MaterialTextView
+				android:id="@+id/next_leg_line"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="8dp"
+				android:layout_marginEnd="8dp"
+				android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+				app:layout_constraintEnd_toEndOf="parent"
+				app:layout_constraintStart_toStartOf="parent"
+				app:layout_constraintTop_toBottomOf="@id/next_leg_platform"
+				tools:text="Circle"
+				tools:textColor="#000000" />
+
+			<com.google.android.material.textview.MaterialTextView
+				android:id="@+id/next_leg_headsign"
+				android:layout_width="0dp"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="8dp"
+				android:layout_marginEnd="8dp"
+				android:layout_marginBottom="8dp"
+				android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+				app:layout_constraintBottom_toBottomOf="parent"
+				app:layout_constraintEnd_toEndOf="parent"
+				app:layout_constraintStart_toStartOf="parent"
+				app:layout_constraintTop_toBottomOf="@id/next_leg_line"
+				app:layout_goneMarginEnd="8dp"
+				tools:text="» via Tower Hill"
+				tools:textColor="#000000" />
+
+		</androidx.constraintlayout.widget.ConstraintLayout>
+
+	</com.google.android.material.card.MaterialCardView>
+
+	<androidx.constraintlayout.widget.Guideline
+		android:id="@+id/third"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:orientation="horizontal"
+		app:layout_constraintGuide_percent=".33" />
+
+	<ImageView
+		android:id="@+id/icon"
+		android:layout_width="64dp"
+		android:layout_height="64dp"
+		android:importantForAccessibility="no"
+		app:layout_constraintBottom_toTopOf="@+id/third"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="@id/third"
+		tools:src="@drawable/il_timetable" />
+
+	<com.google.android.material.textview.MaterialTextView
+		android:id="@+id/content"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="8dp"
+		android:layout_marginTop="8dp"
+		android:layout_marginEnd="8dp"
+		android:textAlignment="center"
+		android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/icon"
+		tools:text="Continue for 256 m, along a very long street with a very long name" />
+
+	<com.google.android.material.card.MaterialCardView
+		android:id="@+id/map_card"
+		android:layout_width="0dp"
+		android:layout_height="0dp"
+		android:layout_marginStart="16dp"
+		android:layout_marginTop="32dp"
+		android:layout_marginEnd="16dp"
+		android:layout_marginBottom="32dp"
+		app:layout_constraintBottom_toTopOf="@+id/nav_buttons"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/content">
+
+		<org.osmdroid.views.MapView
+			android:id="@+id/map"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent" />
+
+	</com.google.android.material.card.MaterialCardView>
+
+	<com.google.android.material.button.MaterialButtonGroup
+		android:id="@+id/nav_buttons"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginBottom="32dp"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent">
+
+		<Button
+			android:id="@+id/previous"
+			style="?attr/materialIconButtonOutlinedStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:contentDescription="@string/previous_step"
+			app:icon="@drawable/fn_previous"
+			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Square" />
+
+		<Button
+			android:id="@+id/next"
+			style="?attr/materialIconButtonFilledStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:contentDescription="@string/next_step"
+			app:icon="@drawable/fn_next"
+			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Wide.Square" />
+
+		<Button
+			android:id="@+id/skip"
+			style="?attr/materialIconButtonOutlinedStyle"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:contentDescription="@string/skip_to_next_leg"
+			app:icon="@drawable/fn_next_leg"
+			app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Medium.Narrow" />
+	</com.google.android.material.button.MaterialButtonGroup>
+</androidx.constraintlayout.widget.ConstraintLayout>

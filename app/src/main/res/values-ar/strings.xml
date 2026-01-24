@@ -93,7 +93,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="filtered_stop_question">هل ترغب في حفظ مفضل تمت تصفيته بالخطوط المختارة؟</string>
 	<string name="none">لا شيء</string>
 	<string name="italics">مائل</string>
-	<string name="colour">لون</string>
 	<string name="acra_notification_channel">قناة تقارير الأعطال</string>
 	<string name="acra_notification_channel_description">إشعارات تظهر الأعطال وتتيح إرسال تقارير الأعطال</string>
 	<string name="acra_notification_title">تعطل تطبيق بمبا</string>
@@ -140,7 +139,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="here">هنا</string>
 	<string name="title_select_date_journey">اختر تاريخ الرحلة</string>
 	<string name="title_select_time_journey">اختر وقت الرحلة</string>
-	<string name="other_options">خيارات أخرى</string>
 	<plurals name="distance_in_m_cd">
 		<item quantity="zero">%1$d متر</item>
 		<item quantity="one">%1$d أمتار</item>
@@ -211,8 +209,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</plurals>
 	<string name="distance_in_gf">%1$s %2$sجرافوت</string>
 	<plurals name="distance_in_gf_cd">
-		<item quantity="zero">%1$d جرافوت</item>
-		<item quantity="one">%1$d جرافوتات</item>
+		<item quantity="zero">%1$s جرافوت</item>
+		<item quantity="one">%1$s جرافوتات</item>
 		<item quantity="two" />
 		<item quantity="few" />
 		<item quantity="many" />
@@ -221,14 +219,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<plurals name="distance_in_3gf_12_cd">
 		<item quantity="zero">%1$s تريناجرافوت</item>
 		<item quantity="one">%1$s تريناجرافوتات</item>
-		<item quantity="two" />
-		<item quantity="few" />
-		<item quantity="many" />
-		<item quantity="other" />
-	</plurals>
-	<plurals name="distance_in_gf_12_cd">
-		<item quantity="zero">%1$s جرافوت</item>
-		<item quantity="one">%1$s جرافوتات</item>
 		<item quantity="two" />
 		<item quantity="few" />
 		<item quantity="many" />
@@ -245,30 +235,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</plurals>
 	<string name="time_in_tm">%1$s %2$sتيم</string>
 	<string name="time_in_tm_past">%1$s %2$sتيم مضت</string>
-	<plurals name="time_in_tm_cd">
-		<item quantity="zero">%1$d تيم</item>
-		<item quantity="one">%1$d تيمات</item>
-		<item quantity="two" />
-		<item quantity="few" />
-		<item quantity="many" />
-		<item quantity="other" />
-	</plurals>
-	<plurals name="time_in_4tm_12_cd">
-		<item quantity="zero">%1$s كوادراتيم</item>
-		<item quantity="one">%1$s كوادراتيمات</item>
-		<item quantity="two" />
-		<item quantity="few" />
-		<item quantity="many" />
-		<item quantity="other" />
-	</plurals>
-	<plurals name="time_in_2tm_12_cd">
-		<item quantity="zero">%1$s دوناتيم</item>
-		<item quantity="one">%1$s دوناتيمات</item>
-		<item quantity="two" />
-		<item quantity="few" />
-		<item quantity="many" />
-		<item quantity="other" />
-	</plurals>
 	<string name="speed_in_km_per_h">%1$s كم/س</string>
 	<string name="speed_in_m_per_s">%1$s م/ث</string>
 	<string name="speed_in_mi_per_h">%1$s ميل/س</string>
@@ -298,14 +264,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="other" />
 	</plurals>
 	<plurals name="speed_in_vl_cd">
-		<item quantity="zero">%1$d فلوس</item>
-		<item quantity="one">%1$d فلوس</item>
-		<item quantity="two" />
-		<item quantity="few" />
-		<item quantity="many" />
-		<item quantity="other" />
-	</plurals>
-	<plurals name="speed_in_vl_12_cd">
 		<item quantity="zero">%1$s فلوس</item>
 		<item quantity="one">%1$s فلوس</item>
 		<item quantity="two" />
@@ -367,5 +325,4 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="no_location_message">مطلوب إذن استخدام الموقع للعثور على المحطات القريبة وإظهار الموقع الحالي على الخريطة. ستعمل الميزات الأخرى بدون ذلك. يمكن تمكينه وتعطيله في إعدادات النظام في أي وقت.</string>
 	<string name="stop_stub_on_demand_in_zone">محطة عند الطلب في المنطقة %1$s</string>
 	<string name="vehicle_headsign_content_description">%1$s متجه إلى %2$s</string>
-	<string name="departure_headsign">» %1$s</string>
 </resources>

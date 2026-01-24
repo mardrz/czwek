@@ -73,7 +73,7 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 			holder?.lineIcon?.contentDescription = stopTime.event.vehicle.Line.kind.name
 			holder?.lineName?.text = stopTime.event.vehicle.Line.name
 			holder?.headsign?.text = if (stopTime.event.vehicle.Headsign.isNotBlank()) {
-				context?.getString(R.string.departure_headsign, stopTime.event.vehicle.Headsign)
+				context?.getString(R.string.line_headsign, stopTime.event.vehicle.Headsign)
 			} else {
 				""
 			}
@@ -255,15 +255,15 @@ class BimbaDeparturesAdapter(
 			return if (oldDeparture.stopTime != null && newDeparture.stopTime != null) {
 				with(oldDeparture.stopTime.event) {
 					!terminusArrival &&
-						terminusArrival == newDeparture.stopTime.event.terminusArrival &&
-						exact == newDeparture.stopTime.event.exact &&
-						vehicle.Line == newDeparture.stopTime.event.vehicle.Line &&
-						vehicle.Headsign == newDeparture.stopTime.event.vehicle.Headsign &&
-						statusText(
-							context,
-							false,
-							lastUpdate
-						) == newDeparture.stopTime.event.statusText(context, false) && !showAsTimeChanged
+							terminusArrival == newDeparture.stopTime.event.terminusArrival &&
+							exact == newDeparture.stopTime.event.exact &&
+							vehicle.Line == newDeparture.stopTime.event.vehicle.Line &&
+							vehicle.Headsign == newDeparture.stopTime.event.vehicle.Headsign &&
+							statusText(
+								context,
+								false,
+								lastUpdate
+							) == newDeparture.stopTime.event.statusText(context, false) && !showAsTimeChanged
 				}
 			} else if (oldDeparture.alert.isNotEmpty() && newDeparture.alert.isEmpty()) {
 				oldDeparture.alert == newDeparture.alert
@@ -649,7 +649,7 @@ class DepartureBottomSheet(private var stopTime: StopTime) : BottomSheetDialogFr
 				findViewById<MapView>(R.id.map).let { map ->
 					map.setTileSource(TileSourceFactory.MAPNIK)
 					if (((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
-							and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+								and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
 					) {
 						map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 					}

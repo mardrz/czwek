@@ -8,7 +8,6 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.TypedArray
-import android.os.Build
 import android.os.Bundle
 import android.view.View
 import android.widget.ImageView
@@ -16,12 +15,8 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.core.content.edit
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.get
@@ -33,7 +28,6 @@ import androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
-import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.MainScope
@@ -41,6 +35,8 @@ import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.AboutActivity
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.account.AccountActivity
+import xyz.apiote.bimba.czwek.checkNotificationPermission
+import xyz.apiote.bimba.czwek.createLocationPermissionRequest
 import xyz.apiote.bimba.czwek.dashboard.ui.home.HomeFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.journey.JourneyFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
@@ -53,6 +49,7 @@ import xyz.apiote.bimba.czwek.search.Query
 import xyz.apiote.bimba.czwek.search.ui.results.ResultsActivity
 import xyz.apiote.bimba.czwek.settings.SettingsActivity
 import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity
+import xyz.apiote.bimba.czwek.showLocationPermissionDialog
 
 
 class MainActivity : AppCompatActivity() {
@@ -63,6 +60,13 @@ class MainActivity : AppCompatActivity() {
 	private var locationPermissionDialogShown = false
 	private var lastFragment: Fragment? = null
 	lateinit var viewModel: DashboardViewModel
+
+	companion object {
+		private val PERMISSIONS_TO_REQUEST = arrayOf(
+			Manifest.permission.ACCESS_FINE_LOCATION,
+			Manifest.permission.ACCESS_COARSE_LOCATION
+		)
+	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		enableEdgeToEdge()
@@ -139,12 +143,10 @@ class MainActivity : AppCompatActivity() {
 		val navController = navHostFragment.navController
 		navView.setupWithNavController(navController)
 
-		locationPermissionRequest = registerForActivityResult(
-			ActivityResultContracts.RequestMultiplePermissions()
-		) { permissions ->
+
+		locationPermissionRequest = createLocationPermissionRequest(this) { permissions ->
 			when {
-				permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
-					permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true -> {
+				PERMISSIONS_TO_REQUEST.all { permissions[it] == true } -> {
 					when (permissionAsker) {
 						is HomeFragment -> {
 							showResults(Query(Query.Mode.LOCATION))
@@ -158,39 +160,15 @@ class MainActivity : AppCompatActivity() {
 
 				else -> {
 					if (locationPermissionDialogShown) {
-						return@registerForActivityResult
+						return@createLocationPermissionRequest
 					}
-					MaterialAlertDialogBuilder(this).setIcon(
-						AppCompatResources.getDrawable(
-							this,
-							R.drawable.error_gps
-						)
-					)
-						.setTitle(getString(R.string.no_location_access))
-						.setMessage(getString(R.string.no_location_message))
-						.setPositiveButton(R.string.ok) { _, _ -> }
-						.show()
+					showLocationPermissionDialog(this, R.string.no_location_message)
 					locationPermissionDialogShown = true
 				}
 			}
 		}
 
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-			val notificationPermissionAsked =
-				PreferenceManager.getDefaultSharedPreferences(this).getBoolean(
-					NOTIFICATION_PERMISSION_ASKED, false
-				)
-			if (ActivityCompat.checkSelfPermission(
-					this,
-					Manifest.permission.POST_NOTIFICATIONS
-				) != PackageManager.PERMISSION_GRANTED && !notificationPermissionAsked
-			) {
-				requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
-				PreferenceManager.getDefaultSharedPreferences(this).edit {
-					putBoolean(NOTIFICATION_PERMISSION_ASKED, true)
-				}
-			}
-		}
+		checkNotificationPermission(this)
 	}
 
 	override fun onResume() {
@@ -230,12 +208,7 @@ class MainActivity : AppCompatActivity() {
 
 			else -> {
 				permissionAsker = fragment
-				locationPermissionRequest.launch(
-					arrayOf(
-						Manifest.permission.ACCESS_FINE_LOCATION,
-						Manifest.permission.ACCESS_COARSE_LOCATION
-					)
-				)
+				locationPermissionRequest.launch(PERMISSIONS_TO_REQUEST)
 				return false
 			}
 		}
@@ -351,9 +324,5 @@ class MainActivity : AppCompatActivity() {
 				startActivity(Intent(this, AccountActivity::class.java))
 			}
 		}
-	}
-
-	companion object {
-		const val NOTIFICATION_PERMISSION_ASKED = "notificationPermissionAsked"
 	}
 }

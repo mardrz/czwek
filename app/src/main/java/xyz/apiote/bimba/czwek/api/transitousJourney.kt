@@ -14,23 +14,12 @@ import xyz.apiote.bimba.czwek.api.transitous.model.PedestrianProfile
 import xyz.apiote.bimba.czwek.data.sources.Transitous
 import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
-import xyz.apiote.bimba.czwek.repo.Alert
-import xyz.apiote.bimba.czwek.repo.Colour
-import xyz.apiote.bimba.czwek.repo.CongestionLevel
-import xyz.apiote.bimba.czwek.repo.Event
 import xyz.apiote.bimba.czwek.repo.Journey
 import xyz.apiote.bimba.czwek.repo.JourneyParams
 import xyz.apiote.bimba.czwek.repo.Leg
-import xyz.apiote.bimba.czwek.repo.LineStub
-import xyz.apiote.bimba.czwek.repo.LineType
-import xyz.apiote.bimba.czwek.repo.OccupancyStatus
 import xyz.apiote.bimba.czwek.repo.Position
-import xyz.apiote.bimba.czwek.repo.StopTime
 import xyz.apiote.bimba.czwek.repo.TimeReference
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
-import xyz.apiote.bimba.czwek.repo.Vehicle
-import xyz.apiote.bimba.czwek.units.Metre
-import xyz.apiote.bimba.czwek.units.Mps
 import xyz.apiote.bimba.czwek.units.Second
 import java.time.ZoneId
 import kotlin.math.pow
@@ -68,87 +57,7 @@ suspend fun getJourney(
 			pedestrianProfile = if (params.wheelchairAccessible) PedestrianProfile.WHEELCHAIR else PedestrianProfile.FOOT,
 		)
 		val journeys = response.itineraries.map {
-			val legs: List<Leg> = it.legs.map { leg ->
-				val fromZone = leg.from.tz?.let { ZoneId.of(it) } ?: ZoneId.systemDefault()
-				val toZone = leg.to.tz?.let { ZoneId.of(it) } ?: ZoneId.systemDefault()
-				Leg(
-					Event(
-						leg.tripId ?: "",
-						null,
-						null,
-						leg.startTime.atZoneSameInstant(fromZone),
-						leg.scheduledStartTime.atZoneSameInstant(fromZone),
-						0u,
-						leg.realTime,
-						Vehicle(
-							leg.tripId ?: "",
-							Position(0.0, 0.0),
-							0u,
-							Mps(0),
-							LineStub(
-								leg.displayName ?: "",
-								LineType.fromTransitous2(leg.mode, leg.routeType),
-								Colour.fromHex(leg.routeColor),
-								leg.routeShortName
-							),
-							leg.headsign ?: "",
-							CongestionLevel.UNKNOWN,
-							OccupancyStatus.UNKNOWN
-						),
-						boarding = Event.boardingFromTransitous(leg.from.pickupType, leg.from.dropoffType),
-						alerts = leg.alerts?.map { alert ->
-							Alert(alert)
-						} ?: emptyList(),
-						exact = true,
-						terminusArrival = false,
-						platform = leg.from.track,
-						platformScheduled = leg.from.scheduledTrack
-					),
-					Event(
-						leg.tripId ?: "",
-						leg.endTime.atZoneSameInstant(toZone),
-						leg.scheduledEndTime.atZoneSameInstant(toZone),
-						null,
-						null,
-						0u,
-						leg.realTime,
-						Vehicle(
-							leg.tripId ?: "",
-							Position(0.0, 0.0),
-							0u,
-							Mps(0),
-							LineStub(
-								leg.displayName ?: "",
-								LineType.fromTransitous2(leg.mode, leg.routeType),
-								Colour.fromHex(leg.routeColor),
-								leg.routeShortName
-							),
-							leg.headsign ?: "",
-							CongestionLevel.UNKNOWN,
-							OccupancyStatus.UNKNOWN
-						),
-						boarding = Event.boardingFromTransitous(leg.to.pickupType, leg.to.dropoffType),
-						alerts = leg.alerts?.map { alert ->
-							Alert(alert)
-						} ?: emptyList(),
-						exact = true,
-						terminusArrival = false,
-						platform = leg.to.track,
-						platformScheduled = leg.to.scheduledTrack
-					),
-					Place.fromTransitousPlace(leg.from),
-					Place.fromTransitousPlace(leg.to),
-					leg.agencyName,
-					leg.distance?.toDouble()?.let { distance -> Metre(distance) },
-					Second(leg.duration),
-					(leg.intermediateStops ?: emptyList()).map { stop -> StopTime(stop) },
-					decode(leg.legGeometry.points, leg.legGeometry.precision),
-					leg.scheduled,
-					leg.cancelled == true
-					/*it.rental,
-					it.steps,*/
-				)
-			}
+			val legs: List<Leg> = it.legs.map { leg -> Leg.fromTransitous(leg) }
 			Journey(
 				it.startTime.atZoneSameInstant(it.legs[0].from.tz?.let { ZoneId.of(it) }
 					?: ZoneId.systemDefault()),

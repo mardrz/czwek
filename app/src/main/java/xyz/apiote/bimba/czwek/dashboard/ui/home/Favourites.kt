@@ -57,9 +57,9 @@ class BimbaFavouritesAdapter(
 			}
 
 			val favouritesSame = oldFav.feedName == newFav.feedName &&
-				oldFav.stopName == newFav.stopName &&
-				oldFav.sequence == newFav.sequence &&
-				oldFav.lines == newFav.lines
+					oldFav.stopName == newFav.stopName &&
+					oldFav.sequence == newFav.sequence &&
+					oldFav.lines == newFav.lines
 
 			if (!favouritesSame) {
 				return false
@@ -74,13 +74,13 @@ class BimbaFavouritesAdapter(
 			}
 
 			return oldDeparture!!.get().id == newDeparture!!.get().id &&
-				oldDeparture!!.get().vehicle.Line == newDeparture!!.get().vehicle.Line &&
-				oldDeparture!!.get().vehicle.Headsign == newDeparture!!.get().vehicle.Headsign &&
-				oldDeparture!!.get().statusText(
-					context,
-					false,
-					lastUpdate
-				) == newDeparture!!.get().statusText(context, false)
+					oldDeparture!!.get().vehicle.Line == newDeparture!!.get().vehicle.Line &&
+					oldDeparture!!.get().vehicle.Headsign == newDeparture!!.get().vehicle.Headsign &&
+					oldDeparture!!.get().statusText(
+						context,
+						false,
+						lastUpdate
+					) == newDeparture!!.get().statusText(context, false)
 		}
 	}
 
@@ -193,7 +193,7 @@ class FavouriteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				holder.lineIcon.contentDescription = vehicle.Line.kind.name
 				holder.lineName.text = vehicle.Line.name
 				holder.headsign.text = if (vehicle.Headsign.isNotBlank()) {
-					context.getString(R.string.departure_headsign, vehicle.Headsign)
+					context.getString(R.string.line_headsign, vehicle.Headsign)
 				} else {
 					""
 				}

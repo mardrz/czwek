@@ -5,6 +5,8 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.AlertCauseV1
 import xyz.apiote.bimba.czwek.api.AlertEffectV1
@@ -128,6 +130,7 @@ enum class AlertSource {
 	SKNOW, AGENCY
 }
 
+@Parcelize
 data class Alert(
 	val header: String,
 	val description: String,
@@ -135,7 +138,7 @@ data class Alert(
 	val cause: AlertCause,
 	val effect: AlertEffect,
 	val source: AlertSource
-) {
+) : Parcelable {
 	constructor(a: AlertV1) : this(
 		a.header,
 		a.Description,
@@ -170,6 +173,7 @@ data class StopEvents(
 	val alerts: List<Alert>
 )
 
+@Parcelize
 data class Event(
 	val id: String,
 	val arrivalTime: ZonedDateTime?,
@@ -185,7 +189,7 @@ data class Event(
 	val terminusArrival: Boolean,  // TODO origin, middle, terminus; if origin -> only departure, if terminus -> only arrival
 	val platform: String?,
 	val platformScheduled: String?
-) {
+) : Parcelable {
 
 	companion object {
 		fun boardingFromTransitous(pickup: PickupDropoffType?, dropoff: PickupDropoffType?): UByte {

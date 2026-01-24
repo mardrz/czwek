@@ -84,7 +84,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_stub_on_demand_in_zone">Arrêt à la demande dans la zone %1$s</string>
 	<string name="stop_stub_in_zone">Arrêt dans la zone %1$s</string>
 	<string name="stop_stub_on_demand">Arrêt à la demande</string>
-	<string name="departure_headsign">» %1$s</string>
 	<string name="translation_button_description">Lien vers le service de traduction</string>
 	<string name="app_description">Assistant de transport public libre ; une fiche horaire dans votre poche.</string>
 	<string name="error_41">Cette localité n’est pas couverte par le serveur</string>
@@ -132,7 +131,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="elv">onze</string>
 	<string name="none">aucun</string>
 	<string name="hide">masquer</string>
-	<string name="colour">couleur</string>
 	<string name="show">afficher</string>
 	<string name="grey_out">grisé</string>
 	<string name="filtered_departures">Départs filtrés</string>
@@ -253,6 +251,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="here">ici</string>
 	<string name="no_journeys_found">Aucun itinéraire trouvé</string>
 	<string name="use_as_origin">utiliser comme point de départ</string>
-	<string name="other_options">Autres options</string>
 	<string name="title_select_date_journey">Sélectionnez la date du voyage</string>
 </resources>

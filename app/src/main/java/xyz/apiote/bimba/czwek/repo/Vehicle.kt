@@ -5,6 +5,8 @@
 package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.CongestionLevelV1
 import xyz.apiote.bimba.czwek.api.OccupancyStatusV1
@@ -72,6 +74,7 @@ enum class OccupancyStatus {
 	}
 }
 
+@Parcelize
 data class Vehicle(
 	val ID: String,
 	val Position: Position,
@@ -81,7 +84,7 @@ data class Vehicle(
 	val Headsign: String,
 	val congestionLevel: CongestionLevel,
 	val occupancyStatus: OccupancyStatus
-) : Locatable, ResultFlowItem {
+) : Locatable, ResultFlowItem, Parcelable {
 	constructor(v: VehicleV1) : this(
 		v.ID,
 		Position(v.Position),

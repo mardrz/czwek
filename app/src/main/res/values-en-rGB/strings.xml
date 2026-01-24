@@ -56,16 +56,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</plurals>
 	<string name="distance_in_gf">%1$s %2$sGf</string>
 	<plurals name="distance_in_gf_cd">
-		<item quantity="one">%1$d grafut</item>
-		<item quantity="other">%1$d grafuts</item>
+		<item quantity="one">%1$s grafut</item>
+		<item quantity="other">%1$s grafuts</item>
 	</plurals>
 	<plurals name="distance_in_3gf_12_cd">
 		<item quantity="one">%1$s trinagrafut</item>
 		<item quantity="other">%1$s trinagrafuts</item>
-	</plurals>
-	<plurals name="distance_in_gf_12_cd">
-		<item quantity="one">%1$s grafut</item>
-		<item quantity="other">%1$s grafuts</item>
 	</plurals>
 	<string name="time_in_s">%1$s s</string>
 	<plurals name="time_in_s_cd">
@@ -76,18 +72,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="time_in_tm">in %1$s %2$sTm</string>
 	<string name="time_in_tm_duration">%1$s %2$sTm</string>
 	<string name="time_in_tm_past">%1$s %2$sTm ago</string>
-	<plurals name="time_in_tm_cd">
-		<item quantity="one">%1$d tim</item>
-		<item quantity="other">%1$d tims</item>
-	</plurals>
-	<plurals name="time_in_4tm_12_cd">
-		<item quantity="one">%1$s quedratim</item>
-		<item quantity="other">%1$s quedratims</item>
-	</plurals>
-	<plurals name="time_in_2tm_12_cd">
-		<item quantity="one">%1$s dunatim</item>
-		<item quantity="other">%1$s dunatims</item>
-	</plurals>
 	<string name="speed_in_km_per_h">%1$s km/h</string>
 	<string name="speed_in_m_per_s">%1$s m/s</string>
 	<string name="speed_in_mi_per_h">%1$s mph</string>
@@ -105,10 +89,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="other">%1$d mile per hour</item>
 	</plurals>
 	<plurals name="speed_in_vl_cd">
-		<item quantity="one">%1$d vlos</item>
-		<item quantity="other">%1$d vlos</item>
-	</plurals>
-	<plurals name="speed_in_vl_12_cd">
 		<item quantity="one">%1$s vlos</item>
 		<item quantity="other">%1$s vlos</item>
 	</plurals>
@@ -173,7 +153,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="stop_stub_in_zone">Stop in zone %1$s</string>
 	<string name="vehicle_headsign_content_description">%1$s towards %2$s</string>
 	<string name="vehicle_headsign_content_description_no_headsign">line %1$s</string>
-	<string name="departure_headsign">» %1$s</string>
 	<string name="credits">Font yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) based on Railway Sans © Greg Fleming, OFL-1.1 https://github.com/davelab6/Railway-Sans\n\n Mastodon icon (https://github.com/mastodon/joinmastodon) © Mastodon contributors, AGPL-3.0-or-later\n\n Bimba logo created by https://github.com/tebriz159\n\n Material icons © Google, Apache-2.0\n\n Map data © OpenStreetMap contributors (https://www.openstreetmap.org/copyright), ODbL-1.0\n\n Cities list used for geocoding short plus codes © Geonames (https://geonames.org), CC BY\n\n Matrix logo ™/® Matrix.org</string>
 	<string name="title_about">About</string>
 	<string name="translation_button_description">link to translations service</string>
@@ -251,7 +230,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="filtered_stop_question">Do you want to save a favourite filtered with selected lines?</string>
 	<string name="none">none</string>
 	<string name="italics">italics</string>
-	<string name="colour">colour</string>
 	<string name="line_decorations">Line name decorations</string>
 	<string name="acra_notification_channel">Crash reports channel</string>
 	<string name="acra_notification_channel_description">Notifications showing crashes and allowing sending crash reports</string>
@@ -284,7 +262,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="no_journeys_found">No journeys found</string>
 	<string name="title_select_date_journey">Select date of the journey</string>
 	<string name="title_select_time_journey">Select journey time</string>
-	<string name="other_options">Other options</string>
 	<string name="origin_input_hint">Origin</string>
 	<string name="arrive_by">Arrive by</string>
 	<string name="today">Today</string>
@@ -338,12 +315,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="service_cancelled">Service cancelled</string>
 	<string name="expand_intermediate_stops">Expand intermediate stops</string>
 	<string name="show_alerts_for_this_leg">show alerts for this leg</string>
-	<string name="time_in_min_future_cd">in %1$s minutes</string>
 	<string name="time_in_min_future_less_than_one"><![CDATA[in <1 min]]></string>
 	<string name="time_in_min_future_less_than_one_cd">in less than one minute</string>
 	<string name="no_description">No description given</string>
-	<string name="sknow_content_description">sknow</string>
-	<string name="sknow">sKnow</string>
 	<string name="sknow_alerts">Alerts from community</string>
 	<string name="shelter_broken">Broken</string>
 	<string name="bench_broken">Broken</string>
@@ -364,9 +338,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="timetable_missing">Missing</string>
 	<string name="realtime_information_display">Realtime information display</string>
 	<string name="time_in_min">%1$s min</string>
-	<string name="time_in_min_cd">%1$s minutes</string>
 	<string name="time_in_min_past">%1$s min ago</string>
-	<string name="time_in_min_past_cd">%1$s minutes ago</string>
 	<string name="time_in_min_future">in %1$s min</string>
 	<string name="time_in_h_min">%1$s h %2$s min</string>
 	<string name="time_in_h_min_cd">%1$s and %2$s</string>
@@ -377,5 +349,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="wastebasket_broken">Broken</string>
 	<string name="wastebasket_full">Full</string>
 	<string name="rtid_out_of_order">Out of order</string>
+	<string name="previous_step">Previous step</string>
+	<string name="next_step">Next step</string>
 	<string name="stop_information">stop information</string>
+	<string name="start_journey_companion">start journey companion</string>
+	<string name="skip_to_next_leg">skip to next leg</string>
+	<string name="alight_at_destination_at">Alight at destination at %1$s</string>
+	<string name="this_will_be_penultimate_stop">This will be the penultimate stop.</string>
+	<string name="alight_at_this_stop">Alight at this stop.</string>
+	<string name="journey_companion_channel">Journey companion channel</string>
+	<string name="journey_companion_channel_description">Shows progress of current journey</string>
+	<string name="stop_journey">Stop journey</string>
+	<string name="icu_format_for_ordinal_stop">%spellout-ordinal</string>
 </resources>

@@ -43,7 +43,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="occupancy_wont_let">nie wpuszcza</string>
 	<string name="no_map_app">Brak aplikacji map</string>
 	<string name="vehicle_headsign_content_description_no_headsign">linia %1$s</string>
-	<string name="departure_headsign">» %1$s</string>
 	<string name="departure_headsign_content_description">w kierunku przystanku %1$s</string>
 	<string name="departure_momentarily">za moment</string>
 	<string name="departure_departed">odjechał</string>
@@ -200,9 +199,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="many">%1$d mil</item>
 	</plurals>
 	<plurals name="distance_in_gf_cd">
-		<item quantity="one">%1$d grafut</item>
-		<item quantity="few">%1$d grafuty</item>
-		<item quantity="many">%1$d grafutów</item>
+		<item quantity="one">%1$s grafut</item>
+		<item quantity="few">%1$s grafuty</item>
+		<item quantity="many">%1$s grafutów</item>
 	</plurals>
 	<plurals name="distance_in_3gf_12_cd">
 		<item quantity="one">%1$s trynagrafut</item>
@@ -210,34 +209,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="many">%1$s trynagrafutów</item>
 		<item quantity="other">%1$s trynagrafutów</item>
 	</plurals>
-	<plurals name="distance_in_gf_12_cd">
-		<item quantity="one">%1$s grafut</item>
-		<item quantity="few">%1$s grafuty</item>
-		<item quantity="many">%1$s grafutów</item>
-		<item quantity="other">%1$s grafutów</item>
-	</plurals>
 	<plurals name="time_in_s_cd">
 		<item quantity="one">%1$d sekunda</item>
 		<item quantity="few">%1$d sekundy</item>
 		<item quantity="many">%1$d sekund</item>
-	</plurals>
-	<plurals name="time_in_tm_cd">
-		<item quantity="one">%1$d tim</item>
-		<item quantity="few">%1$d timy</item>
-		<item quantity="many">%1$d timów</item>
-		<item quantity="other">%1$d timów</item>
-	</plurals>
-	<plurals name="time_in_4tm_12_cd">
-		<item quantity="one">%1$s kwedratim</item>
-		<item quantity="few">%1$s kwedratimy</item>
-		<item quantity="many">%1$s kwedratimów</item>
-		<item quantity="other">%1$s kwedratimów</item>
-	</plurals>
-	<plurals name="time_in_2tm_12_cd">
-		<item quantity="one">%1$s dunatim</item>
-		<item quantity="few">%1$s dunatimy</item>
-		<item quantity="many">%1$s dunatimów</item>
-		<item quantity="other">%1$s dunatimów</item>
 	</plurals>
 	<plurals name="speed_in_m_per_s_cd">
 		<item quantity="one">%1$d metr na sekundę</item>
@@ -255,12 +230,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="many">%1$d mil na godzinę</item>
 	</plurals>
 	<plurals name="speed_in_vl_cd">
-		<item quantity="one">%1$d wlos</item>
-		<item quantity="few">%1$d wlosy</item>
-		<item quantity="many">%1$d wlosów</item>
-		<item quantity="other">%1$d wlosów</item>
-	</plurals>
-	<plurals name="speed_in_vl_12_cd">
 		<item quantity="one">%1$s wlos</item>
 		<item quantity="few">%1$s wlosy</item>
 		<item quantity="many">%1$s wlosów</item>
@@ -268,7 +237,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</plurals>
 	<string name="none">brak</string>
 	<string name="italics">kursywa</string>
-	<string name="colour">kolor</string>
 	<string name="line_decorations">Dekoracje nazw linii</string>
 	<string name="acra_notification_channel">Kanał raportowania błędów</string>
 	<string name="acra_notification_channel_description">Powiadomienia pokazujące błędy i pozwalające na wysłanie raportów</string>
@@ -302,7 +270,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="no_journeys_found">Nie znaleziono połączeń</string>
 	<string name="title_select_date_journey">Wybierz datę podróży</string>
 	<string name="title_select_time_journey">Wybierz czas podróży</string>
-	<string name="other_options">Inne opcje</string>
 	<string name="origin_input_hint">Początek</string>
 	<string name="arrive_by">Przyjazd</string>
 	<string name="today">Dziś</string>
@@ -357,4 +324,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="geocoding_attribution">Dane geokodowania online z Transitous (https://transitous.org); dane geokodowania offline z GeoNames (https://geonames.org), na licencji CC BY</string>
 	<string name="server_info"><![CDATA[Serwer TRAFFIC to rodzaj serwera, który zbiera w jednym miejscu rozkłady jazdy od różnych dostawców i zapewnia je aplikacji. Wariant takiego serwera, o nazwie "szczanieckiej", jest hostowany pod adresem <a href="https://bimba.apiote.xyz/api">https://bimba.apiote.xyz/api</a>, a jego kod źródłowy jest dostępny pod adresem <a href="https://git.apiote.xyz/szczanieckiej.git">https://git.apiote.xyz/szczanieckiej.git</a>.\n\nPo informację, jak dodawać źródła rozkładów do serwera, zajrzyj tutaj: <a href="https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go">https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go</a>, lub skontaktuj się z jego moderatorami.]]></string>
 	<string name="greeting">%1$s\ndo przybycia</string>
+	<string name="icu_format_for_ordinal_stop">%spellout-ordinal-masculine-locative</string>
 </resources>

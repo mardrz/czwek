@@ -42,7 +42,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="occupancy_full">pieno</string>
 	<string name="occupancy_wont_let">non fa entrare</string>
 	<string name="no_map_app">Nessuna app cartine</string>
-	<string name="departure_headsign">» %1$s</string>
 	<string name="departure_headsign_content_description">verso %1$s</string>
 	<string name="departure_momentarily">presto</string>
 	<string name="departure_departed">partito</string>
@@ -158,9 +157,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="other">%1$d piedi</item>
 	</plurals>
 	<plurals name="distance_in_gf_cd">
-		<item quantity="one">%1$d grapiede</item>
-		<item quantity="many">%1$d di grapiedi</item>
-		<item quantity="other">%1$d grapiedi</item>
+		<item quantity="one">%1$s grapiede</item>
+		<item quantity="many">%1$s di grapiedi</item>
+		<item quantity="other">%1$s grapiedi</item>
 	</plurals>
 	<plurals name="distance_in_3gf_12_cd">
 		<item quantity="one">%1$s trinagrapiede</item>
@@ -171,21 +170,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="one">%1$d secondo</item>
 		<item quantity="many">%1$d di secondi</item>
 		<item quantity="other">%1$d secondi</item>
-	</plurals>
-	<plurals name="time_in_tm_cd">
-		<item quantity="one">%1$d timo</item>
-		<item quantity="many">%1$d di timi</item>
-		<item quantity="other">%1$d timi</item>
-	</plurals>
-	<plurals name="time_in_4tm_12_cd">
-		<item quantity="one">%1$s quedratimo</item>
-		<item quantity="many">%1$s di quedratimi</item>
-		<item quantity="other">%1$s quedratimi</item>
-	</plurals>
-	<plurals name="time_in_2tm_12_cd">
-		<item quantity="one">%1$s dunatimo</item>
-		<item quantity="many">%1$s di dunatimi</item>
-		<item quantity="other">%1$s dunatimi</item>
 	</plurals>
 	<plurals name="speed_in_km_per_h_cd">
 		<item quantity="one">%1$d chilometro orario</item>
@@ -198,11 +182,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="other">%1$d miglia orarie</item>
 	</plurals>
 	<plurals name="speed_in_vl_cd">
-		<item quantity="one">%1$d vloso</item>
-		<item quantity="many">%1$d di vlosi</item>
-		<item quantity="other">%1$d vlosi</item>
-	</plurals>
-	<plurals name="speed_in_vl_12_cd">
 		<item quantity="one">%1$s vloso</item>
 		<item quantity="many">%1$s di vlosi</item>
 		<item quantity="other">%1$s vlosi</item>
@@ -216,11 +195,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="one">%1$d metro</item>
 		<item quantity="many">%1$d di metri</item>
 		<item quantity="other">%1$d metri</item>
-	</plurals>
-	<plurals name="distance_in_gf_12_cd">
-		<item quantity="one">%1$s grapiede</item>
-		<item quantity="many">%1$s di grapiedi</item>
-		<item quantity="other">%1$s grapiedi</item>
 	</plurals>
 	<plurals name="speed_in_m_per_s_cd">
 		<item quantity="one">%1$d metro al secondo</item>

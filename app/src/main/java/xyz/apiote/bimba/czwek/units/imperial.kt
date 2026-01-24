@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.units
 
 import android.content.Context
+import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.R
 import java.text.NumberFormat
 
@@ -19,12 +20,17 @@ object Imperial : UnitSystem(10) {
 	override fun distanceUnit(other: DistanceUnit): DistanceUnit = MiYd(other)
 
 	override fun toString(context: Context, s: SpeedUnit): String = s.toString(context, base)
-	override fun toString(context: Context, t: TimeUnit, relative: Boolean) =
-		FriendlyDuration(t).toString(context, base, relative)
+	override fun toString(context: Context, t: TimeUnit, relative: Boolean, safeFont: Boolean) =
+		FriendlyDuration(t).toString(context, base, relative, safeFont)
 
-	override fun toString(context: Context, d: DistanceUnit): String = MiYd(d).toString(context, base)
+	override fun toString(context: Context, d: DistanceUnit, safeFont: Boolean): String =
+		MiYd(d).toString(context, base)
+
+	override fun contentDescription(context: Context, t: TimeUnit, relative: Boolean) =
+		FriendlyDuration(t).contentDescription(context, base, relative)
 }
 
+@Parcelize
 class Miph(val miph: Double) : SpeedUnit {
 	constructor(s: Int) : this(s.toDouble())
 	constructor(other: SpeedUnit) : this(other.mps() / 0.44704)
@@ -42,12 +48,13 @@ class Miph(val miph: Double) : SpeedUnit {
 		)
 }
 
+@Parcelize
 class MiYd(val mi: Double) : DistanceUnit {
 	constructor(other: DistanceUnit) : this(other.meters() / 1609.344)
 
 	override fun meters(): Double = mi * 1609.344
 
-	override fun toString(context: Context, base: Int): String =
+	override fun toString(context: Context, base: Int, safeFont: Boolean): String =
 		if (mi < 1) {
 			context.getString(
 				R.string.distance_in_yd,

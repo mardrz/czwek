@@ -23,9 +23,11 @@ import android.util.Log
 import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.Menu
+import android.view.MotionEvent
 import android.view.MotionEvent.ACTION_UP
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import android.widget.PopupMenu
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.location.LocationListenerCompat
@@ -93,6 +95,8 @@ class JourneyFragment : Fragment(), LocationListenerCompat {
 
 		_binding = FragmentJourneyBinding.inflate(inflater, container, false)
 		val root: View = binding.root
+
+		setupClearFocusOnTouch()
 
 		dashboard = activity as MainActivity
 
@@ -518,6 +522,22 @@ class JourneyFragment : Fragment(), LocationListenerCompat {
 		} else {
 			binding.destination.setText("")
 			binding.goButton.isEnabled = false
+		}
+	}
+
+	@SuppressLint("ClickableViewAccessibility")
+	private fun setupClearFocusOnTouch() {
+		binding.root.setOnTouchListener { view, event ->
+			if (event.action == MotionEvent.ACTION_DOWN) {
+				val focusedView = activity?.currentFocus
+				if (focusedView != null) {
+					focusedView.clearFocus()
+					val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+					imm.hideSoftInputFromWindow(focusedView.windowToken, 0)
+					view.requestFocus()
+				}
+			}
+			false
 		}
 	}
 
