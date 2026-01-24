@@ -5,7 +5,6 @@
 package xyz.apiote.bimba.czwek.data.sources
 
 import android.content.Context
-import android.util.Log
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -91,8 +90,10 @@ class Transitous {
 		}
 		val json =
 			"""{
-				"lat": ${position.positionLatitude},
-				"lon": ${position.positionLongitude},
+				"position": {
+					"lat": ${position.positionLatitude},
+					"lon": ${position.positionLongitude}
+				},
 				"motis_trip_id": "$tripID",
 				"timestamp":  ${ZonedDateTime.now().toEpochSecond()}
 			}"""
@@ -102,6 +103,12 @@ class Transitous {
 		) ?: DEFAULT_CROWDSOURCING_ADDRESS
 
 		val body = json.toRequestBody("application/json".toMediaTypeOrNull())
+
+		logFile?.appendText(
+			"${
+				ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
+			}; Transitous; Sending update: ${json}\n"
+		)
 
 		val request = Request.Builder()
 			.url(url)
@@ -123,8 +130,8 @@ class Transitous {
 						ZonedDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS Z"))
 					}; Transitous; Sent position: ${response.code} ${response.message}\n"
 				)
-				lastUploadedPosition = now
 			}
+			lastUploadedPosition = now
 		} catch (e: Exception) {
 			logFile?.appendText(
 				"${
