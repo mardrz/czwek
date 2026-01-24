@@ -61,8 +61,8 @@ before_script:
 - export VAULT_TOKEN="$(bao write -ns $VAULT_NAMESPACE -field=token auth/jwt/login role=$VAULT_JWT_ROLE jwt=$VAULT_ID_TOKEN)"
 - test -n "$VAULT_TOKEN"
 - mkdir -p ~/.gradle
-- echo "cacheUser=$(bao kv get -field cacheUser kv/ci/cranberry)" >~/.gradle/gradle.properties
-- echo "cachePass=$(bao kv get -field cachePass kv/ci/cranberry)" >>~/.gradle/gradle.properties
+- echo "cacheUser=$(bao kv get -mount=kv -field cacheUser ci/cranberry)" >~/.gradle/gradle.properties
+- echo "cachePass=$(bao kv get -mount=kv -field cachePass ci/cranberry)" >>~/.gradle/gradle.properties
 
 stages:
 - .pre
@@ -155,15 +155,15 @@ signAndDeploy:
     if [ -z "$TAG" ]; then
       exit 0
     fi
-  - bao kv get -field android.jks kv/czwek/signing | base64 -d >/root/android.jks
-  - bao kv get -field toymaker kv/ci/ssh/toymaker >/root/ssh_key
+  - bao kv get -mount=kv -field android.jks czwek/signing | base64 -d >/root/android.jks
+  - bao kv get -mount=kv -field toymaker ci/ssh/toymaker >/root/ssh_key
   - chmod 600 /root/ssh_key
   - mkdir -p ~/.ssh/
-  - bao kv get -field known_hosts kv/ci/ssh/known_hosts >~/.ssh/known_hosts
+  - bao kv get -mount=kv -field known_hosts ci/ssh/known_hosts >~/.ssh/known_hosts
   - chmod 600 ~/.ssh/known_hosts
   - signer=$(find /opt -iname apksigner)
-  - bao kv get -field keystorePassword kv/czwek/signing >/root/ks_pass
-  - bao kv get -field keyPass kv/czwek/signing >/root/key_pass
+  - bao kv get -mount=kv -field keystorePassword czwek/signing >/root/ks_pass
+  - bao kv get -mount=kv -field keyPass czwek/signing >/root/key_pass
   - |
     "$signer" sign --alignment-preserved --ks '/root/android.jks' --ks-pass file:/root/ks_pass --ks-key-alias bimba --key-pass file:/root/key_pass --in app/build/outputs/apk/release/app-release-unsigned.apk --out app/build/outputs/apk/release/app-release-signed.apk
   - |
@@ -178,17 +178,17 @@ signAndDeploy:
   - |
     echo "body: $BODY"
   - |
-    curl --fail-with-body -X POST 'https://codeberg.org/api/v1/repos/bimba/czwek/releases' -H "authorization: Bearer $(bao kv get -field token kv/ci/codeberg)" -H 'accept: application/json' -H 'Content-Type: application/json' --data "{\"tag_name\": \"$TAG\", \"prerelease\": $prerelease, \"body\": \"$BODY\"}" | tee /tmp/response
+    curl --fail-with-body -X POST 'https://codeberg.org/api/v1/repos/bimba/czwek/releases' -H "authorization: Bearer $(bao kv get -mount=kv -field token ci/codeberg)" -H 'accept: application/json' -H 'Content-Type: application/json' --data "{\"tag_name\": \"$TAG\", \"prerelease\": $prerelease, \"body\": \"$BODY\"}" | tee /tmp/response
   - |
     echo "created release response: $(cat /tmp/response)"
   - releaseID=$(cat /tmp/response | jq '.id')
   - |
     echo "releaseID: $releaseID"
   - |
-    curl --fail-with-body -X POST "https://codeberg.org/api/v1/repos/bimba/czwek/releases/$releaseID/assets" -H "authorization: Bearer $(bao kv get -field token kv/ci/codeberg)" -H 'accept: application/json' -F external_url=https://apiote.xyz/p/bimba/a/Bimba-$TAG.apk | tee /tmp/response
+    curl --fail-with-body -X POST "https://codeberg.org/api/v1/repos/bimba/czwek/releases/$releaseID/assets" -H "authorization: Bearer $(bao kv get -mount=kv -field token ci/codeberg)" -H 'accept: application/json' -F external_url=https://apiote.xyz/p/bimba/a/Bimba-$TAG.apk | tee /tmp/response
   - |
     echo "created release asset (APK): $(cat /tmp/response)"
-    curl --fail-with-body -X POST "https://codeberg.org/api/v1/repos/bimba/czwek/releases/$releaseID/assets" -H "authorization: Bearer $(bao kv get -field token kv/ci/codeberg)" -H 'accept: application/json' -F external_url=https://apiote.xyz/p/bimba/a/Bimba-$TAG.apks | tee /tmp/response
+    curl --fail-with-body -X POST "https://codeberg.org/api/v1/repos/bimba/czwek/releases/$releaseID/assets" -H "authorization: Bearer $(bao kv get -mount=kv -field token ci/codeberg)" -H 'accept: application/json' -F external_url=https://apiote.xyz/p/bimba/a/Bimba-$TAG.apks | tee /tmp/response
   - |
     echo "created release asset (APKS): $(cat /tmp/response)"
   artifacts:
