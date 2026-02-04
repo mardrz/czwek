@@ -87,7 +87,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="title_map">Kaart</string>
     <string name="title_journey">Reis</string>
     <string name="home_fab_description">GPSi ikoon</string>
-    <string name="search_placeholder">peatus, liin või OLC kood</string>
+    <string name="search_placeholder">peatus, liin või OLC-kood</string>
     <string name="save">Salvesta</string>
     <string name="error_401">Selle serveri kasutamiseks on vajalik ligipääsutunnus</string>
     <string name="error_429">Päringud on liiga sagedased. Palun proovi hiljem uuesti</string>
