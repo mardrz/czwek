@@ -1,0 +1,13 @@
+Muudatused versioonis 3.2:
+* Lisatud rakenduse teabe vaade
+* Allapoole kerides laaditakse rohkem väljumisi
+* Andmeid puhverdatakse vallasrežiimis
+* Loendid uuendatakse ainult vajadusel
+* Asukohanimi otsingutulemustes
+* Asukohaloend on filtreeritav (üle 12 elemendi)
+* Muudetud peatuste ikoonid
+* Kaardil olevad ikoonid on skaleeritud
+* TRAFFIC versiooni clockworkOrange ühilduvus
+* Väljumiste viimane uuendus kuvatakse, kui see on üle minuti vana
+* Uus saksa keele tõlge
+* Bimba on REUSE-ga ühilduv

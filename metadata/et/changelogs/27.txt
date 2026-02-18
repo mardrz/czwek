@@ -1,0 +1,16 @@
+Muudatused versioonis 3.3.2
+* Lisandus korrektne viitamine Openstreetmapile
+* Väikseim suum on muudetud
+Muudatused versioonis 3.3.1
+* Parandatud kokkujooksmine, kui kaarti liiga lähedale suumida
+Muudatused versioonis 3.3
+* Lisatud kuupäeva valik ja filtreerimine aja järgi
+* Lisatud väljumiste filtreerimine liini järgi
+* Lisatud teated peatustes ja väljumistel
+* Rakenduse teabe vaate parandused rõhtvaates
+* Parandatud sõidukite teabe kuvamine kaardil
+* Muudetud vahemällu salvestatud asukohad madalamaks kontrastiks
+* Parandatud liini suundade kuvamine muudele kui 2
+* Parandatud asukohade vahemällu salvestamine
+* Uuendatud sõltuvused
+* Uuendatud vananenud meetodid koodis
