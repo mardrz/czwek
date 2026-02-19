@@ -10,6 +10,135 @@
     <string name="continue_">Ga verder</string>
     <string name="save">Opslaan</string>
     <string name="error_50x">Er trad een fout op op de server. Probeer het later nog eens.</string>
-    <string name="error_unknown">Onbekende fout trad op</string>
+    <string name="error_unknown">Onbekende fout opgetreden</string>
     <string name="error_offline">Je bent offline. Verbind met het internet</string>
+    <string name="error_400">De app deed een fout verzoek</string>
+    <string name="error_401">Een token is nodig om deze server te gebruiken</string>
+    <string name="error_403">Je token is ongeldig</string>
+    <string name="error_404">Niet gevonden</string>
+    <string name="error_429">Teveel verzoeken. Probeer het later nog eens</string>
+    <string name="error_connecting">Fout bij verbinden met de server. Probeer het later nog eens</string>
+    <string name="error_gps">De huidige locatie is niet beschikbaar</string>
+    <string name="no_departures">Geen vertrektijden</string>
+    <string name="waiting_position">Wachten voor de locatie</string>
+    <string name="vehicle_headsign_no_headsign">lijn <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
+    <plurals name="distance_in_m_cd">
+        <item quantity="one">%1$d meter</item>
+        <item quantity="other">%1$d meter</item>
+    </plurals>
+    <string name="distance_in_km">%1$s km</string>
+    <plurals name="distance_in_km_cd">
+        <item quantity="one">%1$d kilometer</item>
+        <item quantity="other">%1$d kilometer</item>
+    </plurals>
+    <string name="distance_in_two_units_cd">%1$s en %2$s</string>
+    <string name="distance_in_yd">%1$s yd</string>
+    <plurals name="distance_in_mi_cd">
+        <item quantity="one">%1$d mijl</item>
+        <item quantity="other">%1$d mijlen</item>
+    </plurals>
+    <string name="time_in_s">%1$s s</string>
+    <plurals name="time_in_s_cd">
+        <item quantity="one">%1$d seconde</item>
+        <item quantity="other">%1$d secondes</item>
+    </plurals>
+    <string name="time_in_min">%1$s min</string>
+    <string name="time_in_min_cd">%1$s minuten</string>
+    <string name="time_in_min_past">%1$s min geleden</string>
+    <string name="time_in_min_past_cd">%1$s minuten geleden</string>
+    <string name="time_in_min_future">over %1$s min</string>
+    <string name="time_in_min_future_cd">over %1$s minuten</string>
+    <string name="time_in_min_future_less_than_one"><![CDATA[over <1 min]]></string>
+    <string name="time_in_min_future_less_than_one_cd">binnen een minuut</string>
+    <plurals name="time_in_hours">
+        <item quantity="one">%1$d uur</item>
+        <item quantity="other">%1$d uur</item>
+    </plurals>
+    <plurals name="time_in_minutes">
+        <item quantity="one">%1$d minuut</item>
+        <item quantity="other">%1$d minuten</item>
+    </plurals>
+    <string name="time_in_h_min">%1$s u %2$s min</string>
+    <string name="time_in_h_min_cd">%1$s en %2$s</string>
+    <string name="time_in_h_min_past">%1$s u %2$s min geleden</string>
+    <string name="time_in_h_min_past_cd">%1$s en %2$s geleden</string>
+    <string name="time_in_h_min_future">over %1$s u %2$s min</string>
+    <string name="time_in_h_min_future_cd">over %1$s en %2$s</string>
+    <string name="time_in_tm">over %1$s %2$sTm</string>
+    <string name="time_in_tm_past">%1$s %2$sTm geleden</string>
+    <string name="time_in_tm_duration">%1$s %2$sTm</string>
+    <plurals name="time_in_tm_cd">
+        <item quantity="one">over %1$d tim</item>
+        <item quantity="other">over %1$d tims</item>
+    </plurals>
+    <string name="speed_in_km_per_h">%1$s km/u</string>
+    <string name="speed_in_m_per_s">%1$s m/s</string>
+    <string name="speed_in_mi_per_h">%1$s mph</string>
+    <plurals name="speed_in_m_per_s_cd">
+        <item quantity="one">%1$d meter per seconde</item>
+        <item quantity="other">%1$d meter per seconde</item>
+    </plurals>
+    <plurals name="speed_in_km_per_h_cd">
+        <item quantity="one">%1$d kilometer per uur</item>
+        <item quantity="other">%1$d kilometer per uur</item>
+    </plurals>
+    <plurals name="speed_in_mi_per_h_cd">
+        <item quantity="one">%1$d mijl per uur</item>
+        <item quantity="other">%1$d mijl per uur</item>
+    </plurals>
+    <string name="congestion_unknown">onbekend</string>
+    <string name="congestion_smooth">soepel</string>
+    <string name="vehicle_headsign"><annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation> » <annotation arg="1">%2$s</annotation></string>
+    <string name="distance_in_m">%1$s m</string>
+    <plurals name="distance_in_yd_cd">
+        <item quantity="one">%1$d yard</item>
+        <item quantity="other">%1$d yards</item>
+    </plurals>
+    <string name="distance_in_ft">%1$s ft</string>
+    <plurals name="distance_in_ft_cd">
+        <item quantity="one">%1$d voet</item>
+        <item quantity="other">%1$d voet</item>
+    </plurals>
+    <string name="congestion_stop_and_go">langzaam rijdend tot stilstaand</string>
+    <string name="congestion_congestion">stilstaand</string>
+    <string name="congestion_jams">files</string>
+    <string name="occupancy_unknown">onbekend</string>
+    <string name="occupancy_empty">leeg</string>
+    <string name="occupancy_many_seats">veel zitplaatsen</string>
+    <string name="occupancy_few_seats">enkele zitplaatsen</string>
+    <string name="occupancy_standing_only">alleen staan</string>
+    <string name="occupancy_crowded">druk</string>
+    <string name="occupancy_full">vol</string>
+    <string name="occupancy_wont_let">laat niemand binnen</string>
+    <string name="no_map_app">Geen kaart-app geïnstalleerd</string>
+    <string name="no_email_app">Geen email-app geïnstalleerd</string>
+    <string name="departure_headsign_content_description">naar %1$s</string>
+    <string name="departure_momentarily">zometeen</string>
+    <string name="departure_departed">vertrokken</string>
+    <string name="departure_now">nu</string>
+    <string name="at_time_string">om %s</string>
+    <string name="about_time_string">ongeveer %s</string>
+    <string name="on_demand">op aanvraag</string>
+    <string name="no_boarding">geen in- of uitstappen</string>
+    <string name="on_boarding">alleen instappen</string>
+    <string name="off_boarding">alleen uitstappen</string>
+    <string name="boarding">in- en uitstappen</string>
+    <string name="line_headsign">» %1$s</string>
+    <string name="line_headsign_content_description">naar %1$s</string>
+    <string name="line_headsigns">%1$s «» %2$s</string>
+    <string name="line_headsigns_content_description">tussen %1$s en %2$s</string>
+    <string name="stops_nearby">Stopt dichtbij</string>
+    <string name="results_for">Resultaten voor ‘%1$s’</string>
+    <string name="bimba_server_address_hint">Server</string>
+    <string name="realtime_content_description">vertrek in realtime</string>
+    <string name="schedule_content_description">vertrektijd is van tijdschema</string>
+    <string name="wheelchair_content_description">voertuig is rolstoeltoegankelijk</string>
+    <string name="air_condition_content_description">air conditioning</string>
+    <string name="bicycles_allowed_content_description">fiets toegestaan</string>
+    <string name="voice_announcements_content_description">omroepen</string>
+    <string name="tickets_sold_content_description">kaartjes aan boord te koop</string>
+    <string name="usb_charging_content_description">USB opladen</string>
+    <string name="show_departures">Toon vertrektijden</string>
+    <string name="open_in_maps_app">Open in kaart-app</string>
+    <string name="stop_content_description">halte</string>
 </resources>
