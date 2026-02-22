@@ -1,0 +1,9 @@
+Met Bimba zie je de dienstregeling van het openbaar vervoer met actuele vertrektijden in vele steden.
+
+Actuele functies:
+* vertrektijden per halte,
+* zoek haltes in de buurt,
+* zoek haltes met QR code (in sommige dienstregelingen),
+* zoek haltes per lijn,
+* eigenschappen van het voertuig (afhankelijk van beschikbare informatie),
+* voertuigen en haltes op de kaart in realtime,
