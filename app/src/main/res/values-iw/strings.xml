@@ -1,3 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name">בימבה</string>
+    <string name="title_home">בית</string>
+    <string name="title_map">מפה</string>
+    <string name="title_journey">מסלול</string>
+    <string name="home_fab_description">סמל GPS</string>
+    <string name="save">שמירה</string>
+    <string name="search_placeholder">תחנות, קווים, או קודי מיקום פתוחים</string>
+    <string name="title_activity_results">תוצאות</string>
+    <string name="continue_">המשך</string>
+    <string name="error_404">לא נמצאה</string>
+    <string name="error_unknown">אירעה שגיאה לא ידועה</string>
+    <string name="distance_in_m">%1$s מ׳</string>
+    <plurals name="distance_in_m_cd">
+        <item quantity="one">מטר אחד</item>
+        <item quantity="two">שני מטרים</item>
+        <item quantity="other">%1$d מטרים</item>
+    </plurals>
+    <string name="distance_in_km">%1$s ק״מ</string>
+    <plurals name="distance_in_km_cd">
+        <item quantity="one">קילומטר אחד</item>
+        <item quantity="two">שני קילומטרים</item>
+        <item quantity="other">%1$d קילומטרים</item>
+    </plurals>
+    <plurals name="time_in_s_cd">
+        <item quantity="one">שנייה אחת</item>
+        <item quantity="two">שתי שניות</item>
+        <item quantity="other">%1$d שניות</item>
+    </plurals>
+    <string name="time_in_min">%1$s דק׳</string>
+    <string name="time_in_min_cd">%1$s דקות</string>
+    <string name="time_in_min_past">לפני %1$s דק׳</string>
+    <string name="time_in_min_past_cd">לפני %1$s דקות</string>
+    <string name="time_in_min_future">בעוד %1$s דק׳</string>
+    <string name="time_in_min_future_cd">בעוד %1$s דקות</string>
+    <string name="time_in_min_future_less_than_one_cd">בעוד פחות מדקה</string>
+    <plurals name="time_in_hours">
+        <item quantity="one">שעה אחת</item>
+        <item quantity="two">שעתיים</item>
+        <item quantity="other">%1$d שעות</item>
+    </plurals>
+    <string name="usb_charging_content_description">טעינת USB</string>
+    <string name="cancel">ביטול</string>
+    <string name="error">שגיאה</string>
+    <string name="ok">אישור</string>
+    <string name="no_location_access">לא ניתנה גישה למיקום</string>
+    <string name="title_about">על אודות</string>
+    <string name="clear_date_selection">ניקוי</string>
+    <string name="title_filter">סינון</string>
+    <string name="more">עוד</string>
+    <string name="favourite_content_description">שמירה במועדפים</string>
+    <string name="favourite">במועדפים</string>
+    <string name="loading">בטעינה…</string>
+    <string name="units_locale_based">בהתאם לשפה</string>
+    <string name="title_settings">הגדרות</string>
+    <string name="saving_cities_list">רשימת הערים נשמרת</string>
+    <string name="downloading_cities_list">רשימת הערים מתקבלת</string>
+    <string name="zero">אֶפֶס</string>
+    <string name="one">אַחַת</string>
+    <string name="two">שְׁתַיִים</string>
+    <string name="three">שָׁלוֹשׁ</string>
+    <string name="four">אַרְבַּע</string>
+    <string name="five">חָמֵשׁ</string>
+    <string name="six">שֵׁש</string>
+    <string name="seven">שֶׁבַע</string>
+    <string name="eight">שְׁמוֹנֶה</string>
+    <string name="nine">תֵּשַׁע</string>
+    <string name="ten">עֶשֶׂר</string>
+    <string name="acra_notification_title">בימבה קרסה</string>
+    <string name="send">שליחה</string>
+    <string name="arrival">הגעה</string>
+    <string name="arrival_approximate">הגעה משוערת</string>
+    <string name="destination_input_hint">יעד</string>
+    <string name="today">היום</string>
+    <string name="wheelchair_accessible">נגישות לכיסא גלגלים</string>
+    <plurals name="number_stops">
+        <item quantity="one">תחנה אחת</item>
+        <item quantity="two">שני תחנות</item>
+        <item quantity="other">%1$d תחנות</item>
+    </plurals>
+    <string name="no_journeys_found">לא נמצאו מסלולים</string>
+    <string name="other_options">אפשרויות אחרות</string>
+    <string name="here">כאן</string>
+    <string name="log_in_or_sign_up">התחברות או הרשמה</string>
+    <string name="continue_without_account">להמשיך בלי חשבון</string>
+    <string name="log_out">התנתקות</string>
+    <string name="error_400">היישום הפיק בקשה פגומה</string>
+    <string name="error_401">לצורך השימוש בשרת זה נדרש אסימון</string>
+    <string name="error_403">האסימון שסיפקת שגוי</string>
+    <string name="error_429">הגעת למכסת השימוש. נא לנסות שוב מאוחר יותר</string>
+    <string name="error_50x">הייתה שגיאה בשרת. נא לנסות שוב מאוחר יותר</string>
+    <string name="error_connecting">שגיאה במהלך ההתחברות לשרת. נא לנסות שוב מאוחד יותר</string>
+    <string name="error_offline">אין לך חיבור לרשת. נא להתחבר לאינטרנט</string>
+    <string name="distance_in_ft">%1$s רגל</string>
+    <plurals name="distance_in_mi_cd">
+        <item quantity="one">מיל אחד</item>
+        <item quantity="two">שני מילים</item>
+        <item quantity="other">%1$d מילים</item>
+    </plurals>
+    <plurals name="time_in_minutes">
+        <item quantity="one">דקה אחת</item>
+        <item quantity="two">שתי דקות</item>
+        <item quantity="other">%1$d דקות</item>
+    </plurals>
+    <string name="time_in_h_min">%1$s שע׳ %2$s דק׳</string>
+    <string name="time_in_h_min_past">לפני %1$s שע׳ %2$s דק׳</string>
+    <string name="speed_in_km_per_h">%1$s קמ״ש</string>
+    <string name="speed_in_m_per_s"></string>
 </resources>
