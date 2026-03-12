@@ -106,4 +106,21 @@
     <string name="time_in_h_min">%1$s שע׳ %2$s דק׳</string>
     <string name="time_in_h_min_past">לפני %1$s שע׳ %2$s דק׳</string>
     <string name="speed_in_km_per_h">%1$s קמ״ש</string>
+    <plurals name="speed_in_m_per_s_cd">
+        <item quantity="one">מטר אחד לשנייה</item>
+        <item quantity="two">שני מטרים לשנייה</item>
+        <item quantity="other">%1$d מטרים לשנייה</item>
+    </plurals>
+    <plurals name="speed_in_km_per_h_cd">
+        <item quantity="one">קילומטר אחד לשעה</item>
+        <item quantity="two">שני קילומטרים לשעה</item>
+        <item quantity="other">%1$d קילומטרים לשעה</item>
+    </plurals>
+    <string name="congestion_unknown">לא ידוע</string>
+    <string name="occupancy_unknown">לא ידוע</string>
+    <string name="occupancy_empty">ריק</string>
+    <string name="occupancy_many_seats">יש הרבה מושבים</string>
+    <string name="occupancy_few_seats">יש מעט מושבים</string>
+    <string name="congestion_jams">פקקים</string>
+    <string name="occupancy_full">מלא</string>
 </resources>
