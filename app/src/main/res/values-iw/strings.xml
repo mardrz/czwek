@@ -310,4 +310,22 @@
     <string name="auto_update_offline_feed">שמירה על ערוץ הנתונים הלא מקוון מעודכן</string>
     <string name="update_now">עדכון ערוץ הנתונים הלא מקוון כעת</string>
     <string name="never">עדיין לא הורד</string>
+    <plurals name="distance_in_gf_cd">
+        <item quantity="one">גראף אחד</item>
+        <item quantity="two">שני גראפים</item>
+        <item quantity="other">%1$d גראפים</item>
+    </plurals>
+    <string name="time_in_min_future_less_than_one"><![CDATA[בעוד פחות מדקה]]></string>
+    <plurals name="time_in_tm_cd">
+        <item quantity="one">בעוד טים אחד</item>
+        <item quantity="two">בעוד שני טימים</item>
+        <item quantity="other">בעוד %1$d טימים</item>
+    </plurals>
+    <string name="no_boarding">לא ניתן לעלות או לרדת</string>
+    <string name="credits">הגופן yellowcircle8 (https://git.apiote.xyz/yellowcircle8.git) מבוסס על Railway Sans ‏© Greg Fleming‏, ברישיון OFL-1.1‏ https://github.com/davelab6/Railway-Sans\n\n סמל Mastodon ‏(https://github.com/mastodon/joinmastodon) © תורמי Mastodon, ברישיון AGPL-3.0-or-later\n\n סמל Bimba נוצר על ידי https://github.com/tebriz159\n\n ערכת הסמלים Material icons ‏© Google, ברישיון Apache-2.0\n\n נתוני המפה © תורמי OpenStreetMap ‏(https://www.openstreetmap.org/copyright), ברישיון ODbL-1.0\n\n רשימת הערים שמשמשת לקידוד הנתונים הגאוגרפיים לקודים מסוג „short plus”‏ © Geonames ‏(https://geonames.org), ברישיון CC BY\n\n סמל Matrix ‏™/®‏ Matrix.org</string>
+    <string name="stop_from_qr_code">תחנה מקוד QR</string>
+    <string name="title_select_line">בחירת קו</string>
+    <string name="title_filter_byline">סינון לפי קו</string>
+    <string name="vehicle_headsign_no_headsign">קו &lt;annotation decoration=\"apply\"&gt;&lt;annotation arg=\"0\"&gt;</string>
+    <string name="vehicle_headsign_content_description_no_headsign">קו %1$s</string>
 </resources>
