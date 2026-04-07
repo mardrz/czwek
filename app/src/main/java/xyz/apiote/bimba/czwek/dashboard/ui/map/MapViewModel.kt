@@ -270,22 +270,10 @@ class MapBottomSheet(private val locatable: Locatable) : BottomSheetDialogFragme
 				(ctx as MainActivity).showBadge()
 				dismiss()
 			}
-
-			stop.changeOptions(ctx, Stop.LineDecoration.NONE).let { changeOptions ->
-				content.findViewById<TextView>(R.id.change_options).apply {
-					text = changeOptions.first
-					contentDescription = changeOptions.second
-				}
-			}
 		}
 
-		if (stop.feedID == "transitous") {
-			content.findViewById<Button>(R.id.use_as_destination).visibility = View.VISIBLE
-			content.findViewById<Button>(R.id.use_as_origin).visibility = View.VISIBLE
-		} else {
-			content.findViewById<Button>(R.id.use_as_destination).visibility = View.GONE
-			content.findViewById<Button>(R.id.use_as_origin).visibility = View.GONE
-		}
+		content.findViewById<Button>(R.id.use_as_destination).visibility = View.VISIBLE
+		content.findViewById<Button>(R.id.use_as_origin).visibility = View.VISIBLE
 	}
 
 

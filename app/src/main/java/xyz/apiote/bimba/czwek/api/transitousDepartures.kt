@@ -15,7 +15,6 @@ import xyz.apiote.bimba.czwek.network.isNetworkAvailable
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Event
-import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.LineStub
 import xyz.apiote.bimba.czwek.repo.LineType
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
@@ -105,10 +104,8 @@ suspend fun getTransitousDepartures(
 				stop,
 				stopName,
 				stopName,
-				"",
-				FeedInfo.ID_TRANSITOUS,
+				"transitous",
 				Position(latitude.toDouble(), longitude.toDouble()),
-				listOf(),
 				null,
 				null,
 				zone,

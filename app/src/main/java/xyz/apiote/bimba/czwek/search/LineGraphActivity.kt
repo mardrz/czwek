@@ -17,6 +17,7 @@ import androidx.viewpager.widget.ViewPager
 import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.databinding.ActivityLineGraphBinding
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
@@ -60,7 +61,7 @@ class LineGraphActivity : AppCompatActivity() {
 		MainScope().launch {
 			try {
 				val repository = OnlineRepository()
-				val line = repository.getLine(this@LineGraphActivity, feedID, lineName, lineID)
+				val line = repository.getLine()
 				line?.let {
 					sectionsPagerAdapter = SectionsPagerAdapter(supportFragmentManager, it)
 					val viewPager: ViewPager = binding.viewPager
@@ -78,7 +79,7 @@ class LineGraphActivity : AppCompatActivity() {
 		}
 	}
 
-	private fun showError(e: xyz.apiote.bimba.czwek.api.Error) {
+	private fun showError(e: Error) {
 		binding.loading.loading.visibility = View.GONE
 		binding.errorImage.visibility = View.VISIBLE
 		binding.errorText.visibility = View.VISIBLE

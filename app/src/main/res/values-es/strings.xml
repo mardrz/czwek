@@ -11,14 +11,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="home_fab_description">Icono de GPS</string>
 	<string name="search_placeholder">paradas, líneas o códigos plus</string>
 	<string name="title_activity_results">Resultados</string>
-	<string name="continue_">Continuar</string>
-	<string name="save">Guardar</string>
 	<string name="error_400">La aplicación realizó una solicitud malformada</string>
 	<string name="error_404">No encontrado</string>
 	<string name="error_429">Se ha superado el límite de velocidad. Inténtalo de nuevo más tarde</string>
 	<string name="error_50x">Se ha producido un error en el servidor. Inténtalo de nuevo más tarde</string>
 	<string name="error_unknown">Se ha producido un error desconocido</string>
-	<string name="error_connecting">Error al conectarse al servidor. Inténtalo de nuevo más tarde</string>
 	<string name="error_offline">No estás conectado. Conéctate a Internet</string>
 	<string name="error_gps">No se puede obtener la ubicación actual</string>
 	<string name="no_departures">No hay salidas</string>

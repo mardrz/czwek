@@ -52,7 +52,6 @@ import xyz.apiote.bimba.czwek.applyOrdinal
 import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.sources.Transitous
 import xyz.apiote.bimba.czwek.data.traffic.Step
-import xyz.apiote.bimba.czwek.formatDateTime
 import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.bimba.czwek.journeys.companion.CompanionActivity.Companion.JOURNEY
 import xyz.apiote.bimba.czwek.repo.Journey

@@ -66,7 +66,8 @@ class Transitous {
 							.newBuilder()
 							.header(
 								"User-Agent",
-								"${context.getString(R.string.applicationId)}/${context.getString(R.string.versionName)} (https://bimba.app)"
+								//"${context.getString(R.string.applicationId)}/${context.getString(R.string.versionName)} (https://bimba.app)"
+								"xyz.apiote.bimba.czwek/3.99.0 (https://bimba.app)"
 							)
 							.build()
 					)

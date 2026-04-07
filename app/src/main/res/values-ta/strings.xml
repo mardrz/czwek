@@ -15,8 +15,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="usb_charging_content_description">யூ.எச்.பி சார்சிங்</string>
 	<string name="error_geocoding">நகரம் கண்டுபிடிக்கப்படவில்லை</string>
 	<string name="zero">சுழிமம்</string>
-	<string name="hide">மறை</string>
-	<string name="terminus_arrival_showing">டெர்மினச் வருகை</string>
 	<string name="matrix_button_description">மேட்ரிக்ச் சேனலுக்கான இணைப்பு</string>
 	<string name="email_button_description">மின்னஞ்சலுக்கான இணைப்பு</string>
 	<string name="departure_approximate">தோராயமாக. டெப்.</string>
@@ -27,8 +25,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="home_fab_description">சி.பி.எச் படவுரு</string>
 	<string name="search_placeholder">நிறுத்தங்கள், கோடுகள் அல்லது பிளச் குறியீடுகள்</string>
 	<string name="title_activity_results">முடிவுகள்</string>
-	<string name="continue_">தொடரவும்</string>
-	<string name="save">சேமி</string>
 	<string name="error_400">விண்ணப்பம் ஒரு தவறான கோரிக்கையை ஏற்படுத்தியது</string>
 	<string name="error_401">இந்த சேவையகத்தைப் பயன்படுத்த ஒரு கிள்ளாக்கு தேவை</string>
 	<string name="error_403">நீங்கள் வழங்கிய கிள்ளாக்கு தவறானது</string>
@@ -36,7 +32,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="error_429">விகித வரம்பு மீறியது. பின்னர் மீண்டும் முயற்சிக்கவும்</string>
 	<string name="error_50x">சேவையகத்தில் பிழை ஏற்பட்டது. பின்னர் மீண்டும் முயற்சிக்கவும்</string>
 	<string name="error_unknown">தெரியாத பிழை நடந்தது</string>
-	<string name="error_connecting">சேவையகத்துடன் இணைப்பதில் பிழை. பின்னர் மீண்டும் முயற்சிக்கவும்</string>
 	<string name="error_offline">நீங்கள் ஆஃப்லைனில் இருக்கிறீர்கள். இணையத்துடன் இணைக்கவும்</string>
 	<string name="error_gps">தற்போதைய இருப்பிடத்தைப் பெற முடியாது</string>
 	<string name="no_departures">புறப்படுவதில்லை</string>
@@ -110,7 +105,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="line_headsigns_content_description">%1$s மற்றும் %2$s க்கு இடையில்</string>
 	<string name="stops_nearby">அருகிலேயே நிறுத்தப்படும்</string>
 	<string name="results_for">‘%1$s’ க்கான முடிவுகள்</string>
-	<string name="bimba_server_address_hint">சேவையகம்</string>
 	<string name="realtime_content_description">புறப்படுவது நிகழ்நேரம்</string>
 	<string name="schedule_content_description">புறப்படும் நேரம் அட்டவணையில் இருந்து</string>
 	<string name="wheelchair_content_description">வண்டி சக்கர நாற்காலி அணுகக்கூடியது</string>
@@ -119,13 +113,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="show_departures">புறப்படுவதைக் காட்டு</string>
 	<string name="open_in_maps_app">வரைபட பயன்பாட்டில் திறக்கவும்</string>
 	<string name="stop_content_description">நிறுத்து</string>
-	<string name="seatbelts_everyone">சீட் பெல்ட்ச், எல்லோரும்!</string>
 	<string name="cancel">ரத்துசெய்</string>
 	<string name="error">பிழை</string>
 	<string name="last_update">கடைசி புதுப்பிப்பு: %1$s</string>
-	<string name="title_servers">சேவையகங்கள்</string>
-	<string name="title_cities">வட்டாரங்கள்</string>
-	<string name="error_url">தவறான முகவரி வழங்கப்பட்டது</string>
 	<string name="stops_near_code">%1$s க்கு அருகில் நிறுத்தப்படும்</string>
 	<string name="ok">சரி</string>
 	<string name="no_location_access">இருப்பிட அணுகல் வழங்கப்படவில்லை</string>
@@ -140,9 +130,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="website_button_description">வலைத்தளத்திற்கான இணைப்பு</string>
 	<string name="code_button_description">மூலக் குறியீட்டிற்கான இணைப்பு</string>
 	<string name="mastodon_button_description">மாச்டோடனுக்கான இணைப்பு</string>
-	<string name="use_online_feed">நிகழ்நிலை ஊட்டத்தைப் பயன்படுத்தவும்</string>
-	<string name="information_may_be_outdated">செய்தி காலாவதியானதாக இருக்கலாம்</string>
-	<string name="current_timetable_validity">தற்போதைய கால அட்டவணை செல்லுபடியாகும்: %1$s முதல் %2$s வரை</string>
 	<string name="error_406">பயன்பாட்டு பதிப்பு சேவையகத்துடன் பொருந்தாது</string>
 	<string name="error_41">இந்த வட்டாரம் சேவையகத்தால் ஆதரிக்கப்படவில்லை</string>
 	<string name="stop_from_qr_code">QR குறியீடு நிறுத்தம்</string>
@@ -173,15 +160,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="units_tgm10">டிசிஎம் (அடிப்படை 10)</string>
 	<string name="units_tgm12">டிசிஎம் (அடிப்படை 12)</string>
 	<string name="title_settings">அமைப்புகள்</string>
-	<string name="no_geocoding_data">சியோகோடிங் தரவு இல்லை</string>
-	<string name="no_geocoding_data_description">வினவலில் ஒரு குறுகிய பிளச் குறியீடு உள்ளது, ஆனால் சியோகோடிங் தரவு எதுவும் இல்லை. சியோகோடிங் தரவைப் பதிவிறக்கவும் அல்லது அமைப்புகளில் தானாக புதுப்பிப்பதை இயக்கவும்.</string>
-	<string name="cities_channel_name">நகரங்கள் சேனலைப் புதுப்பிக்கின்றன</string>
-	<string name="cities_channel_description">சியோகோடிங் உள்ளக தரவைப் புதுப்பிப்பதன் முன்னேற்றத்தைக் காட்டும் அறிவிப்புகள்</string>
-	<string name="saving_cities_list">நகரங்களின் பட்டியல் சேமிக்கிறது</string>
-	<string name="updating_geocoding_data">சியோகோடிங் தரவைப் புதுப்பித்தல்</string>
-	<string name="downloading_cities_list">நகரங்களின் பட்டியல் பதிவிறக்குகிறது</string>
-	<string name="finished_updating_geocoding_data">சியோகோடிங் தரவைப் புதுப்பித்து முடிந்தது</string>
-	<string name="updating_geocoding_data_failed">சியோகோடிங் தரவைப் புதுப்பிப்பது தோல்வியடைந்தது</string>
 	<string name="one">ஒன்று</string>
 	<string name="two">இரண்டு</string>
 	<string name="three">மூன்று</string>
@@ -205,9 +183,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="dex">டெக்ச்</string>
 	<string name="lef">லெஃப்</string>
 	<string name="filtered_stop_question">தேர்ந்தெடுக்கப்பட்ட வரிகளுடன் பிடித்த வடிகட்டப்பட்டதை சேமிக்க விரும்புகிறீர்களா?</string>
-	<string name="none">எதுவுமில்லை</string>
-	<string name="italics">சாய்வு</string>
-	<string name="line_decorations">வரி பெயர் அலங்காரங்கள்</string>
 	<string name="acra_notification_channel">க்ராச் அறிக்கைகள் சேனல்</string>
 	<string name="acra_notification_channel_description">செயலிழப்புகளைக் காட்டும் அறிவிப்புகள் மற்றும் செயலிழப்பு அறிக்கைகளை அனுப்ப அனுமதிக்கின்றன</string>
 	<string name="acra_notification_title">பிம்பா செயலிழந்தது</string>
@@ -218,10 +193,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="acra_notification_comment">செயலிழப்பு அறிக்கையில் கருத்து சேர்க்கப்பட்டது</string>
 	<string name="filtered_departures">வடிகட்டப்பட்ட புறப்பாடு</string>
 	<string name="alerts">விழிப்பூட்டல்கள்</string>
-	<string name="grey_out">சாம்பல் வெளியே</string>
-	<string name="show">காட்டு</string>
-	<string name="transitous_description">சமூகம் நடத்தும் வழங்குநர்-நடுநிலை பன்னாட்டு பொது போக்குவரத்து ரூட்டிங் பணி. பாதுகாப்பு https://transitous.org/sources/ இல் கிடைக்கிறது</string>
-	<string name="transitous_attribution">ச்ப்லைன் (https://routing.spline.de) வழங்கிய டிரான்சிட்டச் (https://transitous.org) பநிஇ. சமூகத்தால் பராமரிக்கப்படும் வட்டாரங்கள் (https://github.com/public-transport/transitous/tree/main/feeds).</string>
 	<string name="local_time">உள்ளக நேரம்</string>
 	<string name="departure_arrived">வந்துவிட்டார்</string>
 	<string name="arrival_approximate">தோராயமாக. arr.</string>

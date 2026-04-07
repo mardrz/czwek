@@ -15,6 +15,6 @@ data class LegMessage(val leg: Leg, val currentStop: Int, val nextLeg: Leg?) : C
 data class StepMessage(val step: Step, val nextStep: Step?, val nextLeg: Leg?, val index: Int) :
 	CompanionMessage
 
-class ExitMessage() : CompanionMessage
+class ExitMessage : CompanionMessage
 
 data class SnapPositionMessage(val position: Position?)

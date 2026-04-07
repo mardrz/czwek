@@ -61,7 +61,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-class ActiveCompanionFragment() : Fragment(), CompanionFragment {
+class ActiveCompanionFragment : Fragment(), CompanionFragment {
 	private lateinit var companionActivity: CompanionActivity
 	private lateinit var viewModel: CompanionViewModel
 

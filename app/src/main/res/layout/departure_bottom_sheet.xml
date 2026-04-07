@@ -19,18 +19,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:layout_height="wrap_content"
 		app:layout_constraintTop_toTopOf="parent" />
 
-	<com.google.android.material.button.MaterialButton
-		android:id="@+id/button_sknow"
-		style="?attr/materialIconButtonFilledStyle"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:layout_marginEnd="8dp"
-		android:contentDescription="@string/stop_information"
-		app:icon="@drawable/info"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/drag_handle"
-		app:materialSizeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small.Square" />
-
 	<com.google.android.material.textview.MaterialTextView
 		android:id="@+id/arrival_status"
 		android:layout_width="wrap_content"

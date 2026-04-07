@@ -6,28 +6,19 @@ package xyz.apiote.bimba.czwek.departures
 
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import okio.IOException
 import org.openapitools.client.infrastructure.ServerException
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
-import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.network.mapError
-import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
-import xyz.apiote.bimba.czwek.repo.Position
-import xyz.apiote.bimba.czwek.repo.QrLocation
-import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.StopEvents
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import java.net.UnknownHostException
@@ -41,13 +32,10 @@ class DeparturesViewModel : ViewModel() {
 	val error: LiveData<Error> = _error
 	var requestedItemsNumber = 12
 	var allItemsRequested = false
-	private var feed: FeedInfo? = null
 	var openBottomSheet: DepartureBottomSheet? = null
 	private lateinit var code: String
 	val mutableLinesFilter = MutableLiveData<Map<String, Boolean>>()
 	val linesFilter: LiveData<Map<String, Boolean>> = mutableLinesFilter
-	var showingTerminusArrivals: String? = null
-	val sknowSheets: MutableMap<Position, SknowStopSheet> = mutableMapOf()
 
 	// TODO observe in activity, maybe refreshing and not getting departures is enough
 	var startTime: LocalTime = LocalTime.MIN
@@ -59,30 +47,21 @@ class DeparturesViewModel : ViewModel() {
 	fun getDepartures(context: Context, date: ZonedDateTime?, force: Boolean, exact: Boolean) {
 		MainScope().launch {
 			try {
-				if (feed == null) {
-					feed = getFeed(context)
-					code = getCode(context, feed!!)
-				}
-
+				code = (context as Activity).intent?.extras?.getString(DeparturesActivity.CODE_PARAM) ?: throw TrafficResponseException(41)
 				val repository = OnlineRepository()
 				val stopDepartures =
 					repository.getDepartures(
-						feed!!.id,
 						code,
 						date,
 						context,
 						requestedItemsNumber,
 						exact
 					)
-				stopDepartures?.let {
+				stopDepartures.let {
 					if (stopDepartures.events.isEmpty()) {
 						throw mapError(44, null)
 					}
 					_departures.value = it
-					// TODO remove from sknowSheets those which are not in stopDepartures
-					stopDepartures.events.filter { it.place.getPosition() !in sknowSheets }.forEach {
-						sknowSheets[it.place.getPosition()] = SknowStopSheet(it.place as Stop)
-					}
 				}
 			} catch (e: TrafficResponseException) {
 				if (!departures.isInitialized || force) {
@@ -110,84 +89,6 @@ class DeparturesViewModel : ViewModel() {
 				}
 				Log.w("Departures", "IOException, ${e.message}")
 			}
-		}
-	}
-
-	private suspend fun getFeed(context: Context): FeedInfo {
-		val intent = (context as Activity).intent
-
-		val feeds =
-			SettingsRepository().getCachedFeedInfos(context).filter {
-				it is FeedInfo
-			}.toList().associate { Pair((it as FeedInfo).id, it) }
-
-		return when (intent.action) {
-			Intent.ACTION_VIEW -> {
-				val feed = feeds.values.find { it.qrHost == intent.data?.host }
-				return feed
-					?: if (feeds.values.all { it.qrIn == QrLocation.UNKNOWN }) {
-						getFeedOld(intent.data?.host, feeds) ?: throw TrafficResponseException(41)
-					} else {
-						throw TrafficResponseException(41)
-					}
-			}
-
-			null -> {
-				val feedID = intent.extras?.getString(DeparturesActivity.FEED_PARAM)
-				feeds[feedID] ?: throw TrafficResponseException(41)
-			}
-
-			else -> throw TrafficResponseException(41)
-		}
-	}
-
-	// TODO [after removing FeedsResponseV1] remove this method
-	private fun getFeedOld(host: String?, feeds: Map<String, FeedInfo?>): FeedInfo? {
-		@Suppress("SpellCheckingInspection")
-		return when (host) {
-			"www.peka.poznan.pl" -> feeds["poznan_ztm"]
-			"rj.metropoliaztm.pl" -> feeds["gzm_ztm"]
-			else -> null
-		}
-	}
-
-	private fun getCode(context: Context, feed: FeedInfo): String {
-		val intent = (context as Activity).intent
-		return when (intent.action) {
-			Intent.ACTION_VIEW -> {
-				when (feed.qrIn) {
-					QrLocation.QUERY -> {
-						intent.data?.getQueryParameter(feed.qrSelector)
-					}
-
-					QrLocation.PATH -> {
-						feed.qrSelector.toRegex().find(intent.data?.path ?: "")?.value
-					}
-
-					QrLocation.UNKNOWN -> {
-						getCodeOld(intent.data)
-					}
-
-					QrLocation.NONE -> {
-						throw TrafficResponseException(41)
-					}
-				} ?: throw TrafficResponseException(41)
-			}
-
-			null -> intent?.extras?.getString(DeparturesActivity.CODE_PARAM)
-				?: throw TrafficResponseException(41)
-
-			else -> throw TrafficResponseException(41)
-		}
-	}
-
-	// TODO [after removing FeedsResponseV1] remove this method
-	private fun getCodeOld(data: Uri?): String {
-		@Suppress("SpellCheckingInspection")
-		return when (data?.host) {
-			"www.peka.poznan.pl" -> data.getQueryParameter("przystanek") ?: ""
-			"rj.metropoliaztm.pl" -> data.lastPathSegment ?: ""
-			else -> ""
 		}
 	}
 }

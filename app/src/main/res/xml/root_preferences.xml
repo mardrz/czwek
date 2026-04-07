@@ -18,25 +18,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</PreferenceCategory>
 
 	<PreferenceCategory
-		app:icon="@drawable/il_appearance"
-		app:title="@string/appearance">
-		<ListPreference
-			app:defaultValue="italics"
-			app:entries="@array/line_decorations"
-			app:entryValues="@array/line_decorations_values"
-			app:key="line_decoration"
-			app:title="@string/line_decorations"
-			app:useSimpleSummaryProvider="true" />
-		<ListPreference
-			app:defaultValue="grey_out"
-			app:entries="@array/terminus_arrival_showing"
-			app:entryValues="@array/terminus_arrival_showing_values"
-			app:key="terminus_arrival_showing"
-			app:title="@string/terminus_arrival_showing"
-			app:useSimpleSummaryProvider="true" />
-	</PreferenceCategory>
-
-	<PreferenceCategory
 		app:icon="@drawable/il_transitous"
 		app:title="@string/transitous">
 		<EditTextPreference

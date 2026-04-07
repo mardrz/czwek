@@ -39,10 +39,4 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:icon="@drawable/calendar"
 		android:title="@string/title_select_date"
 		app:showAsAction="ifRoom" />
-	<item
-		android:id="@+id/terminus_arrival_showing"
-		android:contentDescription="@string/terminus_arrival_showing"
-		android:icon="@drawable/terminus"
-		android:title="@string/terminus_arrival_showing"
-		app:showAsAction="ifRoom" />
 </menu>

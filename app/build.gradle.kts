@@ -27,8 +27,8 @@ android {
 		applicationId = "xyz.apiote.bimba.czwek"
 		minSdk = 21
 		targetSdk = 36
-		versionCode = 47
-		versionName = "3.12.0-beta.1"
+		versionCode = 48
+		versionName = "3.99"
 
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 		manifestPlaceholders["appAuthRedirectScheme"] = "bimba"
@@ -62,6 +62,7 @@ android {
 		}
 	}
 
+	// FIXME somehow does not work
 	applicationVariants.configureEach {
 		resValue("string", "versionName", versionName)
 		resValue("string", "applicationId", applicationId)
@@ -90,6 +91,7 @@ tasks.register<Exec>("lintReuse") {
 
 afterEvaluate {
 	tasks.named("preDebugBuild").dependsOn("lintReuse")
+	tasks.named("compileDebugNavigationResources").dependsOn("openApiGenerate")
 }
 
 tasks.named("openApiGenerate").dependsOn("downloadFile")
@@ -116,46 +118,48 @@ tasks.withType<ExtractDeepLinksTask> {
 }
 
 dependencies {
+	// TODO minSDK 23
 	implementation("androidx.core:core-ktx:1.17.0")
 	implementation("androidx.appcompat:appcompat:1.7.1")
-	// TODO move to stable
+	// TODO move to stable; depends on minSDK 23
 	implementation("com.google.android.material:material:1.14.0-alpha05")
 	implementation("androidx.constraintlayout:constraintlayout:2.2.1")
+	// TODO minSDK 23
 	implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.9.4")
+	// TODO minSDK 23
 	implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4")
-	implementation("androidx.navigation:navigation-fragment-ktx:2.9.5")
-	implementation("androidx.navigation:navigation-ui-ktx:2.9.5")
+	implementation("androidx.navigation:navigation-fragment-ktx:2.9.7")
+	implementation("androidx.navigation:navigation-ui-ktx:2.9.7")
 	implementation("androidx.legacy:legacy-support-v4:1.0.0")
-	implementation("androidx.core:core-splashscreen:1.0.1")
+	implementation("androidx.core:core-splashscreen:1.2.0")
 	implementation("com.google.openlocationcode:openlocationcode:1.0.4")
 	implementation("org.osmdroid:osmdroid-android:6.1.20")
-	implementation("org.yaml:snakeyaml:2.5")
-	implementation("com.charleskorn.kaml:kaml:0.97.0")
+	// TODO minSDK 23
 	implementation("androidx.activity:activity-ktx:1.11.0")
+	// TODO minSDK 23
 	implementation("androidx.activity:activity:1.11.0")
 	implementation("com.otaliastudios:zoomlayout:1.9.0")
 	implementation("dev.bandb.graphview:graphview:0.8.1")
-	implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.9.0")
+	implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.10.0")
 	implementation("com.github.jershell:kbson:0.5.0")
 	implementation("androidx.preference:preference-ktx:1.2.1")
+	// TODO minSDK 23
 	implementation("androidx.work:work-runtime-ktx:2.10.5")
 	implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.10.0")
 	implementation("com.google.guava:guava:33.5.0-android")
 	implementation("ch.acra:acra-http:5.13.1")
 	implementation("ch.acra:acra-notification:5.13.1")
-	implementation("com.squareup.okhttp3:okhttp:5.1.0")
+	implementation("com.squareup.okhttp3:okhttp:5.3.2")
 	implementation("com.squareup.moshi:moshi-kotlin:1.15.2")
 	implementation("net.openid:appauth:0.11.1")
 	implementation("com.auth0.android:jwtdecode:2.0.2")
 	implementation("androidx.fragment:fragment-ktx:1.8.9")
 	implementation("org.minidns:minidns-hla:1.1.1")
-	implementation("io.ktor:ktor-client-core:3.1.3")
+	implementation("io.ktor:ktor-client-core:3.4.2")
 	implementation("io.ktor:ktor-client-websocket:1.1.4")
-	implementation("io.ktor:ktor-client-cio:3.1.3")
+	implementation("io.ktor:ktor-client-cio:3.4.2")
 	implementation("net.orandja.obor:obor:2.1.3")
-	implementation("com.ibm.icu:icu4j:78.1")
-
-	implementation(project(":fruchtfleisch"))
+	implementation("com.ibm.icu:icu4j:78.3")
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 

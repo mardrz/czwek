@@ -32,7 +32,7 @@ import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.bimba.czwek.isTimeSame
 
-class TransitCompanionFragment() : Fragment(), CompanionFragment {
+class TransitCompanionFragment : Fragment(), CompanionFragment {
 	private lateinit var inflater: LayoutInflater
 
 	private lateinit var companionActivity: CompanionActivity

@@ -4,7 +4,6 @@
 
 package xyz.apiote.bimba.czwek.data.traffic
 
-import android.content.Context
 import android.os.Parcelable
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
@@ -12,7 +11,6 @@ import java.time.ZoneId
 
 interface Place : Parcelable {
 	fun getName(): String
-	fun getDescription(context: Context, decoration: Stop.LineDecoration): String
 	fun getLatitude(): Double
 	fun getLongitude(): Double
 	fun getJourneyID(): String

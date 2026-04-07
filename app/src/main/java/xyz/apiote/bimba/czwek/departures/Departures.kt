@@ -19,7 +19,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.TooltipCompat
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
@@ -63,8 +62,7 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 			holder: BimbaDepartureViewHolder?,
 			context: Context?,
 			showAsTime: Boolean,
-			onClickListener: (StopTime) -> Unit,
-			showingTerminusArrivals: String
+			onClickListener: (StopTime) -> Unit
 		) {
 			holder?.root?.setOnClickListener {
 				onClickListener(stopTime)
@@ -167,7 +165,7 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 				}
 			}
 			holder?.root?.alpha =
-				if (stopTime.event.terminusArrival && showingTerminusArrivals == BimbaDeparturesAdapter.TERMINUS_ARRIVAL_GREY_OUT) {
+				if (stopTime.event.terminusArrival) {
 					.5f
 				} else {
 					1f
@@ -216,20 +214,7 @@ class BimbaDeparturesAdapter(
 
 	companion object {
 		const val ALERT_ITEM_ID = "alert"
-
-		// TODO to enum
-		const val TERMINUS_ARRIVAL_SHOWING_KEY = "terminus_arrival_showing"
-		const val TERMINUS_ARRIVAL_GREY_OUT = "grey_out"
-		const val TERMINUS_ARRIVAL_HIDE = "hide"
-		const val TERMINUS_ARRIVAL_SHOW = "show"
 	}
-
-	var showingTerminusArrivals: String = context?.let {
-		PreferenceManager.getDefaultSharedPreferences(
-			it
-		).getString(TERMINUS_ARRIVAL_SHOWING_KEY, TERMINUS_ARRIVAL_GREY_OUT)
-	}
-		?: TERMINUS_ARRIVAL_GREY_OUT
 
 	var lastUpdate: ZonedDateTime =
 		ZonedDateTime.of(0, 1, 1, 0, 0, 0, 0, ZoneId.systemDefault())
@@ -306,8 +291,7 @@ class BimbaDeparturesAdapter(
 				holder,
 				context,
 				showAsTime,
-				onClickListener,
-				showingTerminusArrivals
+				onClickListener
 			)
 		} else {
 			BimbaAlertViewHolder.bind(items[position].alert, holder as BimbaAlertViewHolder, context)
@@ -395,11 +379,6 @@ class DepartureBottomSheet(private var stopTime: StopTime) : BottomSheetDialogFr
 			val arrivalTime = findViewById<TextView>(R.id.arrival_time)
 			val departureStatus = findViewById<TextView>(R.id.departure_status)
 			val departureTime = findViewById<TextView>(R.id.departure_time)
-			val sknowButton = findViewById<Button>(R.id.button_sknow)
-
-			sknowButton.setOnClickListener {
-				(activity as? DeparturesActivity)?.showSknow(stopTime.place.getPosition())
-			}
 
 			if (stopTime.event.arrivalTime == stopTime.event.departureTime) {
 				if (!stopTime.event.exact) {

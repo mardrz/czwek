@@ -7,13 +7,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="app_name">Bimba</string>
 	<string name="title_home">Accueil</string>
 	<string name="home_fab_description">Icône GPS</string>
-	<string name="save">Enregistrer</string>
-	<string name="continue_">Continuer</string>
 	<string name="search_placeholder">Arrêts, lignes ou codes plus</string>
 	<string name="error_401">Un jeton est nécessaire pour utiliser ce serveur</string>
 	<string name="error_403">Le jeton fourni est incorrect</string>
 	<string name="error_50x">Il y a eu une erreur sur le serveur. Réessayez plus tard</string>
-	<string name="error_connecting">Erreur lors de la connexion au serveur. Réessayez plus tard</string>
 	<string name="error_unknown">Une erreur inconnue s\'est produite</string>
 	<string name="waiting_position">En attente de la position</string>
 	<string name="vehicle_headsign"><annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation> » <annotation arg="1">%2$s</annotation></string>
@@ -41,7 +38,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="vehicle_headsign_content_description">%1$s vers %2$s</string>
 	<string name="title_about">À propos</string>
 	<string name="website_button_description">Lien vers le site</string>
-	<string name="use_online_feed">Utiliser le flux en ligne</string>
 	<string name="error_406">La version de l’application est incompatible avec le serveur</string>
 	<string name="title_filter">Filtrer</string>
 	<string name="cancel">Annuler</string>
@@ -50,7 +46,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="title_activity_results">Résultats</string>
 	<string name="title_map">Carte</string>
 	<string name="no_departures">Aucun départ</string>
-	<string name="bimba_server_address_hint">Serveur</string>
 	<string name="air_condition_content_description">Air conditionné</string>
 	<string name="bicycles_allowed_content_description">Vélos autorisés</string>
 	<string name="show_departures">Voir les départs</string>
@@ -76,9 +71,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="title_select_date">Choisir le jour du départ</string>
 	<string name="title_select_line">Choisir une ligne</string>
 	<string name="last_update">Dernière mise à jour : %1$s</string>
-	<string name="title_servers">Serveurs</string>
-	<string name="title_cities">Localités</string>
-	<string name="information_may_be_outdated">L’information pourrait être obsolète</string>
 	<string name="ok">OK</string>
 	<string name="no_location_message">L’accès à la position est nécéssaire pour trouver les arrêts à proximité et afficher la position actuelle sur la carte. Les autres fonctions peuvent fonctionner sans cela. L’accès peut être activé ou désactiver dans les paramètres du système à tout moment.</string>
 	<string name="stop_stub_on_demand_in_zone">Arrêt à la demande dans la zone %1$s</string>
@@ -87,7 +79,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="translation_button_description">Lien vers le service de traduction</string>
 	<string name="app_description">Assistant de transport public libre ; une fiche horaire dans votre poche.</string>
 	<string name="error_41">Cette localité n’est pas couverte par le serveur</string>
-	<string name="current_timetable_validity">Horaires valides : du %1$s au %2$s</string>
 	<string name="stop_from_qr_code">Code QR d’arrêt</string>
 	<string name="title_filter_byline">Filtrer par ligne</string>
 	<string name="title_filter_bytime">Filtrer par horaire</string>
@@ -98,7 +89,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="error_404">Non trouvé</string>
 	<string name="error_429">Limite dépassée. Réessayez plus tard</string>
 	<string name="no_location_access">Accès à la position non autorisé</string>
-	<string name="seatbelts_everyone">En voiture tout le monde !</string>
 	<string name="occupancy_wont_let">Embarquement refusé</string>
 	<string name="distance_in_m">%1$s m</string>
 	<plurals name="distance_in_km_cd">
@@ -123,21 +113,12 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="three">trois</string>
 	<string name="distance_in_gf">%1$s%2$sGf</string>
 	<string name="ten">dix</string>
-	<string name="cities_channel_description">Notifications indiquant l’avancement de la mise à jour des données locales de géocodage</string>
-	<string name="saving_cities_list">Enregistrement de la liste des villes</string>
-	<string name="updating_geocoding_data">Mise à jour des données de géocodage</string>
-	<string name="downloading_cities_list">téléchargement de la liste des villes</string>
 	<string name="two">deux</string>
 	<string name="elv">onze</string>
-	<string name="none">aucun</string>
-	<string name="hide">masquer</string>
-	<string name="show">afficher</string>
-	<string name="grey_out">grisé</string>
 	<string name="filtered_departures">Départs filtrés</string>
 	<string name="local_time">heure locale</string>
 	<string name="speed_in_m_per_s">%1$s m/s</string>
 	<string name="speed_in_mi_per_h">%1$s mph</string>
-	<string name="no_geocoding_data">Pas de données de géocodage</string>
 	<string name="error_geocoding">Ville introuvable</string>
 	<string name="four">quatre</string>
 	<string name="five">cinq</string>
@@ -176,7 +157,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="other">%1$d milles par heure</item>
 	</plurals>
 	<string name="congestion_stop_and_go">en accordéon</string>
-	<string name="error_url">URL fournie non conforme</string>
 	<string name="clear_date_selection">Effacer</string>
 	<string name="alert_header">Mise à jour du statut</string>
 	<string name="distance_in_km">%1$s km</string>
@@ -200,13 +180,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="units_tgm10">TGM (base 10)</string>
 	<string name="units_tgm12">TGM (base 12)</string>
 	<string name="title_settings">Paramètres</string>
-	<string name="cities_channel_name">Fil de mise à jour des villes</string>
-	<string name="finished_updating_geocoding_data">Mise à jour des données de géocodage terminée</string>
-	<string name="updating_geocoding_data_failed">Mise à jour des données de géocodage échouée</string>
 	<string name="zero">zéro</string>
 	<string name="one">un</string>
 	<string name="filtered_stop_question">Voulez-vous enregistrer un favori filtré avec des lignes sélectionnées ?</string>
-	<string name="line_decorations">Décorations du nom de la ligne</string>
 	<string name="acra_notification_channel">Canal des rapports de plantage</string>
 	<string name="acra_notification_channel_description">Notifications indiquant les problèmes et permettant d’envoyer des rapports de plantage</string>
 	<string name="acra_notification_title">Bimba s’est arrêté</string>
@@ -216,14 +192,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="send_with_comment">Envoyer avec commentaire</string>
 	<string name="acra_notification_comment">Commentaire ajouté au rapport de plantage</string>
 	<string name="alerts">Alertes</string>
-	<string name="terminus_arrival_showing">Arrivées au terminus</string>
 	<string name="matrix_button_description">lien vers le canal Matrix</string>
 	<string name="email_button_description">lien vers le courriel</string>
-	<string name="transitous_description">Un service de transport public international, neutre sur le plan des fournisseurs et géré par la communauté. La couverture est disponible à l’adresse suivante : https://transitous.org/sources/</string>
-	<string name="transitous_attribution">API Transitous (https://transitous.org) fournie par Spline (https://routing.spline.de). Localités (https://github.com/public-transport/transitous/tree/main/feeds) maintenues par la communauté.</string>
-	<string name="no_geocoding_data_description">La requête contient un code short plus mais il n’y a pas de données de géocodage présentes. Téléchargez les données de géocodage ou activez leur mise à jour automatique dans les paramètres.</string>
 	<string name="congestion_congestion">ralentissements</string>
-	<string name="italics">italique</string>
 	<string name="arrival_approximate">Arrivée approximative</string>
 	<string name="arrival">Arrivée</string>
 	<string name="departure">Départ</string>

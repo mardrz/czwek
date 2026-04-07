@@ -10,8 +10,6 @@ import android.content.pm.PackageManager
 import android.content.res.TypedArray
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
-import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
@@ -29,26 +27,17 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.AboutActivity
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.account.AccountActivity
 import xyz.apiote.bimba.czwek.checkNotificationPermission
 import xyz.apiote.bimba.czwek.createLocationPermissionRequest
 import xyz.apiote.bimba.czwek.dashboard.ui.home.HomeFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.journey.JourneyFragment
 import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment
-import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.databinding.ActivityMainBinding
-import xyz.apiote.bimba.czwek.onboarding.FirstRunActivity
-import xyz.apiote.bimba.czwek.repo.OfflineRepository
-import xyz.apiote.bimba.czwek.repo.User
 import xyz.apiote.bimba.czwek.search.Query
 import xyz.apiote.bimba.czwek.search.ui.results.ResultsActivity
 import xyz.apiote.bimba.czwek.settings.SettingsActivity
-import xyz.apiote.bimba.czwek.settings.feeds.FeedChooserActivity
 import xyz.apiote.bimba.czwek.showLocationPermissionDialog
 
 
@@ -75,8 +64,6 @@ class MainActivity : AppCompatActivity() {
 		setContentView(binding.root)
 
 		viewModel = ViewModelProvider(this)[DashboardViewModel::class.java]
-
-		FirstRunActivity.setFirstRunDone(this)
 
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, windowInsets ->
 			val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -118,14 +105,8 @@ class MainActivity : AppCompatActivity() {
 			override fun onDrawerStateChanged(newState: Int) {}
 		})
 
-		setUpDrawerHeader()
-
 		binding.navigationDrawer.setNavigationItemSelectedListener {
 			when (it.itemId) {
-				R.id.drawer_cities -> {
-					startActivity(Intent(this, FeedChooserActivity::class.java))
-				}
-
 				R.id.drawer_settings -> {
 					startActivity(Intent(this, SettingsActivity::class.java))
 				}
@@ -173,7 +154,6 @@ class MainActivity : AppCompatActivity() {
 
 	override fun onResume() {
 		super.onResume()
-		setUpDrawerHeader()
 	}
 
 	fun onNavigationClicked() {
@@ -215,30 +195,8 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	fun onSearchClicked(text: CharSequence) {
-		val settingsRepository = SettingsRepository()
-		val geocodingSettings = settingsRepository.getGeocoding(this)
-
 		val query = Query(text.toString())
-		if (query.willNeedGeocoding() &&
-			geocodingSettings?.useOnline != true &&
-			(geocodingSettings?.useOffline != true /* || !offlineDownloaded*/)
-		) {
-			if (!settingsRepository.getGeocodingInfoShown(this)) {
-				MaterialAlertDialogBuilder(this)
-					.setIcon(R.drawable.geocoding)
-					.setTitle(R.string.no_geocoding_data)
-					.setMessage(R.string.no_geocoding_data_description)
-					.setPositiveButton(R.string.ok) { _, _ ->
-						showResults(Query(text.toString(), Query.Mode.NAME))
-					}
-					.show()
-				settingsRepository.setGeocodingInfoShown(true, this)
-
-				return
-			} else {
-				query.mode = Query.Mode.NAME
-			}
-		}
+		query.mode = Query.Mode.NAME
 
 		showResults(query)
 	}
@@ -299,29 +257,6 @@ class MainActivity : AppCompatActivity() {
 
 			else -> {
 				setNavbarIcons(lastFragment)
-			}
-		}
-	}
-
-	private fun setUpDrawerHeader() {
-		binding.navigationDrawer.getHeaderView(0).let {
-			val user = User.load(this)
-			it.findViewById<TextView>(R.id.display_name).text = user.getDisplayName(this)
-			it.findViewById<TextView>(R.id.sub_header).apply {
-				text =
-					user.emailAddress ?: getString(R.string.anonymous_sub_header)
-				visibility =
-					if (OfflineRepository(this@MainActivity).getSuperUser()) {
-						View.VISIBLE
-					} else {
-						View.GONE
-					}
-			}
-			MainScope().launch {
-				it.findViewById<ImageView>(R.id.avatar).setImageDrawable(user.getAvatar(this@MainActivity))
-			}
-			it.setOnClickListener {
-				startActivity(Intent(this, AccountActivity::class.java))
 			}
 		}
 	}

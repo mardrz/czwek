@@ -29,7 +29,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
-import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -39,21 +38,14 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.flow.toSet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
-import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
-import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_GREY_OUT
-import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_HIDE
-import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_SHOWING_KEY
 import xyz.apiote.bimba.czwek.repo.EventItem
 import xyz.apiote.bimba.czwek.repo.Favourite
-import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
-import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.Tim
@@ -111,7 +103,6 @@ class DeparturesActivity : AppCompatActivity() {
 	private lateinit var snackbar: Snackbar
 
 	private lateinit var viewModel: DeparturesViewModel
-	private lateinit var sknowSheet: SknowStopSheet
 
 	private val datePicker =
 		MaterialDatePicker.Builder.datePicker().setTitleText(R.string.title_select_date)
@@ -122,7 +113,6 @@ class DeparturesActivity : AppCompatActivity() {
 	private var linePicker: MaterialAlertDialogBuilder? = null
 	private val linesFilterTemporary = mutableMapOf<String, Boolean>()
 
-	// TODO [elizabeth] millisInFuture from header Cache-Control max-age
 	private val countdown =
 		object : CountDownTimer(Second(30).milliseconds(), Tim(1).milliseconds()) {
 			override fun onTick(millisUntilFinished: Long) {
@@ -135,7 +125,6 @@ class DeparturesActivity : AppCompatActivity() {
 			}
 		}
 
-	@OptIn(ExperimentalStdlibApi::class) // FIXME for hex debug
 	override fun onCreate(savedInstanceState: Bundle?) {
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
@@ -159,9 +148,6 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 
 		viewModel = ViewModelProvider(this)[DeparturesViewModel::class.java]
-		viewModel.showingTerminusArrivals = PreferenceManager.getDefaultSharedPreferences(this)
-			.getString(TERMINUS_ARRIVAL_SHOWING_KEY, TERMINUS_ARRIVAL_GREY_OUT)
-			?: TERMINUS_ARRIVAL_GREY_OUT
 
 		getLine()?.let {
 			viewModel.mutableLinesFilter.value = mapOf(Pair(it, true))
@@ -194,9 +180,6 @@ class DeparturesActivity : AppCompatActivity() {
 						it.values.all { !it } or (it[d.event.vehicle.Line.name] == true)
 					}
 					.filter { d ->
-						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.event.terminusArrival
-					}
-					.filter { d ->
 						val t = LocalTime.of(d.event.filterTime().hour, d.event.filterTime().minute)
 						t >= viewModel.startTime && t <= viewModel.endTime
 					}.map { EventItem(it) },
@@ -216,9 +199,6 @@ class DeparturesActivity : AppCompatActivity() {
 						viewModel.linesFilter.value?.let { filter ->
 							filter.values.all { !it } or (filter[d.event.vehicle.Line.name] == true)
 						} != false
-					}
-					.filter { d ->
-						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.event.terminusArrival
 					}
 					.filter { d ->
 						val t = LocalTime.of(d.event.filterTime().hour, d.event.filterTime().minute)
@@ -365,32 +345,6 @@ class DeparturesActivity : AppCompatActivity() {
 					true
 				}
 
-				R.id.terminus_arrival_showing -> {
-					val options = arrayOf(
-						TERMINUS_ARRIVAL_GREY_OUT,
-						TERMINUS_ARRIVAL_HIDE,
-						BimbaDeparturesAdapter.TERMINUS_ARRIVAL_SHOW
-					)
-					var selected = viewModel.showingTerminusArrivals!!
-					MaterialAlertDialogBuilder(this)
-						.setTitle(R.string.terminus_arrival_showing)
-						.setIcon(R.drawable.terminus)
-						.setSingleChoiceItems(
-							options,
-							options.indexOf(viewModel.showingTerminusArrivals)
-						) { _, i ->
-							selected = options[i]
-						}
-						.setPositiveButton(R.string.ok) { _, _ ->
-							viewModel.showingTerminusArrivals = selected
-							adapter.showingTerminusArrivals = selected
-							getDepartures()
-						}
-						.setNegativeButton(R.string.cancel) { _, _ -> }
-						.show()
-					true
-				}
-
 				else -> super.onOptionsItemSelected(it)
 			}
 		}
@@ -425,7 +379,6 @@ class DeparturesActivity : AppCompatActivity() {
 				setOnCancel { viewModel.openBottomSheet = null }
 			}
 		}
-		adapter.showingTerminusArrivals = viewModel.showingTerminusArrivals!!
 		binding.departuresRecycler.adapter = adapter
 		WindowCompat.setDecorFitsSystemWindows(window, false)
 
@@ -559,7 +512,6 @@ class DeparturesActivity : AppCompatActivity() {
 			binding.departuresRecycler.scrollToPosition(0)
 		}
 		binding.loading.loading.visibility = View.GONE
-		// TODO [elizabeth] max, progress from header Cache-Control max-age
 		binding.departuresUpdatesProgress.apply {
 			visibility = View.VISIBLE
 			isIndeterminate = false
@@ -592,11 +544,9 @@ class DeparturesActivity : AppCompatActivity() {
 			binding.errorText.visibility = View.GONE
 			binding.departuresRecycler.visibility = View.VISIBLE
 		}
-		// todo [3.2; traffic] stop info
 	}
 
 	private fun saveFavourite(linesFilter: Set<String>) {
-		val context = this
 		val feedID = intent.extras?.getString(FEED_PARAM)
 		val code = intent?.extras?.getString(CODE_PARAM)
 		if (feedID == null || code == null) {
@@ -605,29 +555,11 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 		binding.departuresAppBar.menu.findItem(R.id.favourite).setIcon(R.drawable.favourite_full)
 		MainScope().launch {
-			val feedName = SettingsRepository()
-				.getFeedInfos(this@DeparturesActivity)
-				.toSet()
-				.mapNotNull { feedInfoItem ->
-					when (feedInfoItem) {
-						is FeedInfo -> {
-							feedInfoItem
-						}
-
-						else -> null
-					}
-				}
-				.find { it.id == feedID }
-				?.name
-			if (feedName == null) {
-				Toast.makeText(context, R.string.cannot_save_favourite, Toast.LENGTH_LONG).show()
-				return@launch
-			}
 			val repo = OfflineRepository(this@DeparturesActivity)
 			val favourite = (repo.getFavourite(code) ?: Favourite(
 				null,
 				feedID,
-				feedName,
+				"Transitous",
 				code,
 				getName(),
 				linesFilter.toList(),
@@ -637,10 +569,4 @@ class DeparturesActivity : AppCompatActivity() {
 			repo.close()
 		}
 	}
-
-	fun showSknow(position: Position) {
-		viewModel.sknowSheets[position]?.show(supportFragmentManager, null)
-	}
-
-	// TODO listen on sknows and add to alerts
 }

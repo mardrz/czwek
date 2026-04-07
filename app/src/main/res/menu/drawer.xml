@@ -7,10 +7,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 -->
 
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-	<item
-		android:id="@+id/drawer_cities"
-		android:icon="@drawable/feeds_cities"
-		android:title="@string/title_cities" />
 	<!-- other settings -->
 	<item
 		android:id="@+id/drawer_settings"

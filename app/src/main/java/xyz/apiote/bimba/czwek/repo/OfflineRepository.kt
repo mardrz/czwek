@@ -37,16 +37,11 @@ class OfflineRepository(val context: Context) : Repository {
 		return f
 	}
 
-	override suspend fun getFavourites(feedIDs: Set<String>): List<Favourite> {
-		val whereClause = if (feedIDs.isNotEmpty()) {
-			feedIDs.indices.joinToString(prefix = "where feed_id in (", postfix = ")") { "?" }
-		} else {
-			""
-		}
+	override suspend fun getFavourites(): List<Favourite> {
 		val cursor =
 			db.rawQuery(
-				"select sequence, stop_name, feed_id, feed_name, stop_code, lines from favourites $whereClause order by sequence",
-				feedIDs.toTypedArray()
+				"select sequence, stop_name, feed_id, feed_name, stop_code, lines from favourites where feed_id = 'transitous' order by sequence",
+				emptyArray<String>()
 			)
 		val l = mutableListOf<Favourite>()
 		while (cursor.moveToNext()) {

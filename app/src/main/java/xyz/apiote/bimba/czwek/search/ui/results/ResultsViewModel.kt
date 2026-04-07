@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import xyz.apiote.bimba.czwek.data.exceptions.BimbaException
 import xyz.apiote.bimba.czwek.data.traffic.TrafficRepository
-import xyz.apiote.bimba.czwek.repo.FeedInfo.Companion.ID_TRANSITOUS
 import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Queryable
 
@@ -63,7 +62,7 @@ class ResultsViewModel : ViewModel() {
 		val repository = TrafficRepository()
 		viewModelScope.launch(Dispatchers.IO) {
 			val places = repository.queryPlaces(q, context)
-			val stops = repository.queryQueryables(q, context, listOf(ID_TRANSITOUS))
+			val stops = repository.queryQueryables(q, context)
 			listOf(places, stops)
 				.merge()
 				.onStart { startedSearching = true }

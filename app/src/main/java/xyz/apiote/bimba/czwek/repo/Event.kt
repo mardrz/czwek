@@ -8,15 +8,6 @@ import android.content.Context
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.AlertCauseV1
-import xyz.apiote.bimba.czwek.api.AlertEffectV1
-import xyz.apiote.bimba.czwek.api.AlertV1
-import xyz.apiote.bimba.czwek.api.DepartureV1
-import xyz.apiote.bimba.czwek.api.DepartureV2
-import xyz.apiote.bimba.czwek.api.DepartureV3
-import xyz.apiote.bimba.czwek.api.DepartureV4
-import xyz.apiote.bimba.czwek.api.DepartureV5
-import xyz.apiote.bimba.czwek.api.UnknownResourceVersionException
 import xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.OTHER_CAUSE
 import xyz.apiote.bimba.czwek.api.transitous.model.AlertCause.UNKNOWN_CAUSE
 import xyz.apiote.bimba.czwek.api.transitous.model.PickupDropoffType
@@ -49,23 +40,6 @@ enum class AlertCause {
 	CONSTRUCTION, POLICE_ACTIVITY, MEDICAL_EMERGENCY;
 
 	companion object {
-		fun of(type: AlertCauseV1): AlertCause {
-			return when (type) {
-				AlertCauseV1.UNKNOWN -> valueOf("UNKNOWN")
-				AlertCauseV1.OTHER -> valueOf("OTHER")
-				AlertCauseV1.TECHNICAL_PROBLEM -> valueOf("TECHNICAL_PROBLEM")
-				AlertCauseV1.STRIKE -> valueOf("STRIKE")
-				AlertCauseV1.DEMONSTRATION -> valueOf("DEMONSTRATION")
-				AlertCauseV1.ACCIDENT -> valueOf("ACCIDENT")
-				AlertCauseV1.HOLIDAY -> valueOf("HOLIDAY")
-				AlertCauseV1.WEATHER -> valueOf("WEATHER")
-				AlertCauseV1.MAINTENANCE -> valueOf("MAINTENANCE")
-				AlertCauseV1.CONSTRUCTION -> valueOf("CONSTRUCTION")
-				AlertCauseV1.POLICE_ACTIVITY -> valueOf("POLICE_ACTIVITY")
-				AlertCauseV1.MEDICAL_EMERGENCY -> valueOf("MEDICAL_EMERGENCY")
-			}
-		}
-
 		fun ofTransitous(cause: xyz.apiote.bimba.czwek.api.transitous.model.AlertCause?): AlertCause {
 			return when (cause) {
 				UNKNOWN_CAUSE -> UNKNOWN
@@ -91,22 +65,6 @@ enum class AlertEffect {
 	MODIFIED_SERVICE, STOP_MOVED, NONE, ACCESSIBILITY_ISSUE;
 
 	companion object {
-		fun of(type: AlertEffectV1): AlertEffect {
-			return when (type) {
-				AlertEffectV1.UNKNOWN -> valueOf("UNKNOWN")
-				AlertEffectV1.OTHER -> valueOf("OTHER")
-				AlertEffectV1.NO_SERVICE -> valueOf("NO_SERVICE")
-				AlertEffectV1.REDUCED_SERVICE -> valueOf("REDUCED_SERVICE")
-				AlertEffectV1.SIGNIFICANT_DELAYS -> valueOf("SIGNIFICANT_DELAYS")
-				AlertEffectV1.DETOUR -> valueOf("DETOUR")
-				AlertEffectV1.ADDITIONAL_SERVICE -> valueOf("ADDITIONAL_SERVICE")
-				AlertEffectV1.MODIFIED_SERVICE -> valueOf("MODIFIED_SERVICE")
-				AlertEffectV1.STOP_MOVED -> valueOf("STOP_MOVED")
-				AlertEffectV1.NONE -> valueOf("NONE")
-				AlertEffectV1.ACCESSIBILITY_ISSUE -> valueOf("ACCESSIBILITY_ISSUE")
-			}
-		}
-
 		fun ofTransitous(effect: xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect?): AlertEffect {
 			return when (effect) {
 				xyz.apiote.bimba.czwek.api.transitous.model.AlertEffect.NO_SERVICE -> NO_SERVICE
@@ -126,10 +84,6 @@ enum class AlertEffect {
 	}
 }
 
-enum class AlertSource {
-	SKNOW, AGENCY
-}
-
 @Parcelize
 data class Alert(
 	val header: String,
@@ -137,33 +91,13 @@ data class Alert(
 	val url: String,
 	val cause: AlertCause,
 	val effect: AlertEffect,
-	val source: AlertSource
 ) : Parcelable {
-	constructor(a: AlertV1) : this(
-		a.header,
-		a.Description,
-		a.Url,
-		AlertCause.of(a.Cause),
-		AlertEffect.of(a.Effect),
-		AlertSource.AGENCY
-	)
-
-	constructor(s: xyz.apiote.bimba.czwek.data.sknow.StopResponse, context: Context) : this(
-		context.getString(R.string.sknow_alerts),
-		"",
-		"",
-		AlertCause.UNKNOWN,
-		AlertEffect.UNKNOWN,
-		AlertSource.SKNOW
-	)
-
 	constructor(a: xyz.apiote.bimba.czwek.api.transitous.model.Alert) : this(
 		a.headerText,
 		a.descriptionText,
 		a.url ?: "",
 		AlertCause.ofTransitous(a.cause),
 		AlertEffect.ofTransitous(a.effect),
-		AlertSource.AGENCY
 	)
 }
 
@@ -204,91 +138,6 @@ data class Event(
 			}.toUByte()
 		}
 	}
-
-	constructor(d: DepartureV1) : this(
-		d.ID,
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.status,
-		d.isRealtime,
-		Vehicle(d.vehicle),
-		d.boarding,
-		emptyList(),
-		true,
-		false,
-		null,
-		null
-	)
-
-	constructor(d: DepartureV2) : this(
-		d.ID,
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.status,
-		d.isRealtime,
-		Vehicle(d.vehicle),
-		d.boarding,
-		emptyList(),
-		true,
-		false,
-		null,
-		null
-	)
-
-	constructor(d: DepartureV3) : this(
-		d.ID,
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.status.ordinal.toULong(), // TODO VehicleStatus
-		d.isRealtime,
-		Vehicle(d.vehicle),
-		d.boarding,
-		emptyList(),
-		true,
-		false,
-		null,
-		null
-	)
-
-	constructor(d: DepartureV4) : this(
-		d.ID,
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.status.ordinal.toULong(), // TODO VehicleStatus
-		d.isRealtime,
-		Vehicle(d.vehicle),
-		d.boarding,
-		d.alerts.map { Alert(it) },
-		true,
-		false,
-		null,
-		null
-	)
-
-	constructor(d: DepartureV5) : this(
-		d.ID,
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.time.toZonedTime(),
-		d.status.ordinal.toULong(), // TODO VehicleStatus
-		d.isRealtime,
-		Vehicle(d.vehicle),
-		d.boarding,
-		d.alerts.map { Alert(it) },
-		d.exact,
-		d.terminusArrival,
-		null,
-		null
-	)
 
 	fun timeZone() = (arrivalTime ?: departureTime)!!.zone.id
 
@@ -342,7 +191,7 @@ data class Event(
 							r == 1u -> context?.getString(R.string.departure_momentarily) ?: "momentarily"
 							r == 2u -> context?.getString(R.string.departure_now) ?: "now"
 							r == 3u -> context?.getString(pastString) ?: "passed"
-							else -> throw UnknownResourceVersionException("VehicleStatus/$r", 1u)
+							else -> throw Exception("unknown VehicleStatus/$r")
 						}
 					}
 				}

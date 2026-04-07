@@ -8,7 +8,6 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
-import xyz.apiote.bimba.czwek.api.StopStub
 
 @Parcelize
 data class StopStub(
