@@ -22,19 +22,6 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 
-class EventItem {
-	private constructor(d: StopTime?, a: List<Alert>) {
-		stopTime = d
-		alert = a
-	}
-
-	constructor(d: StopTime) : this(d, emptyList())
-	constructor(a: List<Alert>) : this(null, a)
-
-	val stopTime: StopTime?
-	val alert: List<Alert>
-}
-
 enum class AlertCause {
 	UNKNOWN, OTHER, TECHNICAL_PROBLEM, STRIKE, DEMONSTRATION, ACCIDENT, HOLIDAY, WEATHER, MAINTENANCE,
 	CONSTRUCTION, POLICE_ACTIVITY, MEDICAL_EMERGENCY;
@@ -104,7 +91,6 @@ data class Alert(
 data class StopEvents(
 	val events: List<StopTime>,
 	val stop: Stop,
-	val alerts: List<Alert>
 )
 
 @Parcelize

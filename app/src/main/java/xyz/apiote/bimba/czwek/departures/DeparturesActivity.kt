@@ -43,10 +43,10 @@ import kotlinx.coroutines.runBlocking
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
-import xyz.apiote.bimba.czwek.repo.EventItem
 import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.Stop
+import xyz.apiote.bimba.czwek.repo.StopTime
 import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.Tim
 import java.time.Instant
@@ -182,17 +182,13 @@ class DeparturesActivity : AppCompatActivity() {
 					.filter { d ->
 						val t = LocalTime.of(d.event.filterTime().hour, d.event.filterTime().minute)
 						t >= viewModel.startTime && t <= viewModel.endTime
-					}.map { EventItem(it) },
-				null,
-				true
+					},
+				null
 			)
 		}
 
 		viewModel.departures.observe(this) { stopDepartures ->
-			val items = mutableListOf<EventItem>()
-			if (stopDepartures.alerts.isNotEmpty()) {
-				items.add(EventItem(stopDepartures.alerts))
-			}
+			val items = mutableListOf<StopTime>()
 			items.addAll(
 				stopDepartures.events
 					.filter { d ->
@@ -203,10 +199,10 @@ class DeparturesActivity : AppCompatActivity() {
 					.filter { d ->
 						val t = LocalTime.of(d.event.filterTime().hour, d.event.filterTime().minute)
 						t >= viewModel.startTime && t <= viewModel.endTime
-					}.map { EventItem(it) })
+					})
 			updateItems(items, stopDepartures.stop)
 			viewModel.openBottomSheet?.departureID()?.let { adapter.get(it) }
-				?.let { it.stopTime?.let { departure -> viewModel.openBottomSheet?.update(departure) } }
+				?.let { it.let { departure -> viewModel.openBottomSheet?.update(departure) } }
 
 
 			val lines = stopDepartures.events.map { it.event.vehicle.Line.name }.sortedWith { s1, s2 ->
@@ -503,9 +499,8 @@ class DeparturesActivity : AppCompatActivity() {
 	}
 
 	private fun updateItems(
-		departures: List<EventItem>,
+		departures: List<StopTime>,
 		stop: Stop?,
-		leaveAlert: Boolean = false
 	) {
 		setupSnackbar()
 		if (adapter.itemCount == 0) {
@@ -520,7 +515,7 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 		countdown.cancel()
 		countdown.start()
-		adapter.update(departures, viewModel.date != null, true, leaveAlert)
+		adapter.update(departures, viewModel.date != null, true)
 		binding.collapsingLayout.apply {
 			stop?.let { title = it.stopName }
 		}

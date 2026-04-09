@@ -5,6 +5,7 @@
 package xyz.apiote.bimba.czwek.api
 
 import android.content.Context
+import android.util.Log
 import androidx.preference.PreferenceManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -12,6 +13,7 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.transitous.api.TimetableApi
 import xyz.apiote.bimba.czwek.data.sources.Transitous
 import xyz.apiote.bimba.czwek.network.isNetworkAvailable
+import xyz.apiote.bimba.czwek.repo.Alert
 import xyz.apiote.bimba.czwek.repo.Colour
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.Event
@@ -89,7 +91,7 @@ suspend fun getTransitousDepartures(
 						OccupancyStatus.UNKNOWN
 					),
 					boarding = 0xffu,  // TODO
-					alerts = emptyList(),
+					alerts = it.place.alerts?.map { a -> Alert(a) } ?: emptyList(),
 					exact = true,
 					terminusArrival = it.place.departure == null,
 					platform = it.place.track,
@@ -110,7 +112,6 @@ suspend fun getTransitousDepartures(
 				null,
 				zone,
 			),
-			listOf()
 		)
 	}
 }

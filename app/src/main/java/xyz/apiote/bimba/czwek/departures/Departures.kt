@@ -11,10 +11,10 @@ import android.content.res.Configuration.UI_MODE_NIGHT_MASK
 import android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -35,9 +35,7 @@ import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dpToPixelI
-import xyz.apiote.bimba.czwek.repo.Alert
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
-import xyz.apiote.bimba.czwek.repo.EventItem
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
 import xyz.apiote.bimba.czwek.repo.StopTime
 import xyz.apiote.bimba.czwek.repo.Vehicle
@@ -55,6 +53,7 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 	val lineName: TextView = itemView.findViewById(R.id.departure_line)
 	val headsign: TextView = itemView.findViewById(R.id.departure_headsign)
 	val eventStatus: ImageView = itemView.findViewById(R.id.event_status)
+	val eventAlerts: ImageView = itemView.findViewById(R.id.event_alerts)
 
 	companion object {
 		fun bind(
@@ -82,6 +81,22 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 				)
 			} else {
 				""
+			}
+
+			Log.i("Departure Alert", "${stopTime.event.alerts}")
+			if (stopTime.event.alerts.isNotEmpty()) {
+				Log.i("Departure Alert", "show: holder? $holder, icon: ${holder?.eventAlerts}")
+				holder?.eventAlerts?.let {
+					it.visibility = View.VISIBLE
+					it.contentDescription =
+						context?.getString(R.string.alerts_content_description)
+					TooltipCompat.setTooltipText(
+						it,
+						context?.getString(R.string.alerts_content_description)
+					)
+				}
+			} else {
+				holder?.eventAlerts?.visibility = View.GONE
 			}
 
 			when {
@@ -174,47 +189,13 @@ class BimbaDepartureViewHolder(itemView: View) : ViewHolder(itemView) {
 	}
 }
 
-class BimbaAlertViewHolder(itemView: View) : ViewHolder(itemView) {
-	val root: View = itemView.findViewById(R.id.alerts)
-	val text: TextView = itemView.findViewById(R.id.alerts_text)
-	val moreButton: Button = itemView.findViewById(R.id.more_button)
-
-	companion object {
-		fun bind(
-			alerts: List<Alert>,
-			holder: BimbaAlertViewHolder?,
-			context: Context?
-		) {
-			val alertDescriptions = alerts.map { it.description }.filter { it != "" }
-				.joinToString(separator = "\n")
-			holder?.moreButton?.setOnClickListener {
-				MaterialAlertDialogBuilder(context!!)
-					.setTitle(R.string.alerts)
-					.setPositiveButton(R.string.ok) { _, _ -> }
-					.setMessage(alertDescriptions)
-					.show()
-			}
-			holder?.moreButton?.visibility = if (alertDescriptions == "") View.GONE else View.VISIBLE
-			holder?.text?.text = alerts.map {
-				it.header.ifEmpty {
-					context!!.getString(R.string.alert_header)
-				}
-			}.toSet().joinToString(separator = "\n")
-		}
-	}
-}
-
 class BimbaDeparturesAdapter(
 	private val inflater: LayoutInflater,
 	private val context: Context?,
-	private var items: List<EventItem>,
+	private var items: List<StopTime>,
 	private val onClickListener: ((StopTime) -> Unit),
 ) :
-	RecyclerView.Adapter<ViewHolder>() {
-
-	companion object {
-		const val ALERT_ITEM_ID = "alert"
-	}
+	RecyclerView.Adapter<BimbaDepartureViewHolder>() {
 
 	var lastUpdate: ZonedDateTime =
 		ZonedDateTime.of(0, 1, 1, 0, 0, 0, 0, ZoneId.systemDefault())
@@ -222,8 +203,8 @@ class BimbaDeparturesAdapter(
 	private var showAsTime: Boolean = false
 
 	inner class DiffUtilCallback(
-		private val oldDepartures: List<EventItem>,
-		private val newDepartures: List<EventItem>,
+		private val oldDepartures: List<StopTime>,
+		private val newDepartures: List<StopTime>,
 		private val showAsTimeChanged: Boolean,
 	) : DiffUtil.Callback() {
 		override fun getOldListSize() = oldDepartures.size
@@ -231,29 +212,22 @@ class BimbaDeparturesAdapter(
 		override fun getNewListSize() = newDepartures.size
 
 		override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
-			(oldDepartures[oldItemPosition].stopTime?.event?.id
-				?: ALERT_ITEM_ID) == (newDepartures[newItemPosition].stopTime?.event?.id ?: ALERT_ITEM_ID)
+			oldDepartures[oldItemPosition].event.id == newDepartures[newItemPosition].event.id
 
 		override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
 			val oldDeparture = oldDepartures[oldItemPosition]
 			val newDeparture = newDepartures[newItemPosition]
-			return if (oldDeparture.stopTime != null && newDeparture.stopTime != null) {
-				with(oldDeparture.stopTime.event) {
-					!terminusArrival &&
-							terminusArrival == newDeparture.stopTime.event.terminusArrival &&
-							exact == newDeparture.stopTime.event.exact &&
-							vehicle.Line == newDeparture.stopTime.event.vehicle.Line &&
-							vehicle.Headsign == newDeparture.stopTime.event.vehicle.Headsign &&
-							statusText(
-								context,
-								false,
-								lastUpdate
-							) == newDeparture.stopTime.event.statusText(context, false) && !showAsTimeChanged
-				}
-			} else if (oldDeparture.alert.isNotEmpty() && newDeparture.alert.isEmpty()) {
-				oldDeparture.alert == newDeparture.alert
-			} else {
-				false
+			return with(oldDeparture.event) {
+				!terminusArrival &&
+						terminusArrival == newDeparture.event.terminusArrival &&
+						exact == newDeparture.event.exact &&
+						vehicle.Line == newDeparture.event.vehicle.Line &&
+						vehicle.Headsign == newDeparture.event.vehicle.Headsign &&
+						statusText(
+							context,
+							false,
+							lastUpdate
+						) == newDeparture.event.statusText(context, false) && !showAsTimeChanged
 			}
 		}
 	}
@@ -262,45 +236,28 @@ class BimbaDeparturesAdapter(
 
 	init {
 		items.forEachIndexed { i, departure ->
-			departuresPositions[departure.stopTime?.event?.id ?: ALERT_ITEM_ID] = i
+			departuresPositions[departure.event.id] = i
 		}
 	}
 
-	override fun getItemViewType(position: Int): Int {
-		return if (items[position].stopTime != null) {
-			0
-		} else {
-			1
-		}
+	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BimbaDepartureViewHolder {
+		val rowView = inflater.inflate(R.layout.departure, parent, false)
+		return BimbaDepartureViewHolder(rowView)
 	}
 
-	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-		if (viewType == 0) {
-			val rowView = inflater.inflate(R.layout.departure, parent, false)
-			return BimbaDepartureViewHolder(rowView)
-		} else {
-			val rowView = inflater.inflate(R.layout.alert, parent, false)
-			return BimbaAlertViewHolder(rowView)
-		}
-	}
-
-	override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-		if (holder is BimbaDepartureViewHolder) {
-			BimbaDepartureViewHolder.bind(
-				items[position].stopTime!!,
-				holder,
-				context,
-				showAsTime,
-				onClickListener
-			)
-		} else {
-			BimbaAlertViewHolder.bind(items[position].alert, holder as BimbaAlertViewHolder, context)
-		}
+	override fun onBindViewHolder(holder: BimbaDepartureViewHolder, position: Int) {
+		BimbaDepartureViewHolder.bind(
+			items[position],
+			holder,
+			context,
+			showAsTime,
+			onClickListener
+		)
 	}
 
 	override fun getItemCount(): Int = items.size
 
-	fun get(id: String): EventItem? {
+	fun get(id: String): StopTime? {
 		val position = departuresPositions[id]
 		return if (position == null) {
 			null
@@ -310,31 +267,25 @@ class BimbaDeparturesAdapter(
 	}
 
 	fun update(
-		departures: List<EventItem>,
+		departures: List<StopTime>,
 		showAsTime: Boolean,
 		areNewObserved: Boolean = false,
-		leaveAlert: Boolean = false
 	) {
-		val newDepartures = if (leaveAlert && items.getOrNull(0)?.alert?.isNotEmpty() == true) {
-			listOf(items[0]) + departures
-		} else {
-			departures
-		}
 		val newPositions: MutableMap<String, Int> = HashMap()
-		newDepartures.forEachIndexed { i, departure ->
-			newPositions[departure.stopTime?.event?.id ?: ALERT_ITEM_ID] = i
+		departures.forEachIndexed { i, departure ->
+			newPositions[departure.event.id] = i
 		}
 		val diff = DiffUtil.calculateDiff(
 			DiffUtilCallback(
 				this.items,
-				newDepartures,
+				departures,
 				this.showAsTime != showAsTime
 			)
 		)
 
 		this.showAsTime = showAsTime
 
-		this.items = newDepartures
+		this.items = departures
 		departuresPositions = newPositions
 		if (areNewObserved) {
 			lastUpdate = ZonedDateTime.now()
@@ -469,7 +420,6 @@ class DepartureBottomSheet(private var stopTime: StopTime) : BottomSheetDialogFr
 					)
 				}
 			}
-
 
 			stopTime.event.boardingText(ctx).let {
 				findViewById<TextView>(R.id.boarding_text).text = it

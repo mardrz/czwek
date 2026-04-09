@@ -282,4 +282,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="journey_companion_channel_description">Shows progress of current journey</string>
 	<string name="stop_journey">Stop journey</string>
 	<string name="icu_format_for_ordinal_stop">%spellout-ordinal</string>
+	<string name="alerts_content_description">departures has warnings</string>
 </resources>

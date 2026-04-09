@@ -36,7 +36,9 @@ data class StopTime(val place: Place, val event: Event) : Parcelable {
 				OccupancyStatus.UNKNOWN
 			),
 			Event.boardingFromTransitous(p.pickupType, p.dropoffType),
-			emptyList<Alert>(),
+			p.alerts?.map {
+				Alert(it)
+			} ?: emptyList(),
 			exact = true,
 			terminusArrival = false, // TODO
 			p.track,
