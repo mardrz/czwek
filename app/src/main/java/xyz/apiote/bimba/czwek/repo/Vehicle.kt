@@ -60,7 +60,7 @@ data class Vehicle(
 		TICKET_MACHINE(0b0010_0000u), TICKET_DRIVER(0b0100_0000u), USB_CHARGING(0b1000_0000u)
 	}
 
-	override fun icon(context: Context, scale: Float) = Line.icon(context, scale)
+	override fun icon(context: Context, scale: Float, darkness: Boolean) = Line.icon(context, scale)
 
 	override fun location(): Position = Position
 

@@ -53,6 +53,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item>@string/lef</item>
 	</string-array>
 
+	<string-array name="map_mode_entries">
+		<item>@string/map_mode_device</item>
+		<item>@string/map_mode_light</item>
+		<item>@string/map_mode_dark</item>
+	</string-array>
+
+	<string-array name="map_mode_values">
+		<item>device</item>
+		<item>light</item>
+		<item>dark</item>
+	</string-array>
+
 	<string-array name="announce_steps">
 		<item>@string/announce_every_step</item>
 		<item>@string/announce_major_step</item>

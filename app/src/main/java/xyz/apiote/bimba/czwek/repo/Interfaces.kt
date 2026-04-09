@@ -12,7 +12,7 @@ interface Queryable {
 }
 
 interface Locatable {
-	fun icon(context: Context, scale: Float = 1f): Drawable
+	fun icon(context: Context, scale: Float = 1f, darkness: Boolean = false): Drawable
 	fun location(): Position
 	fun id(): String
 }

@@ -33,8 +33,8 @@ data class Stop(
 			}
 	}
 
-	override fun icon(context: Context, scale: Float): Drawable {
-		return super.icon(context, nodeName, scale)
+	override fun icon(context: Context, scale: Float, darkness: Boolean): Drawable {
+		return super.icon(context, nodeName, scale, darkness)
 	}
 
 	override fun id(): String = code

@@ -94,7 +94,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="title_filter_bytime">Filtrowanie po czasie</string>
 	<string name="title_select_time_start">Wybierz początkowy czas</string>
 	<string name="title_select_time_end">Wybierz końcowy czas</string>
-	<string name="more">Więcej</string>
 	<string name="alert_header">Komunikaty</string>
 	<string name="map_attribution"><![CDATA[© kontrubutorzy <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>]]></string>
 	<string name="vehicle_headsign_no_headsign">linia <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>

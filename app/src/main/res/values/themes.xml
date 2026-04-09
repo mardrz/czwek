@@ -41,6 +41,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item name="android:enforceStatusBarContrast" tool:targetApi="q">false</item>
 		<item name="lightStatusBar">true</item>
 		<item name="randomColourLightness">.2</item>
+		<item name="randomColourLightnessInverse">.75</item>
 	</style>
 
 	<style name="Theme.Bimba.Chip.Suggestion" parent="Widget.Material3.Chip.Suggestion">
@@ -64,6 +65,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<declare-styleable name="Theme.Bimba">
 		<attr name="randomColourLightness" format="float" />
+		<attr name="randomColourLightnessInverse" format="float" />
 		<attr name="lightStatusBar" format="boolean" />
 	</declare-styleable>
 

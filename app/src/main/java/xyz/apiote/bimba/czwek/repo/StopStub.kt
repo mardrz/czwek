@@ -26,7 +26,7 @@ data class StopStub(
 		stopStub.onDemand
 	)
 
-	fun icon(context: Context, scale: Float = 1f): Drawable {
-		return super.icon(context, nodeName, scale)
+	fun icon(context: Context, scale: Float = 1f, darkness: Boolean = false): Drawable {
+		return super.icon(context, nodeName, scale, darkness)
 	}
 }

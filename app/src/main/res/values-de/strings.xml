@@ -135,7 +135,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="neen">neen</string>
 	<string name="dex">dechs</string>
 	<string name="lef">lef</string>
-	<string name="more">Mehr</string>
 	<string name="error_429">Ratenlimit überschritten. Versuch später</string>
 	<string name="error_offline">Du bist offline. Mit dem Internet verbind</string>
 	<string name="no_departures">Keine Abfahrten</string>

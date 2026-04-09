@@ -35,6 +35,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.preference.PreferenceManager
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
 import org.acra.ktx.sendSilentlyWithAcra
@@ -72,6 +73,10 @@ class MapFragment : Fragment() {
 		const val CENTRE_LATITUDE_KEY = "mapCentreLat"
 		const val CENTRE_LONGITUDE_KEY = "mapCentreLon"
 		const val PLACE_MARKER = "PLACE"
+		const val MAP_MODE_KEY = "map_mode_dark_light"
+		const val MAP_MODE_DEFAULT = "device"
+		const val MAP_MODE_DARK = "dark"
+		const val MAP_MODE_LIGHT = "light"
 	}
 
 	private var maybeBinding: FragmentMapBinding? = null
@@ -100,9 +105,15 @@ class MapFragment : Fragment() {
 		maybeBinding = FragmentMapBinding.inflate(inflater, container, false)
 		val root: View = binding.root
 
+		val mapMode = context?.let { context ->
+			PreferenceManager.getDefaultSharedPreferences(context)
+				.getString(MAP_MODE_KEY, MAP_MODE_DEFAULT)
+		} ?: MAP_MODE_DEFAULT
+
 		binding.map.setTileSource(TileSourceFactory.MAPNIK)
-		if (((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
+		if (((((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
 					and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+					) && mapMode == MAP_MODE_DEFAULT) || mapMode == MAP_MODE_DARK
 		) {
 			binding.map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 		}
@@ -279,7 +290,7 @@ class MapFragment : Fragment() {
 						}
 
 						val scale = binding.map.zoomLevelDouble / -4 + 5.5
-						marker.icon = context?.let { ctx -> locatable.icon(ctx, scale.toFloat()) }
+						marker.icon = context?.let { ctx -> locatable.icon(ctx, scale.toFloat(), true) }
 
 						context?.let { ctx ->
 							marker.setOnMarkerClickListener { _, _ ->

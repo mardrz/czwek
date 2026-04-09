@@ -18,6 +18,18 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	</PreferenceCategory>
 
 	<PreferenceCategory
+		app:icon="@drawable/il_appearance"
+		app:title="@string/appearance">
+		<ListPreference
+			app:defaultValue="device"
+			app:entries="@array/map_mode_entries"
+			app:entryValues="@array/map_mode_values"
+			app:key="map_mode_dark_light"
+			app:title="@string/map_mode_light_dark"
+			app:useSimpleSummaryProvider="true" />
+	</PreferenceCategory>
+
+	<PreferenceCategory
 		app:icon="@drawable/il_transitous"
 		app:title="@string/transitous">
 		<EditTextPreference

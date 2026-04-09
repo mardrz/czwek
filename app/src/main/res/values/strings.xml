@@ -527,4 +527,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<!-- leg of a journey, not of a human -->
 	<string name="leg_is_not_rt"><annotation lang="en">This leg doesn’t have realtime data. Follow onboard instructions and mind the surroundings</annotation></string>
 	<string name="alerts_content_description">departures has warnings</string>
+	<string name="appearance">Appearance</string>
+	<string name="map_mode_device">Based on device</string>
+	<string name="map_mode_light">Always light</string>
+	<string name="map_mode_dark">Always dark</string>
+	<string name="map_mode_light_dark">Map mode</string>
 </resources>

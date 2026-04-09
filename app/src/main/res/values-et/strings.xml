@@ -139,7 +139,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="app_description">Avatud lähtekoodil põhinev kaaslane reisijatele - sõiduplaan sinu taskus.</string>
 	<string name="code_button_description">lähtekoodi link</string>
 	<string name="title_select_line">Vali liin</string>
-	<string name="more">Veel</string>
 	<string name="units_locale_based">Lokaadikohased</string>
 	<string name="units_imperial">Inglise süsteemi mõõtühikud (UK)</string>
 	<string name="units_tgm12">TGM (kaheteistkümnendsüsteemis)</string>

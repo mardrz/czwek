@@ -1,0 +1,31 @@
+<!--
+SPDX-FileCopyrightText: Adam Evyčędo
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	android:width="64dp"
+	android:height="64dp"
+	android:viewportWidth="64"
+	android:viewportHeight="64">
+	<path
+		android:pathData="m32,6.271c-14.208,0 -25.729,11.521 -25.729,25.729s11.521,25.729 25.729,25.729c2.373,0 4.288,-1.915 4.288,-4.288 0,-1.115 -0.429,-2.115 -1.115,-2.887 -0.658,-0.743 -1.086,-1.744 -1.086,-2.83 0,-2.373 1.915,-4.288 4.288,-4.288h5.06c7.89,0 14.294,-6.404 14.294,-14.294 0,-12.636 -11.521,-22.871 -25.729,-22.871z"
+		android:strokeWidth="2"
+		android:strokeColor="?attr/colorOnSurface" />
+	<path
+		android:fillColor="?attr/colorPrimary"
+		android:pathData="m47.724,32c-2.373,0 -4.288,-1.915 -4.288,-4.288 0,-2.373 1.915,-4.288 4.288,-4.288 2.373,0 4.288,1.915 4.288,4.288 0,2.373 -1.915,4.288 -4.288,4.288z" />
+	<path
+		android:fillColor="?attr/colorOnSurface"
+		android:pathData="m39.147,20.565c-2.373,0 -4.288,-1.915 -4.288,-4.288 0,-2.373 1.915,-4.288
+	4.288,-4.288 2.373,0 4.288,1.915 4.288,4.288 0,2.373 -1.915,4.288 -4.288,4.288z" />
+	<path
+		android:fillColor="?attr/colorOnSurface"
+		android:pathData="m24.853,20.565c-2.373,0 -4.288,-1.915 -4.288,-4.288 0,-2.373 1.915,-4.288
+	4.288,-4.288 2.373,0 4.288,1.915 4.288,4.288 0,2.373 -1.915,4.288 -4.288,4.288z" />
+	<path
+		android:fillColor="?attr/colorOnSurface"
+		android:pathData="m16.276,32c-2.373,0 -4.288,-1.915 -4.288,-4.288 0,-2.373 1.915,-4.288
+	4.288,-4.288 2.373,0 4.288,1.915 4.288,4.288 0,2.373 -1.915,4.288 -4.288,4.288z" />
+</vector>

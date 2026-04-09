@@ -145,7 +145,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="title_filter_bytime">Zamana göre filtrele</string>
 	<string name="title_select_time_start">Başlangıç zamanını seçin</string>
 	<string name="title_select_time_end">Bitiş zamanını seçin</string>
-	<string name="more">Daha fazla</string>
 	<string name="alert_header">Durum güncellemeleri</string>
 	<string name="map_attribution"><![CDATA[© <a href="https://www.openstreetmap.org/copyright">sokakharitasınıaç</a> katkıda bulunanlar]]></string>
 	<string name="favourite_content_description">Favori olarak kaydet</string>
