@@ -60,6 +60,7 @@ class DeparturesActivity : AppCompatActivity() {
 		const val NAME_PARAM = "name"
 		const val FEED_PARAM = "feedID"
 		const val LINES_FILTER_PARAM = "linesFilter"
+		const val PLATFORMS_FILTER_PARAM = "platformsFilter"
 		const val LINE_PARAM = "line"
 		const val EXACT_PARAM = "exact"
 		const val ZONE_PARAM = "timezone"
@@ -85,6 +86,7 @@ class DeparturesActivity : AppCompatActivity() {
 			name: String,
 			feedID: String,
 			lines: Array<String>,
+			platforms: Array<String>,
 			timezone: String? = null,
 		) = Intent(context, DeparturesActivity::class.java).apply {
 			putExtra(CODE_PARAM, code)
@@ -92,6 +94,7 @@ class DeparturesActivity : AppCompatActivity() {
 			putExtra(FEED_PARAM, feedID)
 			putExtra(ZONE_PARAM, timezone)
 			putExtra(LINES_FILTER_PARAM, lines)
+			putExtra(PLATFORMS_FILTER_PARAM, platforms)
 		}
 	}
 
@@ -111,13 +114,15 @@ class DeparturesActivity : AppCompatActivity() {
 	private var timePickerStart: MaterialTimePicker? = null
 	private var timePickerEnd: MaterialTimePicker? = null
 	private var linePicker: MaterialAlertDialogBuilder? = null
+	private var platformPicker: MaterialAlertDialogBuilder? = null
 	private val linesFilterTemporary = mutableMapOf<String, Boolean>()
+	private val platformFilterTemporary = mutableMapOf<String, Boolean>()
 
 	private val countdown =
 		object : CountDownTimer(Second(30).milliseconds(), Tim(1).milliseconds()) {
 			override fun onTick(millisUntilFinished: Long) {
-				val timsUntillFinished = Tim(Second(millisUntilFinished.toDouble() / 1000))
-				binding.departuresUpdatesProgress.progress = timsUntillFinished.tims.toInt()
+				val timsUntilFinished = Tim(Second(millisUntilFinished.toDouble() / 1000))
+				binding.departuresUpdatesProgress.progress = timsUntilFinished.tims.toInt()
 			}
 
 			override fun onFinish() {
@@ -171,13 +176,54 @@ class DeparturesActivity : AppCompatActivity() {
 				//getDepartures()
 			}
 
+		getPlatforms()?.associate { Pair(it, true) }?.let {
+			if (it.isNotEmpty()) {
+				viewModel.mutablePlatformsFilter.value = it
+			}
+		}
+
+		platformPicker = MaterialAlertDialogBuilder(this)
+			.setTitle(resources.getString(R.string.title_select_platform))
+			.setNegativeButton(R.string.clear_date_selection) { _, _ ->
+				viewModel.mutablePlatformsFilter.value = emptyMap()
+				//getDepartures()
+			}
+			.setPositiveButton(R.string.ok) { _, _ ->
+				viewModel.mutablePlatformsFilter.value = emptyMap()
+				viewModel.mutablePlatformsFilter.value = platformFilterTemporary
+				//getDepartures()
+			}
+
 		viewModel.linesFilter.observe(this) {
 			// TODO if is before we got departures, do nothing
 			val departures = viewModel.departures.value?.events ?: emptyList()
 			updateItems(
 				departures
 					.filter { d ->
-						it.values.all { !it } or (it[d.event.vehicle.Line.name] == true)
+						it.values.all { v -> !v } or (it[d.event.vehicle.Line.name] == true)
+					}
+					.filter { d ->
+						viewModel.platformsFilter.value == null || viewModel.platformsFilter.value!!.all { v -> !v.value } ||
+								(viewModel.platformsFilter.value!![(d.place as Stop).id()] == true)
+					}
+					.filter { d ->
+						val t = LocalTime.of(d.event.filterTime().hour, d.event.filterTime().minute)
+						t >= viewModel.startTime && t <= viewModel.endTime
+					},
+				null
+			)
+		}
+
+		viewModel.platformsFilter.observe(this) {
+			val departures = viewModel.departures.value?.events ?: emptyList()
+			updateItems(
+				departures
+					.filter { d ->
+						it.values.all { v -> !v } or (it[(d.place as Stop).id()] == true)
+					}
+					.filter { d ->
+						viewModel.linesFilter.value == null || viewModel.linesFilter.value!!.all { v -> !v.value } ||
+								(viewModel.linesFilter.value!![d.event.vehicle.Line.name] == true)
 					}
 					.filter { d ->
 						val t = LocalTime.of(d.event.filterTime().hour, d.event.filterTime().minute)
@@ -194,6 +240,11 @@ class DeparturesActivity : AppCompatActivity() {
 					.filter { d ->
 						viewModel.linesFilter.value?.let { filter ->
 							filter.values.all { !it } or (filter[d.event.vehicle.Line.name] == true)
+						} != false
+					}
+					.filter { d->
+						viewModel.platformsFilter.value?.let { filter ->
+							filter.values.all {!it} or (filter[(d.place as Stop).id()] == true)
 						} != false
 					}
 					.filter { d ->
@@ -219,6 +270,16 @@ class DeparturesActivity : AppCompatActivity() {
 
 			linePicker?.setMultiChoiceItems(lines, selections) { _, which, checked ->
 				linesFilterTemporary[lines[which]] = checked
+			}
+
+			val platforms = stopDepartures.events.map { (it.place as Stop).id() }.toSet().toTypedArray()
+			val platformSelections =
+				platforms.map { viewModel.platformsFilter.value?.getOrDefault(it, false) == true }
+					.toBooleanArray()
+
+			// TODO line -> destination
+			platformPicker?.setMultiChoiceItems(platforms, platformSelections) { _, which, checked ->
+				platformFilterTemporary[platforms[which]] = checked
 			}
 		}
 		viewModel.error.observe(this) {
@@ -270,7 +331,9 @@ class DeparturesActivity : AppCompatActivity() {
 		binding.departuresAppBar.setOnMenuItemClickListener {
 			when (it.itemId) {
 				R.id.favourite -> {
-					if (!viewModel.linesFilter.value.isNullOrEmpty() && viewModel.linesFilter.value!!.any { filter -> filter.value }) {
+					if ((!viewModel.linesFilter.value.isNullOrEmpty() && viewModel.linesFilter.value!!.any { filter -> filter.value }) ||
+						(!viewModel.platformsFilter.value.isNullOrEmpty() && viewModel.platformsFilter.value!!.any { filter -> filter.value })
+					) {
 						MaterialAlertDialogBuilder(this).setIcon(
 							AppCompatResources.getDrawable(
 								this,
@@ -280,15 +343,18 @@ class DeparturesActivity : AppCompatActivity() {
 							.setTitle(R.string.filtered_departures)
 							.setMessage(R.string.filtered_stop_question)
 							.setPositiveButton(R.string.filtered) { _, _ ->
-								saveFavourite(viewModel.linesFilter.value!!.keys)
+								saveFavourite(
+									viewModel.linesFilter.value?.keys ?: emptySet(),
+									viewModel.platformsFilter.value?.keys ?: emptySet()
+								)
 							}
 							.setNegativeButton(R.string.unfiltered) { _, _ ->
-								saveFavourite(setOf())
+								saveFavourite(emptySet(), emptySet())
 							}
 							.setNeutralButton(R.string.cancel) { _, _ -> }
 							.show()
 					} else {
-						saveFavourite(setOf())
+						saveFavourite(emptySet(), emptySet())
 					}
 					true
 				}
@@ -304,6 +370,15 @@ class DeparturesActivity : AppCompatActivity() {
 						linesFilterTemporary[filter.key] = filter.value
 					}
 					linePicker?.show()
+					true
+				}
+
+				R.id.departures_filter_platform -> {
+					platformFilterTemporary.clear()
+					viewModel.platformsFilter.value?.forEach { filter ->
+						platformFilterTemporary[filter.key] = filter.value
+					}
+					platformPicker?.show()
 					true
 				}
 
@@ -439,6 +514,13 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 	}
 
+	private fun getPlatforms(): List<String>? {
+		return when (intent?.action) {
+			null -> intent?.extras?.getStringArray(PLATFORMS_FILTER_PARAM)?.toList()
+			else -> null
+		}
+	}
+
 	private fun getCode() = intent?.extras?.getString(CODE_PARAM)
 
 	private fun getExact() = intent?.extras?.getBoolean(EXACT_PARAM) == true
@@ -541,7 +623,7 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 	}
 
-	private fun saveFavourite(linesFilter: Set<String>) {
+	private fun saveFavourite(linesFilter: Set<String>, platformsFilter: Set<String>) {
 		val feedID = intent.extras?.getString(FEED_PARAM)
 		val code = intent?.extras?.getString(CODE_PARAM)
 		if (feedID == null || code == null) {
@@ -558,8 +640,9 @@ class DeparturesActivity : AppCompatActivity() {
 				code,
 				getName(),
 				linesFilter.toList(),
+				platformsFilter.toList(),
 				getExact()
-			)).copy(lines = linesFilter.toList())
+			)).copy(lines = linesFilter.toList(), platforms = platformsFilter.toList())
 			repo.saveFavourite(favourite)
 			repo.close()
 		}

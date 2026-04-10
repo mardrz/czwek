@@ -6,6 +6,7 @@ package xyz.apiote.bimba.czwek.repo
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteException
 import androidx.core.content.edit
 import androidx.core.database.sqlite.transaction
 import androidx.preference.PreferenceManager
@@ -17,7 +18,7 @@ class OfflineRepository(val context: Context) : Repository {
 	override suspend fun getFavourite(stopCode: String): Favourite? {
 		val cursor =
 			db.rawQuery(
-				"select sequence, stop_name, feed_id, feed_name, lines from favourites where stop_code = ?",
+				"select sequence, stop_name, feed_id, feed_name, lines, platforms from favourites where stop_code = ?",
 				listOf(stopCode).toTypedArray()
 			)
 		if (cursor.count == 0) {
@@ -31,6 +32,7 @@ class OfflineRepository(val context: Context) : Repository {
 			stopCode,
 			cursor.getString(1),
 			cursor.getString(4).split("||").filter { it != "" },
+			cursor.getString(5).split("||").filter { it != "" },
 			false  // TODO get exact from database
 		)
 		cursor.close()
@@ -40,7 +42,7 @@ class OfflineRepository(val context: Context) : Repository {
 	override suspend fun getFavourites(): List<Favourite> {
 		val cursor =
 			db.rawQuery(
-				"select sequence, stop_name, feed_id, feed_name, stop_code, lines from favourites where feed_id = 'transitous' order by sequence",
+				"select sequence, stop_name, feed_id, feed_name, stop_code, lines, platforms from favourites where feed_id = 'transitous' order by sequence",
 				emptyArray<String>()
 			)
 		val l = mutableListOf<Favourite>()
@@ -53,6 +55,7 @@ class OfflineRepository(val context: Context) : Repository {
 					cursor.getString(4),
 					cursor.getString(1),
 					cursor.getString(5).split("||").filter { it != "" },
+					cursor.getString(6).split("||").filter { it != "" },
 					false // TODO get exact from database
 				)
 			)
@@ -82,10 +85,11 @@ class OfflineRepository(val context: Context) : Repository {
 		)
 		if (cursor.count > 0) {
 			db.execSQL(
-				"update favourites set stop_name = ?, lines = ?, sequence = ? where feed_id = ? and stop_code = ?",
+				"update favourites set stop_name = ?, lines = ?, platforms = ?, sequence = ? where feed_id = ? and stop_code = ?",
 				arrayOf<Any?>(
 					favourite.stopName,
 					favourite.lines.joinToString(separator = "||"),
+					favourite.platforms.joinToString(separator = "||"),
 					favourite.sequence,
 					favourite.feedID,
 					favourite.stopCode
@@ -93,7 +97,7 @@ class OfflineRepository(val context: Context) : Repository {
 			)
 		} else {
 			db.execSQL(
-				"insert into favourites(sequence, feed_id, feed_name, stop_code, stop_name, lines) values (?, ?,?,?,?,?)",
+				"insert into favourites(sequence, feed_id, feed_name, stop_code, stop_name, lines, platforms) values (?, ?,?,?,?,?,?)",
 				arrayOf<Any?>(
 					sequence,
 					favourite.feedID,
@@ -101,6 +105,7 @@ class OfflineRepository(val context: Context) : Repository {
 					favourite.stopCode,
 					favourite.stopName,
 					favourite.lines.joinToString(separator = "||"),
+					favourite.platforms.joinToString(separator = "||"),
 				)
 			)
 		}
@@ -119,17 +124,6 @@ class OfflineRepository(val context: Context) : Repository {
 	fun close() {
 		db.close()
 	}
-
-	fun saveSuperUser(value: Boolean) {
-		PreferenceManager.getDefaultSharedPreferences(context).edit {
-			putBoolean("superuser", value)
-		}
-	}
-
-
-	fun getSuperUser(): Boolean {
-		return PreferenceManager.getDefaultSharedPreferences(context).getBoolean("superuser", false)
-	}
 }
 
 
@@ -142,5 +136,11 @@ fun migrateDB(context: Context) {
 	dbPath.parentFile?.mkdirs()
 	// XXX Android 6 (API 23) END
 	val db = SQLiteDatabase.openOrCreateDatabase(dbPath.path, null)
-	db.execSQL("create table if not exists favourites(sequence integer, feed_id text, feed_name text, stop_code text, stop_name text, lines text, primary key(feed_id, stop_code))")
+	db.execSQL("create table if not exists favourites(sequence integer, feed_id text, feed_name text, stop_code text, stop_name text, lines text, platforms text, primary key(feed_id, stop_code))")
+	try {
+		val cursor = db.rawQuery("select platforms from favourites where 0 = 1", emptyArray())
+		cursor.close()
+	} catch(_: SQLiteException) {
+		db.execSQL("alter table favourites add column platforms text")
+	}
 }

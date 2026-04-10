@@ -284,4 +284,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="alerts_content_description">departures has warnings</string>
 	<string name="appearance">Appearance</string>
 	<string name="map_mode_light_dark">Map mode</string>
+	<string name="title_filter_byplatform">Filter by platform</string>
+	<string name="title_select_platform">Select platform</string>
 </resources>

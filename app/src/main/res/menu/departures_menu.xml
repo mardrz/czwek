@@ -31,6 +31,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 				android:contentDescription="@string/title_filter_bytime"
 				android:title="@string/title_filter_bytime"
 				app:showAsAction="never" />
+			<item
+				android:id="@+id/departures_filter_platform"
+				android:contentDescription="@string/title_filter_byplatform"
+				android:title="@string/title_filter_byplatform"
+				app:showAsAction="never" />
 		</menu>
 	</item>
 	<item

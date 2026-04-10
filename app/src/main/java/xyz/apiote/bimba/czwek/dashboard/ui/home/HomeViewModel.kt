@@ -30,6 +30,7 @@ import xyz.apiote.bimba.czwek.repo.Favourite
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.Queryable
+import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
 import java.io.IOException
 import java.net.UnknownHostException
@@ -109,13 +110,16 @@ class HomeViewModel : ViewModel() {
 								Pair(
 									favourite.feedID + favourite.stopCode,
 									Optional.ofNullable(sDs.events.find { departure ->
-										favourite.lines.isEmpty() or favourite.lines.contains(
+										(favourite.lines.isEmpty() or favourite.lines.contains(
 											departure.event.vehicle.Line.name
-										)
+										)) and
+												(favourite.platforms.isEmpty() or favourite.platforms.contains(
+													(departure.place as Stop).id()
+												))
 									})
 								)
 							}
-						} ?: Pair(favourite.feedID + favourite.stopCode, Optional.empty())
+						}
 					} catch (e: TrafficResponseException) {
 						Log.w("DeparturesForFavourite", "$e")
 						Pair(favourite.feedID + favourite.stopCode, Optional.empty())
