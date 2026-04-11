@@ -7,8 +7,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 <resources xmlns:tool="http://schemas.android.com/tools">
 
 	<style name="Theme.Bimba" parent="Theme.Material3Expressive.Light.NoActionBar">
-		<item name="fontFamily">@font/yellowcircle8</item>
-		<item name="android:fontFamily">@font/yellowcircle8</item>
 		<item name="colorPrimary">@color/md_theme_light_primary</item>
 		<item name="colorOnPrimary">@color/md_theme_light_onPrimary</item>
 		<item name="colorPrimaryContainer">@color/md_theme_light_primaryContainer</item>
@@ -44,18 +42,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item name="randomColourLightnessInverse">.75</item>
 	</style>
 
-	<style name="Theme.Bimba.Chip.Suggestion" parent="Widget.Material3.Chip.Suggestion">
+	<style name="Theme.Bimba.CustomFont" parent="Theme.Bimba">
 		<item name="fontFamily">@font/yellowcircle8</item>
 		<item name="android:fontFamily">@font/yellowcircle8</item>
-	</style>
-
-	<style name="Theme.Bimba.Chip.Input" parent="Widget.Material3.Chip.Input">
-		<item name="fontFamily">@font/yellowcircle8</item>
-		<item name="android:fontFamily">@font/yellowcircle8</item>
-	</style>
-
-	<style name="Theme.Bimba.Chip.Filter" parent="Widget.Material3.Chip.Filter">
-		<item name="checkedIconVisible">false</item>
 	</style>
 
 	<style name="Theme.Bimba.Chip.Text" parent="TextAppearance.MaterialComponents.Chip">

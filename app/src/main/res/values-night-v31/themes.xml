@@ -9,8 +9,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 <resources xmlns:tool="http://schemas.android.com/tools">
 
 	<style name="Theme.Bimba" parent="Theme.Material3Expressive.Dark.NoActionBar">
-		<item name="fontFamily">@font/yellowcircle8</item>
-		<item name="android:fontFamily">@font/yellowcircle8</item>
 		<item name="colorPrimary">@android:color/system_accent1_300</item>
 		<item name="colorOnPrimary">@android:color/system_accent1_800</item>
 		<item name="colorPrimaryContainer">@android:color/system_accent1_600</item>
@@ -49,19 +47,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item name="randomColourLightnessInverse">.2</item>
 	</style>
 
-	<style name="Theme.Bimba.Chip.Suggestion" parent="Widget.Material3.Chip.Suggestion">
+	<style name="Theme.Bimba.CustomFont" parent="Theme.Bimba">
 		<item name="fontFamily">@font/yellowcircle8</item>
-		<item name="android:fontFamily">@font/yellowcircle8</item>
-	</style>
-
-	<style name="Theme.Bimba.Chip.Input" parent="Widget.Material3.Chip.Input">
-		<item name="fontFamily">@font/yellowcircle8</item>
-		<item name="android:fontFamily">@font/yellowcircle8</item>
-	</style>
-
-	<style name="Theme.Bimba.Chip.Filter" parent="Widget.Material3.Chip.Filter">
-		<item name="fontFamily">@font/yellowcircle8</item>
-		<item name="checkedIconVisible">false</item>
 		<item name="android:fontFamily">@font/yellowcircle8</item>
 	</style>
 

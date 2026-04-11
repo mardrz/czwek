@@ -26,8 +26,10 @@ import androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
+import androidx.preference.PreferenceManager
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import xyz.apiote.bimba.czwek.AboutActivity
+import xyz.apiote.bimba.czwek.Bimba.Companion.SYSTEM_FONT_KEY
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.checkNotificationPermission
 import xyz.apiote.bimba.czwek.createLocationPermissionRequest
@@ -58,6 +60,9 @@ class MainActivity : AppCompatActivity() {
 	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
+		if (!PreferenceManager.getDefaultSharedPreferences(this).getBoolean(SYSTEM_FONT_KEY, false)) {
+			setTheme(R.style.Theme_Bimba_CustomFont)
+		}
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		binding = ActivityMainBinding.inflate(layoutInflater)

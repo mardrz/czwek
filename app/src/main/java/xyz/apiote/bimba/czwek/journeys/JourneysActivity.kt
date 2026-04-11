@@ -30,6 +30,7 @@ import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.sidesheet.SideSheetBehavior
 import org.osmdroid.tileprovider.tilesource.TileSourceFactory
@@ -40,6 +41,7 @@ import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
 import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
+import xyz.apiote.bimba.czwek.Bimba.Companion.SYSTEM_FONT_KEY
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.checkNotificationPermission
 import xyz.apiote.bimba.czwek.createLocationPermissionRequest
@@ -102,6 +104,9 @@ class JourneysActivity : AppCompatActivity() {
 		} ?: throw Exception("Params not given")
 
 	override fun onCreate(savedInstanceState: Bundle?) {
+		if (!PreferenceManager.getDefaultSharedPreferences(this).getBoolean(SYSTEM_FONT_KEY, false)) {
+			setTheme(R.style.Theme_Bimba_CustomFont)
+		}
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		binding = ActivityJourneysBinding.inflate(layoutInflater)

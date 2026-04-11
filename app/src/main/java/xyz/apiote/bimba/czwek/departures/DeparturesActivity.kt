@@ -29,6 +29,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -53,6 +54,7 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import xyz.apiote.bimba.czwek.Bimba.Companion.SYSTEM_FONT_KEY
 
 class DeparturesActivity : AppCompatActivity() {
 	companion object {
@@ -131,6 +133,9 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
+		if (!PreferenceManager.getDefaultSharedPreferences(this).getBoolean(SYSTEM_FONT_KEY, false)) {
+			setTheme(R.style.Theme_Bimba_CustomFont)
+		}
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		_binding = ActivityDeparturesBinding.inflate(layoutInflater)
@@ -323,9 +328,11 @@ class DeparturesActivity : AppCompatActivity() {
 
 		binding.collapsingLayout.apply {
 			title = getName()
-			val tf = ResourcesCompat.getFont(this@DeparturesActivity, R.font.yellowcircle8)
-			setCollapsedTitleTypeface(tf)
-			setExpandedTitleTypeface(tf)
+			if (!PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SYSTEM_FONT_KEY, false)) {
+				val tf = ResourcesCompat.getFont(this@DeparturesActivity, R.font.yellowcircle8)
+				setCollapsedTitleTypeface(tf)
+				setExpandedTitleTypeface(tf)
+			}
 		}
 
 		binding.departuresAppBar.setOnMenuItemClickListener {
