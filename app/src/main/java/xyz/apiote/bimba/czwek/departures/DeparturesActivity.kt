@@ -41,6 +41,7 @@ import com.google.android.material.timepicker.TimeFormat
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import xyz.apiote.bimba.czwek.Bimba.Companion.SYSTEM_FONT_KEY
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
@@ -54,7 +55,6 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
-import xyz.apiote.bimba.czwek.Bimba.Companion.SYSTEM_FONT_KEY
 
 class DeparturesActivity : AppCompatActivity() {
 	companion object {
@@ -247,9 +247,9 @@ class DeparturesActivity : AppCompatActivity() {
 							filter.values.all { !it } or (filter[d.event.vehicle.Line.name] == true)
 						} != false
 					}
-					.filter { d->
+					.filter { d ->
 						viewModel.platformsFilter.value?.let { filter ->
-							filter.values.all {!it} or (filter[(d.place as Stop).id()] == true)
+							filter.values.all { !it } or (filter[(d.place as Stop).id()] == true)
 						} != false
 					}
 					.filter { d ->
@@ -278,12 +278,26 @@ class DeparturesActivity : AppCompatActivity() {
 			}
 
 			val platforms = stopDepartures.events.map { (it.place as Stop).id() }.toSet().toTypedArray()
+			val platformChangeOptions = mutableMapOf<String, MutableMap<String, Set<String>>>()
+			stopDepartures.events.forEach {
+				val stopID = (it.place as Stop).id()
+				val lineName = it.event.vehicle.Line.name
+				val changeOptions = platformChangeOptions[stopID] ?: mutableMapOf()
+				val headsigns = changeOptions[lineName] ?: emptySet()
+				changeOptions[lineName] = headsigns.plus(it.event.vehicle.Headsign)
+				platformChangeOptions[stopID] = changeOptions
+			}
+			val changeOptions =
+				platformChangeOptions.toSortedMap().values.map{
+					it.map { line -> Pair(line.key, line.value.joinToString()) }
+						.joinToString(separator = "; ") { line -> "${line.first} » ${line.second}" }
+				}.toTypedArray()
+
 			val platformSelections =
-				platforms.map { viewModel.platformsFilter.value?.getOrDefault(it, false) == true }
+				platforms.sorted().map { viewModel.platformsFilter.value?.getOrDefault(it, false) == true }
 					.toBooleanArray()
 
-			// TODO line -> destination
-			platformPicker?.setMultiChoiceItems(platforms, platformSelections) { _, which, checked ->
+			platformPicker?.setMultiChoiceItems(changeOptions, platformSelections) { _, which, checked ->
 				platformFilterTemporary[platforms[which]] = checked
 			}
 		}
@@ -328,7 +342,9 @@ class DeparturesActivity : AppCompatActivity() {
 
 		binding.collapsingLayout.apply {
 			title = getName()
-			if (!PreferenceManager.getDefaultSharedPreferences(context).getBoolean(SYSTEM_FONT_KEY, false)) {
+			if (!PreferenceManager.getDefaultSharedPreferences(context)
+					.getBoolean(SYSTEM_FONT_KEY, false)
+			) {
 				val tf = ResourcesCompat.getFont(this@DeparturesActivity, R.font.yellowcircle8)
 				setCollapsedTitleTypeface(tf)
 				setExpandedTitleTypeface(tf)
