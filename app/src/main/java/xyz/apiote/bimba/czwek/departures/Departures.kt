@@ -19,6 +19,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.TooltipCompat
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.ViewHolder
@@ -34,6 +35,9 @@ import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.TilesOverlay
 import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment.Companion.MAP_MODE_DARK
+import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment.Companion.MAP_MODE_DEFAULT
+import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment.Companion.MAP_MODE_KEY
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.repo.CongestionLevel
 import xyz.apiote.bimba.czwek.repo.OccupancyStatus
@@ -576,9 +580,13 @@ class DepartureBottomSheet(private var stopTime: StopTime) : BottomSheetDialogFr
 		context?.let { ctx ->
 			content.apply {
 				findViewById<MapView>(R.id.map).let { map ->
+					val mapMode = PreferenceManager.getDefaultSharedPreferences(context)
+						.getString(MAP_MODE_KEY, MAP_MODE_DEFAULT) ?: MAP_MODE_DEFAULT
+
 					map.setTileSource(TileSourceFactory.MAPNIK)
-					if (((context?.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
+					if (((((context.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
 								and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+								) && mapMode == MAP_MODE_DEFAULT) || mapMode == MAP_MODE_DARK
 					) {
 						map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 					}

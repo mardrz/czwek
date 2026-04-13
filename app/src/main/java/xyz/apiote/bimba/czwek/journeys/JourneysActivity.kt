@@ -45,6 +45,9 @@ import xyz.apiote.bimba.czwek.Bimba.Companion.SYSTEM_FONT_KEY
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.checkNotificationPermission
 import xyz.apiote.bimba.czwek.createLocationPermissionRequest
+import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment.Companion.MAP_MODE_DARK
+import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment.Companion.MAP_MODE_DEFAULT
+import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment.Companion.MAP_MODE_KEY
 import xyz.apiote.bimba.czwek.data.traffic.Place
 import xyz.apiote.bimba.czwek.databinding.ActivityJourneysBinding
 import xyz.apiote.bimba.czwek.dpToPixelI
@@ -145,9 +148,13 @@ class JourneysActivity : AppCompatActivity() {
 			WindowInsetsCompat.CONSUMED
 		}
 
+		val mapMode = PreferenceManager.getDefaultSharedPreferences(this)
+				.getString(MAP_MODE_KEY, MAP_MODE_DEFAULT) ?: MAP_MODE_DEFAULT
+
 		binding.map.setTileSource(TileSourceFactory.MAPNIK)
-		if (((resources?.configuration?.uiMode
-				?: UI_MODE_NIGHT_UNDEFINED) and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+		if (((((resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
+					and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+					) && mapMode == MAP_MODE_DEFAULT) || mapMode == MAP_MODE_DARK
 		) {
 			binding.map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
 		}
