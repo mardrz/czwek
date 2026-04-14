@@ -72,7 +72,7 @@ class AboutActivity : AppCompatActivity() {
 			startActivity(
 				Intent(
 					Intent.ACTION_VIEW,
-					"https://matrix.to/#/#marblearch:apiote.xyz".toUri()
+					"https://matrix.to/#/#marblearch:nope.chat".toUri()
 				)
 			)
 		}
