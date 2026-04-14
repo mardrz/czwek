@@ -308,6 +308,7 @@ class BimbaResultsAdapter(
 							it.stopName,
 							"transitous",
 							it.tz.id,
+							showArrow,
 						)
 					)
 				}
