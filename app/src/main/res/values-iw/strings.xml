@@ -246,6 +246,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="stop_from_qr_code">תחנה מקוד QR</string>
     <string name="title_select_line">בחירת קו</string>
     <string name="title_filter_byline">סינון לפי קו</string>
-    <string name="vehicle_headsign_no_headsign">קו &lt;annotation decoration=\"apply\"&gt;&lt;annotation arg=\"0\"&gt;</string>
+    <string name="vehicle_headsign_no_headsign">קו <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
     <string name="vehicle_headsign_content_description_no_headsign">קו %1$s</string>
 </resources>
