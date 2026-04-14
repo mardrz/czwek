@@ -1,0 +1,2 @@
+* додано планування подорожей на основі Transitous
+* додано переклади від ArnaudDvs, Jonah Brüchert, Kemal Oktay Aktoğan, Priit Jõerüüt, Xapitonov, தமிழ்நேரம்

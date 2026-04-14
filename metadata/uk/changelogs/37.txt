@@ -1,0 +1,3 @@
+* додано планування подорожей на основі Transitous
+* приховано недоступні напрямки з Transitous
+* додано переклади від Arkadiusz, ArnaudDvs, Jonah Brüchert, Kemal Oktay Aktoğan, Priit Jõerüüt, Xapitonov, தமிழ்நேரம்

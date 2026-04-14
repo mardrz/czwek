@@ -74,7 +74,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="title_map">Kaart</string>
 	<string name="title_journey">Reis</string>
 	<string name="home_fab_description">GPSi ikoon</string>
-	<string name="search_placeholder">peatus, liin või OLC kood</string>
+	<string name="search_placeholder">peatus, liin või OLC-kood</string>
 	<string name="error_401">Selle serveri kasutamiseks on vajalik ligipääsutunnus</string>
 	<string name="error_429">Päringud on liiga sagedased. Palun proovi hiljem uuesti</string>
 	<string name="error_offline">Sa poel võrgus. Palun loo nutiseadmes võrguühendus</string>
@@ -248,4 +248,36 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="error_multiple">Mitu viga</string>
 	<string name="more_info">Lisateave</string>
 	<string name="missing_data_source">Ühtegi andmeallikat pole saadaval</string>
+	<string name="time_in_min">%1$s min</string>
+	<string name="time_in_min_past">%1$s min tagasi</string>
+	<string name="time_in_min_future">%1$s min pärast</string>
+	<string name="time_in_tm_duration">%1$s %2$sTm</string>
+	<string name="at_time_string">kell %s</string>
+	<string name="about_time_string">umbes kell %s</string>
+	<string name="additional_service">täiendav reis</string>
+	<string name="platform">Platvorm: %1$s</string>
+	<string name="service_cancelled">Reis/väljumine on tühistatud</string>
+	<string name="expand_intermediate_stops">Näita vahepeatuste teavet</string>
+	<string name="show_alerts_for_this_leg">näita selle reisisegmendi teateid ja hoiatusi</string>
+	<string name="no_description">Kirjeldus puudub</string>
+	<string name="switch_origin_and_destination">vaheta alg- ja sihtpunkt</string>
+	<string name="appearance">Välimus</string>
+	<string name="units">Ühikud</string>
+	<string name="transitous_address">Transitouse aadress</string>
+	<string name="time_in_min_future_less_than_one"><![CDATA[<1 min]]></string>
+	<string name="time_in_min_future_less_than_one_cd">vähem, kui ühe minuti pärast</string>
+	<plurals name="time_in_hours">
+		<item quantity="one">%1$d tund</item>
+		<item quantity="other">%1$d tundi</item>
+	</plurals>
+	<plurals name="time_in_minutes">
+		<item quantity="one">%1$s minut</item>
+		<item quantity="other">%1$s minutit</item>
+	</plurals>
+	<string name="time_in_h_min">%1$s t %2$s min</string>
+	<string name="time_in_h_min_cd">%1$s ja %2$s</string>
+	<string name="time_in_h_min_past">%1$s t %2$s min tagasi</string>
+	<string name="time_in_h_min_past_cd">%1$s ja %2$s tagasi</string>
+	<string name="time_in_h_min_future">%1$s t %2$s min pärast</string>
+	<string name="time_in_h_min_future_cd">%1$s ja %2$s pärast</string>
 </resources>

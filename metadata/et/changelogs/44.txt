@@ -1,0 +1,9 @@
+* Uued transpordiliikide ikoonid
+* Lisandus sKnow tugi kirjeldamaks peatuste taristut
+* Lisandus väljumiste peatuste teave
+* Transitouse aadresse saab nüüd muuta
+* Lisandus alg- ja sihtkoha vahetamise võimalus
+* Nüüd on kasutusel Transitouse API 2025-09
+* Reisi uus kujundus täiendavate üksikasjadega (graafikujärgne sõiduplaan, vahepeatused, platvormid, teavitused/hoiatused)
+* Kellaaeg on nüüd vormindatud lokaadikohaselt ja valitud ühikutes
+* Transitouse sõiduplaani ajavöönd põhineb nüüd peatusel

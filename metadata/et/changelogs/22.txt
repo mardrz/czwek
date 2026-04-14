@@ -1,0 +1,11 @@
+Muudatused versioonis 3.1:
+* mustvalge käivitusikoon ja ennustav tagasiliikumise viibe Android 12 jaoks,
+* Material You kujundus süsteemi värvidega,
+* uus otsinguriba,
+* otsing OLC (Open Location Code) abil,
+* libisemine minikaardil hüppamise asemel,
+* poola ja itaalia keele tõlked,
+* mitme voo haldamine,
+* QR-koodid Metropolis GZM-is,
+* otsing liini järgi (ja peatuste valimine graafikutelt),
+* sõltuvuste uuendused, veaparandused ja mõned koodi ümberkirjutused.

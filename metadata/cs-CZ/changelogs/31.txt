@@ -1,0 +1,5 @@
+Changes in version 3.6:
+* Change options can now show lines in italics
+* Crashes can be reported
+* About page shows more contact points
+* Fixed updating favourites and geonames on older versions of Android
