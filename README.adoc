@@ -4,7 +4,7 @@
 
 = Bimba
 Adam Evyčędo <adam@bimba.app>
-v3.12.0-beta.1 2026-01-24
+v3.99.0 2026-04-25
 :toc:
 
 Bimba is a public transport companion that’s FLOSS.
@@ -41,7 +41,7 @@ The roadmap, known issues and bugs are available at https://roadmap.apiote.xyz. 
 Communication—questions, bugs, etc.—should go through either:
 
 * the mailing list at mailto:questions@bimba.app,
-* the public Matrix channel https://matrix.to/#/#marblearch:apiote.xyz[#marblearch:apiote.xyz],
+* the public Matrix channel https://matrix.to/#/#marblearch:nope.chat[#marblearch:nope.chat],
 * the Mastodon account at https://floss.social/@bimba
 
 Note that all communication may be or will be made public.

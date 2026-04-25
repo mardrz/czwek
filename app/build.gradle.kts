@@ -92,6 +92,7 @@ tasks.register<Exec>("lintReuse") {
 afterEvaluate {
 	tasks.named("preDebugBuild").dependsOn("lintReuse")
 	tasks.named("compileDebugNavigationResources").dependsOn("openApiGenerate")
+	tasks.named("compileReleaseNavigationResources").dependsOn("openApiGenerate")
 }
 
 tasks.named("openApiGenerate").dependsOn("downloadFile")
