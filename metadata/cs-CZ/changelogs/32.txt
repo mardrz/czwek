@@ -1,0 +1,2 @@
+* Added basic Transitous support
+* Fixed phantom localities names in search results

@@ -21,19 +21,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		app:icon="@drawable/il_appearance"
 		app:title="@string/appearance">
 		<ListPreference
-			app:defaultValue="italics"
-			app:entries="@array/line_decorations"
-			app:entryValues="@array/line_decorations_values"
-			app:key="line_decoration"
-			app:title="@string/line_decorations"
+			app:defaultValue="device"
+			app:entries="@array/map_mode_entries"
+			app:entryValues="@array/map_mode_values"
+			app:key="map_mode_dark_light"
+			app:title="@string/map_mode_light_dark"
 			app:useSimpleSummaryProvider="true" />
-		<ListPreference
-			app:defaultValue="grey_out"
-			app:entries="@array/terminus_arrival_showing"
-			app:entryValues="@array/terminus_arrival_showing_values"
-			app:key="terminus_arrival_showing"
-			app:title="@string/terminus_arrival_showing"
-			app:useSimpleSummaryProvider="true" />
+		<SwitchPreferenceCompat
+			app:defaultValue="false"
+			app:key="use_system_font"
+			app:summary="@string/will_be_applied_on_app_restart"
+			app:title="@string/use_system_font" />
 	</PreferenceCategory>
 
 	<PreferenceCategory
@@ -48,30 +46,30 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 	<PreferenceCategory
 		app:icon="@drawable/il_companion"
-		app:title="Companion">
+		app:title="@string/companion">
 		<ListPreference
 			app:defaultValue="every"
 			app:entries="@array/announce_steps"
 			app:entryValues="@array/announce_steps_values"
 			app:key="announce_steps"
-			app:title="Steps announcements"
+			app:title="@string/steps_announcements"
 			app:useSimpleSummaryProvider="true" />
 		<ListPreference
 			app:defaultValue="last_two"
 			app:entries="@array/announce_stops"
 			app:entryValues="@array/announce_stops_values"
 			app:key="announce_stops"
-			app:title="Stops announcements"
+			app:title="@string/stops_announcements"
 			app:useSimpleSummaryProvider="true" />
 		<SwitchPreferenceCompat
 			app:defaultValue="false"
 			app:key="crowdsource_position"
-			app:summary="Periodically send location to calculate realtime data for trips"
-			app:title="Crowdsource vehicle position" />
+			app:summary="@string/periodically_send_location_to_calculate_realtime_data_for_trips"
+			app:title="@string/crowdsource_vehicle_position" />
 		<EditTextPreference
 			app:defaultValue="https://crowdsourcing.transitous.org/api/v1/submit"
 			app:key="crowdsourcing_address"
-			app:title="Trips crowdsourcing address"
+			app:title="@string/trips_crowdsourcing_address"
 			app:useSimpleSummaryProvider="true" />
 	</PreferenceCategory>
 </PreferenceScreen>

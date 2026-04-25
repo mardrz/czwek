@@ -12,14 +12,14 @@ interface Queryable {
 }
 
 interface Locatable {
-	fun icon(context: Context, scale: Float = 1f): Drawable
+	fun icon(context: Context, scale: Float = 1f, darkness: Boolean = false): Drawable
 	fun location(): Position
 	fun id(): String
 }
 
 interface Repository {
 	suspend fun getFavourite(stopCode: String): Favourite?
-	suspend fun getFavourites(feedIDs: Set<String> = emptySet()): List<Favourite>
+	suspend fun getFavourites(): List<Favourite>
 
 	suspend fun saveFavourite(favourite: Favourite)
 	suspend fun saveFavourites(favourites: Set<Favourite>)

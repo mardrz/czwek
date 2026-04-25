@@ -59,7 +59,8 @@ class BimbaFavouritesAdapter(
 			val favouritesSame = oldFav.feedName == newFav.feedName &&
 					oldFav.stopName == newFav.stopName &&
 					oldFav.sequence == newFav.sequence &&
-					oldFav.lines == newFav.lines
+					oldFav.lines == newFav.lines &&
+					oldFav.platforms == newFav.platforms
 
 			if (!favouritesSame) {
 				return false
@@ -283,7 +284,8 @@ class FavouriteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 						favourite.stopCode,
 						favourite.stopName,
 						favourite.feedID,
-						favourite.lines.toTypedArray()
+						favourite.lines.toTypedArray(),
+						favourite.platforms.toTypedArray()
 					)
 				)
 			}

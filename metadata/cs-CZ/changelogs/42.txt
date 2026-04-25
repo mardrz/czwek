@@ -1,0 +1,9 @@
+* added searching by place names and addresses
+* simplified onboarding flow
+* moved non-Bimba feeds to top
+* changed colors where Material You is not supported
+* improved translations (by ArnaudDvs, Ettore Atalan, Jonah Brüchert, Nathan, Priit Jõerüüt, Xapitonov, abdelbasset jabrane, தமிழ்நேரம்)
+* added handling of errors from Transitous
+* fixed bugs in older Android versions
+* fixed loading color on here-chip
+* fixed decoding journey shapes

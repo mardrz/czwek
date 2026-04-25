@@ -1,0 +1,9 @@
+* lisandus otsing kohanimede ja aadresside alusel
+* lihtsam rakenduse kasutuselevõtmine
+* Bimba-välised on andmevood on nüüd loendis esimesed
+* vahetasime värvid kohtades, kus Material You pole toetatud
+* tõlgete täiendused (ArnaudDvs, Ettore Atalan, Jonah Brüchert, Nathan, Priit Jõerüüt, Xapitonov, abdelbasset jabrane, தமிழ்நேரம்)
+* Transitouse vigade käsitlus
+* vanemate Androidi versioonide vigade parandus
+* värvi laadimise parandus siin-vaates
+* marsruutide kujude dekodeerimise parandus

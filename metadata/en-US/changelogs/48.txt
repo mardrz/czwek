@@ -1,0 +1,6 @@
+This version is Transitous-only
+
+* Added option to use system font
+* Added option to use light map in dark mode
+* Fixed getting stop times at given date other than current time
+* Removed support for szczanieckiej backend

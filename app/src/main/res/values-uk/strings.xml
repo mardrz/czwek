@@ -1,6 +1,106 @@
-<?xml version="1.0" encoding="utf-8"?><!--
+<?xml version="1.0" encoding="utf-8"?>
+<!--
 SPDX-FileCopyrightText: Adam Evyčędo and contributors using Weblate
 
 SPDX-License-Identifier: GPL-3.0-or-later
--->
-<resources></resources>
+--><resources>
+    <string name="app_name">Bimba</string>
+    <string name="title_home">Головна</string>
+    <string name="title_map">Мапа</string>
+    <string name="title_journey">Подорожі</string>
+    <string name="home_fab_description">GPS іконка</string>
+    <string name="search_placeholder">зупинки, лінії або геокоди</string>
+    <string name="title_activity_results">Результати</string>
+    <string name="error_400">Додаток надіслав запит неправильного формату</string>
+    <string name="error_401">Для використання цього сервера необхідний токен</string>
+    <string name="error_403">Токен, який ви надали некоректний</string>
+    <string name="error_404">Не знайдено</string>
+    <string name="error_429">Перевищено ліміт запитів. Спробуйте пізніше</string>
+    <string name="error_50x">На сервері виникла помилка. Спробуйте пізніше</string>
+    <string name="error_unknown">Виникла невідома помилка</string>
+    <string name="error_offline">Відсутнє підключення до мережі. Підключіться до Інтернету</string>
+    <string name="error_gps">Не вдається отримати поточне місцезнаходження</string>
+    <string name="no_departures">Немає відправлень</string>
+    <string name="waiting_position">очікування визначення місцезнаходження</string>
+    <string name="vehicle_headsign"><annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation> » <annotation arg="1">%2$s</annotation></string>
+    <string name="vehicle_headsign_no_headsign">лінія <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
+    <string name="distance_in_m">%1$s м</string>
+    <plurals name="distance_in_m_cd">
+        <item quantity="one">%1$d метр</item>
+        <item quantity="few">%1$d метри</item>
+        <item quantity="many">%1$d метрів</item>
+        <item quantity="other">%1$d метрів</item>
+    </plurals>
+    <string name="distance_in_km">%1$s км</string>
+    <plurals name="distance_in_km_cd">
+        <item quantity="one">%1$d кілометр</item>
+        <item quantity="few">%1$d кілометри</item>
+        <item quantity="many">%1$d кілометрів</item>
+        <item quantity="other">%1$d кілометрів</item>
+    </plurals>
+    <string name="distance_in_two_units_cd">%1$s та %2$s</string>
+    <string name="distance_in_yd">%1$s ярд</string>
+    <plurals name="distance_in_yd_cd">
+        <item quantity="one">%1$d ярд</item>
+        <item quantity="few">%1$d ярди</item>
+        <item quantity="many">%1$d ярдів</item>
+        <item quantity="other">%1$d ярдів</item>
+    </plurals>
+    <string name="distance_in_ft">%1$s фт</string>
+    <plurals name="distance_in_ft_cd">
+        <item quantity="one">%1$s фут</item>
+        <item quantity="few">%1$s фути</item>
+        <item quantity="many">%1$s футів</item>
+        <item quantity="other">%1$s футів</item>
+    </plurals>
+    <string name="distance_in_mi">%1$s миля</string>
+    <plurals name="distance_in_mi_cd">
+        <item quantity="one">%1$s миля</item>
+        <item quantity="few">%1$s милі</item>
+        <item quantity="many">%1$s миль</item>
+        <item quantity="other">%1$s миль</item>
+    </plurals>
+    <string name="distance_in_gf">%1$s %2$sГф</string>
+    <plurals name="distance_in_gf_cd">
+        <item quantity="one">%1$s %2$s графут</item>
+        <item quantity="few">%1$s %2$s графути</item>
+        <item quantity="many">%1$s %2$s графутів</item>
+        <item quantity="other">%1$s %2$s графутів</item>
+    </plurals>
+    <plurals name="distance_in_3gf_12_cd">
+        <item quantity="one">%1$s тринаграфут</item>
+        <item quantity="few">%1$s тринаграфути</item>
+        <item quantity="many">%1$s тринаграфутів</item>
+        <item quantity="other">%1$s тринаграфутів</item>
+    </plurals>
+    <string name="time_in_s">%1$s с</string>
+    <plurals name="time_in_s_cd">
+        <item quantity="one">%1$d секунда</item>
+        <item quantity="few">%1$d секунди</item>
+        <item quantity="many">%1$d секунд</item>
+        <item quantity="other">%1$d секунд</item>
+    </plurals>
+    <string name="time_in_min">%1$s хв</string>
+    <string name="time_in_min_past">%1$s хв тому</string>
+    <string name="time_in_min_future">за %1$s хв</string>
+    <string name="time_in_min_future_less_than_one"><![CDATA[за <1 хв]]></string>
+    <string name="time_in_min_future_less_than_one_cd">менше ніж за хвилину</string>
+    <plurals name="time_in_hours">
+        <item quantity="one">%1$d година</item>
+        <item quantity="few">%1$d години</item>
+        <item quantity="many">%1$d годин</item>
+        <item quantity="other">%1$d годин</item>
+    </plurals>
+    <plurals name="time_in_minutes">
+        <item quantity="one">%1$s хвилина</item>
+        <item quantity="few">%1$s хвилини</item>
+        <item quantity="many">%1$s хвилин</item>
+        <item quantity="other">%1$s хвилин</item>
+    </plurals>
+    <string name="time_in_h_min">%1$s год %2$s хв</string>
+    <string name="time_in_h_min_cd">%1$s та %2$s</string>
+    <string name="time_in_h_min_past">%1$s год %2$s хв тому</string>
+    <string name="time_in_h_min_past_cd">%1$s та %2$s тому</string>
+    <string name="time_in_h_min_future">за %1$s год %2$s хв</string>
+    <string name="time_in_h_min_future_cd">за %1$s та %2$s</string>
+</resources>

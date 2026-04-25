@@ -6,6 +6,7 @@ package xyz.apiote.bimba.czwek.journeys.companion
 
 import android.content.res.Configuration
 import android.content.res.Configuration.UI_MODE_NIGHT_MASK
+import android.content.res.Configuration.UI_MODE_NIGHT_UNDEFINED
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.graphics.Bitmap
 import android.graphics.Paint
@@ -31,6 +32,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnPreDraw
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
+import androidx.preference.PreferenceManager
 import com.google.android.material.button.MaterialButtonGroup
 import com.google.android.material.card.MaterialCardView
 import kotlinx.coroutines.MainScope
@@ -47,6 +49,9 @@ import org.osmdroid.views.overlay.gestures.RotationGestureOverlay
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment.Companion.MAP_MODE_DARK
+import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment.Companion.MAP_MODE_DEFAULT
+import xyz.apiote.bimba.czwek.dashboard.ui.map.MapFragment.Companion.MAP_MODE_KEY
 import xyz.apiote.bimba.czwek.data.traffic.Step
 import xyz.apiote.bimba.czwek.dpToPixelI
 import xyz.apiote.bimba.czwek.formatTimeHM
@@ -61,7 +66,7 @@ import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
-class ActiveCompanionFragment() : Fragment(), CompanionFragment {
+class ActiveCompanionFragment : Fragment(), CompanionFragment {
 	private lateinit var companionActivity: CompanionActivity
 	private lateinit var viewModel: CompanionViewModel
 
@@ -418,8 +423,16 @@ class ActiveCompanionFragment() : Fragment(), CompanionFragment {
 
 	private fun prepareMap() {
 		map.setTileSource(TileSourceFactory.MAPNIK)
-		if ((resources.configuration.uiMode and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES) {
-			map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
+		context?.let { context ->
+			val mapMode = PreferenceManager.getDefaultSharedPreferences(context)
+				.getString(MAP_MODE_KEY, MAP_MODE_DEFAULT) ?: MAP_MODE_DEFAULT
+
+			if (((((context.resources?.configuration?.uiMode ?: UI_MODE_NIGHT_UNDEFINED)
+						and UI_MODE_NIGHT_MASK) == UI_MODE_NIGHT_YES
+						) && mapMode == MAP_MODE_DEFAULT) || mapMode == MAP_MODE_DARK
+			) {
+				map.overlayManager.tilesOverlay.setColorFilter(TilesOverlay.INVERT_COLORS)
+			}
 		}
 		map.zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
 		map.maxZoomLevel = 21.5

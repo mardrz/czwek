@@ -15,20 +15,14 @@ import android.widget.TextView
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.toSet
-import kotlinx.coroutines.runBlocking
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.data.traffic.PointOfInterest
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
-import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.Line
 import xyz.apiote.bimba.czwek.repo.Queryable
 import xyz.apiote.bimba.czwek.repo.Stop
 import xyz.apiote.bimba.czwek.repo.StopStub
 import xyz.apiote.bimba.czwek.search.LineGraphActivity
-import xyz.apiote.bimba.czwek.settings.feeds.FeedsSettings
 import xyz.apiote.bimba.czwek.units.Metre
 import xyz.apiote.bimba.czwek.units.UnitSystem
 import kotlin.math.abs
@@ -48,8 +42,6 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			queryable: Queryable,
 			holder: BimbaViewHolder?,
 			context: Context?,
-			feeds: Map<String, FeedInfo>?,
-			feedsSettings: FeedsSettings?,
 			onClickListener: (Queryable) -> Unit,
 			position: Location?,
 			heading: Float?,
@@ -60,14 +52,12 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 					queryable,
 					holder,
 					context,
-					feeds,
-					feedsSettings,
 					position,
 					heading,
 					showArrow
 				)
 
-				is Line -> bindLine(queryable, holder, context, feeds, feedsSettings)
+				is Line -> bindLine(queryable, holder, context)
 
 				is PointOfInterest -> bindPointOfInterest(queryable, holder, context)
 			}
@@ -110,8 +100,6 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			stop: Stop,
 			holder: BimbaViewHolder?,
 			context: Context?,
-			feeds: Map<String, FeedInfo>?,
-			feedsSettings: FeedsSettings?,
 			position: Location?,
 			heading: Float?,
 			showArrow: Boolean
@@ -150,25 +138,7 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 				contentDescription = context.getString(R.string.stop_content_description)
 			}
 			holder?.title?.text = stop.stopName
-			if ((feedsSettings?.activeFeedsCountAll() ?: 0) > 1 || (stop.feedID ?: "") == "transitous") {
-				holder?.feedName?.visibility = View.VISIBLE
-				holder?.feedName?.text = feeds?.get(stop.feedID)?.name ?: ""
-			} else {
-				holder?.feedName?.visibility = View.GONE
-			}
-			context?.let {
-				stop.changeOptions(it, Stop.LineDecoration.fromPreferences(context)).let { changeOptions ->
-					if (changeOptions.first.isEmpty()) {
-						holder?.changeOptions?.visibility = View.GONE
-					} else {
-						holder?.changeOptions?.apply {
-							text = changeOptions.first
-							contentDescription = changeOptions.second
-							visibility = View.VISIBLE
-						}
-					}
-				}
-			}
+			holder?.feedName?.visibility = View.GONE
 			if (stop.description.isNullOrBlank()) {
 				holder?.changeOptions?.visibility = View.VISIBLE
 				holder?.description?.visibility = View.GONE
@@ -183,17 +153,11 @@ class BimbaViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
 			line: Line,
 			holder: BimbaViewHolder?,
 			context: Context?,
-			feeds: Map<String, FeedInfo>?,
-			feedsSettings: FeedsSettings?
 		) {
 			holder?.icon?.apply {
 				setImageDrawable(line.icon(context!!))
 				contentDescription = line.type.name
 				colorFilter = null
-			}
-			if ((feedsSettings?.activeFeedsCount() ?: 0) > 1) {
-				holder?.feedName?.visibility = View.VISIBLE
-				holder?.feedName?.text = feeds?.get(line.feedID)?.name ?: ""
 			}
 			holder?.title?.text = line.name
 			holder?.changeOptions?.text = if (line.headsigns.size == 1) {
@@ -311,11 +275,7 @@ class BimbaResultsAdapter(
 				}
 
 				is Stop -> {
-					assert(newQueryable is Stop)
-					val oldChangeOptions = oldQueryable.changeOptionsString()
-					val newChangeOptions = (newQueryable as Stop).changeOptionsString()
-
-					oldQueryable.stopName == newQueryable.stopName && oldChangeOptions == newChangeOptions &&
+					oldQueryable.stopName == (newQueryable as Stop).stopName &&
 							oldPosition?.latitude == newPosition?.latitude &&
 							oldPosition?.longitude == newPosition?.longitude &&
 							oldHeading == newHeading &&
@@ -335,28 +295,6 @@ class BimbaResultsAdapter(
 		}
 	}
 
-	var feeds: Map<String, FeedInfo>? = null
-
-	init {
-		feeds = runBlocking(Dispatchers.IO) {
-			context?.let {
-				SettingsRepository()
-					.getFeedInfos(it)
-					.toSet()
-					.mapNotNull { feedInfoItem ->
-						when (feedInfoItem) {
-							is FeedInfo -> {
-								feedInfoItem
-							}
-
-							else -> null
-						}
-					}.associate { Pair(it.id, it) }
-			}
-		}
-	}
-
-	var feedsSettings: FeedsSettings? = null
 	private val onClickListener: ((Queryable) -> Unit) = {
 		when (it) {
 			is Stop -> {
@@ -368,8 +306,9 @@ class BimbaResultsAdapter(
 							context,
 							it.code,
 							it.stopName,
-							it.feedID ?: FeedInfo.ID_TRANSITOUS,
-							it.zone,
+							"transitous",
+							it.tz.id,
+							showArrow,
 						)
 					)
 				}
@@ -408,8 +347,6 @@ class BimbaResultsAdapter(
 			queryables[position],
 			holder,
 			context,
-			feeds,
-			feedsSettings,
 			onClickListener,
 			this.position,
 			heading,

@@ -6,6 +6,7 @@ package xyz.apiote.bimba.czwek
 
 import android.content.Context
 import androidx.core.app.NotificationManagerCompat
+import androidx.preference.PreferenceManager
 import org.acra.BuildConfig
 import org.acra.config.httpSender
 import org.acra.config.notification
@@ -17,6 +18,10 @@ import org.osmdroid.config.Configuration
 import java.io.File
 
 class Bimba : android.app.Application() {
+	companion object {
+		const val SYSTEM_FONT_KEY = "use_system_font"
+	}
+
 	override fun onCreate() {
 		super.onCreate()
 		Configuration.getInstance()

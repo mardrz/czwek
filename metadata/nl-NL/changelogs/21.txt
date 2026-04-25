@@ -1,0 +1,5 @@
+Versie 3.0 is compleet herschreven en gebruikt een nieuwe architectuur.
+
+* Favorieten zijn verwijderd
+* Haltes en voertuigen zijn zichtbaar op de kaart
+* Gebruikersinterface is nu Material3

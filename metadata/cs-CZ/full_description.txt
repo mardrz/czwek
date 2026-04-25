@@ -1,0 +1,9 @@
+Bimba vám umožňuje zobrazit si jízdní řád veřejné dopravy s odjezdy v reálném čase v několika městech.
+
+Aktuální funkce:
+* zobrazení odjezdů podle zastávky,
+* hledání zastávek v okolí,
+* hledání zastávek podle QR kódu (ve vybraných jízdních řádech),
+* hledání zastávek na lince,
+* vlastnosti vozidel u odjezdů (v závislosti na dostupných informacích),
+* vozidla a zastávky na mapě v reálném čase,

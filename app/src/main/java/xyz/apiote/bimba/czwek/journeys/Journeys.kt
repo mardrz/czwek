@@ -25,7 +25,6 @@ import xyz.apiote.bimba.czwek.formatTimeHM
 import xyz.apiote.bimba.czwek.isDateSame
 import xyz.apiote.bimba.czwek.isTimeSame
 import xyz.apiote.bimba.czwek.repo.Journey
-import xyz.apiote.bimba.czwek.repo.Stop.LineDecoration
 import xyz.apiote.bimba.czwek.units.UnitSystem
 import java.time.ZonedDateTime
 
@@ -65,8 +64,6 @@ class JourneysViewHolder(itemView: View) : ViewHolder(itemView) {
 					}
 					val s = leg.start.vehicle.Line.decorate(
 						SpannableStringBuilder(leg.start.vehicle.Line.shortName ?: leg.start.vehicle.Line.name),
-						LineDecoration.COLOUR,
-						null
 					)
 					acc.append(s)
 					acc

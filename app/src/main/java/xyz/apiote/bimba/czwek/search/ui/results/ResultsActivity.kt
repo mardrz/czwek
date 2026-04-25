@@ -32,10 +32,12 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.snackbar.Snackbar
 import com.google.openlocationcode.OpenLocationCode
 import kotlinx.coroutines.launch
+import xyz.apiote.bimba.czwek.Bimba.Companion.SYSTEM_FONT_KEY
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
@@ -85,6 +87,9 @@ class ResultsActivity : AppCompatActivity(), LocationListenerCompat, SensorEvent
 	private var location: Position? = null
 
 	override fun onCreate(savedInstanceState: Bundle?) {
+		if (!PreferenceManager.getDefaultSharedPreferences(this).getBoolean(SYSTEM_FONT_KEY, false)) {
+			setTheme(R.style.Theme_Bimba_CustomFont)
+		}
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		_binding = ActivityResultsBinding.inflate(layoutInflater)

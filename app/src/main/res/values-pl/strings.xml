@@ -11,8 +11,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="home_fab_description">Ikona lokalizacji</string>
 	<string name="search_placeholder">przystanki, linie lub kody OLC</string>
 	<string name="title_activity_results">Wyniki</string>
-	<string name="continue_">Kontynuuj</string>
-	<string name="save">Zapisz</string>
 	<string name="error_400">Aplikacja wykonała nieprawidłowe żądanie</string>
 	<string name="error_401">Żeton jest wymagany, aby używać móc tego serwera</string>
 	<string name="error_403">Podany żeton jest niepoprawny</string>
@@ -20,7 +18,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="error_429">Przekroczono limit prób. Spróbuj ponownie później</string>
 	<string name="error_50x">Błąd po stronie serwera. Spróbuj ponownie później</string>
 	<string name="error_unknown">Wystąpił nieznany błąd</string>
-	<string name="error_connecting">Błąd połączenia z serwerem. Spróbuj ponownie później</string>
 	<string name="error_offline">Brak połączenia z Internetem</string>
 	<string name="error_gps">Nie można uzyskać bieżącej pozycji</string>
 	<string name="no_departures">Brak odjazdów</string>
@@ -58,7 +55,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="line_headsigns_content_description">pomiędzy przystankami %1$s i %2$s</string>
 	<string name="stops_nearby">Przystanki w pobliżu</string>
 	<string name="results_for">Wyniki dla „%1$s”</string>
-	<string name="bimba_server_address_hint">Serwer</string>
 	<string name="realtime_content_description">odjazd w czasie rzeczywistym</string>
 	<string name="schedule_content_description">czas odjazdu z rozkładu</string>
 	<string name="wheelchair_content_description">pojazd ma niską podłogę</string>
@@ -70,13 +66,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="show_departures">Pokaż odjazdy</string>
 	<string name="open_in_maps_app">Otwórz w aplikacji map</string>
 	<string name="stop_content_description">przystanek</string>
-	<string name="seatbelts_everyone">Zajmujcie miejsca!</string>
 	<string name="cancel">Anuluj</string>
 	<string name="error">Błąd</string>
 	<string name="last_update">Ostatnia aktualizacja: %1$s</string>
-	<string name="title_servers">Serwery</string>
-	<string name="title_cities">Lokalizacje</string>
-	<string name="error_url">Podano błędny URL</string>
 	<string name="stops_near_code">Przystanki w pobliżu %1$s</string>
 	<string name="ok">OK</string>
 	<string name="no_location_access">Brak uprawnień do lokalizacji</string>
@@ -91,9 +83,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="website_button_description">link do strony internetowej</string>
 	<string name="code_button_description">link do kodu źródłowego</string>
 	<string name="mastodon_button_description">link do Mastodona</string>
-	<string name="use_online_feed">Używaj online</string>
-	<string name="information_may_be_outdated">Informacje mogą być nieaktualne</string>
-	<string name="current_timetable_validity">Aktualny rozkład ważny: %1$s do %2$s</string>
 	<string name="error_406">Wersja aplikacji jest niekompatybilna z serwerem</string>
 	<string name="error_41">Ta lokalizacja nie jest obsługiwana przez serwer</string>
 	<string name="stop_from_qr_code">Przystanek z kodem QR</string>
@@ -105,7 +94,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="title_filter_bytime">Filtrowanie po czasie</string>
 	<string name="title_select_time_start">Wybierz początkowy czas</string>
 	<string name="title_select_time_end">Wybierz końcowy czas</string>
-	<string name="more">Więcej</string>
 	<string name="alert_header">Komunikaty</string>
 	<string name="map_attribution"><![CDATA[© kontrubutorzy <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>]]></string>
 	<string name="vehicle_headsign_no_headsign">linia <annotation decoration="apply"><annotation arg="0">%1$s</annotation></annotation></string>
@@ -139,16 +127,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="units_tgm10">TGM (podstawa 10)</string>
 	<string name="units_tgm12">TGM (podstawa 12)</string>
 	<string name="title_settings">Ustawienia</string>
-	<string name="no_geocoding_data">Brak danych do geokodowania</string>
-	<string name="no_geocoding_data_description">Zapytanie zawiera krótki kod OLC, ale brakuje danych geokodowania. Pobierz dane geokodowania lub włącz automatyczne aktualizowanie w ustawieniach.</string>
 	<string name="error_geocoding">Nie znaleziono miasta</string>
-	<string name="cities_channel_name">Kanał aktualizacji miast</string>
-	<string name="cities_channel_description">Powiadomienia pokazujące postęp pobierania danych geokodowania</string>
-	<string name="saving_cities_list">zapisywanie listy miast</string>
-	<string name="updating_geocoding_data">Aktualizowanie danych geokodowania</string>
-	<string name="downloading_cities_list">pobieranie listy miast</string>
-	<string name="finished_updating_geocoding_data">Zakończono aktualizowanie danych geokodowania</string>
-	<string name="updating_geocoding_data_failed">Aktualizowanie danych geokodowania zakończone niepowodzeniem</string>
 	<string name="zero">zero</string>
 	<string name="one">jeden</string>
 	<string name="two">dwa</string>
@@ -235,9 +214,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<item quantity="many">%1$s wlosów</item>
 		<item quantity="other">%1$s wlosów</item>
 	</plurals>
-	<string name="none">brak</string>
-	<string name="italics">kursywa</string>
-	<string name="line_decorations">Dekoracje nazw linii</string>
 	<string name="acra_notification_channel">Kanał raportowania błędów</string>
 	<string name="acra_notification_channel_description">Powiadomienia pokazujące błędy i pozwalające na wysłanie raportów</string>
 	<string name="acra_notification_title">Bimba się wykoleiła</string>
@@ -248,15 +224,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="acra_notification_comment">Komentarz dodany do raportu</string>
 	<string name="filtered_departures">Filtrowane odjazdy</string>
 	<string name="alerts">Alerty</string>
-	<string name="grey_out">wyszarzone</string>
-	<string name="hide">ukryte</string>
-	<string name="show">widoczne</string>
-	<string name="terminus_arrival_showing">Przyjazdy na pętle</string>
 	<string name="matrix_button_description">link do kanału na Matrixie</string>
 	<string name="email_button_description">link do e-maila</string>
 	<string name="no_email_app">Brak zainstalowanej aplikacji poczty e-mail</string>
-	<string name="transitous_description">Międzynarodowy serwis planowania podróży w transporcie publicznym niezależny od operatorów i organizowany przez społeczność. Pokrycie dostępne na https://transitous.org/sources/</string>
-	<string name="transitous_attribution">API Transitous (https://transitous.org) dostarczane przez Spline (https://routing.spline.de). Lokalizacje (https://github.com/public-transport/transitous/tree/main/feeds) utrzymywane przez społeczność.</string>
 	<string name="local_time">czas lokalny</string>
 	<string name="arrow">strzałka wskazująca kierunek do przystanku</string>
 	<string name="departure_arrived">przyjechał</string>
@@ -280,49 +250,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="use_as_origin">użyj jako początek</string>
 	<string name="use_as_destination">użyj jako cel</string>
 	<string name="here">tutaj</string>
-	<string name="cities_list_uptodate">Lista miast jest aktualna</string>
 	<plurals name="number_stops">
 		<item quantity="one">%1$d przystanek</item>
 		<item quantity="few">%1$d przystanki</item>
 		<item quantity="many">%1$d przystanków</item>
 		<item quantity="other">%1$d przystanków</item>
 	</plurals>
-	<string name="log_in_or_sign_up">Zaloguj się lub zarejestruj</string>
-	<string name="continue_without_account">Kontynuuj bez użycia konta</string>
-	<string name="log_out">Wyloguj się</string>
-	<string name="use_default_server">Użyj domyślnego serwera TRAFFIC</string>
-	<string name="error_while_logging_in">Wystąpił błąd przy probie logowania</string>
 	<string name="send_a_report">Wyślij raport</string>
-	<string name="forbidden">Zabronione</string>
-	<string name="forbidden_server_message">Nie masz uprawnień dostępu do tego serwera</string>
-	<string name="title_select_server_flavour">Wybierz serwer</string>
-	<string name="filter_feeds">Filtruj kanały</string>
-	<string name="anonymous_display_name">pasażer anonimowy</string>
-	<string name="anonymous_sub_header">zaloguj się na konto</string>
-	<string name="email_address_label">adres e-mail</string>
-	<string name="email_verified">adres e-mail zweryfikowany</string>
-	<string name="matrix_id_label">Matrix ID</string>
-	<string name="matrix_verified">matrix zweryfikowany</string>
-	<string name="seat">Siedzenie</string>
-	<string name="edit_profile">Edytuj profil</string>
-	<string name="report_sent">Raport wysłany</string>
-	<string name="geocoding_description">Włącza wyszukiwanie po ciekawych miejscach oraz adresach</string>
 	<string name="point_of_interest">Ciekawe miejsce</string>
-	<string name="use_offline_feed">Użyj źródeł offline</string>
-	<string name="auto_update_offline_feed">Aktualizuj źródła offline automatycznie</string>
-	<string name="update_now">Aktualizuj źródło offline</string>
-	<string name="never">Nie pobrano</string>
-	<string name="no_feeds_selected">Nie wybrano żadnych źródeł</string>
 	<string name="loading_results">ładowanie wyników</string>
 	<string name="loading_additional_results">ładowanie dodatkowych wyników</string>
 	<string name="error_multiple">Wiele błędów</string>
 	<string name="more_info">Więcej informacji</string>
 	<string name="missing_data_source">Wszystkie źródła danych są niedostępne</string>
-	<string name="what_is_a_traffic_server">Czym jest serwer TRAFFIC?</string>
 	<string name="transitous">Transitous</string>
-	<string name="geocoding">Geokodowanie</string>
-	<string name="geocoding_attribution">Dane geokodowania online z Transitous (https://transitous.org); dane geokodowania offline z GeoNames (https://geonames.org), na licencji CC BY</string>
-	<string name="server_info"><![CDATA[Serwer TRAFFIC to rodzaj serwera, który zbiera w jednym miejscu rozkłady jazdy od różnych dostawców i zapewnia je aplikacji. Wariant takiego serwera, o nazwie "szczanieckiej", jest hostowany pod adresem <a href="https://bimba.apiote.xyz/api">https://bimba.apiote.xyz/api</a>, a jego kod źródłowy jest dostępny pod adresem <a href="https://git.apiote.xyz/szczanieckiej.git">https://git.apiote.xyz/szczanieckiej.git</a>.\n\nPo informację, jak dodawać źródła rozkładów do serwera, zajrzyj tutaj: <a href="https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go">https://git.apiote.xyz/szczanieckiej.git/tree/master/traffic/feed_example.go</a>, lub skontaktuj się z jego moderatorami.]]></string>
-	<string name="greeting">%1$s\ndo przybycia</string>
 	<string name="icu_format_for_ordinal_stop">%spellout-ordinal-masculine-locative</string>
 </resources>

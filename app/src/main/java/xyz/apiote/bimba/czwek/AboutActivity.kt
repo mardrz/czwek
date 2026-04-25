@@ -14,6 +14,8 @@ import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.preference.PreferenceManager
+import xyz.apiote.bimba.czwek.Bimba.Companion.SYSTEM_FONT_KEY
 import xyz.apiote.bimba.czwek.databinding.ActivityAboutBinding
 import kotlin.math.max
 
@@ -22,6 +24,9 @@ class AboutActivity : AppCompatActivity() {
 	private var _binding: ActivityAboutBinding? = null
 	private val binding get() = _binding!!
 	override fun onCreate(savedInstanceState: Bundle?) {
+		if (!PreferenceManager.getDefaultSharedPreferences(this).getBoolean(SYSTEM_FONT_KEY, false)) {
+			setTheme(R.style.Theme_Bimba_CustomFont)
+		}
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		_binding = ActivityAboutBinding.inflate(layoutInflater)
@@ -67,7 +72,7 @@ class AboutActivity : AppCompatActivity() {
 			startActivity(
 				Intent(
 					Intent.ACTION_VIEW,
-					"https://matrix.to/#/#marblearch:apiote.xyz".toUri()
+					"https://matrix.to/#/#marblearch:nope.chat".toUri()
 				)
 			)
 		}

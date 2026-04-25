@@ -30,6 +30,7 @@ import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import android.widget.PopupMenu
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.location.LocationListenerCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -37,6 +38,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.preference.PreferenceManager
 import androidx.swiperefreshlayout.widget.CircularProgressDrawable
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipDrawable
@@ -44,6 +46,7 @@ import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import com.google.openlocationcode.OpenLocationCode
+import xyz.apiote.bimba.czwek.Bimba.Companion.SYSTEM_FONT_KEY
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.dashboard.DashboardViewModel
 import xyz.apiote.bimba.czwek.dashboard.MainActivity
@@ -354,6 +357,15 @@ class JourneyFragment : Fragment(), LocationListenerCompat {
 			chipifyDestination(dashboard.viewModel.data[DashboardViewModel.DEST_KEY]!!.value)
 		}
 
+		if (!PreferenceManager.getDefaultSharedPreferences(requireContext()).getBoolean(SYSTEM_FONT_KEY, false)) {
+			val tf = ResourcesCompat.getFont(requireContext(), R.font.yellowcircle8)
+			binding.chipTimeReference.typeface = tf
+			binding.chipDate.typeface = tf
+			binding.chipTime.typeface = tf
+			binding.chipWheelchair.typeface = tf
+			binding.chipBike.typeface = tf
+		}
+
 		return root
 	}
 
@@ -398,8 +410,13 @@ class JourneyFragment : Fragment(), LocationListenerCompat {
 		}
 
 		Log.i("Query", "${q.mode}, ‘${q.raw}’")
+		val tf = ResourcesCompat.getFont(requireContext(), R.font.yellowcircle8)
+		val useYC8font = !PreferenceManager.getDefaultSharedPreferences(requireContext()).getBoolean(SYSTEM_FONT_KEY, false)
 		if (q.mode in arrayOf(Mode.POSITION, Mode.LOCATION_PLUS_CODE)) {
 			val chip = layoutInflater.inflate(R.layout.chip_suggestion, suggestions, false) as Chip
+			if (useYC8font) {
+				chip.typeface = tf
+			}
 			chip.text = q.toString()
 			chip.isCheckable = false
 			chip.isChipIconVisible = true
@@ -422,6 +439,9 @@ class JourneyFragment : Fragment(), LocationListenerCompat {
 			suggestions.addView(chip)
 		} else if (q.mode == Mode.NAME && q.raw != "") {
 			val chip = layoutInflater.inflate(R.layout.chip_suggestion, suggestions, false) as Chip
+			if (useYC8font) {
+				chip.typeface = tf
+			}
 			chip.text = q.toString()
 			chip.isCheckable = false
 			chip.isChipIconVisible = true
@@ -440,6 +460,9 @@ class JourneyFragment : Fragment(), LocationListenerCompat {
 		val suggestions = dashboard.viewModel.suggestions[source]!!
 		suggestions.removeAllViews()
 		val chip = layoutInflater.inflate(R.layout.chip_suggestion, suggestions, false) as Chip
+		if (!PreferenceManager.getDefaultSharedPreferences(requireContext()).getBoolean(SYSTEM_FONT_KEY, false)) {
+			chip.typeface = ResourcesCompat.getFont(requireContext(), R.font.yellowcircle8)
+		}
 		chip.setText(R.string.here)
 		chip.isCheckable = false
 		chip.isChipIconVisible = true
@@ -547,6 +570,9 @@ class JourneyFragment : Fragment(), LocationListenerCompat {
 		val text = place.getShortName()
 		textView.setText(text)
 		var chip: ChipDrawable? = ChipDrawable.createFromResource(requireContext(), R.xml.journey_chip)
+		if (!PreferenceManager.getDefaultSharedPreferences(requireContext()).getBoolean(SYSTEM_FONT_KEY, false)) {
+			chip!!.setTextAppearanceResource(R.style.Theme_Bimba_Chip_Text)
+		}
 		chip!!.text = text
 		val ld = LayerDrawable(arrayOf(chip)).apply {
 			setLayerInset(0, dpToPixelI(4f), 0, dpToPixelI(4f), 0)

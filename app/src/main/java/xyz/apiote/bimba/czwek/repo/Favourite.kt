@@ -11,5 +11,6 @@ data class Favourite(
 	val stopCode: String,
 	val stopName: String,
 	val lines: List<String>,
+	val platforms: List<String>,
 	val exact: Boolean
 )

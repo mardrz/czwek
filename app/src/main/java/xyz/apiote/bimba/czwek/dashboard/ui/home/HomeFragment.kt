@@ -66,7 +66,6 @@ class HomeFragment : Fragment() {
 		lifecycleScope.launch {
 			repeatOnLifecycle(Lifecycle.State.STARTED) {
 				viewModel.queryables.collect {
-					adapter.feedsSettings = viewModel.feedsSettings
 					adapter.update(it, null, false)
 				}
 			}

@@ -8,11 +8,6 @@ import android.content.Context
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import xyz.apiote.bimba.czwek.R
-import xyz.apiote.bimba.czwek.api.CongestionLevelV1
-import xyz.apiote.bimba.czwek.api.OccupancyStatusV1
-import xyz.apiote.bimba.czwek.api.VehicleV1
-import xyz.apiote.bimba.czwek.api.VehicleV2
-import xyz.apiote.bimba.czwek.api.VehicleV3
 import xyz.apiote.bimba.czwek.data.ResultFlowItem
 import xyz.apiote.bimba.czwek.units.Mps
 
@@ -26,18 +21,6 @@ enum class CongestionLevel {
 			STOP_AND_GO -> context.getString(R.string.congestion_stop_and_go)
 			SIGNIFICANT -> context.getString(R.string.congestion_congestion)
 			SEVERE -> context.getString(R.string.congestion_jams)
-		}
-	}
-
-	companion object {
-		fun of(type: CongestionLevelV1): CongestionLevel {
-			return when (type) {
-				CongestionLevelV1.UNKNOWN -> valueOf("UNKNOWN")
-				CongestionLevelV1.SMOOTH -> valueOf("SMOOTH")
-				CongestionLevelV1.STOP_AND_GO -> valueOf("STOP_AND_GO")
-				CongestionLevelV1.SIGNIFICANT -> valueOf("SIGNIFICANT")
-				CongestionLevelV1.SEVERE -> valueOf("SEVERE")
-			}
 		}
 	}
 }
@@ -57,21 +40,6 @@ enum class OccupancyStatus {
 			NOT_ACCEPTING -> context.getString(R.string.occupancy_wont_let)
 		}
 	}
-
-	companion object {
-		fun of(type: OccupancyStatusV1): OccupancyStatus {
-			return when (type) {
-				OccupancyStatusV1.UNKNOWN -> valueOf("UNKNOWN")
-				OccupancyStatusV1.EMPTY -> valueOf("EMPTY")
-				OccupancyStatusV1.MANY_AVAILABLE -> valueOf("MANY_AVAILABLE")
-				OccupancyStatusV1.FEW_AVAILABLE -> valueOf("FEW_AVAILABLE")
-				OccupancyStatusV1.STANDING_ONLY -> valueOf("STANDING_ONLY")
-				OccupancyStatusV1.CRUSHED -> valueOf("CRUSHED")
-				OccupancyStatusV1.FULL -> valueOf("FULL")
-				OccupancyStatusV1.NOT_ACCEPTING -> valueOf("NOT_ACCEPTING")
-			}
-		}
-	}
 }
 
 @Parcelize
@@ -85,39 +53,6 @@ data class Vehicle(
 	val congestionLevel: CongestionLevel,
 	val occupancyStatus: OccupancyStatus
 ) : Locatable, ResultFlowItem, Parcelable {
-	constructor(v: VehicleV1) : this(
-		v.ID,
-		Position(v.Position),
-		v.Capabilities,
-		Mps(v.Speed.toDouble()),
-		LineStub(v.Line),
-		v.Headsign,
-		CongestionLevel.of(v.CongestionLevel),
-		OccupancyStatus.of(v.OccupancyStatus)
-	)
-
-	constructor(v: VehicleV2) : this(
-		v.ID,
-		Position(v.Position),
-		v.Capabilities,
-		Mps(v.Speed.toDouble()),
-		LineStub(v.Line),
-		v.Headsign,
-		CongestionLevel.of(v.CongestionLevel),
-		OccupancyStatus.of(v.OccupancyStatus)
-	)
-
-	constructor(v: VehicleV3) : this(
-		v.ID,
-		Position(v.Position),
-		v.Capabilities,
-		Mps(v.Speed.toDouble()),
-		LineStub(v.Line),
-		v.Headsign,
-		CongestionLevel.of(v.CongestionLevel),
-		OccupancyStatus.of(v.OccupancyStatus)
-	)
-
 	enum class Capability(val bit: UShort) {
 		RAMP(0b0001u), LOW_FLOOR(0b0010u), LOW_ENTRY(0b0001_0000_0000u), AC(0b0100u), BIKE(0b1000u), VOICE(
 			0b0001_0000u
@@ -125,7 +60,7 @@ data class Vehicle(
 		TICKET_MACHINE(0b0010_0000u), TICKET_DRIVER(0b0100_0000u), USB_CHARGING(0b1000_0000u)
 	}
 
-	override fun icon(context: Context, scale: Float) = Line.icon(context, scale)
+	override fun icon(context: Context, scale: Float, darkness: Boolean) = Line.icon(context, scale)
 
 	override fun location(): Position = Position
 

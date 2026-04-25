@@ -13,10 +13,14 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import androidx.preference.PreferenceManager
 import androidx.viewpager.widget.ViewPager
 import com.google.android.material.tabs.TabLayout
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import xyz.apiote.bimba.czwek.Bimba.Companion.SYSTEM_FONT_KEY
+import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.api.Error
 import xyz.apiote.bimba.czwek.databinding.ActivityLineGraphBinding
 import xyz.apiote.bimba.czwek.repo.OnlineRepository
 import xyz.apiote.bimba.czwek.repo.TrafficResponseException
@@ -28,6 +32,9 @@ class LineGraphActivity : AppCompatActivity() {
 	private lateinit var sectionsPagerAdapter: SectionsPagerAdapter
 
 	override fun onCreate(savedInstanceState: Bundle?) {
+		if (!PreferenceManager.getDefaultSharedPreferences(this).getBoolean(SYSTEM_FONT_KEY, false)) {
+			setTheme(R.style.Theme_Bimba_CustomFont)
+		}
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 
@@ -60,7 +67,7 @@ class LineGraphActivity : AppCompatActivity() {
 		MainScope().launch {
 			try {
 				val repository = OnlineRepository()
-				val line = repository.getLine(this@LineGraphActivity, feedID, lineName, lineID)
+				val line = repository.getLine()
 				line?.let {
 					sectionsPagerAdapter = SectionsPagerAdapter(supportFragmentManager, it)
 					val viewPager: ViewPager = binding.viewPager
@@ -78,7 +85,7 @@ class LineGraphActivity : AppCompatActivity() {
 		}
 	}
 
-	private fun showError(e: xyz.apiote.bimba.czwek.api.Error) {
+	private fun showError(e: Error) {
 		binding.loading.loading.visibility = View.GONE
 		binding.errorImage.visibility = View.VISIBLE
 		binding.errorText.visibility = View.VISIBLE

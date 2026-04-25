@@ -1,0 +1,9 @@
+* Neue Symbole für Verkehrsmittel
+* sKnow-Unterstützung für Infrastruktur an Haltestellen hinzugefügt
+* Haltestelleninformationen für Abfahrten hinzugefügt
+* Transitous-Adresse kann angepasst werden
+* Vertauschen von Startpunkt und Zielort einer Reise hinzugefügt
+* Transitous-API auf 2025-09 aktualisiert
+* Reise mit neuen Details neu gestaltet (Planzeiten, Zwischenhaltestellen, Bahnsteige, Benachrichtigungen)
+* Die Zeit wird nun mit der lokalen Einstellung und in ausgewählten Einheiten formatiert
+* Die Zeitzone des Transitous-Fahrplans wird von der Haltestelle übernommen

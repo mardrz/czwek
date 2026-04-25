@@ -1,0 +1,6 @@
+Ta wersja wspiera tylko Transitous
+
+* Dodano opcję używania systemowych krojów pisma
+* Dodano opcję używania jasnej mapy w trybie ciemnym
+* Naprawiono czasy odjazdów po wybraniu daty
+* Usunięto wsparcie dla backendu szczanieckiej

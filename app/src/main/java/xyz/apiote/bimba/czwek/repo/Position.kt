@@ -4,12 +4,10 @@
 
 package xyz.apiote.bimba.czwek.repo
 
-import android.content.Context
 import android.location.Location
 import android.os.Parcelable
 import kotlinx.parcelize.IgnoredOnParcel
 import kotlinx.parcelize.Parcelize
-import xyz.apiote.bimba.czwek.api.PositionV1
 import xyz.apiote.bimba.czwek.data.traffic.Place
 import java.math.BigDecimal
 import java.time.ZoneId
@@ -31,7 +29,6 @@ data class Position(
 	@IgnoredOnParcel
 	val tz: ZoneId = ZoneId.systemDefault()
 
-	constructor(p: PositionV1) : this(p.latitude, p.longitude)
 	constructor(l: Location) : this(l.latitude, l.longitude)
 
 	fun isInside(bl: Position, tr: Position): Boolean {
@@ -62,11 +59,6 @@ data class Position(
 	}
 
 	override fun getName(): String = ""
-
-	override fun getDescription(
-		context: Context,
-		decoration: Stop.LineDecoration
-	): String = ""
 
 	override fun getLatitude(): Double = positionLatitude
 

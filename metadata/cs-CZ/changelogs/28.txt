@@ -1,0 +1,8 @@
+Changes in version 3.4
+* Added countdown to show next update of departures
+* Fixed persisting filters and bottom sheets across screen changes
+* Changed layout of alerts above departures
+* Fixed phantom search results
+* Fixed edge-to-edge and landscape layouts
+* Added simple favorites
+* Added French translation (by ArnaudDvs)

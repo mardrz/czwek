@@ -39,22 +39,16 @@ import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.timepicker.MaterialTimePicker
 import com.google.android.material.timepicker.TimeFormat
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.flow.toSet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import xyz.apiote.bimba.czwek.Bimba.Companion.SYSTEM_FONT_KEY
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.api.Error
-import xyz.apiote.bimba.czwek.data.settings.SettingsRepository
 import xyz.apiote.bimba.czwek.databinding.ActivityDeparturesBinding
-import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_GREY_OUT
-import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_HIDE
-import xyz.apiote.bimba.czwek.departures.BimbaDeparturesAdapter.Companion.TERMINUS_ARRIVAL_SHOWING_KEY
-import xyz.apiote.bimba.czwek.repo.EventItem
 import xyz.apiote.bimba.czwek.repo.Favourite
-import xyz.apiote.bimba.czwek.repo.FeedInfo
 import xyz.apiote.bimba.czwek.repo.OfflineRepository
-import xyz.apiote.bimba.czwek.repo.Position
 import xyz.apiote.bimba.czwek.repo.Stop
+import xyz.apiote.bimba.czwek.repo.StopTime
 import xyz.apiote.bimba.czwek.units.Second
 import xyz.apiote.bimba.czwek.units.Tim
 import java.time.Instant
@@ -68,6 +62,7 @@ class DeparturesActivity : AppCompatActivity() {
 		const val NAME_PARAM = "name"
 		const val FEED_PARAM = "feedID"
 		const val LINES_FILTER_PARAM = "linesFilter"
+		const val PLATFORMS_FILTER_PARAM = "platformsFilter"
 		const val LINE_PARAM = "line"
 		const val EXACT_PARAM = "exact"
 		const val ZONE_PARAM = "timezone"
@@ -93,6 +88,7 @@ class DeparturesActivity : AppCompatActivity() {
 			name: String,
 			feedID: String,
 			lines: Array<String>,
+			platforms: Array<String>,
 			timezone: String? = null,
 		) = Intent(context, DeparturesActivity::class.java).apply {
 			putExtra(CODE_PARAM, code)
@@ -100,6 +96,7 @@ class DeparturesActivity : AppCompatActivity() {
 			putExtra(FEED_PARAM, feedID)
 			putExtra(ZONE_PARAM, timezone)
 			putExtra(LINES_FILTER_PARAM, lines)
+			putExtra(PLATFORMS_FILTER_PARAM, platforms)
 		}
 	}
 
@@ -111,7 +108,6 @@ class DeparturesActivity : AppCompatActivity() {
 	private lateinit var snackbar: Snackbar
 
 	private lateinit var viewModel: DeparturesViewModel
-	private lateinit var sknowSheet: SknowStopSheet
 
 	private val datePicker =
 		MaterialDatePicker.Builder.datePicker().setTitleText(R.string.title_select_date)
@@ -120,14 +116,15 @@ class DeparturesActivity : AppCompatActivity() {
 	private var timePickerStart: MaterialTimePicker? = null
 	private var timePickerEnd: MaterialTimePicker? = null
 	private var linePicker: MaterialAlertDialogBuilder? = null
+	private var platformPicker: MaterialAlertDialogBuilder? = null
 	private val linesFilterTemporary = mutableMapOf<String, Boolean>()
+	private val platformFilterTemporary = mutableMapOf<String, Boolean>()
 
-	// TODO [elizabeth] millisInFuture from header Cache-Control max-age
 	private val countdown =
 		object : CountDownTimer(Second(30).milliseconds(), Tim(1).milliseconds()) {
 			override fun onTick(millisUntilFinished: Long) {
-				val timsUntillFinished = Tim(Second(millisUntilFinished.toDouble() / 1000))
-				binding.departuresUpdatesProgress.progress = timsUntillFinished.tims.toInt()
+				val timsUntilFinished = Tim(Second(millisUntilFinished.toDouble() / 1000))
+				binding.departuresUpdatesProgress.progress = timsUntilFinished.tims.toInt()
 			}
 
 			override fun onFinish() {
@@ -135,8 +132,10 @@ class DeparturesActivity : AppCompatActivity() {
 			}
 		}
 
-	@OptIn(ExperimentalStdlibApi::class) // FIXME for hex debug
 	override fun onCreate(savedInstanceState: Bundle?) {
+		if (!PreferenceManager.getDefaultSharedPreferences(this).getBoolean(SYSTEM_FONT_KEY, false)) {
+			setTheme(R.style.Theme_Bimba_CustomFont)
+		}
 		enableEdgeToEdge()
 		super.onCreate(savedInstanceState)
 		_binding = ActivityDeparturesBinding.inflate(layoutInflater)
@@ -159,9 +158,6 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 
 		viewModel = ViewModelProvider(this)[DeparturesViewModel::class.java]
-		viewModel.showingTerminusArrivals = PreferenceManager.getDefaultSharedPreferences(this)
-			.getString(TERMINUS_ARRIVAL_SHOWING_KEY, TERMINUS_ARRIVAL_GREY_OUT)
-			?: TERMINUS_ARRIVAL_GREY_OUT
 
 		getLine()?.let {
 			viewModel.mutableLinesFilter.value = mapOf(Pair(it, true))
@@ -185,31 +181,65 @@ class DeparturesActivity : AppCompatActivity() {
 				//getDepartures()
 			}
 
+		getPlatforms()?.associate { Pair(it, true) }?.let {
+			if (it.isNotEmpty()) {
+				viewModel.mutablePlatformsFilter.value = it
+			}
+		}
+
+		platformPicker = MaterialAlertDialogBuilder(this)
+			.setTitle(resources.getString(R.string.title_select_platform))
+			.setNegativeButton(R.string.clear_date_selection) { _, _ ->
+				viewModel.mutablePlatformsFilter.value = emptyMap()
+				//getDepartures()
+			}
+			.setPositiveButton(R.string.ok) { _, _ ->
+				viewModel.mutablePlatformsFilter.value = emptyMap()
+				viewModel.mutablePlatformsFilter.value = platformFilterTemporary
+				//getDepartures()
+			}
+
 		viewModel.linesFilter.observe(this) {
 			// TODO if is before we got departures, do nothing
 			val departures = viewModel.departures.value?.events ?: emptyList()
 			updateItems(
 				departures
 					.filter { d ->
-						it.values.all { !it } or (it[d.event.vehicle.Line.name] == true)
+						it.values.all { v -> !v } or (it[d.event.vehicle.Line.name] == true)
 					}
 					.filter { d ->
-						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.event.terminusArrival
+						viewModel.platformsFilter.value == null || viewModel.platformsFilter.value!!.all { v -> !v.value } ||
+								(viewModel.platformsFilter.value!![(d.place as Stop).id()] == true)
 					}
 					.filter { d ->
 						val t = LocalTime.of(d.event.filterTime().hour, d.event.filterTime().minute)
 						t >= viewModel.startTime && t <= viewModel.endTime
-					}.map { EventItem(it) },
-				null,
-				true
+					},
+				null
+			)
+		}
+
+		viewModel.platformsFilter.observe(this) {
+			val departures = viewModel.departures.value?.events ?: emptyList()
+			updateItems(
+				departures
+					.filter { d ->
+						it.values.all { v -> !v } or (it[(d.place as Stop).id()] == true)
+					}
+					.filter { d ->
+						viewModel.linesFilter.value == null || viewModel.linesFilter.value!!.all { v -> !v.value } ||
+								(viewModel.linesFilter.value!![d.event.vehicle.Line.name] == true)
+					}
+					.filter { d ->
+						val t = LocalTime.of(d.event.filterTime().hour, d.event.filterTime().minute)
+						t >= viewModel.startTime && t <= viewModel.endTime
+					},
+				null
 			)
 		}
 
 		viewModel.departures.observe(this) { stopDepartures ->
-			val items = mutableListOf<EventItem>()
-			if (stopDepartures.alerts.isNotEmpty()) {
-				items.add(EventItem(stopDepartures.alerts))
-			}
+			val items = mutableListOf<StopTime>()
 			items.addAll(
 				stopDepartures.events
 					.filter { d ->
@@ -218,15 +248,17 @@ class DeparturesActivity : AppCompatActivity() {
 						} != false
 					}
 					.filter { d ->
-						viewModel.showingTerminusArrivals != TERMINUS_ARRIVAL_HIDE || !d.event.terminusArrival
+						viewModel.platformsFilter.value?.let { filter ->
+							filter.values.all { !it } or (filter[(d.place as Stop).id()] == true)
+						} != false
 					}
 					.filter { d ->
 						val t = LocalTime.of(d.event.filterTime().hour, d.event.filterTime().minute)
 						t >= viewModel.startTime && t <= viewModel.endTime
-					}.map { EventItem(it) })
+					})
 			updateItems(items, stopDepartures.stop)
 			viewModel.openBottomSheet?.departureID()?.let { adapter.get(it) }
-				?.let { it.stopTime?.let { departure -> viewModel.openBottomSheet?.update(departure) } }
+				?.let { it.let { departure -> viewModel.openBottomSheet?.update(departure) } }
 
 
 			val lines = stopDepartures.events.map { it.event.vehicle.Line.name }.sortedWith { s1, s2 ->
@@ -243,6 +275,30 @@ class DeparturesActivity : AppCompatActivity() {
 
 			linePicker?.setMultiChoiceItems(lines, selections) { _, which, checked ->
 				linesFilterTemporary[lines[which]] = checked
+			}
+
+			val platforms = stopDepartures.events.map { (it.place as Stop).id() }.toSet().toTypedArray()
+			val platformChangeOptions = mutableMapOf<String, MutableMap<String, Set<String>>>()
+			stopDepartures.events.forEach {
+				val stopID = (it.place as Stop).id()
+				val lineName = it.event.vehicle.Line.name
+				val changeOptions = platformChangeOptions[stopID] ?: mutableMapOf()
+				val headsigns = changeOptions[lineName] ?: emptySet()
+				changeOptions[lineName] = headsigns.plus(it.event.vehicle.Headsign)
+				platformChangeOptions[stopID] = changeOptions
+			}
+			val changeOptions =
+				platformChangeOptions.toSortedMap().values.map{
+					it.map { line -> Pair(line.key, line.value.joinToString()) }
+						.joinToString(separator = "; ") { line -> "${line.first} » ${line.second}" }
+				}.toTypedArray()
+
+			val platformSelections =
+				platforms.sorted().map { viewModel.platformsFilter.value?.getOrDefault(it, false) == true }
+					.toBooleanArray()
+
+			platformPicker?.setMultiChoiceItems(changeOptions, platformSelections) { _, which, checked ->
+				platformFilterTemporary[platforms[which]] = checked
 			}
 		}
 		viewModel.error.observe(this) {
@@ -286,15 +342,21 @@ class DeparturesActivity : AppCompatActivity() {
 
 		binding.collapsingLayout.apply {
 			title = getName()
-			val tf = ResourcesCompat.getFont(this@DeparturesActivity, R.font.yellowcircle8)
-			setCollapsedTitleTypeface(tf)
-			setExpandedTitleTypeface(tf)
+			if (!PreferenceManager.getDefaultSharedPreferences(context)
+					.getBoolean(SYSTEM_FONT_KEY, false)
+			) {
+				val tf = ResourcesCompat.getFont(this@DeparturesActivity, R.font.yellowcircle8)
+				setCollapsedTitleTypeface(tf)
+				setExpandedTitleTypeface(tf)
+			}
 		}
 
 		binding.departuresAppBar.setOnMenuItemClickListener {
 			when (it.itemId) {
 				R.id.favourite -> {
-					if (!viewModel.linesFilter.value.isNullOrEmpty() && viewModel.linesFilter.value!!.any { filter -> filter.value }) {
+					if ((!viewModel.linesFilter.value.isNullOrEmpty() && viewModel.linesFilter.value!!.any { filter -> filter.value }) ||
+						(!viewModel.platformsFilter.value.isNullOrEmpty() && viewModel.platformsFilter.value!!.any { filter -> filter.value })
+					) {
 						MaterialAlertDialogBuilder(this).setIcon(
 							AppCompatResources.getDrawable(
 								this,
@@ -304,15 +366,18 @@ class DeparturesActivity : AppCompatActivity() {
 							.setTitle(R.string.filtered_departures)
 							.setMessage(R.string.filtered_stop_question)
 							.setPositiveButton(R.string.filtered) { _, _ ->
-								saveFavourite(viewModel.linesFilter.value!!.keys)
+								saveFavourite(
+									viewModel.linesFilter.value?.keys ?: emptySet(),
+									viewModel.platformsFilter.value?.keys ?: emptySet()
+								)
 							}
 							.setNegativeButton(R.string.unfiltered) { _, _ ->
-								saveFavourite(setOf())
+								saveFavourite(emptySet(), emptySet())
 							}
 							.setNeutralButton(R.string.cancel) { _, _ -> }
 							.show()
 					} else {
-						saveFavourite(setOf())
+						saveFavourite(emptySet(), emptySet())
 					}
 					true
 				}
@@ -328,6 +393,15 @@ class DeparturesActivity : AppCompatActivity() {
 						linesFilterTemporary[filter.key] = filter.value
 					}
 					linePicker?.show()
+					true
+				}
+
+				R.id.departures_filter_platform -> {
+					platformFilterTemporary.clear()
+					viewModel.platformsFilter.value?.forEach { filter ->
+						platformFilterTemporary[filter.key] = filter.value
+					}
+					platformPicker?.show()
 					true
 				}
 
@@ -365,32 +439,6 @@ class DeparturesActivity : AppCompatActivity() {
 					true
 				}
 
-				R.id.terminus_arrival_showing -> {
-					val options = arrayOf(
-						TERMINUS_ARRIVAL_GREY_OUT,
-						TERMINUS_ARRIVAL_HIDE,
-						BimbaDeparturesAdapter.TERMINUS_ARRIVAL_SHOW
-					)
-					var selected = viewModel.showingTerminusArrivals!!
-					MaterialAlertDialogBuilder(this)
-						.setTitle(R.string.terminus_arrival_showing)
-						.setIcon(R.drawable.terminus)
-						.setSingleChoiceItems(
-							options,
-							options.indexOf(viewModel.showingTerminusArrivals)
-						) { _, i ->
-							selected = options[i]
-						}
-						.setPositiveButton(R.string.ok) { _, _ ->
-							viewModel.showingTerminusArrivals = selected
-							adapter.showingTerminusArrivals = selected
-							getDepartures()
-						}
-						.setNegativeButton(R.string.cancel) { _, _ -> }
-						.show()
-					true
-				}
-
 				else -> super.onOptionsItemSelected(it)
 			}
 		}
@@ -425,7 +473,6 @@ class DeparturesActivity : AppCompatActivity() {
 				setOnCancel { viewModel.openBottomSheet = null }
 			}
 		}
-		adapter.showingTerminusArrivals = viewModel.showingTerminusArrivals!!
 		binding.departuresRecycler.adapter = adapter
 		WindowCompat.setDecorFitsSystemWindows(window, false)
 
@@ -490,6 +537,13 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 	}
 
+	private fun getPlatforms(): List<String>? {
+		return when (intent?.action) {
+			null -> intent?.extras?.getStringArray(PLATFORMS_FILTER_PARAM)?.toList()
+			else -> null
+		}
+	}
+
 	private fun getCode() = intent?.extras?.getString(CODE_PARAM)
 
 	private fun getExact() = intent?.extras?.getBoolean(EXACT_PARAM) == true
@@ -550,16 +604,14 @@ class DeparturesActivity : AppCompatActivity() {
 	}
 
 	private fun updateItems(
-		departures: List<EventItem>,
+		departures: List<StopTime>,
 		stop: Stop?,
-		leaveAlert: Boolean = false
 	) {
 		setupSnackbar()
 		if (adapter.itemCount == 0) {
 			binding.departuresRecycler.scrollToPosition(0)
 		}
 		binding.loading.loading.visibility = View.GONE
-		// TODO [elizabeth] max, progress from header Cache-Control max-age
 		binding.departuresUpdatesProgress.apply {
 			visibility = View.VISIBLE
 			isIndeterminate = false
@@ -568,7 +620,7 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 		countdown.cancel()
 		countdown.start()
-		adapter.update(departures, viewModel.date != null, true, leaveAlert)
+		adapter.update(departures, viewModel.date != null, true)
 		binding.collapsingLayout.apply {
 			stop?.let { title = it.stopName }
 		}
@@ -592,11 +644,9 @@ class DeparturesActivity : AppCompatActivity() {
 			binding.errorText.visibility = View.GONE
 			binding.departuresRecycler.visibility = View.VISIBLE
 		}
-		// todo [3.2; traffic] stop info
 	}
 
-	private fun saveFavourite(linesFilter: Set<String>) {
-		val context = this
+	private fun saveFavourite(linesFilter: Set<String>, platformsFilter: Set<String>) {
 		val feedID = intent.extras?.getString(FEED_PARAM)
 		val code = intent?.extras?.getString(CODE_PARAM)
 		if (feedID == null || code == null) {
@@ -605,42 +655,19 @@ class DeparturesActivity : AppCompatActivity() {
 		}
 		binding.departuresAppBar.menu.findItem(R.id.favourite).setIcon(R.drawable.favourite_full)
 		MainScope().launch {
-			val feedName = SettingsRepository()
-				.getFeedInfos(this@DeparturesActivity)
-				.toSet()
-				.mapNotNull { feedInfoItem ->
-					when (feedInfoItem) {
-						is FeedInfo -> {
-							feedInfoItem
-						}
-
-						else -> null
-					}
-				}
-				.find { it.id == feedID }
-				?.name
-			if (feedName == null) {
-				Toast.makeText(context, R.string.cannot_save_favourite, Toast.LENGTH_LONG).show()
-				return@launch
-			}
 			val repo = OfflineRepository(this@DeparturesActivity)
 			val favourite = (repo.getFavourite(code) ?: Favourite(
 				null,
 				feedID,
-				feedName,
+				"Transitous",
 				code,
 				getName(),
 				linesFilter.toList(),
+				platformsFilter.toList(),
 				getExact()
-			)).copy(lines = linesFilter.toList())
+			)).copy(lines = linesFilter.toList(), platforms = platformsFilter.toList())
 			repo.saveFavourite(favourite)
 			repo.close()
 		}
 	}
-
-	fun showSknow(position: Position) {
-		viewModel.sknowSheets[position]?.show(supportFragmentManager, null)
-	}
-
-	// TODO listen on sknows and add to alerts
 }

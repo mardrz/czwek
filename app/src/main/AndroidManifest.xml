@@ -43,9 +43,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:name=".journeys.companion.CompanionActivity"
 			android:exported="false" />
 		<activity
-			android:name=".account.AccountActivity"
-			android:exported="false" />
-		<activity
 			android:name=".journeys.JourneysActivity"
 			android:exported="false" />
 		<activity
@@ -59,9 +56,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:name=".search.LineGraphActivity"
 			android:exported="false"
 			android:theme="@style/Theme.Bimba.Style.NoActionBar" />
-		<activity
-			android:name=".settings.feeds.FeedChooserActivity"
-			android:exported="false" />
 		<activity
 			android:name=".onboarding.FirstRunActivity"
 			android:exported="true"
