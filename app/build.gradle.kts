@@ -1,3 +1,4 @@
+import com.android.build.api.variant.ResValue
 import com.android.build.gradle.internal.tasks.factory.dependsOn
 import com.android.build.gradle.tasks.ExtractDeepLinksTask
 import com.android.build.gradle.tasks.MergeResources
@@ -10,7 +11,6 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
 	id("com.android.application")
-	kotlin("android")
 	kotlin("plugin.parcelize")
 	kotlin("plugin.serialization")
 	id("org.openapi.generator")
@@ -20,13 +20,13 @@ plugins {
 android {
 	namespace = "xyz.apiote.bimba.czwek"
 	// NOTE apksigner with `--alignment-preserved` https://gitlab.com/fdroid/fdroiddata/-/issues/3299#note_1989808414
-	compileSdk = 36
+	compileSdk = 37
 	buildToolsVersion = "36.1.0"
 
 	defaultConfig {
 		applicationId = "xyz.apiote.bimba.czwek"
-		minSdk = 21
-		targetSdk = 36
+		minSdk = 26
+		targetSdk = 37
 		versionCode = 48
 		versionName = "3.99"
 
@@ -62,11 +62,10 @@ android {
 		}
 	}
 
-	// FIXME somehow does not work
-	applicationVariants.configureEach {
-		resValue("string", "versionName", versionName)
-		resValue("string", "applicationId", applicationId)
-	}
+//	productFlavors.all {
+//		resValue("string", "versionName", versionName!!)
+//		resValue("string", "applicationId", applicationId!!)
+//	}
 
 	compileOptions {
 		sourceCompatibility = JavaVersion.VERSION_21
@@ -76,16 +75,34 @@ android {
 
 	buildFeatures {
 		viewBinding = true
+		resValues = true
+	}
+
+	sourceSets {
+		getByName("main") {
+			kotlin.directories.add("${layout.buildDirectory.get()}/generated/src/main/kotlin")
+		}
+	}
+}
+
+androidComponents {
+	onVariants { variant ->
+		variant.resValues.put(
+			variant.makeResValueKey("string", "applicationId"),
+			ResValue(variant.applicationId.get())
+		)
 	}
 }
 
 tasks.register<Download>("downloadFile") {
+	description = "Download MOTIS OpenAPI spec"
 	src("https://bimba.app/transitous/openapi-20251003.yml")
 	dest("${layout.buildDirectory.get()}/motis2.yml")
 	overwrite(false)
 }
 
 tasks.register<Exec>("lintReuse") {
+	description = "Lint Reuse"
 	commandLine("reuse", "lint")
 }
 
@@ -106,8 +123,6 @@ openApiGenerate {
 	modelPackage.set("xyz.apiote.bimba.czwek.api.transitous.model")
 }
 
-kotlin.sourceSets["main"].kotlin.srcDir("${layout.buildDirectory.get()}/generated/src/main/kotlin")
-
 tasks.withType<KotlinCompile> {
 	dependsOn("openApiGenerate")
 }
@@ -119,48 +134,41 @@ tasks.withType<ExtractDeepLinksTask> {
 }
 
 dependencies {
-	// TODO minSDK 23
-	implementation("androidx.core:core-ktx:1.17.0")
-	implementation("androidx.appcompat:appcompat:1.7.1")
-	// TODO move to stable; depends on minSDK 23
-	implementation("com.google.android.material:material:1.14.0-alpha05")
-	implementation("androidx.constraintlayout:constraintlayout:2.2.1")
-	// TODO minSDK 23
-	implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.9.4")
-	// TODO minSDK 23
-	implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.9.4")
-	implementation("androidx.navigation:navigation-fragment-ktx:2.9.7")
-	implementation("androidx.navigation:navigation-ui-ktx:2.9.7")
+	implementation("androidx.core:core-ktx:1.19.1")
+	implementation("androidx.appcompat:appcompat:1.8.0")
+	implementation("com.google.android.material:material:1.14.0")
+	implementation("androidx.constraintlayout:constraintlayout:2.2.2")
+	implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.11.1")
+	implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.1")
+	implementation("androidx.navigation:navigation-fragment-ktx:2.10.2")
+	implementation("androidx.navigation:navigation-ui-ktx:2.10.2")
 	implementation("androidx.legacy:legacy-support-v4:1.0.0")
 	implementation("androidx.core:core-splashscreen:1.2.0")
 	implementation("com.google.openlocationcode:openlocationcode:1.0.4")
 	implementation("org.osmdroid:osmdroid-android:6.1.20")
-	// TODO minSDK 23
-	implementation("androidx.activity:activity-ktx:1.11.0")
-	// TODO minSDK 23
-	implementation("androidx.activity:activity:1.11.0")
+	implementation("androidx.activity:activity-ktx:1.13.0")
+	implementation("androidx.activity:activity:1.13.0")
 	implementation("com.otaliastudios:zoomlayout:1.9.0")
 	implementation("dev.bandb.graphview:graphview:0.8.1")
-	implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.10.0")
+	implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.13.0")
 	implementation("com.github.jershell:kbson:0.5.0")
 	implementation("androidx.preference:preference-ktx:1.2.1")
-	// TODO minSDK 23
-	implementation("androidx.work:work-runtime-ktx:2.10.5")
+	implementation("androidx.work:work-runtime-ktx:2.12.0")
 	implementation("com.github.doyaaaaaken:kotlin-csv-jvm:1.10.0")
-	implementation("com.google.guava:guava:33.5.0-android")
-	implementation("ch.acra:acra-http:5.13.1")
-	implementation("ch.acra:acra-notification:5.13.1")
-	implementation("com.squareup.okhttp3:okhttp:5.3.2")
+	implementation("com.google.guava:guava:33.8.0-android")
+	implementation("ch.acra:acra-http:5.14.2")
+	implementation("ch.acra:acra-notification:5.14.2")
+	implementation("com.squareup.okhttp3:okhttp:5.5.1")
 	implementation("com.squareup.moshi:moshi-kotlin:1.15.2")
 	implementation("net.openid:appauth:0.11.1")
-	implementation("com.auth0.android:jwtdecode:2.0.2")
-	implementation("androidx.fragment:fragment-ktx:1.8.9")
-	implementation("org.minidns:minidns-hla:1.1.1")
-	implementation("io.ktor:ktor-client-core:3.4.2")
+	implementation("com.auth0.android:jwtdecode:2.1.0")
+	implementation("androidx.fragment:fragment-ktx:1.9.1")
+	implementation("org.minidns:minidns-hla:1.1.3")
+	implementation("io.ktor:ktor-client-core:3.6.2")
 	implementation("io.ktor:ktor-client-websocket:1.1.4")
-	implementation("io.ktor:ktor-client-cio:3.4.2")
+	implementation("io.ktor:ktor-client-cio:3.6.2")
 	implementation("net.orandja.obor:obor:2.1.3")
-	implementation("com.ibm.icu:icu4j:78.3")
+	implementation("com.ibm.icu:icu4j:79.1")
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 

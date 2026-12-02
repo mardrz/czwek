@@ -31,3 +31,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Bimba"
 include(":app")
+include(":shared")
