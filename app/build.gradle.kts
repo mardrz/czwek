@@ -6,7 +6,6 @@ import de.undercouch.gradle.tasks.download.Download
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 // SPDX-FileCopyrightText: Adam Evyčędo
-//
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 plugins {
@@ -15,13 +14,18 @@ plugins {
 	kotlin("plugin.serialization")
 	id("org.openapi.generator")
 	id("de.undercouch.download")
+	id("org.jetbrains.kotlin.plugin.compose")
 }
 
 android {
 	namespace = "xyz.apiote.bimba.czwek"
 	// NOTE apksigner with `--alignment-preserved` https://gitlab.com/fdroid/fdroiddata/-/issues/3299#note_1989808414
-	compileSdk = 37
-	buildToolsVersion = "36.1.0"
+	compileSdk {
+		version = release(37) {
+			minorApiLevel = 2
+		}
+	}
+	buildToolsVersion = "37.0.0"
 
 	defaultConfig {
 		applicationId = "xyz.apiote.bimba.czwek"
@@ -62,11 +66,6 @@ android {
 		}
 	}
 
-//	productFlavors.all {
-//		resValue("string", "versionName", versionName!!)
-//		resValue("string", "applicationId", applicationId!!)
-//	}
-
 	compileOptions {
 		sourceCompatibility = JavaVersion.VERSION_21
 		targetCompatibility = JavaVersion.VERSION_21
@@ -76,6 +75,7 @@ android {
 	buildFeatures {
 		viewBinding = true
 		resValues = true
+		compose = true
 	}
 
 	sourceSets {
@@ -110,6 +110,9 @@ afterEvaluate {
 	tasks.named("preDebugBuild").dependsOn("lintReuse")
 	tasks.named("compileDebugNavigationResources").dependsOn("openApiGenerate")
 	tasks.named("compileReleaseNavigationResources").dependsOn("openApiGenerate")
+
+	tasks.named("processDebugNavigationResources").dependsOn(":shared:openApiGenerate")
+	tasks.named("processReleaseNavigationResources").dependsOn(":shared:openApiGenerate")
 }
 
 tasks.named("openApiGenerate").dependsOn("downloadFile")
@@ -134,8 +137,18 @@ tasks.withType<ExtractDeepLinksTask> {
 }
 
 dependencies {
+	implementation(platform("androidx.compose:compose-bom:2026.12.00"))
+	implementation("androidx.activity:activity-compose:1.13.0")
+	implementation("androidx.compose.foundation:foundation:1.13.1")
+	implementation("androidx.compose.material3:material3-adaptive-navigation-suite:1.5.0")
+	implementation("androidx.compose.material3:material3:1.5.0")
+	implementation("androidx.compose.ui:ui:1.13.1")
+	implementation("androidx.compose.ui:ui-graphics:1.13.1")
+	implementation("androidx.compose.ui:ui-tooling-preview:1.13.1")
 	implementation("androidx.core:core-ktx:1.19.1")
 	implementation("androidx.appcompat:appcompat:1.8.0")
+	implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
+	implementation("androidx.navigation:navigation-compose:2.10.2")
 	implementation("com.google.android.material:material:1.14.0")
 	implementation("androidx.constraintlayout:constraintlayout:2.2.2")
 	implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.11.1")
@@ -169,6 +182,10 @@ dependencies {
 	implementation("io.ktor:ktor-client-cio:3.6.2")
 	implementation("net.orandja.obor:obor:2.1.3")
 	implementation("com.ibm.icu:icu4j:79.1")
+	implementation("org.maplibre.compose:maplibre-compose:0.21.0")
+	implementation("org.maplibre.compose:maplibre-compose-runtime-vulkan-android:0.21.0")
+
+	debugImplementation("androidx.compose.ui:ui-tooling:1.13.1")
 
 	coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 

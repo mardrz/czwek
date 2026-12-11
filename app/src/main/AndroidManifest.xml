@@ -32,7 +32,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		android:roundIcon="@mipmap/ic_launcher_round"
 		android:supportsRtl="true"
 		android:theme="@style/Theme.Bimba.Style"
-		tool:targetApi="36">
+		tool:targetApi="37">
 		<service
 			android:name=".journeys.companion.JourneyService"
 			android:enabled="true"
@@ -100,6 +100,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 			android:name=".dashboard.MainActivity"
 			android:exported="false"
 			android:windowSoftInputMode="adjustPan" />
+		<activity
+			android:name=".ui.dashboard.NewDashboardActivity"
+			android:exported="true"
+			android:label="@string/title_activity_new_dashboard"
+			android:theme="@style/Theme.Bimba.Style"
+			android:windowSoftInputMode="adjustResize">
+		</activity>
 	</application>
 
 </manifest>
