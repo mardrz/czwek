@@ -82,7 +82,9 @@ import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Match
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Place
 import xyz.apiote.bimba.czwek.shared.getGeocodeResults
+import xyz.apiote.bimba.czwek.shared.getReverseGeocodeResults
 import xyz.apiote.bimba.czwek.shared.getStopsOnMap
+import xyz.apiote.bimba.czwek.shared.matchDescription
 import xyz.apiote.bimba.czwek.shared.matchToPlace
 import xyz.apiote.bimba.czwek.ui.atoms.Platform
 import xyz.apiote.bimba.czwek.ui.atoms.SelectedPlacePill
@@ -194,19 +196,37 @@ fun Map(
 			state = viewModel.mapState!!, interactions = MapInteractions {
 				callbacks {
 					click {
-						onUnhandled {
-							it.position?.let { position ->
-								val place = Place(
-									name = OpenLocationCode.encode(
-										position.latitude, position.longitude
-									), // TODO short OLC
-									description = "near reverse geocode", // TODO
-									lat = position.latitude,
-									lon = position.longitude,
-									// TODO tz
-								)
-								viewModel.selectPlace(place)
-								animateToPlace(place, scope, viewModel.mapState)
+						onUnhandled { clickEvent ->
+							clickEvent.position?.let { position ->
+								scope.launch {
+									// TODO doesn't shorten
+									val near = getReverseGeocodeResults(position.latitude, position.longitude)
+									val nearDefaultArea = near.areas.find { it.default == true }
+									val olc = OpenLocationCode(position.latitude, position.longitude).apply {
+										if (nearDefaultArea != null) {
+											shorten(near.lat, near.lon)
+										}
+									}
+									val name = StringBuilder(olc.code)
+									if (olc.isShort) {
+										name.append(" $nearDefaultArea, ${near.country}")
+									}
+									val place = Place(
+										name = name.toString(),
+										lat = position.latitude,
+										lon = position.longitude,
+										// TODO tz
+									).copy(
+										// TODO condition
+										description = if (near != null) {
+											"near ${matchDescription(near)}" // TODO string
+										} else {
+											null
+										}
+									)
+									viewModel.selectPlace(place)
+									animateToPlace(place, scope, viewModel.mapState)
+								}
 							}
 							ClickResult.Pass
 						}
@@ -377,7 +397,7 @@ fun Map(
 						onSearch = {
 							viewModel.querySuggestions(it) // TODO or select first suggestion
 						},
-						placeholder = { Text("Search") })
+						placeholder = { Text("Search") }) // TODO string
 				},
 			)
 			val adaptiveInfo = currentWindowAdaptiveInfoV2()
@@ -395,7 +415,7 @@ fun Map(
 								onSearch = {
 									viewModel.querySuggestions(it) // TODO or select first suggestion
 								},
-								placeholder = { Text("Search") })
+								placeholder = { Text("Search") }) // TODO string
 						},
 					) {
 						Suggestions(suggestions) { suggestion ->
@@ -418,7 +438,7 @@ fun Map(
 								onSearch = {
 									viewModel.querySuggestions(it) // TODO or select first suggestion
 								},
-								placeholder = { Text("Search") })
+								placeholder = { Text("Search") }) // TODO string
 						},
 					) {
 						Suggestions(suggestions) { suggestion ->
@@ -443,6 +463,7 @@ fun animateToPlace(place: Place, scope: CoroutineScope, mapState: MapState?) {
 				), zoom = 15.0
 			)/*, CameraAnimation.Ease(CameraAnimation.Ease.Standard) {
 				duration = 3.seconds
-			}*/)
+			}*/
+		)
 	}
 }

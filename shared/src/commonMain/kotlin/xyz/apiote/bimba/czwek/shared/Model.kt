@@ -18,48 +18,35 @@ fun matchToPlace(match: Match): Place {
 		importance = match.importance,
 		level = match.level,
 		tz = match.tz,
+		description = matchDescription(match)
 	)
 
 	return when (match.type) {
-		LocationType.ADDRESS -> {
-			p.copy(vertexType = VertexType.NORMAL)
-//		description =
-//			match.houseNumber
-//			match.street
-//			match.zip
-//			match.country
-//			match.areas
-		}
+		LocationType.ADDRESS -> p.copy(vertexType = VertexType.NORMAL)
 
-		LocationType.PLACE -> {
-			// p.copy(description = match.category)
-			p.copy(vertexType = VertexType.NORMAL)
-		}
+		LocationType.PLACE -> p.copy(vertexType = VertexType.NORMAL)
 
-		LocationType.STOP -> {
-			p.copy(stopId = match.id, modes = match.modes, vertexType = VertexType.TRANSIT)
-		}
+		LocationType.STOP -> p.copy(
+			stopId = match.id, modes = match.modes, vertexType = VertexType.TRANSIT
+		)
 	}
 }
 
-fun matchDescription(match: Match): String {
+fun matchDescription(match: Match): String? {
+	// TODO finds might be same
 	return when (match.type) {
-		LocationType.ADDRESS -> {
-			""
-//		description =
-//			match.houseNumber
-//			match.street
-//			match.zip
-//			match.country
-//			match.areas
-		}
+		LocationType.ADDRESS -> listOfNotNull(
+			match.areas.find { it.default == true }?.name,
+			match.areas.find { it.unique == true }?.name,
+			match.country
+		).joinToString(", ")
 
-		LocationType.PLACE -> {
-			""
-		}
+		LocationType.PLACE -> "" // TODO match.category
 
-		LocationType.STOP -> {
-			""
-		}
+		LocationType.STOP -> listOfNotNull(
+			match.areas.find { it.default == true }?.name,
+			match.areas.find { it.unique == true }?.name,
+			match.country
+		).joinToString(", ")
 	}
 }

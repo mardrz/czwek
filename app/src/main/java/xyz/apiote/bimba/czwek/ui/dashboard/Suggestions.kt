@@ -31,7 +31,7 @@ fun Suggestions(suggestions: List<Match>, onClick: (match: Match) -> Unit) {
 			val suggestion = suggestions[index]
 			ListItem(
 				supportingContent = {
-					Text(matchDescription(suggestion))
+					Text(matchDescription(suggestion) ?: "")
 				},
 				leadingContent = {
 					Icon(
