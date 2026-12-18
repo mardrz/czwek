@@ -543,4 +543,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
     <string name="companion">Companion</string>
     <string name="will_be_applied_on_app_restart">Will be applied on app restart</string>
     <string name="title_activity_new_dashboard">NewDashboardActivity</string>
+    <string name="address_suggestion">Address suggestion</string>
+    <string name="poi_suggestion">Place suggestion</string>
+    <string name="transit_stop_suggestion">Transit stop suggestion</string>
 </resources>

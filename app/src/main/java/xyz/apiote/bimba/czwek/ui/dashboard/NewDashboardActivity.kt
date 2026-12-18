@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_LARGE_LOWER_BOUND
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_MEDIUM_LOWER_BOUND
 import xyz.apiote.bimba.czwek.AboutActivity
@@ -71,6 +72,7 @@ import xyz.apiote.bimba.czwek.settings.SettingsActivity
 import xyz.apiote.bimba.czwek.showLocationPermissionDialog
 import xyz.apiote.bimba.czwek.ui.theme.BimbaTheme
 
+// TODO right/left inset for camera
 
 private lateinit var locationPermissionRequest: ActivityResultLauncher<Array<String>>
 private var locationPermissionDialogShown = false
@@ -132,7 +134,11 @@ enum class TopActivities(
 	val label: Int,
 	val route: Class<*>,
 ) {
-	SETTINGS(R.drawable.settings, R.string.title_settings, SettingsActivity::class.java),
+	SETTINGS(
+		R.drawable.settings,
+		R.string.title_settings,
+		SettingsActivity::class.java
+	),
 	ABOUT(R.drawable.info, R.string.title_about, AboutActivity::class.java)
 	// TODO
 }
@@ -140,6 +146,7 @@ enum class TopActivities(
 @PreviewScreenSizes
 @Composable
 fun Dashboard(modifier: Modifier = Modifier) {
+	val viewModel: DashboardViewModel = viewModel()
 	val context = LocalActivity.current
 
 	val startDestination = Screens.MAP // TODO SEARCH
@@ -222,14 +229,14 @@ fun Dashboard(modifier: Modifier = Modifier) {
 			with(adaptiveInfo) {
 				if (windowSizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_LARGE_LOWER_BOUND)) {
 					Row {
-						RailWide(selectedDestination, modifier.padding(innerPadding))
+						RailWide(selectedDestination, viewModel, modifier.padding(innerPadding))
 					}
 				} else if (windowSizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_MEDIUM_LOWER_BOUND)) {
 					Row {
-						RailNarrow(selectedDestination, modifier.padding(innerPadding))
+						RailNarrow(selectedDestination, viewModel, modifier.padding(innerPadding))
 					}
 				} else {
-					Content(selectedDestination, modifier)
+					Content(selectedDestination, viewModel, modifier)
 				}
 			}
 		}
@@ -237,16 +244,20 @@ fun Dashboard(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun Content(selectedDestination: Screens, modifier: Modifier = Modifier) {
+fun Content(
+	selectedDestination: Screens, viewModel: DashboardViewModel, modifier: Modifier = Modifier
+) {
 	when (selectedDestination) {
 		Screens.SEARCH -> SearchScreen(modifier)
-		Screens.MAP -> Map(modifier)
+		Screens.MAP -> Map(viewModel, modifier)
 		Screens.JOURNEY -> Journey("content", modifier)
 	}
 }
 
 @Composable
-fun RailNarrow(selectedDestination: Screens, modifier: Modifier = Modifier) {
+fun RailNarrow(
+	selectedDestination: Screens, viewModel: DashboardViewModel, modifier: Modifier = Modifier
+) {
 	val context = LocalActivity.current
 
 	Row(modifier = modifier.fillMaxWidth()) {
@@ -267,14 +278,18 @@ fun RailNarrow(selectedDestination: Screens, modifier: Modifier = Modifier) {
 			Spacer(Modifier.weight(1f))
 		}
 
-		Content(selectedDestination, Modifier
-			.padding(end = 16.dp)
-			.clip(RoundedCornerShape(16.dp)))
+		Content(
+			selectedDestination, viewModel, Modifier
+				.padding(end = 16.dp)
+				.clip(RoundedCornerShape(16.dp))
+		)
 	}
 }
 
 @Composable
-fun RailWide(selectedDestination: Screens, modifier: Modifier = Modifier) {
+fun RailWide(
+	selectedDestination: Screens, viewModel: DashboardViewModel, modifier: Modifier = Modifier
+) {
 	val state = rememberWideNavigationRailState(WideNavigationRailValue.Expanded)
 	val context = LocalActivity.current
 
@@ -298,8 +313,10 @@ fun RailWide(selectedDestination: Screens, modifier: Modifier = Modifier) {
 			Spacer(Modifier.weight(1f))
 		}
 
-		Content(selectedDestination, Modifier
-			.padding(end = 16.dp)
-			.clip(RoundedCornerShape(16.dp)))
+		Content(
+			selectedDestination, viewModel, Modifier
+				.padding(end = 16.dp)
+				.clip(RoundedCornerShape(16.dp))
+		)
 	}
 }

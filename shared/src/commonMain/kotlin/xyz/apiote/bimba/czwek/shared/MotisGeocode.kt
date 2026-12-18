@@ -4,24 +4,29 @@
 
 package xyz.apiote.bimba.czwek.shared
 
-import xyz.apiote.bimba.czwek.shared.api.transitous.api.MapApi
-import xyz.apiote.bimba.czwek.shared.api.transitous.model.Place
+import xyz.apiote.bimba.czwek.shared.api.transitous.api.GeocodeApi
+import xyz.apiote.bimba.czwek.shared.api.transitous.model.LocationType
+import xyz.apiote.bimba.czwek.shared.api.transitous.model.Match
 
-actual suspend fun getStopsOnMap(
-	bottom: Double, top: Double, left: Double, right: Double
-): List<Place> {
+suspend fun getGeocodeResults(query: String, stopsOnly: Boolean = false): List<Match> {
+	val locationTypeFilter = if (stopsOnly) {
+		listOf(LocationType.STOP)
+	} else {
+		listOf(LocationType.STOP, LocationType.ADDRESS, LocationType.PLACE)
+	}
 	val client = motisClient(
 		"4.0.0", "xyz.apiote.bimba.czwek"
 	) // TODO applicationID from application
 	// TODO languages
 	// TODO cache
 	// try {
-	return MapApi(
+	return GeocodeApi(
 		baseUrl = "https://api.transitous.org", // TODO from settings
 		httpClient = client
-	).stops(
-		min = "${bottom},${right}",
-		max = "${top},${left}",
+	).geocode(
+		text = query,
+		type = locationTypeFilter
+		// TODO place // bias
 	).body()
 	// TODO catch exceptions
 	/*} catch (e: ServerException) {		/*
