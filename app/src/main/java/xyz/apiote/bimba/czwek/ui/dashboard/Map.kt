@@ -50,7 +50,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_LARGE_LOWER_BOUND
-import com.google.openlocationcode.OpenLocationCode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -81,11 +80,10 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Match
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Place
+import xyz.apiote.bimba.czwek.shared.fromPosition
 import xyz.apiote.bimba.czwek.shared.getGeocodeResults
-import xyz.apiote.bimba.czwek.shared.getReverseGeocodeResults
 import xyz.apiote.bimba.czwek.shared.getStopsOnMap
-import xyz.apiote.bimba.czwek.shared.matchDescription
-import xyz.apiote.bimba.czwek.shared.matchToPlace
+import xyz.apiote.bimba.czwek.shared.toPlace
 import xyz.apiote.bimba.czwek.ui.atoms.Platform
 import xyz.apiote.bimba.czwek.ui.atoms.SelectedPlacePill
 import xyz.apiote.bimba.czwek.ui.getLineIconDescriptionID
@@ -112,6 +110,9 @@ class MapViewModel : ViewModel() {
 
 	val mutableSuggestions = MutableStateFlow<List<Match>>(emptyList())
 	val suggestions = mutableSuggestions.asStateFlow()
+
+	val mutableSuggestionsState = MutableStateFlow(SuggestionsState.INITIAL)
+	val suggestionsState = mutableSuggestionsState.asStateFlow()
 
 	fun selectPlace(place: Place) {
 		mutableSelectedPlace.value = place
@@ -143,7 +144,9 @@ class MapViewModel : ViewModel() {
 	fun querySuggestions(query: String) {
 		delayedQuery.delay {
 			viewModelScope.launch(Dispatchers.IO) {
+				mutableSuggestionsState.value = SuggestionsState.LOADING
 				mutableSuggestions.value = getGeocodeResults(query)
+				mutableSuggestionsState.value = SuggestionsState.FINISHED
 			}
 		}
 	}
@@ -178,8 +181,8 @@ fun Map(
 				id = "stops",
 				color = const(MaterialTheme.colorScheme.background),
 				strokeColor = const(MaterialTheme.colorScheme.onBackground),
-				radius = const(6.dp),  // TODO
-				strokeWidth = const(4.dp),  // TODO
+				radius = const(9.dp),
+				strokeWidth = const(4.dp),
 				source = stops,
 				onClick = { features ->
 					val clickedFeature = features[0]
@@ -199,31 +202,7 @@ fun Map(
 						onUnhandled { clickEvent ->
 							clickEvent.position?.let { position ->
 								scope.launch {
-									// TODO doesn't shorten
-									val near = getReverseGeocodeResults(position.latitude, position.longitude)
-									val nearDefaultArea = near.areas.find { it.default == true }
-									val olc = OpenLocationCode(position.latitude, position.longitude).apply {
-										if (nearDefaultArea != null) {
-											shorten(near.lat, near.lon)
-										}
-									}
-									val name = StringBuilder(olc.code)
-									if (olc.isShort) {
-										name.append(" $nearDefaultArea, ${near.country}")
-									}
-									val place = Place(
-										name = name.toString(),
-										lat = position.latitude,
-										lon = position.longitude,
-										// TODO tz
-									).copy(
-										// TODO condition
-										description = if (near != null) {
-											"near ${matchDescription(near)}" // TODO string
-										} else {
-											null
-										}
-									)
+									val place = Place.fromPosition(position.latitude, position.longitude)
 									viewModel.selectPlace(place)
 									animateToPlace(place, scope, viewModel.mapState)
 								}
@@ -256,7 +235,11 @@ fun Map(
 				) {
 					Row(modifier = Modifier.fillMaxWidth()) {
 						if (selectedPlace!!.track != null) {
-							Platform(selectedPlace!!.track!!, selectedPlace!!.scheduledTrack)
+							Platform(
+								selectedPlace!!.track!!,
+								selectedPlace!!.scheduledTrack,
+								modifier = Modifier.padding(end = 8.dp)
+							)
 						}
 						Text(selectedPlace!!.name, style = MaterialTheme.typography.headlineSmall)
 						// TODO favourite button
@@ -337,6 +320,8 @@ fun Map(
 						OutlinedButton(
 							onClick = {
 								dashboardViewModel.mutableOrigin.value = selectedPlace!!
+								dashboardViewModel.mutableJourneyPlaceAcknowledged.value = false
+								viewModel.unselectStop()
 							},
 							contentPadding = ButtonDefaults.contentPaddingFor(
 								ButtonDefaults.MinHeight, hasStartIcon = true
@@ -355,6 +340,8 @@ fun Map(
 						OutlinedButton(
 							onClick = {
 								dashboardViewModel.mutableDestination.value = selectedPlace!!
+								dashboardViewModel.mutableJourneyPlaceAcknowledged.value = false
+								viewModel.unselectStop()
 							},
 							contentPadding = ButtonDefaults.contentPaddingFor(
 								ButtonDefaults.MinHeight, hasStartIcon = true
@@ -378,6 +365,7 @@ fun Map(
 			viewModel.querySuggestions(it.toString())
 		})
 		val suggestions by viewModel.suggestions.collectAsState()
+		val suggestionsState by viewModel.suggestionsState.collectAsState()
 
 		Box(
 			modifier
@@ -418,8 +406,8 @@ fun Map(
 								placeholder = { Text("Search") }) // TODO string
 						},
 					) {
-						Suggestions(suggestions) { suggestion ->
-							val place = matchToPlace(suggestion)
+						Suggestions(suggestionsState, suggestions) { suggestion ->
+							val place = suggestion.toPlace()
 							viewModel.selectPlace(place)
 							scope.launch { state.animateToCollapsed() }
 							animateToPlace(place, scope, viewModel.mapState)
@@ -441,8 +429,8 @@ fun Map(
 								placeholder = { Text("Search") }) // TODO string
 						},
 					) {
-						Suggestions(suggestions) { suggestion ->
-							val place = matchToPlace(suggestion)
+						Suggestions(suggestionsState, suggestions) { suggestion ->
+							val place = suggestion.toPlace()
 							viewModel.selectPlace(place)
 							scope.launch { state.animateToCollapsed() }
 							animateToPlace(place, scope, viewModel.mapState)
@@ -460,7 +448,7 @@ fun animateToPlace(place: Place, scope: CoroutineScope, mapState: MapState?) {
 			CameraUpdate(
 				Position(
 					latitude = place.lat, longitude = place.lon
-				), zoom = 15.0
+				), zoom = 17.0
 			)/*, CameraAnimation.Ease(CameraAnimation.Ease.Standard) {
 				duration = 3.seconds
 			}*/

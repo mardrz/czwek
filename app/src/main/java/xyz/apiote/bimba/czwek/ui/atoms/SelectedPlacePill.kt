@@ -26,13 +26,15 @@ import org.maplibre.compose.map.MapState
 import org.maplibre.spatialk.geojson.Position
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Place
 
-val HEIGHT = 32.dp
-val WIDTH = 16.dp
-val PADDING = 3.dp
-val DOT_SIZE = 10.dp
+val HEIGHT = 72.dp
+val WIDTH = 32.dp
+val PADDING_TOP = 6.dp
+val PADDING_HORIZONTAL = PADDING_TOP
+val PADDING_BOTTOM = 9.dp
+val DOT_SIZE = 18.dp
 val HOTSPOT_X_OFFSET = WIDTH / 2
-val HOTSPOT_Y_OFFSET = HEIGHT - PADDING - (DOT_SIZE / 2)
-val PLATFORM_SIZE = (WIDTH - PADDING).value.sp
+val HOTSPOT_Y_OFFSET = HEIGHT - PADDING_BOTTOM - (DOT_SIZE / 2)
+val PLATFORM_SIZE = (WIDTH - PADDING_HORIZONTAL).value.sp / 2
 
 @Composable
 fun SelectedPlacePill(
@@ -57,6 +59,7 @@ fun SelectedPlacePill(
 					MaterialTheme.colorScheme.background, RoundedCornerShape(50)
 				),
 		) {
+			Spacer(modifier = Modifier.size(PADDING_TOP))
 			if (place.track != null) {
 				Platform(
 					place.track!!, place.scheduledTrack, size = PLATFORM_SIZE, modifier = Modifier.align(
@@ -64,8 +67,11 @@ fun SelectedPlacePill(
 					)
 				)
 			} else {
-				Spacer(modifier = Modifier.size(20.dp, 20.dp))
+				Spacer(modifier = Modifier.size(WIDTH, WIDTH))
 			}
+
+			Spacer(modifier = Modifier.weight(1f))
+
 			Box(
 				modifier
 					.background(MaterialTheme.colorScheme.primary, CircleShape)
@@ -73,7 +79,7 @@ fun SelectedPlacePill(
 			) {
 				Spacer(modifier = Modifier.size(DOT_SIZE, DOT_SIZE))
 			}
-			Spacer(modifier = Modifier.size(PADDING))
+			Spacer(modifier = Modifier.size(PADDING_BOTTOM))
 		}
 	}
 }

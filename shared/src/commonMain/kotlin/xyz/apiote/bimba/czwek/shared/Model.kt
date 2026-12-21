@@ -4,49 +4,70 @@
 
 package xyz.apiote.bimba.czwek.shared
 
+import io.github.aughtone.openlocationcode.OpenLocationCode
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.LocationType
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Match
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Place
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.VertexType
 
 
-fun matchToPlace(match: Match): Place {
+fun Match.toPlace(): Place {
 	val p = Place(
-		name = match.name,
-		lat = match.lat,
-		lon = match.lon,
-		importance = match.importance,
-		level = match.level,
-		tz = match.tz,
-		description = matchDescription(match)
+		name = name,
+		lat = lat,
+		lon = lon,
+		importance = importance,
+		level = level,
+		tz = tz,
+		description = this.description()
 	)
 
-	return when (match.type) {
+	return when (type) {
 		LocationType.ADDRESS -> p.copy(vertexType = VertexType.NORMAL)
 
 		LocationType.PLACE -> p.copy(vertexType = VertexType.NORMAL)
 
 		LocationType.STOP -> p.copy(
-			stopId = match.id, modes = match.modes, vertexType = VertexType.TRANSIT
+			stopId = id, modes = modes, vertexType = VertexType.TRANSIT
 		)
 	}
 }
 
-fun matchDescription(match: Match): String? {
-	// TODO finds might be same
-	return when (match.type) {
-		LocationType.ADDRESS -> listOfNotNull(
-			match.areas.find { it.default == true }?.name,
-			match.areas.find { it.unique == true }?.name,
-			match.country
-		).joinToString(", ")
+fun Match.description(): String? {
+	return when (type) {
+		LocationType.ADDRESS -> areas.filter {
+			it.default == true || it.unique == true || it.adminLevel.toInt() == 2
+		}.sortedWith { a, b ->
+			(b.adminLevel - a.adminLevel).toInt()
+		}.joinToString(", ") { it.name }
 
 		LocationType.PLACE -> "" // TODO match.category
 
-		LocationType.STOP -> listOfNotNull(
-			match.areas.find { it.default == true }?.name,
-			match.areas.find { it.unique == true }?.name,
-			match.country
-		).joinToString(", ")
+		LocationType.STOP -> areas.filter {
+			it.default == true || it.unique == true || it.adminLevel.toInt() == 2
+		}.sortedWith { a, b ->
+			(b.adminLevel - a.adminLevel).toInt()
+		}.joinToString(", ") { it.name }
 	}
+}
+
+suspend fun Place.Companion.fromPosition(
+	lat: Double, lon: Double, anchorLat: Double? = null, anchorLon: Double? = null
+): Place {
+	val near = getReverseGeocodeResults(lat, lon)
+	val olc = OpenLocationCode.encode(lat, lon).let { olc ->
+		if (anchorLat != null && anchorLon != null) {
+			OpenLocationCode.shorten(olc, anchorLat, anchorLon)
+		} else {
+			olc
+		}
+	}
+	val name = StringBuilder(olc)
+	if (OpenLocationCode.isShortCode(olc)) {
+		name.append(" ${near.areas.find { it.default == true }}, ${near.areas.find { it.adminLevel.toInt() == 2 }}")
+	}
+	return Place(
+		name = name.toString(), lat = lat, lon = lon, description = near.description()
+		// TODO tz
+	)
 }

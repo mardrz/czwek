@@ -5,9 +5,15 @@
 package xyz.apiote.bimba.czwek.shared
 
 import xyz.apiote.bimba.czwek.shared.api.transitous.api.GeocodeApi
+import xyz.apiote.bimba.czwek.shared.api.transitous.model.LocationType
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Match
 
-suspend fun getReverseGeocodeResults(lat: Double, lon: Double): Match {
+suspend fun getReverseGeocodeResults(lat: Double, lon: Double, addressesOnly: Boolean = true): Match {
+	val locationTypeFilter = if (addressesOnly) {
+		listOf(LocationType.ADDRESS)
+	} else {
+		listOf(LocationType.STOP, LocationType.ADDRESS, LocationType.PLACE)
+	}
 	val client = motisClient(
 		"4.0.0", "xyz.apiote.bimba.czwek"
 	) // TODO applicationID from application
@@ -18,7 +24,8 @@ suspend fun getReverseGeocodeResults(lat: Double, lon: Double): Match {
 		baseUrl = "https://api.transitous.org", // TODO from settings
 		httpClient = client
 	).reverseGeocode(
-		place = "${lat},${lon}"
+		place = "${lat},${lon}",
+		type = locationTypeFilter
 	).body()[0]
 	// TODO catch exceptions
 	// TODO catch outOfBounds

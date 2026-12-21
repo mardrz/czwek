@@ -15,4 +15,6 @@ class DashboardViewModel : ViewModel() {
 	val mutableDestination: MutableStateFlow<Place?> = MutableStateFlow(null)
 	val destination = mutableDestination.asStateFlow()
 
+	val mutableJourneyPlaceAcknowledged: MutableStateFlow<Boolean> = MutableStateFlow(true)
+	val journeyPlaceAcknowledged = mutableJourneyPlaceAcknowledged.asStateFlow()
 }

@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarExitDirection
@@ -43,6 +45,7 @@ import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -135,9 +138,7 @@ enum class TopActivities(
 	val route: Class<*>,
 ) {
 	SETTINGS(
-		R.drawable.settings,
-		R.string.title_settings,
-		SettingsActivity::class.java
+		R.drawable.settings, R.string.title_settings, SettingsActivity::class.java
 	),
 	ABOUT(R.drawable.info, R.string.title_about, AboutActivity::class.java)
 	// TODO
@@ -151,6 +152,8 @@ fun Dashboard(modifier: Modifier = Modifier) {
 
 	val startDestination = Screens.MAP // TODO SEARCH
 	var selectedDestination by rememberSaveable { mutableStateOf(startDestination) }
+
+	val journeyPlaceAcked by viewModel.journeyPlaceAcknowledged.collectAsState()
 
 	val adaptiveInfo = currentWindowAdaptiveInfoV2()
 
@@ -208,6 +211,9 @@ fun Dashboard(modifier: Modifier = Modifier) {
 						IconButton(
 							modifier = mod.width(64.dp), onClick = {
 								selectedDestination = destination
+								if (selectedDestination == Screens.JOURNEY) {
+									viewModel.mutableJourneyPlaceAcknowledged.value = true
+								}
 							}) {
 							if (selectedDestination.ordinal == index) {
 								Icon(
@@ -215,10 +221,21 @@ fun Dashboard(modifier: Modifier = Modifier) {
 									contentDescription = destination.label,
 								)
 							} else {
-								Icon(
-									painter = rememberVectorPainter(ImageVector.vectorResource(destination.icon)),
-									contentDescription = destination.label,
-								)
+								if (destination == Screens.JOURNEY && !journeyPlaceAcked) {
+									BadgedBox(badge = {
+										Badge(containerColor = MaterialTheme.colorScheme.outline)
+									}) {
+										Icon(
+											painter = rememberVectorPainter(ImageVector.vectorResource(destination.icon)),
+											contentDescription = destination.label,
+										)
+									}
+								} else {
+									Icon(
+										painter = rememberVectorPainter(ImageVector.vectorResource(destination.icon)),
+										contentDescription = destination.label,
+									)
+								}
 							}
 						}
 					}
