@@ -297,4 +297,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="address_suggestion">Address suggestion</string>
 	<string name="poi_suggestion">Place suggestion</string>
 	<string name="transit_stop_suggestion">Transit stop suggestion</string>
+	<string name="menu">menu</string>
 </resources>

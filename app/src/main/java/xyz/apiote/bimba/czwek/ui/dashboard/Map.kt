@@ -17,10 +17,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DrawerState
 import androidx.compose.material3.ExpandedDockedSearchBar
 import androidx.compose.material3.ExpandedFullScreenSearchBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -160,6 +162,7 @@ class MapViewModel : ViewModel() {
 @Composable
 fun Map(
 	dashboardViewModel: DashboardViewModel,
+	withDrawer: DrawerState?,
 	modifier: Modifier = Modifier,
 	viewModel: MapViewModel = viewModel()
 ) {
@@ -385,7 +388,22 @@ fun Map(
 						onSearch = {
 							viewModel.querySuggestions(it) // TODO or select first suggestion
 						},
-						placeholder = { Text("Search") }) // TODO string
+						placeholder = { Text("Search") }, // TODO string
+						leadingIcon = {
+							if (withDrawer != null) {
+								IconButton(
+									onClick = {
+										scope.launch {
+											withDrawer.open()
+										}
+									}) {
+									Icon(
+										painter = rememberVectorPainter(ImageVector.vectorResource(R.drawable.menu)),
+										contentDescription = stringResource(R.string.menu),
+									)
+								}
+							}
+						})
 				},
 			)
 			val adaptiveInfo = currentWindowAdaptiveInfoV2()

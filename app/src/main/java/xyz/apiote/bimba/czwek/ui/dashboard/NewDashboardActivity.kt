@@ -18,6 +18,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +29,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.DrawerState
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingToolbarDefaults
 import androidx.compose.material3.FloatingToolbarExitDirection
@@ -35,6 +38,9 @@ import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
@@ -43,6 +49,7 @@ import androidx.compose.material3.WideNavigationRail
 import androidx.compose.material3.WideNavigationRailItem
 import androidx.compose.material3.WideNavigationRailValue
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.rememberWideNavigationRailState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -253,7 +260,7 @@ fun Dashboard(modifier: Modifier = Modifier) {
 						RailNarrow(selectedDestination, viewModel, modifier.padding(innerPadding))
 					}
 				} else {
-					Content(selectedDestination, viewModel, modifier)
+					Drawer(selectedDestination, viewModel, modifier)
 				}
 			}
 		}
@@ -262,11 +269,14 @@ fun Dashboard(modifier: Modifier = Modifier) {
 
 @Composable
 fun Content(
-	selectedDestination: Screens, viewModel: DashboardViewModel, modifier: Modifier = Modifier
+	selectedDestination: Screens,
+	viewModel: DashboardViewModel,
+	drawerState: DrawerState?,
+	modifier: Modifier = Modifier
 ) {
 	when (selectedDestination) {
 		Screens.SEARCH -> SearchScreen(modifier)
-		Screens.MAP -> Map(viewModel, modifier)
+		Screens.MAP -> Map(viewModel, drawerState, modifier)
 		Screens.JOURNEY -> Journey("content", modifier)
 	}
 }
@@ -296,7 +306,10 @@ fun RailNarrow(
 		}
 
 		Content(
-			selectedDestination, viewModel, Modifier
+			selectedDestination,
+			viewModel,
+			null,
+			Modifier
 				.padding(end = 16.dp)
 				.clip(RoundedCornerShape(16.dp))
 		)
@@ -331,9 +344,43 @@ fun RailWide(
 		}
 
 		Content(
-			selectedDestination, viewModel, Modifier
+			selectedDestination,
+			viewModel,
+			null,
+			Modifier
 				.padding(end = 16.dp)
 				.clip(RoundedCornerShape(16.dp))
 		)
+	}
+}
+
+@Composable
+fun Drawer(
+	selectedDestination: Screens, viewModel: DashboardViewModel, modifier: Modifier = Modifier
+) {
+	val drawerState = rememberDrawerState(DrawerValue.Closed)
+	val context = LocalActivity.current
+
+	ModalNavigationDrawer(
+		drawerState = drawerState, drawerContent = {
+			ModalDrawerSheet(drawerState) {
+				Column {
+					Spacer(Modifier.weight(1f))
+					TopActivities.entries.forEach { destination ->
+						NavigationDrawerItem(selected = false, onClick = {
+							val intent = Intent(context, destination.route)
+							context?.startActivity(intent)
+						}, icon = {
+							Icon(
+								ImageVector.vectorResource(destination.icon),
+								contentDescription = stringResource(destination.label)
+							)
+						}, label = { Text(stringResource(destination.label)) })
+					}
+					Spacer(Modifier.weight(1f))
+				}
+			}
+		}) {
+		Content(selectedDestination, viewModel, drawerState, modifier)
 	}
 }
