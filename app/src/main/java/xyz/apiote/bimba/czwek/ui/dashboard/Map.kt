@@ -4,6 +4,7 @@
 
 package xyz.apiote.bimba.czwek.ui.dashboard
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -253,7 +254,7 @@ fun Map(
 						Button(
 							modifier = Modifier.align(Alignment.CenterHorizontally),
 							onClick = {
-								context?.startActivity(
+								context.startActivity(
 									DeparturesActivity.getIntent(
 										context,
 										selectedPlace!!.stopId!!,
@@ -278,12 +279,22 @@ fun Map(
 						}
 					}
 
+					@SuppressLint("LocalContextGetResourceValueCall")
 					Button(
 						modifier = Modifier.align(Alignment.CenterHorizontally),
 						onClick = {
-							dashboardViewModel.mutableOrigin.value = Place("HERE", lat = 0.0, lon = 0.0)
+							// TODO stopID to constant
+							dashboardViewModel.mutableOrigin.value = Place(
+								context.getString(R.string.here),
+								stopId = "xyz.apiote.bimba.HERE",
+								lat = 0.0,
+								lon = 0.0
+							)
 							dashboardViewModel.mutableDestination.value = selectedPlace!!
-							// TODO button go there now
+							dashboardViewModel.mutableDepartArrive.value = DepartArrive.DEPART
+							dashboardViewModel.mutableDatePickerState.value = null
+							dashboardViewModel.mutableTimePickerState.value = null
+							// TODO change screen
 						},
 						contentPadding = ButtonDefaults.contentPaddingFor(
 							ButtonDefaults.MinHeight, hasStartIcon = true

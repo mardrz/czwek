@@ -4,35 +4,69 @@
 
 package xyz.apiote.bimba.czwek.ui.dashboard
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.DrawerState
+import androidx.compose.material3.DropdownMenuGroup
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.DropdownMenuPopup
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.TimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.format
+import kotlinx.datetime.toLocalDateTime
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.shared.toPlace
 import xyz.apiote.bimba.czwek.ui.SearchBox
+import kotlin.time.Clock
+import kotlin.time.Instant
+
+// TODO (UX) selected date + 'Now' is ugly
 
 class JourneyViewModel : DashboardScreenViewModel()
 
@@ -81,6 +115,7 @@ fun Journey(
 					}
 				}
 
+				// TODO reset to 'here'
 				// TODO leadingIcon
 				SearchBox(
 					"Search",
@@ -162,8 +197,196 @@ fun Journey(
 				)
 			}
 
-			// TODO params
-			// TODO results / history
+			FlowRow(
+				modifier = Modifier
+					.fillMaxWidth()
+					.padding(8.dp, 4.dp),
+				horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.Start),
+			) {
+				Box {
+					var expanded by remember { mutableStateOf(false) }
+					val departArrive = dashboardViewModel.departArrive.collectAsState()
+
+					FilterChip(
+						trailingIcon = {
+						Icon(painterResource(R.drawable.dropdown), contentDescription = "expand button")
+					}, onClick = {
+						expanded = !expanded
+					}, label = {
+						if (departArrive.value == DepartArrive.DEPART) {
+							Text(stringResource(R.string.depart_after))
+						} else {
+							Text(stringResource(R.string.arrive_by))
+						}
+					}, selected = true
+					)
+					DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
+						DropdownMenuGroup(
+							shapes = MenuDefaults.groupShape(0, 1)
+						) {
+							DropdownMenuItem(text = { Text(stringResource(R.string.depart_after)) }, onClick = {
+								dashboardViewModel.mutableDepartArrive.value = DepartArrive.DEPART
+								expanded = false
+							})
+							DropdownMenuItem(text = { Text(stringResource(R.string.arrive_by)) }, onClick = {
+								dashboardViewModel.mutableDepartArrive.value = DepartArrive.ARRIVE
+								expanded = false
+							})
+						}
+					}
+				}
+
+				var isDatePickerOpen by remember { mutableStateOf(false) }
+				val datePickerState = dashboardViewModel.datePickerState.collectAsState()
+
+				FilterChip(
+					trailingIcon = {
+					Icon(painterResource(R.drawable.dropdown), contentDescription = "expand button")
+				}, onClick = { isDatePickerOpen = true }, label = {
+					Text(datePickerState.value?.selectedDateMillis?.let {
+							// TODO pretty format
+						Instant.fromEpochMilliseconds(it)
+							.toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date.format(
+								LocalDate.Formats.ISO
+							)
+					} ?: stringResource(R.string.today))
+				}, selected = true
+				)
+
+				if (isDatePickerOpen) {
+					DateDialog(datePickerState.value, {
+						dashboardViewModel.mutableDatePickerState.value = it
+						isDatePickerOpen = false
+					}, {
+						dashboardViewModel.mutableDatePickerState.value = null
+						isDatePickerOpen = false
+					}, { isDatePickerOpen = false })
+				}
+
+				var isTimePickerOpen by remember { mutableStateOf(false) }
+				val timePickerState = dashboardViewModel.timePickerState.collectAsState()
+
+				FilterChip(
+					trailingIcon = {
+					Icon(painterResource(R.drawable.dropdown), contentDescription = "expand button")
+				}, onClick = { isTimePickerOpen = true }, label = {
+					Text(timePickerState.value?.let {
+						"${it.hour}:${it.minute}"
+					} ?: stringResource(R.string.now))
+				}, selected = true
+				)
+
+				if (isTimePickerOpen) {
+					TimeDialog(timePickerState.value, {
+						dashboardViewModel.mutableTimePickerState.value = it
+						isTimePickerOpen = false
+					}, {
+						dashboardViewModel.mutableTimePickerState.value = null
+						isTimePickerOpen = false
+					}, { isTimePickerOpen = false })
+				}
+
+				val accessible = dashboardViewModel.accessible.collectAsState()
+				FilterChip(
+					leadingIcon = {
+					Icon(
+						painterResource(R.drawable.wheelchair), contentDescription = null
+					)
+				}, onClick = {
+					dashboardViewModel.mutableAccessible.value = !dashboardViewModel.mutableAccessible.value
+				}, label = {
+					Text(stringResource(R.string.wheelchair_accessible))
+				}, selected = accessible.value
+				)
+
+				val bicycle = dashboardViewModel.bicycle.collectAsState()
+				FilterChip(
+					leadingIcon = {
+					Icon(
+						painterResource(R.drawable.bike), contentDescription = null
+					)
+				}, onClick = {
+					dashboardViewModel.mutableBicycle.value = !dashboardViewModel.mutableBicycle.value
+				}, label = {
+					Text(stringResource(R.string.bicycles_allowed_content_description))
+				}, selected = bicycle.value
+				)
+
+				// TODO other params
+
+				HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp))
+				// TODO results / history
+			}
 		}
+	}
+}
+
+@Composable
+fun DateDialog(
+	datePickerState: DatePickerState?,
+	onConfirm: (datePickerState: DatePickerState) -> Unit,
+	onClear: () -> Unit,
+	onDismiss: () -> Unit
+) {
+	val state = datePickerState ?: DatePickerState(
+		locale = LocalLocale.current.platformLocale
+	)
+
+	DatePickerDialog(onDismissRequest = onDismiss, confirmButton = {
+		// TODO primary button
+		TextButton(onClick = {
+			onConfirm(state)
+		}) {
+			Text(stringResource(R.string.ok))
+		}
+	}, dismissButton = {
+		// TODO error button
+		TextButton(onClick = onClear) {
+			Text(stringResource(R.string.clear_date_selection))
+		}
+	}) {
+		DatePicker(state = state)
+	}
+}
+
+@Composable
+fun TimeDialog(
+	timePickerState: TimePickerState?,
+	onConfirm: (timePickerState: TimePickerState) -> Unit,
+	onClear: () -> Unit,
+	onDismiss: () -> Unit
+) {
+	val state = timePickerState ?: TimePickerState(
+		Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).hour,
+		Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone()).minute,
+		true
+	)
+
+	TimePickerDialog(onDismissRequest = onDismiss, confirmButton = {
+		// TODO primary button
+		TextButton(onClick = {
+			onConfirm(state)
+		}) {
+			Text(stringResource(R.string.ok))
+		}
+	}, dismissButton = {
+		// TODO error button
+		TextButton(onClick = onClear) {
+			Text(stringResource(R.string.clear_date_selection))
+		}
+	}, title = {
+		Text(
+			text = stringResource(R.string.title_select_time_journey),
+			modifier = Modifier
+				.fillMaxWidth()
+				.padding(bottom = 16.dp)
+				.wrapContentSize(Alignment.Center),
+			style = MaterialTheme.typography.headlineSmall,
+			textAlign = TextAlign.Center,
+		)
+	}) {
+		TimePicker(
+			modifier = Modifier.align(Alignment.CenterHorizontally), state = state
+		)
 	}
 }

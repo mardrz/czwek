@@ -42,7 +42,7 @@ import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
 import xyz.apiote.bimba.czwek.shared.toPlace
 
-class SearchViewModel : DashboardScreenViewModel() {}
+class SearchViewModel : DashboardScreenViewModel()
 
 @Composable
 fun SearchScreen(

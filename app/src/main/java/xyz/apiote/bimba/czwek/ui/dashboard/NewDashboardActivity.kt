@@ -157,7 +157,7 @@ fun Dashboard(modifier: Modifier = Modifier) {
 	val viewModel: DashboardViewModel = viewModel()
 	val context = LocalActivity.current
 
-	val startDestination = Screens.MAP // TODO SEARCH
+	val startDestination = Screens.JOURNEY // TODO SEARCH
 	var selectedDestination by rememberSaveable { mutableStateOf(startDestination) }
 
 	val journeyPlaceAcked by viewModel.journeyPlaceAcknowledged.collectAsState()

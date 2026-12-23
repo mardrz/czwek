@@ -181,6 +181,7 @@ dependencies {
 	implementation("com.ibm.icu:icu4j:79.1")
 	implementation("org.maplibre.compose:maplibre-compose:0.21.0")
 	implementation("org.maplibre.compose:maplibre-compose-runtime-vulkan-android:0.21.0")
+	implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.9.1")
 
 	debugImplementation("androidx.compose.ui:ui-tooling:1.13.1")
 
