@@ -9,8 +9,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.material3.DrawerState
 import androidx.compose.material3.ExpandedDockedSearchBar
 import androidx.compose.material3.ExpandedFullScreenSearchBar
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBar
 import androidx.compose.material3.SearchBarDefaults
@@ -23,47 +26,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_LARGE_LOWER_BOUND
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import xyz.apiote.bimba.czwek.DelayedAction
+import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
-import xyz.apiote.bimba.czwek.shared.api.transitous.model.Match
-import xyz.apiote.bimba.czwek.shared.getGeocodeResults
 import xyz.apiote.bimba.czwek.shared.toPlace
 
-class SearchViewModel : ViewModel() {
-	val delayedQuery = DelayedAction()
-	val mutableSuggestions = MutableStateFlow<List<Match>>(emptyList())
-	val suggestions = mutableSuggestions.asStateFlow()
-
-	val mutableSuggestionsState = MutableStateFlow(SuggestionsState.INITIAL)
-	val suggestionsState = mutableSuggestionsState.asStateFlow()
-
-	fun querySuggestions(query: String) {
-		delayedQuery.delay {
-			viewModelScope.launch(Dispatchers.IO) {
-				mutableSuggestionsState.value = SuggestionsState.LOADING
-				mutableSuggestions.value = getGeocodeResults(query, true)
-				mutableSuggestionsState.value = SuggestionsState.FINISHED
-			}
-		}
-	}
-}
+class SearchViewModel : DashboardScreenViewModel() {}
 
 @Composable
 fun SearchScreen(
-	modifier: Modifier = Modifier, viewModel: SearchViewModel = viewModel()
+	withDrawer: DrawerState?, modifier: Modifier = Modifier, viewModel: SearchViewModel = viewModel()
 ) {
 	val scrollBehavior = SearchBarDefaults.enterAlwaysSearchBarScrollBehavior()
 	val scope = rememberCoroutineScope()
@@ -94,6 +77,21 @@ fun SearchScreen(
 					SearchBarDefaults.InputField(
 						searchBarState = state,
 						textFieldState = textFieldState,
+						leadingIcon = {
+							if (withDrawer != null) {
+								IconButton(
+									onClick = {
+										scope.launch {
+											withDrawer.open()
+										}
+									}) {
+									Icon(
+										painter = rememberVectorPainter(ImageVector.vectorResource(R.drawable.menu)),
+										contentDescription = stringResource(R.string.menu),
+									)
+								}
+							}
+						},
 						onSearch = {
 							viewModel.querySuggestions(it) // TODO or select first suggestion
 						},

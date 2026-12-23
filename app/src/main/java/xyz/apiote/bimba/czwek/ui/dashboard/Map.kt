@@ -4,7 +4,6 @@
 
 package xyz.apiote.bimba.czwek.ui.dashboard
 
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,13 +41,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass.Companion.WIDTH_DP_LARGE_LOWER_BOUND
@@ -77,13 +76,10 @@ import org.maplibre.spatialk.geojson.Feature
 import org.maplibre.spatialk.geojson.FeatureCollection
 import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
-import xyz.apiote.bimba.czwek.DelayedAction
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
-import xyz.apiote.bimba.czwek.shared.api.transitous.model.Match
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Place
 import xyz.apiote.bimba.czwek.shared.fromPosition
-import xyz.apiote.bimba.czwek.shared.getGeocodeResults
 import xyz.apiote.bimba.czwek.shared.getStopsOnMap
 import xyz.apiote.bimba.czwek.shared.toPlace
 import xyz.apiote.bimba.czwek.ui.atoms.Platform
@@ -91,8 +87,7 @@ import xyz.apiote.bimba.czwek.ui.atoms.SelectedPlacePill
 import xyz.apiote.bimba.czwek.ui.getLineIconDescriptionID
 import xyz.apiote.bimba.czwek.ui.getLineIconID
 
-class MapViewModel : ViewModel() {
-	val delayedQuery = DelayedAction()
+class MapViewModel : DashboardScreenViewModel() {
 	val mutableStops = MutableStateFlow(
 		GeoJsonSource(
 			id = "xyz.apiote.bimba.czwek.stops", data = GeoJsonData.Features(
@@ -109,12 +104,6 @@ class MapViewModel : ViewModel() {
 			field = value
 			getStops()
 		}
-
-	val mutableSuggestions = MutableStateFlow<List<Match>>(emptyList())
-	val suggestions = mutableSuggestions.asStateFlow()
-
-	val mutableSuggestionsState = MutableStateFlow(SuggestionsState.INITIAL)
-	val suggestionsState = mutableSuggestionsState.asStateFlow()
 
 	fun selectPlace(place: Place) {
 		mutableSelectedPlace.value = place
@@ -143,16 +132,6 @@ class MapViewModel : ViewModel() {
 		}
 	}
 
-	fun querySuggestions(query: String) {
-		delayedQuery.delay {
-			viewModelScope.launch(Dispatchers.IO) {
-				mutableSuggestionsState.value = SuggestionsState.LOADING
-				mutableSuggestions.value = getGeocodeResults(query)
-				mutableSuggestionsState.value = SuggestionsState.FINISHED
-			}
-		}
-	}
-
 	fun unselectStop() {
 		mutableSelectedPlace.value = null
 	}
@@ -166,7 +145,7 @@ fun Map(
 	modifier: Modifier = Modifier,
 	viewModel: MapViewModel = viewModel()
 ) {
-	val context = LocalActivity.current
+	val context = LocalContext.current
 	val scope = rememberCoroutineScope()
 
 	Scaffold(modifier = modifier) { contentPadding ->
@@ -322,8 +301,7 @@ fun Map(
 					Row(modifier = Modifier.fillMaxWidth()) {
 						OutlinedButton(
 							onClick = {
-								dashboardViewModel.mutableOrigin.value = selectedPlace!!
-								dashboardViewModel.mutableJourneyPlaceAcknowledged.value = false
+								dashboardViewModel.useAsOrigin(selectedPlace!!, context)
 								viewModel.unselectStop()
 							},
 							contentPadding = ButtonDefaults.contentPaddingFor(
@@ -342,8 +320,7 @@ fun Map(
 						Spacer(Modifier.weight(1f))
 						OutlinedButton(
 							onClick = {
-								dashboardViewModel.mutableDestination.value = selectedPlace!!
-								dashboardViewModel.mutableJourneyPlaceAcknowledged.value = false
+								dashboardViewModel.useAsDestination(selectedPlace!!, context)
 								viewModel.unselectStop()
 							},
 							contentPadding = ButtonDefaults.contentPaddingFor(

@@ -275,9 +275,9 @@ fun Content(
 	modifier: Modifier = Modifier
 ) {
 	when (selectedDestination) {
-		Screens.SEARCH -> SearchScreen(modifier)
+		Screens.SEARCH -> SearchScreen(drawerState,modifier)
 		Screens.MAP -> Map(viewModel, drawerState, modifier)
-		Screens.JOURNEY -> Journey("content", modifier)
+		Screens.JOURNEY -> Journey(viewModel, drawerState, modifier)
 	}
 }
 

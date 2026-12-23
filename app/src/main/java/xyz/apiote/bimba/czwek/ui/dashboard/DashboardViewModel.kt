@@ -4,17 +4,51 @@
 
 package xyz.apiote.bimba.czwek.ui.dashboard
 
+import android.content.Context
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Place
 
 class DashboardViewModel : ViewModel() {
-	val mutableOrigin: MutableStateFlow<Place?> = MutableStateFlow(null)
+	// TODO initially, HERE
+	val mutableOrigin: MutableStateFlow<Place?> =
+		MutableStateFlow(Place("", stopId = "xyz.apiote.bimba.HERE", lat = 0.0, lon = 0.0))
 	val origin = mutableOrigin.asStateFlow()
 	val mutableDestination: MutableStateFlow<Place?> = MutableStateFlow(null)
 	val destination = mutableDestination.asStateFlow()
 
 	val mutableJourneyPlaceAcknowledged: MutableStateFlow<Boolean> = MutableStateFlow(true)
 	val journeyPlaceAcknowledged = mutableJourneyPlaceAcknowledged.asStateFlow()
+
+	var originText: TextFieldState? = null
+	var destinationText: TextFieldState? = null
+
+	fun useAsOrigin(place: Place, context: Context) {
+		val name = if (place.stopId == "xyz.apiote.bimba.HERE") {
+			context.getString(R.string.here)
+		} else {
+			place.name
+		}
+		originText?.edit {
+			replace(0, length, name)
+		}
+		mutableOrigin.value = place
+		mutableJourneyPlaceAcknowledged.value = false
+	}
+
+	fun useAsDestination(place: Place, context: Context) {
+		val name = if (place.stopId == "xyz.apiote.bimba.HERE") {
+			context.getString(R.string.here)
+		} else {
+			place.name
+		}
+		destinationText?.edit {
+			replace(0, length, name)
+			mutableDestination.value = place
+			mutableJourneyPlaceAcknowledged.value = false
+		}
+	}
 }
