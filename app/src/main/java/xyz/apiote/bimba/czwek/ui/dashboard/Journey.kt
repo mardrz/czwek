@@ -60,7 +60,9 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.format
 import kotlinx.datetime.toLocalDateTime
+import org.maplibre.spatialk.geojson.Position
 import xyz.apiote.bimba.czwek.R
+import xyz.apiote.bimba.czwek.shared.DepartArrive
 import xyz.apiote.bimba.czwek.shared.toPlace
 import xyz.apiote.bimba.czwek.ui.SearchBox
 import kotlin.time.Clock
@@ -84,13 +86,15 @@ fun Journey(
 		val suggestions by viewModel.suggestions.collectAsState()
 		val suggestionsState by viewModel.suggestionsState.collectAsState()
 
+		val journeyParams by dashboardViewModel.journeyParams.collectAsState()
+
 		dashboardViewModel.originText =
 			rememberTextFieldState(stringResource(R.string.here), onTextChanged = {
-				dashboardViewModel.mutableOrigin.value = null
+				dashboardViewModel.mutableJourneyParams.value = journeyParams.copy(origin = null)
 				viewModel.querySuggestions(it.toString())
 			})
 		dashboardViewModel.destinationText = rememberTextFieldState(onTextChanged = {
-			dashboardViewModel.mutableDestination.value = null
+			dashboardViewModel.mutableJourneyParams.value = journeyParams.copy(destination = null)
 			viewModel.querySuggestions(it.toString())
 		})
 
@@ -121,7 +125,7 @@ fun Journey(
 					"Search",
 					{
 						if (suggestions.isEmpty()) {
-							dashboardViewModel.mutableOrigin.value = null
+							dashboardViewModel.mutableJourneyParams.value = journeyParams.copy(origin = null)
 							viewModel.querySuggestions(it)
 							return@SearchBox false
 						} else {
@@ -145,10 +149,10 @@ fun Journey(
 					modifier = modifier.padding(horizontal = 4.dp),
 					shape = IconButtonDefaults.mediumSquareShape,
 					onClick = {
-						val newDestination = dashboardViewModel.origin.value
-						val newOrigin = dashboardViewModel.destination.value
-						dashboardViewModel.mutableOrigin.value = newOrigin
-						dashboardViewModel.mutableDestination.value = newDestination
+						journeyParams.let {
+							dashboardViewModel.mutableJourneyParams.value =
+								it.copy(origin = it.destination, destination = it.origin)
+						}
 						val newDestinationText = dashboardViewModel.originText?.text ?: ""
 						val newOriginText = dashboardViewModel.destinationText?.text ?: ""
 						dashboardViewModel.originText?.edit {
@@ -156,6 +160,10 @@ fun Journey(
 						}
 						dashboardViewModel.destinationText?.edit {
 							replace(0, length, newDestinationText)
+						}
+						scope.launch {
+							// TODO HERE position
+							dashboardViewModel.tryToGetJourney(Position(0.0, 0.0))
 						}
 						// TODO swap
 					}) {
@@ -176,7 +184,7 @@ fun Journey(
 					"Search",
 					{
 						if (suggestions.isEmpty()) {
-							dashboardViewModel.mutableDestination.value = null
+							dashboardViewModel.mutableJourneyParams.value = journeyParams.copy(destination = null)
 							viewModel.querySuggestions(it)
 							return@SearchBox false
 						} else {
@@ -205,32 +213,41 @@ fun Journey(
 			) {
 				Box {
 					var expanded by remember { mutableStateOf(false) }
-					val departArrive = dashboardViewModel.departArrive.collectAsState()
 
 					FilterChip(
 						trailingIcon = {
-						Icon(painterResource(R.drawable.dropdown), contentDescription = "expand button")
-					}, onClick = {
-						expanded = !expanded
-					}, label = {
-						if (departArrive.value == DepartArrive.DEPART) {
-							Text(stringResource(R.string.depart_after))
-						} else {
-							Text(stringResource(R.string.arrive_by))
-						}
-					}, selected = true
+							Icon(painterResource(R.drawable.dropdown), contentDescription = "expand button")
+						}, onClick = {
+							expanded = !expanded
+						}, label = {
+							if (journeyParams.departArrive == DepartArrive.DEPART) {
+								Text(stringResource(R.string.depart_after))
+							} else {
+								Text(stringResource(R.string.arrive_by))
+							}
+						}, selected = true
 					)
 					DropdownMenuPopup(expanded = expanded, onDismissRequest = { expanded = false }) {
 						DropdownMenuGroup(
 							shapes = MenuDefaults.groupShape(0, 1)
 						) {
 							DropdownMenuItem(text = { Text(stringResource(R.string.depart_after)) }, onClick = {
-								dashboardViewModel.mutableDepartArrive.value = DepartArrive.DEPART
+								dashboardViewModel.mutableJourneyParams.value =
+									journeyParams.copy(departArrive = DepartArrive.DEPART)
 								expanded = false
+								scope.launch {
+									// TODO HERE position
+									dashboardViewModel.tryToGetJourney(Position(0.0, 0.0))
+								}
 							})
 							DropdownMenuItem(text = { Text(stringResource(R.string.arrive_by)) }, onClick = {
-								dashboardViewModel.mutableDepartArrive.value = DepartArrive.ARRIVE
+								dashboardViewModel.mutableJourneyParams.value =
+									journeyParams.copy(departArrive = DepartArrive.ARRIVE)
 								expanded = false
+								scope.launch {
+									// TODO HERE position
+									dashboardViewModel.tryToGetJourney(Position(0.0, 0.0))
+								}
 							})
 						}
 					}
@@ -241,16 +258,16 @@ fun Journey(
 
 				FilterChip(
 					trailingIcon = {
-					Icon(painterResource(R.drawable.dropdown), contentDescription = "expand button")
-				}, onClick = { isDatePickerOpen = true }, label = {
-					Text(datePickerState.value?.selectedDateMillis?.let {
+						Icon(painterResource(R.drawable.dropdown), contentDescription = "expand button")
+					}, onClick = { isDatePickerOpen = true }, label = {
+						Text(datePickerState.value?.selectedDateMillis?.let {
 							// TODO pretty format
-						Instant.fromEpochMilliseconds(it)
-							.toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date.format(
-								LocalDate.Formats.ISO
-							)
-					} ?: stringResource(R.string.today))
-				}, selected = true
+							Instant.fromEpochMilliseconds(it)
+								.toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date.format(
+									LocalDate.Formats.ISO
+								)
+						} ?: stringResource(R.string.today))
+					}, selected = true
 				)
 
 				if (isDatePickerOpen) {
@@ -268,12 +285,12 @@ fun Journey(
 
 				FilterChip(
 					trailingIcon = {
-					Icon(painterResource(R.drawable.dropdown), contentDescription = "expand button")
-				}, onClick = { isTimePickerOpen = true }, label = {
-					Text(timePickerState.value?.let {
-						"${it.hour}:${it.minute}"
-					} ?: stringResource(R.string.now))
-				}, selected = true
+						Icon(painterResource(R.drawable.dropdown), contentDescription = "expand button")
+					}, onClick = { isTimePickerOpen = true }, label = {
+						Text(timePickerState.value?.let {
+							"${it.hour}:${it.minute}"
+						} ?: stringResource(R.string.now))
+					}, selected = true
 				)
 
 				if (isTimePickerOpen) {
@@ -286,35 +303,62 @@ fun Journey(
 					}, { isTimePickerOpen = false })
 				}
 
-				val accessible = dashboardViewModel.accessible.collectAsState()
 				FilterChip(
 					leadingIcon = {
-					Icon(
-						painterResource(R.drawable.wheelchair), contentDescription = null
-					)
-				}, onClick = {
-					dashboardViewModel.mutableAccessible.value = !dashboardViewModel.mutableAccessible.value
-				}, label = {
-					Text(stringResource(R.string.wheelchair_accessible))
-				}, selected = accessible.value
+						Icon(
+							painterResource(R.drawable.wheelchair), contentDescription = null
+						)
+					}, onClick = {
+						dashboardViewModel.mutableJourneyParams.value =
+							journeyParams.copy(accessible = !journeyParams.accessible)
+						scope.launch {
+							// TODO HERE position
+							dashboardViewModel.tryToGetJourney(Position(0.0, 0.0))
+						}
+					}, label = {
+						Text(stringResource(R.string.wheelchair_accessible))
+					}, selected = journeyParams.accessible
 				)
 
-				val bicycle = dashboardViewModel.bicycle.collectAsState()
 				FilterChip(
 					leadingIcon = {
-					Icon(
-						painterResource(R.drawable.bike), contentDescription = null
-					)
-				}, onClick = {
-					dashboardViewModel.mutableBicycle.value = !dashboardViewModel.mutableBicycle.value
-				}, label = {
-					Text(stringResource(R.string.bicycles_allowed_content_description))
-				}, selected = bicycle.value
+						Icon(
+							painterResource(R.drawable.bike), contentDescription = null
+						)
+					}, onClick = {
+						dashboardViewModel.mutableJourneyParams.value =
+							journeyParams.copy(bicycle = !journeyParams.bicycle)
+						scope.launch {
+							// TODO HERE position
+							dashboardViewModel.tryToGetJourney(Position(0.0, 0.0))
+						}
+					}, label = {
+						Text(stringResource(R.string.bicycles_allowed_content_description))
+					}, selected = journeyParams.bicycle
 				)
 
 				// TODO other params
 
 				HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp))
+
+				val journeys by dashboardViewModel.journeys.collectAsState()
+
+				if (journeys != null) {
+					if (journeys!!.isEmpty()) {
+						// TODO empty state
+					} else {
+						JourneyCard(
+							journeys!![0],
+							stringResource(R.string.optimalJourney),
+							dashboardViewModel.getSearchDateTime(
+								journeyParams.origin!!,
+								journeyParams.destination!!
+							)
+						) {
+							// TODO on click
+						}
+					}
+				}
 				// TODO results / history
 			}
 		}

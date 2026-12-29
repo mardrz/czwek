@@ -79,6 +79,7 @@ import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
 import xyz.apiote.bimba.czwek.R
 import xyz.apiote.bimba.czwek.departures.DeparturesActivity
+import xyz.apiote.bimba.czwek.shared.DepartArrive
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Place
 import xyz.apiote.bimba.czwek.shared.fromPosition
 import xyz.apiote.bimba.czwek.shared.getStopsOnMap
@@ -279,19 +280,18 @@ fun Map(
 						}
 					}
 
-					@SuppressLint("LocalContextGetResourceValueCall")
-					Button(
+					@SuppressLint("LocalContextGetResourceValueCall") Button(
 						modifier = Modifier.align(Alignment.CenterHorizontally),
 						onClick = {
-							// TODO stopID to constant
-							dashboardViewModel.mutableOrigin.value = Place(
-								context.getString(R.string.here),
-								stopId = "xyz.apiote.bimba.HERE",
-								lat = 0.0,
-								lon = 0.0
-							)
-							dashboardViewModel.mutableDestination.value = selectedPlace!!
-							dashboardViewModel.mutableDepartArrive.value = DepartArrive.DEPART
+							dashboardViewModel.mutableJourneyParams.value =
+								dashboardViewModel.journeyParams.value.copy(
+									origin = Place(
+										context.getString(R.string.here),
+										stopId = DashboardViewModel.HERE_ID,
+										lat = 0.0,
+										lon = 0.0
+									), destination = selectedPlace, departArrive = DepartArrive.DEPART
+								)
 							dashboardViewModel.mutableDatePickerState.value = null
 							dashboardViewModel.mutableTimePickerState.value = null
 							// TODO change screen

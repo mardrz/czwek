@@ -106,6 +106,7 @@ kotlin {
 				implementation(ktorLibs.client.contentNegotiation)
 				implementation(ktorLibs.serialization.kotlinx.json)
 				implementation("io.github.aughtone:openlocationcode:0.0.1-alpha3")
+				implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.9.1")
 			}
 		}
 
