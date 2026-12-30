@@ -6,7 +6,6 @@ package xyz.apiote.bimba.czwek
 
 import android.content.Context
 import androidx.core.app.NotificationManagerCompat
-import androidx.preference.PreferenceManager
 import org.acra.BuildConfig
 import org.acra.config.httpSender
 import org.acra.config.notification
@@ -14,6 +13,8 @@ import org.acra.data.StringFormat
 import org.acra.ktx.initAcra
 import org.acra.security.TLS
 import org.acra.sender.HttpSender
+import org.maplibre.compose.location.LocationPuckPlugin
+import org.maplibre.compose.map.DefaultMapRuntime
 import org.osmdroid.config.Configuration
 import java.io.File
 
@@ -24,11 +25,12 @@ class Bimba : android.app.Application() {
 
 	override fun onCreate() {
 		super.onCreate()
-		Configuration.getInstance()
-			.let { config ->
+		DefaultMapRuntime.configure {
+			plugins += LocationPuckPlugin
+		}
+		Configuration.getInstance().let { config ->
 				config.load(
-					applicationContext,
-					applicationContext.getSharedPreferences("shp", MODE_PRIVATE)
+					applicationContext, applicationContext.getSharedPreferences("shp", MODE_PRIVATE)
 				)
 				config.osmdroidBasePath = File(applicationContext.cacheDir.absolutePath, "osmdroid")
 

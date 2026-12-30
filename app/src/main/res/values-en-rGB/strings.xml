@@ -300,4 +300,5 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="menu">menu</string>
 	<string name="swap_origin_destination">Swap origin and destination</string>
 	<string name="optimalJourney">Optimal</string>
+	<string name="show_user_location">Show user location on map</string>
 </resources>

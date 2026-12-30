@@ -5,11 +5,9 @@
 package xyz.apiote.bimba.czwek.ui.dashboard
 
 import android.annotation.SuppressLint
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -21,8 +19,10 @@ import androidx.compose.material3.DrawerState
 import androidx.compose.material3.ExpandedDockedSearchBar
 import androidx.compose.material3.ExpandedFullScreenSearchBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -37,7 +37,10 @@ import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -62,16 +65,28 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromJsonElement
 import org.maplibre.compose.camera.CameraPosition
 import org.maplibre.compose.camera.CameraUpdate
-import org.maplibre.compose.expressions.dsl.const
+import org.maplibre.compose.expression.dsl.const
 import org.maplibre.compose.interaction.ClickResult
 import org.maplibre.compose.interaction.MapInteractions
-import org.maplibre.compose.layers.CircleLayer
+import org.maplibre.compose.layer.CircleLayer
+import org.maplibre.compose.location.LocationAccuracy
+import org.maplibre.compose.location.LocationPermission
+import org.maplibre.compose.location.LocationPuckLayer
+import org.maplibre.compose.location.LocationRequest
+import org.maplibre.compose.location.LocationTrackingEffect
+import org.maplibre.compose.location.rememberDefaultHeadingProvider
+import org.maplibre.compose.location.rememberDefaultLocationProvider
+import org.maplibre.compose.location.rememberLocationState
+import org.maplibre.compose.location.updateCamera
 import org.maplibre.compose.map.MapEvent
 import org.maplibre.compose.map.MapState
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
-import org.maplibre.compose.sources.GeoJsonData
-import org.maplibre.compose.sources.GeoJsonSource
+import org.maplibre.compose.material3.Material3
+import org.maplibre.compose.overlay.MapOverlay
+import org.maplibre.compose.overlay.include
+import org.maplibre.compose.source.GeoJsonData
+import org.maplibre.compose.source.GeoJsonSource
 import org.maplibre.compose.style.BaseStyle
 import org.maplibre.spatialk.geojson.Feature
 import org.maplibre.spatialk.geojson.FeatureCollection
@@ -88,6 +103,7 @@ import xyz.apiote.bimba.czwek.ui.atoms.Platform
 import xyz.apiote.bimba.czwek.ui.atoms.SelectedPlacePill
 import xyz.apiote.bimba.czwek.ui.getLineIconDescriptionID
 import xyz.apiote.bimba.czwek.ui.getLineIconID
+import kotlin.time.Duration.Companion.seconds
 
 class MapViewModel : DashboardScreenViewModel() {
 	val mutableStops = MutableStateFlow(
@@ -115,7 +131,7 @@ class MapViewModel : DashboardScreenViewModel() {
 		viewModelScope.launch(Dispatchers.IO) {
 			mapState?.let { mapState ->
 				mapState.events.filterIsInstance<MapEvent.Idle>().collect {
-					mapState.viewport?.visibleBounds?.let { bounds ->
+					mapState.viewport?.visibleBounds()?.let { bounds ->
 						mutableStops.value = GeoJsonSource(
 							id = "xyz.apiote.bimba.czwek.stops", data = GeoJsonData.Features(
 								FeatureCollection(
@@ -149,8 +165,34 @@ fun Map(
 ) {
 	val context = LocalContext.current
 	val scope = rememberCoroutineScope()
+	var locationTrackingEnabled by rememberSaveable { mutableStateOf(false) }
 
 	Scaffold(modifier = modifier) { contentPadding ->
+		val locationState = rememberLocationState(
+			provider = rememberDefaultLocationProvider(),
+			request = LocationRequest {
+				accuracy = LocationAccuracy.Balanced
+				minimumInterval = 5.seconds
+			},
+			headingProvider = rememberDefaultHeadingProvider(),
+		)
+		LocationTrackingEffect(
+			locationState = locationState, enabled = locationTrackingEnabled
+		) { change ->
+			println(change)
+			if (change.previousLocation == null) {
+				viewModel.mapState?.animateCamera(
+					CameraUpdate(
+						center = change.currentLocation.position, zoom = 15.0
+					)
+				)
+			} else {
+				viewModel.mapState?.let { mapState ->
+					change.updateCamera(mapState)
+				}
+			}
+		}
+
 		viewModel.mapState = rememberMapState(
 			baseStyle = BaseStyle.Uri("https://tiles.openfreemap.org/styles/bright"), // TODO dark map
 			initialCameraPosition = CameraPosition(
@@ -160,42 +202,51 @@ fun Map(
 			),
 		) {
 			val stops by viewModel.stops.collectAsState()
+			val colorScheme = MaterialTheme.colorScheme
+
+			LocationPuckLayer(id = "user", locationState = locationState)
+
 
 			CircleLayer(
-				id = "stops",
-				color = const(MaterialTheme.colorScheme.background),
-				strokeColor = const(MaterialTheme.colorScheme.onBackground),
-				radius = const(9.dp),
-				strokeWidth = const(4.dp),
-				source = stops,
-				onClick = { features ->
-					val clickedFeature = features[0]
-					clickedFeature.properties?.let { properties ->
-						val place = Json.decodeFromJsonElement<Place>(properties)
-						viewModel.selectPlace(place)
-						animateToPlace(place, scope, viewModel.mapState)
+				id = "stops", source = stops,
+			) {
+				interactions {
+					onClick { event ->
+						val clickedFeature = event.hits[0].feature
+						clickedFeature.properties?.let { properties ->
+							val place = Json.decodeFromJsonElement<Place>(properties)
+							viewModel.selectPlace(place)
+							animateToPlace(place, scope, viewModel.mapState)
+						}
+						ClickResult.Consume
 					}
-					ClickResult.Consume
-				})
+				}
+				color = const(colorScheme.background)
+				strokeColor = const(colorScheme.onBackground)
+				radius = const(9.dp)
+				strokeWidth = const(4.dp)
+			}
 		}
 
 		MaplibreMap(
 			state = viewModel.mapState!!, interactions = MapInteractions {
-				callbacks {
-					click {
-						onUnhandled { clickEvent ->
-							clickEvent.position?.let { position ->
-								scope.launch {
-									val place = Place.fromPosition(position.latitude, position.longitude)
-									viewModel.selectPlace(place)
-									animateToPlace(place, scope, viewModel.mapState)
-								}
-							}
-							ClickResult.Pass
+				onGestureStart {
+					locationTrackingEnabled = false
+				}
+				onUnhandledClick { clickEvent ->
+					clickEvent.position?.let { position ->
+						scope.launch {
+							val place = Place.fromPosition(position.latitude, position.longitude)
+							viewModel.selectPlace(place)
+							animateToPlace(place, scope, viewModel.mapState)
 						}
 					}
+					ClickResult.Pass
 				}
-			})
+			}) {
+			include(MapOverlay.Default)
+			include(MapOverlay.Material3)
+		}
 
 		val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 		val selectedPlace by viewModel.selectedPlace.collectAsState()
@@ -358,15 +409,15 @@ fun Map(
 		val suggestions by viewModel.suggestions.collectAsState()
 		val suggestionsState by viewModel.suggestionsState.collectAsState()
 
-		Box(
+		Column(
 			modifier
-				.fillMaxSize()
+				.fillMaxWidth()
 				.padding(contentPadding)
 				.offset(y = contentPadding.calculateTopPadding())
 				.semantics { isTraversalGroup = true }) {
 			SearchBar(
 				modifier = Modifier
-					.align(Alignment.TopCenter)
+					.align(Alignment.CenterHorizontally)
 					.semantics { traversalIndex = 0f },
 				state = state,
 				inputField = {
@@ -399,7 +450,7 @@ fun Map(
 				if (windowSizeClass.isWidthAtLeastBreakpoint(WIDTH_DP_LARGE_LOWER_BOUND)) {
 					ExpandedDockedSearchBar(
 						modifier = Modifier
-							.align(Alignment.TopCenter)
+							.align(Alignment.CenterHorizontally)
 							.semantics { traversalIndex = 0f },
 						state = state,
 						inputField = {
@@ -422,7 +473,7 @@ fun Map(
 				} else {
 					ExpandedFullScreenSearchBar(
 						modifier = Modifier
-							.align(Alignment.TopCenter)
+							.align(Alignment.CenterHorizontally)
 							.semantics { traversalIndex = 0f },
 						state = state,
 						inputField = {
@@ -443,6 +494,25 @@ fun Map(
 						}
 					}
 				}
+			}
+
+			FilledIconButton(
+				modifier = Modifier
+					.padding(horizontal = 32.dp, vertical = 16.dp)
+					.size(IconButtonDefaults.largeIconSize)
+					.align(Alignment.End), onClick = {
+					if (locationState.permission !is LocationPermission.Granted) {
+						locationState.requestPermission()
+					}
+					locationTrackingEnabled = true
+					locationState.retry()
+					// TODO does it do something?
+				}) {
+				Icon(
+					ImageVector.vectorResource(R.drawable.gps),
+					contentDescription = stringResource(R.string.show_user_location),
+					modifier = Modifier.padding(8.dp)
+				)
 			}
 		}
 	}
