@@ -48,6 +48,20 @@ final class MapTests: BimbaUITestCase {
         XCTAssertTrue(app.navigationBars["Most Teatralny"].waitForExistence(timeout: 10))
     }
 
+    /// Poznań has no numbers of platforms, unlike railway stations.
+    func testPlatform() {
+        server.replies[Self.stopsPath] = .json("""
+        [{"name":"Dworzec","stopId":"test_1","lat":52.41034,"lon":16.91435,"track":"4a",
+        "description":"Towards the centre","modes":["REGIONAL_RAIL"]}]
+        """)
+        let app = openMap()
+        tapStop(in: app)
+        XCTAssertEqual(app.staticTexts["placeName"].label, "Dworzec")
+        XCTAssertEqual(app.staticTexts["placeDetails"].label, "Towards the centre")
+        sleep(2)
+        screenshot("map-platform")
+    }
+
     func testEmptyMapGivesAPlusCode() {
         let app = openMap()
         tap(app, x: -110, y: 120)

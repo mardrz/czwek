@@ -176,7 +176,11 @@ final class MapModelTests: XCTestCase {
     func testMarkersAreDrawn() {
         XCTAssertNotNil(UIImage(named: "stop"))
         XCTAssertEqual(MapImages.stop(.red, isDark: false).size.height, MapImages.stopHeight, accuracy: 0.5)
-        let selected = MapImages.selected(platform: "PERON 9", isDark: true).size
-        XCTAssertEqual(selected, MapImages.selected(platform: nil, isDark: false).size)
+        let pill = MapImages.selected(platform: "PERON 9", isDark: true).size
+        XCTAssertEqual(pill, MapImages.selected(platform: "1", isDark: false).size)
+        let ring = MapImages.selected(platform: nil, isDark: false).size
+        XCTAssertEqual(ring.width, ring.height)
+        XCTAssertEqual(ring.width, pill.width)
+        XCTAssertGreaterThan(pill.height, ring.height)
     }
 }
