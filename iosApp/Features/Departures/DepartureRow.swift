@@ -93,7 +93,10 @@ struct DepartureTimes: View {
                             .foregroundStyle(Palette.onSurface)
                             .lineLimit(1)
                     }
-                    TimePiece(time: moment.time, scheduled: moment.scheduled, anchor: anchor)
+                    TimePiece(
+                        time: moment.time, scheduled: moment.scheduled, anchor: anchor,
+                        alignment: isWide ? .leading : .trailing
+                    )
                         .strikethrough(departure.isCancelled)
                 }
             }

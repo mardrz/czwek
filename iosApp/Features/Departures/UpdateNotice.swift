@@ -60,7 +60,7 @@ struct RefreshProgress: View {
             }
         }
         .frame(height: 3)
-        .background(Palette.surfaceContainerHighest)
+        .background(Palette.surfaceContainerHighest, ignoresSafeAreaEdges: [])
         .accessibilityHidden(true)
     }
 

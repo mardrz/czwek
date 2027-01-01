@@ -185,6 +185,7 @@ private struct DepartureList: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("departure")
+                .listRowSeparator(departure.id == departures.first?.id ? .hidden : .automatic, edges: .top)
                 .listRowBackground(Palette.surface)
                 .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
             }
