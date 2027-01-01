@@ -4,7 +4,7 @@
 
 import SwiftUI
 
-/// The field for names, coordinates and plus codes.
+/// The field for names, coordinates and plus codes. Its button clears the text, then closes the keyboard.
 struct SearchField: View {
     @Binding var text: String
     var isFocused: FocusState<Bool>.Binding
@@ -26,9 +26,12 @@ struct SearchField: View {
             .accessibilityLabel(Strings.text("title_search"))
             .accessibilityHint(Strings.text("search_hint"))
             .accessibilityIdentifier("searchField")
-            if !text.isEmpty {
-                Button { text = "" } label: {
-                    Icon("cancel", label: Strings.text("clear_date_selection"))
+            if !text.isEmpty || isFocused.wrappedValue {
+                Button {
+                    if text.isEmpty { isFocused.wrappedValue = false }
+                    text = ""
+                } label: {
+                    Icon("cancel", label: Strings.text(text.isEmpty ? "close" : "clear_date_selection"))
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(Rectangle())
                 }
@@ -37,7 +40,7 @@ struct SearchField: View {
             }
         }
         .padding(.leading, 16)
-        .padding(.trailing, text.isEmpty ? 16 : 4)
+        .padding(.trailing, text.isEmpty && !isFocused.wrappedValue ? 16 : 4)
         .frame(minHeight: 52)
         .background(Palette.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: 26))
         .contentShape(Rectangle())

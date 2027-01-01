@@ -75,6 +75,7 @@ struct PlaceButton: View {
             .accessibilityLabel(row.label(texts: container.texts))
             .accessibilityIdentifier("place.\(row.place.id)")
             .listRowBackground(Palette.surface)
+            .listRowSeparator(.hidden, edges: .top)
     }
 }
 

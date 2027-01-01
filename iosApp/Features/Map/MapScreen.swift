@@ -22,11 +22,14 @@ private struct MapContent: View {
     private static let searchHeight: CGFloat = 68
     /// About the height of the sheet for a stop at the usual text size, for placing the map at once.
     private static let sheetHeight: CGFloat = 340
+    /// The search and the card on wide screens.
+    private static let panelWidth: CGFloat = 420
 
     @Environment(AppContainer.self) private var container
     @Environment(Router.self) private var router
     @Environment(\.colorScheme) private var colourScheme
     @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.bottomBar) private var bar
     @State private var model: MapModel
     @State private var drawing = MapDrawing()
     @State private var compass = Compass()
@@ -52,7 +55,8 @@ private struct MapContent: View {
             if isSearching, isCompact { Palette.surface.ignoresSafeArea() }
             VStack(alignment: .leading, spacing: 8) {
                 SearchField(text: $text, isFocused: $isFocused) { isFocused = false }
-                    .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+                    .floating(in: Capsule())
+                    .padding(.horizontal, isSearching && isCompact ? 16 : 0)
                 if isSearching {
                     suggestions
                 } else {
@@ -60,18 +64,20 @@ private struct MapContent: View {
                     if !isCompact, let selection = model.selection {
                         card(selection)
                             .padding(16)
-                            .background(Palette.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 28))
-                            .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+                            .floating(Palette.surfaceContainerLow, in: RoundedRectangle(cornerRadius: 28))
                     }
                 }
             }
-            .frame(maxWidth: isCompact ? .infinity : 420)
+            .frame(maxWidth: isCompact ? .infinity : Self.panelWidth)
             .padding(.horizontal, isSearching && isCompact ? 0 : 16)
             .padding(.vertical, 8)
         }
         .sheet(isPresented: isSheetPresented) { sheet }
         .onChange(of: container.location.position) { _, position in model.userMoved(to: position) }
         .onChange(of: container.settings.serverAddress) { model.retry() }
+        .onChange(of: cardHeight) { old, new in
+            if abs(new - old) > 20 { model.sheetResized() }
+        }
         .task(id: isVisible && container.location.isAllowed) { await followUser() }
     }
 
@@ -85,16 +91,19 @@ private struct MapContent: View {
         .clipShape(RoundedRectangle(cornerRadius: isCompact ? 0 : 28))
     }
 
+    /// The map keeps clear of the bar also while the keyboard hides it, or it would jump.
     private func map(safeArea: EdgeInsets) -> some View {
+        let deviceBottom = safeArea.bottom - bar.coveredHeight
         let content = MapDrawing.Content(
             stops: model.stops, selected: model.selection?.place, user: userPosition, heading: compass.heading,
             isDark: container.isMapDark(isDeviceDark: colourScheme == .dark), target: model.target,
-            coveredHeight: isCompact && model.selection != nil ? cardHeight + safeArea.bottom : 0
+            coveredHeight: isCompact && model.selection != nil ? cardHeight + deviceBottom : 0,
+            coveredWidth: isCompact || model.selection == nil ? 0 : Self.panelWidth + 16
         )
         return MapCanvas(
             camera: container.settings.mapCamera,
             insets: UIEdgeInsets(
-                top: safeArea.top + Self.searchHeight, left: 0, bottom: safeArea.bottom, right: 0
+                top: safeArea.top + Self.searchHeight, left: 0, bottom: deviceBottom + bar.height, right: 0
             ),
             onStyle: { map, style in
                 map.attributionButtonPosition = .bottomLeft
@@ -168,8 +177,7 @@ private struct MapContent: View {
             Icon(model.isTracking ? "gps_black" : "gps", label: Strings.text("show_user_location"))
                 .padding(14)
                 .foregroundStyle(Palette.onSecondaryContainer)
-                .background(Palette.secondaryContainer, in: Circle())
-                .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+                .floating(Palette.secondaryContainer, in: Circle())
         }
         .accessibilityAddTraits(model.isTracking ? .isSelected : [])
         .accessibilityIdentifier("showLocation")

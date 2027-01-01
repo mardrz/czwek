@@ -46,6 +46,8 @@ final class MapModel {
     /// Loads the style of the map again after that has failed.
     var reloadMap: (() -> Void)?
 
+    /// Whether the user has not moved the map away from the chosen place.
+    @ObservationIgnored private var showsSelection = false
     @ObservationIgnored private let container: AppContainer
     @ObservationIgnored private var area: GeoArea?
     @ObservationIgnored private(set) var loading: Task<Void, Never>?
@@ -90,8 +92,15 @@ final class MapModel {
 
     func select(_ place: Place, isExactStop: Bool, minimumZoom: Double? = nil) {
         isTracking = false
+        showsSelection = true
         selection = Selection(place: place, isExactStop: isExactStop)
         move(to: place.position, minimumZoom: minimumZoom)
+    }
+
+    /// Moves the chosen place back into the part of the map that the sheet leaves visible.
+    func sheetResized() {
+        guard showsSelection, let selection else { return }
+        move(to: selection.place.position, minimumZoom: target?.minimumZoom)
     }
 
     func deselect() {
@@ -130,8 +139,10 @@ final class MapModel {
         if isTracking, let position { move(to: position, minimumZoom: nil) }
     }
 
+    /// The user moved the map themselves.
     func stopTracking() {
         isTracking = false
+        showsSelection = false
     }
 
     /// Prepares a journey from here to the chosen place. Without a position the user fills in the origin.

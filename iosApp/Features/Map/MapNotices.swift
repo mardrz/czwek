@@ -76,7 +76,6 @@ private struct MapNotice: View {
         .foregroundStyle(Palette.onSurface)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(Palette.surfaceContainerHigh, in: RoundedRectangle(cornerRadius: 20))
-        .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+        .floating(in: RoundedRectangle(cornerRadius: 20))
     }
 }

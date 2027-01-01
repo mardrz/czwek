@@ -246,3 +246,11 @@ enum MapImages {
         UIColor(colour).resolvedColor(with: UITraitCollection(userInterfaceStyle: isDark ? .dark : .light))
     }
 }
+
+extension View {
+    /// Puts the view on a panel floating above the map. The shadow belongs to the panel only, as
+    /// `shadow(color:)` would also blur the texts on it.
+    func floating(_ colour: Color = Palette.surfaceContainerHigh, in shape: some Shape) -> some View {
+        background(colour.shadow(.drop(color: .black.opacity(0.25), radius: 4, y: 2)), in: shape)
+    }
+}

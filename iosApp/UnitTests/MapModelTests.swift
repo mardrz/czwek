@@ -70,6 +70,19 @@ final class MapModelTests: XCTestCase {
         XCTAssertNil(model.failure)
     }
 
+    func testSheetKeepsThePlaceVisibleUntilTheUserMovesTheMap() {
+        model.sheetResized()
+        XCTAssertNil(model.target)
+        model.select(SampleRoutes.stop, isExactStop: true, minimumZoom: MapModel.placeZoom)
+        model.sheetResized()
+        XCTAssertEqual(model.target?.number, 2)
+        XCTAssertEqual(model.target?.centre, SampleRoutes.stop.position)
+        XCTAssertEqual(model.target?.minimumZoom, MapModel.placeZoom)
+        model.stopTracking()
+        model.sheetResized()
+        XCTAssertEqual(model.target?.number, 2)
+    }
+
     func testPointIsNamedWithItsPlusCodeAndTown() async {
         model.select(SampleRoutes.stop, isExactStop: true)
         await model.pick(centre)
