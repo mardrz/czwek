@@ -48,8 +48,8 @@ def trimmed(value: object) -> object:
     return [trimmed(v) for v in value] if isinstance(value, list) else value
 
 
-def save(name: str, content: object) -> None:
-    text = json.dumps(trimmed(content), ensure_ascii=False, separators=(",", ":"))
+def save(name: str, content: object, is_recorded: bool = True) -> None:
+    text = json.dumps(trimmed(content) if is_recorded else content, ensure_ascii=False, separators=(",", ":"))
     (OUTPUT / name).write_text(text + "\n")
     print(f"{name}: {len(text.encode())} bytes")
 
@@ -126,7 +126,7 @@ def write_style(name: str, background: str, opacity: float) -> None:
             {"id": "background", "type": "background", "paint": {"background-color": background}},
             {"id": "tiles", "type": "raster", "source": "tiles", "paint": {"raster-opacity": opacity}},
         ],
-    })
+    }, is_recorded=False)
 
 
 def main() -> None:
