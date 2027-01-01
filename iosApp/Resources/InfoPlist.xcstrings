@@ -7,19 +7,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permission to use location is needed to find nearby stops and show current position on map. Other features will work without it. It can be enabled and disabled in system settings any time."
+            "value" : "Permission to use location is needed to find nearby stops, show current position on map, and guide you in the companion mode. Other features will work without it. It can be enabled and disabled in system settings any time."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permission to use location is needed to find nearby stops and show current position on map. Other features will work without it. It can be enabled and disabled in system settings any time."
+            "value" : "Permission to use location is needed to find nearby stops, show current position on map, and guide you in the companion mode. Other features will work without it. It can be enabled and disabled in system settings any time."
           }
         },
         "en-US" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Permission to use location is needed to find nearby stops and show current position on map. Other features will work without it. It can be enabled and disabled in system settings any time."
+            "value" : "Permission to use location is needed to find nearby stops, show current position on map, and guide you in the companion mode. Other features will work without it. It can be enabled and disabled in system settings any time."
           }
         },
         "ar" : {
