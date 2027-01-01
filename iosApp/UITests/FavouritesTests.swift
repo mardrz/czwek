@@ -21,11 +21,12 @@ final class FavouritesTests: BimbaUITestCase {
         }
     }
 
+    /// Tram 8 to Ogrody comes first in the timetable, but is late, so the one to Miłostowo leaves sooner.
     func testCardsShowTheNextMatchingDeparture() {
         let app = launch("favourites", favourites: Self.three)
         XCTAssertTrue(card("5", in: app).waitForExistence(timeout: 20))
         waitFor(card("5", in: app), "label CONTAINS 'tram 16 towards FRANOWO'")
-        waitFor(card("4", in: app), "label CONTAINS 'tram 8 towards OGRODY'")
+        waitFor(card("4", in: app), "label CONTAINS 'tram 8 towards MIŁOSTOWO'")
         XCTAssertTrue(card("6", in: app).label.hasPrefix("Fredry, tram 11"), card("6", in: app).label)
         XCTAssertEqual(order(app), ["5", "6", "4"])
     }
