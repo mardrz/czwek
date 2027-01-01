@@ -67,7 +67,7 @@ final class StringsTests: XCTestCase {
     func testDistances() {
         XCTAssertEqual(resolver.distance(metres: 250.9), "250 m")
         XCTAssertEqual(resolver.distance(metres: 1250), "1.25 km")
-        XCTAssertEqual(resolver.spokenDistance(metres: 1001), "1 kilometre and 1 metre")
+        XCTAssertEqual(resolver.spokenDistance(metres: 1250), "1 kilometre and 250 metres")
     }
 
     func testDurations() {

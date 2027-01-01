@@ -4,6 +4,29 @@
 
 import SwiftUI
 
+/// The space that the floating bar takes from the tabs. A safe area does not reach into a
+/// `NavigationStack` from outside, so each tab adds it to its own.
+struct BottomBar: Equatable {
+    /// With the banner of the companion, if there is one.
+    var height: CGFloat = 0
+    /// The bar makes room for the keyboard.
+    var isHidden = false
+
+    /// What the safe area of a tab contains now.
+    var coveredHeight: CGFloat { isHidden ? 0 : height }
+}
+
+private struct BottomBarKey: EnvironmentKey {
+    static let defaultValue = BottomBar()
+}
+
+extension EnvironmentValues {
+    var bottomBar: BottomBar {
+        get { self[BottomBarKey.self] }
+        set { self[BottomBarKey.self] = newValue }
+    }
+}
+
 /// The floating toolbar of the Android dashboard: the tabs, and a button for stops nearby.
 struct FloatingBar: View {
     @Environment(AppContainer.self) private var container
