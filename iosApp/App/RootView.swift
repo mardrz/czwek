@@ -26,6 +26,12 @@ struct RootView: View {
         .onChange(of: phase, initial: true) { _, phase in
             if phase == .active { container.companion.resume() }
         }
+        .onChange(of: container.companion.screenRequests, initial: true) { _, requests in
+            if requests > 0 { router.open(.companion) }
+        }
+        .onOpenURL { url in
+            if url == CompanionLink.url { container.companion.requestScreen() }
+        }
     }
 }
 

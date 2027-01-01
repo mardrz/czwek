@@ -15,6 +15,7 @@ struct BimbaApp: App {
         #if DEBUG
         if let screen = container.options.screen { SampleRoutes.open(screen, router: router, container: container) }
         #endif
+        if !LaunchOptions.isHostingTests { _ = container.companion }
         _container = State(initialValue: container)
         _router = State(initialValue: router)
     }
