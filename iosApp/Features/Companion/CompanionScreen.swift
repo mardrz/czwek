@@ -29,6 +29,13 @@ struct CompanionScreen: View {
         .toolbarBackground(Palette.surface, for: .navigationBar)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(Strings.text("companion"))
+                    .bimbaFont(.headline)
+                    .lineLimit(1)
+                    .foregroundStyle(Palette.onSurface)
+                    .accessibilityAddTraits(.isHeader)
+            }
             if container.companion.state != nil {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(Strings.text("stop_journey"), role: .destructive) {
