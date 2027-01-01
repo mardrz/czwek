@@ -42,6 +42,41 @@ final class ScreenshotTests: BimbaUITestCase {
         capture("companion", title: "Companion")
     }
 
+    func testJourneys() {
+        for dark in [false, true] {
+            let suffix = dark ? "-dark" : ""
+            server.replies["/api/v6/plan"] = nil
+            var app = launch("plannedJourney", dark: dark)
+            XCTAssertTrue(app.buttons["bestJourney"].waitForExistence(timeout: 30))
+            screenshot("journey-planned" + suffix)
+            server.replies["/api/v6/plan"] = .fixture("plan-disrupted.json")
+            app = launch("journeys", dark: dark)
+            XCTAssertTrue(app.buttons["startCompanion"].waitForExistence(timeout: 30))
+            sleep(3)
+            screenshot("journeys-disrupted" + suffix)
+        }
+    }
+
+    func testCompanion() {
+        for dark in [false, true] {
+            let suffix = dark ? "-dark" : ""
+            let app = startCompanion(SimulatedJourney(start: .now, departure: 600), dark: dark)
+            sleep(3)
+            screenshot("companion-walking" + suffix)
+            app.buttons["fn_next_leg"].tap()
+            XCTAssertTrue(element("nextRide", in: app).waitForExistence(timeout: 10))
+            sleep(3)
+            screenshot("companion-waiting" + suffix)
+            app.buttons["stopJourney"].tap()
+            startCompanion(SimulatedJourney(start: .now, departure: -20, interval: 600), dark: dark)
+            XCTAssertTrue(app.staticTexts["currentStop"].waitForExistence(timeout: 10))
+            app.buttons["stops"].tap()
+            sleep(1)
+            screenshot("companion-riding" + suffix)
+            app.buttons["stopJourney"].tap()
+        }
+    }
+
     func testSettingsAndAbout() {
         capture("settings", title: "Settings")
         capture("settings", title: "Settings", dark: true)
