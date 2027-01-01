@@ -1,5 +1,6 @@
 import com.android.build.gradle.internal.tasks.factory.dependsOn
 import de.undercouch.gradle.tasks.download.Download
+import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
 
 // SPDX-FileCopyrightText: Adam Evyčędo
 //
@@ -21,7 +22,28 @@ tasks.register<Download>("downloadMotisApi") {
 	overwrite(false)
 }
 
-tasks.named("openApiGenerate").dependsOn("downloadMotisApi")
+/**
+ * OpenStreetMap IDs do not fit in 32 bits, but the specification declares them as plain integers.
+ * Without this, every response with walking steps near a recent OSM node fails to decode.
+ */
+val patchMotisApi = tasks.register("patchMotisApi") {
+	description = "Mark OpenStreetMap IDs in the MOTIS specification as 64-bit"
+	dependsOn("downloadMotisApi")
+	val original = layout.buildDirectory.file("motis2_openapi.yml")
+	val patched = layout.buildDirectory.file("motis2_openapi_patched.yml")
+	inputs.file(original)
+	outputs.file(patched)
+	doLast {
+		val osmId = Regex("""^( +)(osmWay|fromOsmNode|toOsmNode):\n( +description: .*\n)? +type: integer\n""", RegexOption.MULTILINE)
+		val text = original.get().asFile.readText()
+		check(osmId.findAll(text).count() == 3) { "OpenStreetMap ID fields changed in the MOTIS specification" }
+		patched.get().asFile.writeText(
+			osmId.replace(text) { "${it.value}${it.groupValues[1]}  format: int64\n" }
+		)
+	}
+}
+
+tasks.named("openApiGenerate").dependsOn(patchMotisApi)
 
 openApiGenerate {
 	configOptions.set(
@@ -31,14 +53,35 @@ openApiGenerate {
 		)
 	)
 	generatorName.set("kotlin")
-	inputSpec.set("${layout.buildDirectory.get()}/motis2_openapi.yml")
+	inputSpec.set("${layout.buildDirectory.get()}/motis2_openapi_patched.yml")
 	outputDir.set("${layout.buildDirectory.get()}/generated")
 	apiPackage.set("xyz.apiote.bimba.czwek.shared.api.transitous.api")
 	invokerPackage.set("xyz.apiote.bimba.czwek.shared.api.transitous.invoker")
 	modelPackage.set("xyz.apiote.bimba.czwek.shared.api.transitous.model")
 }
 
-tasks.named("compileAndroidMain").dependsOn("openApiGenerate")
+/**
+ * Keeps the generated client out of the Objective-C header: its suspend functions have no @Throws,
+ * so any failure there would terminate an iOS app, and its class names clash with the domain models.
+ */
+tasks.named("openApiGenerate") {
+	val sources = layout.buildDirectory.dir("generated/src/main/kotlin")
+	doLast {
+		val declaration = Regex(
+			"""^(?=(?:(?:data|open|enum|abstract|sealed) )*(?:class|interface|object) |(?:inline |suspend )*fun |va[lr] )""",
+			RegexOption.MULTILINE
+		)
+		val hidden = "@OptIn(kotlin.experimental.ExperimentalObjCRefinement::class)\n@kotlin.native.HiddenFromObjC\n"
+		sources.get().asFile.walk().filter { it.extension == "kt" }.forEach { file ->
+			file.writeText(declaration.replace(file.readText(), hidden))
+		}
+	}
+}
+
+tasks.matching {
+	it.name != "openApiGenerate" && (it.name.startsWith("compile") || it.name.endsWith("SourcesJar") ||
+			it.name.startsWith("lintAnalyze") || it.name.startsWith("generate") && it.name.contains("Lint"))
+}.configureEach { dependsOn("openApiGenerate") }
 
 kotlin {
 	android {
@@ -65,30 +108,16 @@ kotlin {
 //		}
 //	}
 
-	// For iOS targets, this is also where you should
-	// configure native binary output. For more information, see:
-	// https://kotlinlang.org/docs/multiplatform-build-native-binaries.html#build-xcframeworks
+	val frameworkName = "sharedKit"
+	val xcFramework = XCFramework(frameworkName)
 
-	// A step-by-step guide on how to include this library in an XCode
-	// project can be found here:
-	// https://developer.android.com/kotlin/multiplatform/migrate
-	val xcfName = "sharedKit"
-
-	iosX64 {
-		binaries.framework {
-			baseName = xcfName
-		}
-	}
-
-	iosArm64 {
-		binaries.framework {
-			baseName = xcfName
-		}
-	}
-
-	iosSimulatorArm64 {
-		binaries.framework {
-			baseName = xcfName
+	listOf(iosX64(), iosArm64(), iosSimulatorArm64()).forEach { target ->
+		target.binaries.framework {
+			baseName = frameworkName
+			isStatic = true
+			binaryOption("bundleId", "xyz.apiote.bimba.czwek.shared")
+			binaryOption("objcExportSuspendFunctionLaunchThreadRestriction", "none")
+			xcFramework.add(this)
 		}
 	}
 
@@ -111,7 +140,11 @@ kotlin {
 		}
 
 		commonTest {
-			dependencies { }
+			dependencies {
+				implementation(kotlin("test"))
+				implementation(ktorLibs.client.mock)
+				implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
+			}
 		}
 
 		androidMain {
@@ -126,17 +159,13 @@ kotlin {
 
 		iosMain {
 			dependencies {
-				// Add iOS-specific dependencies here. This a source set created by Kotlin Gradle
-				// Plugin (KGP) that each specific iOS target (e.g., iosX64) depends on as
-				// part of KMP’s default source set hierarchy. Note that this source set depends
-				// on common by default and will correctly pull the iOS artifacts of any
-				// KMP dependencies declared in commonMain.
+				implementation(ktorLibs.client.darwin)
 			}
 		}
 
 		linuxMain {
 			dependencies {
-
+				implementation(ktorLibs.client.curl)
 			}
 		}
 	}
