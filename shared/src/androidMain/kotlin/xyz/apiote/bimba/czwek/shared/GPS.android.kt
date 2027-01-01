@@ -51,5 +51,5 @@ actual fun requestLocation(
 	val locationManager = nativeParams.context.getSystemService(LOCATION_SERVICE) as LocationManager
 	locationManager.requestLocationUpdates(
 		LocationManager.GPS_PROVIDER, 1000 * 10, 100f
-	) { location -> onLocationChange(location.latitude, location.latitude, location.bearing) }
+	) { location -> onLocationChange(location.latitude, location.longitude, location.bearing) }
 }
