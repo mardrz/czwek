@@ -34,9 +34,10 @@ private struct TabContent: View {
     @Environment(AppContainer.self) private var container
     @Environment(Router.self) private var router
     @State private var visited: Set<AppTab> = []
+    @State private var bar = BottomBar()
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .bottom) {
             ForEach(AppTab.allCases) { tab in
                 if tab == router.tab || visited.contains(tab) {
                     TabStack(tab: tab)
@@ -45,15 +46,21 @@ private struct TabContent: View {
                         .accessibilityHidden(tab != router.tab)
                 }
             }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if router.isAtRoot {
+            if router.isAtRoot, !bar.isHidden {
                 VStack(spacing: 8) {
                     CompanionBanner()
                     FloatingBar()
                 }
                 .padding(.bottom, 8)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bar.height = $0 }
             }
+        }
+        .environment(\.bottomBar, bar)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            bar.isHidden = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            bar.isHidden = false
         }
         .onChange(of: router.tab, initial: true) { _, tab in
             visited.insert(tab)
@@ -64,12 +71,15 @@ private struct TabContent: View {
 
 private struct TabStack: View {
     @Environment(Router.self) private var router
+    @Environment(\.bottomBar) private var bar
     let tab: AppTab
 
     var body: some View {
         @Bindable var router = router
         NavigationStack(path: $router[path: tab]) {
-            root.navigationDestination(for: Route.self) { RouteView(route: $0) }
+            root
+                .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: bar.coveredHeight) }
+                .navigationDestination(for: Route.self) { RouteView(route: $0) }
         }
     }
 
