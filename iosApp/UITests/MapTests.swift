@@ -121,8 +121,8 @@ final class MapTests: BimbaUITestCase {
 
     func testZoomedOut() {
         let app = openMap()
-        for _ in 0..<5 where !app.staticTexts["Zoom in to see stops"].exists {
-            app.otherElements["map"].pinch(withScale: 0.1, velocity: -4)
+        for _ in 0..<10 where !app.staticTexts["Zoom in to see stops"].exists {
+            app.otherElements["map"].twoFingerTap()
             sleep(1)
         }
         XCTAssertTrue(app.staticTexts["Zoom in to see stops"].waitForExistence(timeout: 5))
