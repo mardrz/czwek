@@ -166,6 +166,7 @@ final class CompanionTests: BimbaUITestCase {
         screenshot("live-activity-stopped")
         XCUIDevice.shared.press(.home)
         checkStopped(app)
+        sleep(1)
         screenshot("companion-none")
     }
 

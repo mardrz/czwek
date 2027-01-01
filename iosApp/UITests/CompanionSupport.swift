@@ -33,7 +33,10 @@ extension BimbaUITestCase {
         for _ in 0..<6 where !start.isHittable { app.swipeUp(velocity: .slow) }
         start.tap()
         let stop = app.buttons["stopJourney"]
-        for _ in 0..<15 where !stop.waitForExistence(timeout: 1) { answer(["Allow"]) }
+        for _ in 0..<15 {
+            if stop.waitForExistence(timeout: 1) { break }
+            answer(["Allow"])
+        }
         XCTAssertTrue(stop.exists, "the companion did not start")
     }
 

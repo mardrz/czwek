@@ -127,10 +127,12 @@ final class JourneyTests: BimbaUITestCase {
         let app = launch("journeys")
         let cards = app.buttons.matching(identifier: "journeyCard")
         XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 30))
+        /// Swipes over the whole app can begin on the map and move that instead.
+        let list = app.scrollViews.firstMatch
         for _ in 0..<4 {
             cards.firstMatch.tap()
-            for _ in 0..<3 { app.swipeUp(velocity: .fast) }
-            for _ in 0..<4 { app.swipeDown(velocity: .fast) }
+            for _ in 0..<3 { list.swipeUp(velocity: .fast) }
+            for _ in 0..<4 { list.swipeDown(velocity: .fast) }
             waitUntil("the first card is back") { cards.firstMatch.isHittable }
         }
     }
