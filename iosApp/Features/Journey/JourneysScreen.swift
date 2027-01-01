@@ -37,7 +37,7 @@ struct JourneysScreen: View {
         .screen(title: Strings.text("title_journey"))
         .task(id: reloads) {
             guard finished != reloads else { return }
-            let search = search ?? JourneySearch(container: container)
+            let search = self.search ?? JourneySearch(container: container)
             self.search = search
             await search.load(request)
             guard !Task.isCancelled else { return }

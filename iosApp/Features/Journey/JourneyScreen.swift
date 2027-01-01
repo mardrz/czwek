@@ -43,7 +43,7 @@ struct JourneyScreen: View {
         .screen(title: Strings.text("title_journey"), isRoot: true)
         .task(id: wanted) {
             guard finished != wanted else { return }
-            let search = search ?? JourneySearch(container: container)
+            let search = self.search ?? JourneySearch(container: container)
             self.search = search
             guard let request = wanted.request else { return }
             try? await Task.sleep(for: Self.pause)

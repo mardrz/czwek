@@ -46,8 +46,9 @@ final class JourneySearch {
             if !Task.isCancelled { state = .failed(.locationNeeded) }
             return
         }
-        let result = await Loadable.from { try await container.motis.planJourneys(request: request) }
-        guard let result else { return }
+        guard let result = await Loadable.from({
+            try await container.motis.planJourneys(request: request)
+        }) else { return }
         self.request = request
         switch result {
         case .loading:

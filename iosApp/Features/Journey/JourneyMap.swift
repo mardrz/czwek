@@ -106,7 +106,7 @@ final class JourneyMapRenderer {
         }
         let first = content.journey?.legs.first?.shape.first ?? content.origin
         let last = content.journey?.legs.last?.shape.last ?? content.destination
-        ends?.shape = MLNShapeCollection(shapes: [first, last].map(Self.point))
+        ends?.shape = MLNShapeCollectionFeature(shapes: [first, last].map(Self.point))
         guard let pins = style.layer(withIdentifier: Self.prefix + "pins") else { return }
         for (index, leg) in (content.journey?.legs ?? []).enumerated() where leg.shape.count > 1 {
             var coordinates = leg.shape.map(\.coordinate)

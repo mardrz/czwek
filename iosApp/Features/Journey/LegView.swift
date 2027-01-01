@@ -326,7 +326,7 @@ private struct LegAlerts: View {
                             if !alert.header.isEmpty { Text(alert.header).bimbaFont(.headline) }
                             Text(alert.details.isEmpty ? Strings.text("no_description") : alert.details)
                                 .bimbaFont(.body)
-                            if let address = alert.url, let url = SettingsStore.validAddress(address).flatMap(URL.init) {
+                            if let address = alert.url, let url = SettingsStore.validAddress(address).flatMap({ URL(string: $0) }) {
                                 Link(url.host() ?? address, destination: url).bimbaFont(.body)
                             }
                         }

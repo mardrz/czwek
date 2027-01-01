@@ -115,7 +115,7 @@ struct WalkGuidance: View {
             origin: state.journey.legs[0].origin.place.position,
             destination: state.journey.legs[state.journey.legs.count - 1].destination.place.position,
             user: state.snappedPosition ?? companion.position,
-            vehicle: vehicle.flatMap { position in line.map { .init(position: position, line: $0) } },
+            vehicle: vehicle.flatMap { position in line.map { JourneyMap.Vehicle(position: position, line: $0) } },
             focus: focus(vehicle: vehicle, user: state.snappedPosition ?? companion.position)
         )
         .clipShape(RoundedRectangle(cornerRadius: 16))
