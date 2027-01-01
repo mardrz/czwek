@@ -141,8 +141,26 @@ jobs:
         mkdir -p results
         tar -C kit -xf kit/sharedKit.tar
         cp kit/sharedKit.framework/Headers/sharedKit.h results/
-    - uses: actions/cache@v4
+    - uses: actions/cache/restore@v4
+      id: packages
       if: needs.plan.outputs.app
+      with:
+        path: spm
+        key: spm-${{ hashFiles('iosApp/**/Package.resolved') }}
+    - name: Fetch Swift packages
+      if: needs.plan.outputs.app
+      timeout-minutes: 25
+      run: |
+        for attempt in 1 2 3 4; do
+          perl -e 'alarm shift; exec @ARGV' 330 xcodebuild -resolvePackageDependencies \
+            -project iosApp/Bimba.xcodeproj -scheme Bimba -clonedSourcePackagesDirPath spm \
+            2>&1 | tee results/packages.log | tail -5
+          test "${PIPESTATUS[0]}" = 0 && exit 0
+          echo "attempt $attempt failed or took too long"
+        done
+        exit 1
+    - uses: actions/cache/save@v4
+      if: needs.plan.outputs.app && steps.packages.outputs.cache-hit != 'true'
       with:
         path: spm
         key: spm-${{ hashFiles('iosApp/**/Package.resolved') }}
