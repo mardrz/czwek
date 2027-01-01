@@ -19,6 +19,15 @@ struct BimbaApp: App {
         _router = State(initialValue: router)
     }
 
+    /// What a UI test asked for; nil follows the device.
+    private var appearance: ColorScheme? {
+        switch container.options.appearance {
+        case "dark": .dark
+        case "light": .light
+        default: nil
+        }
+    }
+
     var body: some Scene {
         WindowGroup {
             if LaunchOptions.isHostingTests {
@@ -27,6 +36,7 @@ struct BimbaApp: App {
                 RootView()
                     .environment(container)
                     .environment(router)
+                    .preferredColorScheme(appearance)
             }
         }
     }
