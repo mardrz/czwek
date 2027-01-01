@@ -25,7 +25,7 @@ struct DepartureSheet: View {
                     SheetFacts(departure: departure)
                     if let showLine {
                         Button(action: showLine) {
-                            Label(Strings.text("line_stops"), image: "line_middle")
+                            Label(Strings.text("line_stops"), systemImage: "point.3.connected.trianglepath.dotted")
                                 .frame(maxWidth: .infinity, minHeight: 32)
                         }
                         .buttonStyle(.borderedProminent)
