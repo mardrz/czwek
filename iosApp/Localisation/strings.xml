@@ -20,6 +20,19 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="platform_changed">changed</string>
 	<!-- read by VoiceOver after the expected time; argument is clock time (e.g. 13:45) -->
 	<string name="scheduled_time">scheduled %1$s</string>
+	<!-- button that loads departures after the last one in the list -->
+	<string name="later_departures">Later departures</string>
+	<string name="no_matching_departures">No departures match the filters</string>
+	<string name="delete_favourite">Delete favourite</string>
+	<string name="favourites_damaged">The saved favourites cannot be read</string>
+	<string name="discard_favourites">Delete and start again</string>
+	<string name="discard_favourites_question">All saved favourites will be lost.</string>
+	<!-- button that opens a graph with the stops of a line -->
+	<string name="line_stops">Stops of the line</string>
+	<string name="line_not_found">The stops of this line are not available</string>
+	<string name="loading_line">Loading the stops of the line…</string>
+	<string name="show_as_list">Show as a list</string>
+	<string name="show_as_graph">Show as a graph</string>
 	<!-- trinatim is a unit of time in TGM (12^3 bigger than tim) -->
 	<plurals name="time_in_dtm_past_cd">
 		<item quantity="one">%1$s trinatim ago</item>
