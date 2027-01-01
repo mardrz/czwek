@@ -34,6 +34,8 @@ enum Route: Hashable {
     /// Everything that matches a typed text: a name, coordinates or a plus code.
     case searchResults(text: String)
     case stopsNearby
+    /// Stops around a place that is not a stop itself, such as an address.
+    case stopsNear(Place)
     case departures(DeparturesInput)
     case lineGraph(LineGraphInput)
     case journeys(JourneyRequest)
