@@ -37,8 +37,11 @@ BRANCHING_LINE = (
     "Os. Sobieskiego|Kurpińskiego|Słowiańska|Most Teatralny|Fredry|Gwarna|Wrocławska|Fredry|Most Teatralny|Słowiańska",
 )
 """Invented variants of the line with branches, a shortcut, and a loop, for its graph."""
-DROPPED = {"debugOutput", "requestParameters", "alternatives", "source", "importance", "agencyUrl",
-           "agencyFareUrl", "routeUrl", "communicationPeriod", "tripFrom"}
+DROPPED = {"alternatives", "importance", "agencyFareUrl", "routeUrl", "communicationPeriod"}
+"""Fields to leave out. They must be optional in the MOTIS specification, or nothing decodes."""
+
+EMPTIED = {"debugOutput", "requestParameters"}
+"""Large fields that the specification requires but the app does not read."""
 
 
 def fetch(path: str, **parameters) -> object:
@@ -52,12 +55,12 @@ def fetch(path: str, **parameters) -> object:
 
 def trimmed(value: object) -> object:
     if isinstance(value, dict):
-        return {k: trimmed(v) for k, v in value.items() if k not in DROPPED}
+        return {k: {} if k in EMPTIED else trimmed(v) for k, v in value.items() if k not in DROPPED}
     return [trimmed(v) for v in value] if isinstance(value, list) else value
 
 
-def save(name: str, content: object) -> None:
-    text = json.dumps(trimmed(content), ensure_ascii=False, separators=(",", ":"))
+def save(name: str, content: object, is_recorded: bool = True) -> None:
+    text = json.dumps(trimmed(content) if is_recorded else content, ensure_ascii=False, separators=(",", ":"))
     (OUTPUT / name).write_text(text + "\n")
     print(f"{name}: {len(text.encode())} bytes")
 
@@ -107,6 +110,7 @@ def record_journeys(time: str) -> None:
 
 
 def record_line() -> None:
+    """The longest variant of the line in each direction."""
     line, mode, place = LINE
     latitude, longitude = map(float, place.split(","))
     routes = fetch(
@@ -115,18 +119,21 @@ def record_line() -> None:
     )
     variants = [route | {"segments": []} for route in routes["routes"]
                 if route["mode"] == mode and any(r["id"] == line for r in route["transitRoutes"])]
-    details = {}
+    chosen = {}
     for route in sorted(variants, key=lambda route: -route["numStops"]):
-        found = fetch("/api/experimental/map/route-details", routeIdx=route["routeIdx"])
-        details.setdefault(found["stops"][0]["name"], (route, found))
-    directions = list(details.values())[:2]
-    save("routes.json", routes | {"routes": [route for route, _ in directions], "polylines": [], "stops": []})
-    for route, found in directions:
-        save(f"route-details-{route['routeIdx']}.json", found)
-    write_branching_line(directions[0][0], directions[0][1]["stops"][0])
+        details = fetch("/api/experimental/map/route-details", routeIdx=route["routeIdx"])
+        names = [stop["name"] for stop in details["stops"]]
+        if not any(len(set(zip(names, names[1:])) & set(zip(other, other[1:]))) for other in chosen):
+            chosen[tuple(names)] = route
+            save(f"route-details-{route['routeIdx']}.json", details)
+    save("routes.json", routes | {"routes": list(chosen.values()), "polylines": [], "stops": []})
+    write_branching_line()
 
 
-def write_branching_line(route: dict, place: dict) -> None:
+def write_branching_line() -> None:
+    """Uses the recorded line as a template, so run it after record_line."""
+    route = json.loads((OUTPUT / "routes.json").read_text())["routes"][0]
+    place = json.loads((OUTPUT / f"route-details-{route['routeIdx']}.json").read_text())["stops"][0]
     names = list(dict.fromkeys(name for variant in BRANCHING_LINE for name in variant.split("|")))
     empty = {"polylines": [], "stops": [], "zoomFiltered": False}
     routes = []
@@ -171,12 +178,14 @@ def write_style(name: str, background: str, opacity: float) -> None:
             {"id": "background", "type": "background", "paint": {"background-color": background}},
             {"id": "tiles", "type": "raster", "source": "tiles", "paint": {"raster-opacity": opacity}},
         ],
-    })
+    }, is_recorded=False)
 
 
 def main() -> None:
     time = sys.argv[1]
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    for old in OUTPUT.glob("route-details-*.json"):
+        old.unlink()
     save("recording.json", {"time": time})
     places = [p for p in fetch("/api/v1/geocode", text="Most Teatralny", place="52.41,16.91")
               if p["lat"] > 0 and p.get("tz")]

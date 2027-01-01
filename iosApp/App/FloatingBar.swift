@@ -4,10 +4,36 @@
 
 import SwiftUI
 
+/// The space that the floating bar takes from the tabs. A safe area does not reach into a
+/// `NavigationStack` from outside, so each tab adds it to its own.
+struct BottomBar: Equatable {
+    /// With the banner of the companion, if there is one.
+    var height: CGFloat = 0
+    /// The bar makes room for the keyboard.
+    var isHidden = false
+
+    /// What the safe area of a tab contains now.
+    var coveredHeight: CGFloat { isHidden ? 0 : height }
+}
+
+private struct BottomBarKey: EnvironmentKey {
+    static let defaultValue = BottomBar()
+}
+
+extension EnvironmentValues {
+    var bottomBar: BottomBar {
+        get { self[BottomBarKey.self] }
+        set { self[BottomBarKey.self] = newValue }
+    }
+}
+
 /// The floating toolbar of the Android dashboard: the tabs, and a button for stops nearby.
 struct FloatingBar: View {
     @Environment(AppContainer.self) private var container
     @Environment(Router.self) private var router
+
+    /// Belongs to the backgrounds alone, so that icons and the selected tab have none.
+    private static let shadow = ShadowStyle.drop(color: .black.opacity(0.25), radius: 4, y: 2)
 
     var body: some View {
         HStack(spacing: 8) {
@@ -17,8 +43,7 @@ struct FloatingBar: View {
                 }
             }
             .padding(8)
-            .background(Palette.surfaceContainerHigh, in: Capsule())
-            .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+            .background(Palette.surfaceContainerHigh.shadow(Self.shadow), in: Capsule())
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isTabBar)
 
@@ -26,8 +51,7 @@ struct FloatingBar: View {
                 Icon("gps", label: Strings.text("stops_nearby"))
                     .padding(16)
                     .foregroundStyle(Palette.onPrimaryContainer)
-                    .background(Palette.primaryContainer, in: RoundedRectangle(cornerRadius: 16))
-                    .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+                    .background(Palette.primaryContainer.shadow(Self.shadow), in: RoundedRectangle(cornerRadius: 16))
             }
             .accessibilityIdentifier("stopsNearby")
         }
