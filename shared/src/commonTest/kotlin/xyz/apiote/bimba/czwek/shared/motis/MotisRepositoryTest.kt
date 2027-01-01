@@ -234,6 +234,16 @@ class MotisRepositoryTest {
 	}
 
 	@Test
+	fun keepsPlatformAndDescriptionOfStops() = runTest {
+		val stops = answering(
+			"""[{"name":"U Amo-Str.","stopId":"a","lat":52.5,"lon":13.3,"track":"1","description":"U Gleis 1"},
+			{"name":"Zamek","stopId":"b","lat":52.5,"lon":13.3,"track":"","description":" "}]"""
+		).stopsIn(GeoArea(52.4, 13.2, 52.6, 13.4))
+		assertEquals(listOf("1", null), stops.map { it.platform })
+		assertEquals(listOf("U Gleis 1", null), stops.map { it.details })
+	}
+
+	@Test
 	fun sortsNearbyStopsAndDropsTheCornersOfTheBox() = runTest {
 		val repository = answering(Fixtures.MAP_STOPS)
 		val stops = repository.stopsNear(centre, 500.0, 2)

@@ -83,7 +83,9 @@ internal class MotisMapper(private val timeZoneId: String) {
 		parentStopId = place.parentId,
 		stopCode = place.stopCode,
 		level = place.level,
-		lineTypes = lineTypes(place.modes)
+		lineTypes = lineTypes(place.modes),
+		platform = place.track?.ifBlank { null },
+		details = place.description?.ifBlank { null }
 	)
 
 	private fun lineTypes(modes: List<Mode>?): List<LineType> =
