@@ -62,6 +62,11 @@ jobs:
         mkdir -p results
         ./gradlew :shared:openApiGenerate 2>&1 | tee results/shared-tests.log
         ./gradlew :shared:iosSimulatorArm64Test 2>&1 | tee -a results/shared-tests.log
+    - name: Assemble the XCFramework for all architectures
+      run: |
+        set -o pipefail
+        ./gradlew :shared:assembleSharedKitDebugXCFramework 2>&1 | tee results/xcframework.log
+        find shared/build/XCFrameworks -name Info.plist -maxdepth 4 | tee -a results/xcframework.log
     - name: Collect reports
       if: always()
       run: cp -R shared/build/test-results/iosSimulatorArm64Test results/junit || true
