@@ -1,0 +1,85 @@
+# SPDX-FileCopyrightText: Marcin Drzewiecki
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: iOS
+
+on:
+  push:
+    branches: ['ci/**']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  framework:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-java@v4
+      with:
+        distribution: temurin
+        java-version: '21'
+    - uses: gradle/actions/setup-gradle@v4
+      with:
+        cache-read-only: false
+    - name: Link the shared framework for the Simulator
+      run: |
+        set -o pipefail
+        mkdir -p results
+        ./gradlew :shared:openApiGenerate 2>&1 | tee results/framework.log
+        ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 2>&1 | tee -a results/framework.log
+        find shared/build/bin -name '*.framework' | tee results/framework.txt
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: framework
+        path: results
+
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+    - name: Boot a Simulator and take a screenshot
+      run: |
+        set -eo pipefail
+        mkdir -p results
+        xcodebuild -version | tee results/xcode.txt
+        xcrun simctl list runtimes devices available | tee results/simulators.txt
+        udid=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+        xcrun simctl boot "$udid"
+        xcrun simctl bootstatus "$udid" -b
+        xcrun simctl openurl "$udid" 'https://example.com'
+        sleep 15
+        xcrun simctl io "$udid" screenshot results/simulator.png
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: simulator
+        path: results
+
+  publish:
+    needs: [framework, simulator]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        path: results
+    - name: Publish results to the ci-results branch
+      env:
+        TOKEN: ${{ github.token }}
+      run: |
+        cd results
+        printf 'commit %s\nframework %s\nsimulator %s\n' '${{ github.sha }}' '${{ needs.framework.result }}' '${{ needs.simulator.result }}' > status.txt
+        git init -q -b ci-results
+        git config user.name 'github-actions[bot]'
+        git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+        git add -A
+        git commit -qm 'results for ${{ github.sha }}'
+        git push -qf "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" ci-results
