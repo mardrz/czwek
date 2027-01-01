@@ -27,6 +27,8 @@ struct FavouritesScreen: View {
                 ) { router.show(.search) }
             } else if let model {
                 FavouriteList(model: model, deleted: $deleted, hasFailed: $hasFailed)
+            } else {
+                LoadingView()
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
