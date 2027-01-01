@@ -35,8 +35,9 @@ struct SuggestionsView: View {
     }
 }
 
-/// Found places, or why there are none.
+/// Found places with their distance from the user if it is known, or why there are none.
 struct PlacesView: View {
+    @Environment(AppContainer.self) private var container
     let state: Loadable<[Place]>
     let retry: () -> Void
     let onPick: (Place) -> Void
@@ -53,10 +54,15 @@ struct PlacesView: View {
             MessageView(iconName: "error_search", text: Strings.text("error_404"))
         case let .loaded(places):
             List(Array(places.enumerated()), id: \.offset) { _, place in
-                PlaceButton(row: PlaceRow(place: place)) { onPick(place) }
+                PlaceButton(row: PlaceRow(place: place, distanceMetres: distance(to: place))) { onPick(place) }
             }
             .placeListStyle()
         }
+    }
+
+    private func distance(to place: Place) -> Double? {
+        guard container.location.isAllowed else { return nil }
+        return container.location.position?.distanceTo(other: place.position)
     }
 }
 

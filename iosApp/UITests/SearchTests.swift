@@ -54,7 +54,9 @@ final class SearchTests: BimbaUITestCase {
         let app = search("Most Teatralny", submit: true)
         XCTAssertTrue(app.navigationBars["Results for ‘Most Teatralny’"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.buttons["place.pl-Poznań_5"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons[Self.pointOfInterest].exists)
+        let label = app.buttons[Self.pointOfInterest].label
+        XCTAssertTrue(label.contains("Point of interest, Jeżyce"), label)
+        XCTAssertTrue(label.hasSuffix("yards"), label)
         screenshot("results-name")
     }
 
@@ -74,6 +76,9 @@ final class SearchTests: BimbaUITestCase {
         screenshot("search-empty")
         app.buttons["clearSearch"].tap()
         XCTAssertTrue(app.staticTexts["Not found"].waitForNonExistence(timeout: 5))
+        XCTAssertFalse(app.buttons["tab.map"].exists, "the bar covers the keyboard")
+        app.buttons["clearSearch"].tap()
+        XCTAssertTrue(app.buttons["tab.map"].waitForExistence(timeout: 5))
     }
 
     func testUnknownTownOfAPlusCode() {
@@ -103,7 +108,7 @@ final class SearchTests: BimbaUITestCase {
         let app = launch("stopsNearby", arguments: ["-BimbaHeading", "90"])
         let closest = app.buttons["place.pl-Poznań_6"]
         XCTAssertTrue(closest.waitForExistence(timeout: 20))
-        XCTAssertTrue(closest.label.contains("metres"), closest.label)
+        XCTAssertTrue(closest.label.contains("yards"), closest.label)
         XCTAssertTrue(closest.label.contains("o’clock"), closest.label)
         XCTAssertEqual(app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'place.'")).firstMatch.identifier, closest.identifier)
         screenshot("stops-nearby")
@@ -114,7 +119,7 @@ final class SearchTests: BimbaUITestCase {
     func testNoStopsNearby() {
         server.replies[Self.stopsPath] = .json("[]")
         let app = launch("stopsNearby")
-        XCTAssertTrue(app.staticTexts["No stops within 500 m"].waitForExistence(timeout: 20))
+        XCTAssertTrue(app.staticTexts["No stops within 546 yd"].waitForExistence(timeout: 20))
         screenshot("stops-nearby-empty")
     }
 

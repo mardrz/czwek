@@ -26,8 +26,8 @@ struct PlaceRow: View {
                         .foregroundStyle(Palette.onSurface)
                     if let platform = place.platform { PlatformBadge(platform: platform) }
                 }
-                if !place.subtitle.isEmpty {
-                    Text(place.subtitle)
+                if !details.isEmpty {
+                    Text(details)
                         .bimbaFont(.footnote)
                         .foregroundStyle(Palette.onSurfaceVariant)
                 }
@@ -49,6 +49,12 @@ struct PlaceRow: View {
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())
+    }
+
+    /// The icon of a point of interest does not say what it is.
+    private var details: String {
+        let kind = place.kind == .pointOfInterest ? place.kindName : ""
+        return [kind, place.subtitle].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     /// Everything above in one sentence for VoiceOver.
