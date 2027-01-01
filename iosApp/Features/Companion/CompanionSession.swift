@@ -100,7 +100,8 @@ final class CompanionSession {
         trace("skip-\(before)-\(state?.legIndex ?? -1)")
     }
 
-    private func trace(_ event: String) {
+    /// See `CompanionTrace`.
+    func trace(_ event: String) {
         CompanionTrace.note(event, server: container.options.mockServer)
     }
 

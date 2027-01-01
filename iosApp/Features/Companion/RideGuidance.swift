@@ -147,6 +147,7 @@ private struct SharingButton: View {
 
     var body: some View {
         Button {
+            container.companion.trace("sharing")
             if container.settings.isSharingPosition { isChoosing = true } else { isAskingForConsent = true }
         } label: {
             Icon(isSharing ? "il_position_send" : "il_position_send_off", size: 36)
