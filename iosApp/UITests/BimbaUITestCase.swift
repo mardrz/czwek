@@ -17,6 +17,15 @@ class BimbaUITestCase: XCTestCase {
         server.stop()
     }
 
+    /// Keeps what was on the screen at a failure: a picture, and all elements in the log.
+    override func record(_ issue: XCTIssue) {
+        let test = name.split(separator: " ").last.map { $0.trimmingCharacters(in: .punctuationCharacters) } ?? name
+        screenshot("failure-\(test)")
+        let app = XCUIApplication()
+        if app.state == .runningForeground { print("Elements at the failure of \(test):\n\(app.debugDescription)") }
+        super.record(issue)
+    }
+
     /// - Parameters:
     ///   - screen: a name from `SampleRoutes`, or nil to start as usual
     ///   - language: a language code such as `pl`; English with British formats when nil
