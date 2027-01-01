@@ -59,4 +59,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="vehicle_vehicle">vehicle</string>
 	<string name="vehicle_walk">walk</string>
 	<string name="vehicle_water_vehicle">boat</string>
+	<string name="search_hint">Search for a stop, an address, coordinates or a plus code</string>
+	<string name="no_stops_nearby">No stops within %1$s</string>
+	<string name="zoom_in_for_stops">Zoom in to see stops</string>
+	<string name="open_settings">Open settings</string>
+	<string name="close">Close</string>
+	<string name="arrow_direction">Arrow pointing to the stop, at %1$s o’clock</string>
 </resources>
