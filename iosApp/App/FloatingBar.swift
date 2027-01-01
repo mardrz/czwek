@@ -32,6 +32,9 @@ struct FloatingBar: View {
     @Environment(AppContainer.self) private var container
     @Environment(Router.self) private var router
 
+    /// Belongs to the backgrounds alone, so that icons and the selected tab have none.
+    private static let shadow = ShadowStyle.drop(color: .black.opacity(0.25), radius: 4, y: 2)
+
     var body: some View {
         HStack(spacing: 8) {
             HStack(spacing: 0) {
@@ -40,8 +43,7 @@ struct FloatingBar: View {
                 }
             }
             .padding(8)
-            .background(Palette.surfaceContainerHigh, in: Capsule())
-            .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+            .background(Palette.surfaceContainerHigh.shadow(Self.shadow), in: Capsule())
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isTabBar)
 
@@ -49,8 +51,7 @@ struct FloatingBar: View {
                 Icon("gps", label: Strings.text("stops_nearby"))
                     .padding(16)
                     .foregroundStyle(Palette.onPrimaryContainer)
-                    .background(Palette.primaryContainer, in: RoundedRectangle(cornerRadius: 16))
-                    .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+                    .background(Palette.primaryContainer.shadow(Self.shadow), in: RoundedRectangle(cornerRadius: 16))
             }
             .accessibilityIdentifier("stopsNearby")
         }
