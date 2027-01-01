@@ -151,6 +151,18 @@ jobs:
       if: needs.plan.outputs.app
       timeout-minutes: 25
       run: |
+        mkdir -p results
+        # xcodebuild often stalls on the 160 MB of MapLibre, so curl puts them into its cache first.
+        version=$(jq -r '.pins[] | select(.identity == "maplibre-gl-native-distribution") | .state.version' iosApp/Bimba.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved)
+        url="https://github.com/maplibre/maplibre-native/releases/download/ios-v$version/MapLibre.dynamic.xcframework.zip"
+        cache=~/Library/Caches/org.swift.swiftpm/artifacts
+        mkdir -p "$cache"
+        for attempt in 1 2 3 4 5 6 7 8; do
+          curl -fsSL -C - --connect-timeout 20 --speed-limit 200000 --speed-time 20 -o maplibre.zip "$url" && break
+          echo "MapLibre: attempt $attempt stopped at $(stat -f %z maplibre.zip) bytes"
+        done
+        shasum -a 256 maplibre.zip | tee results/maplibre.txt
+        mv maplibre.zip "$cache/$(sed 's/[^A-Za-z0-9]/_/g' <<< "$url")"
         for attempt in 1 2 3 4; do
           perl -e 'alarm shift; exec @ARGV' 330 xcodebuild -resolvePackageDependencies \
             -project iosApp/Bimba.xcodeproj -scheme Bimba -clonedSourcePackagesDirPath spm \
