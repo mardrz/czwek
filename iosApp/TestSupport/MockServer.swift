@@ -94,12 +94,14 @@ final class MockServer: @unchecked Sendable {
         }
     }
 
-    /// The request in `data`, or nil while a part of it is missing.
+    /// The request in `data`, or nil while a part of it is missing. Ktor writes spaces as `+`.
     private static func parse(_ data: Data) -> Request? {
         guard let end = data.range(of: Data("\r\n\r\n".utf8)) else { return nil }
         let head = String(decoding: data[..<end.lowerBound], as: UTF8.self).components(separatedBy: "\r\n")
         let start = head[0].split(separator: " ")
-        guard start.count == 3, let url = URLComponents(string: String(start[1])) else { return nil }
+        guard start.count == 3,
+              let url = URLComponents(string: start[1].replacingOccurrences(of: "+", with: "%20"))
+        else { return nil }
         var headers: [String: String] = [:]
         for line in head.dropFirst() {
             let parts = line.split(separator: ":", maxSplits: 1)

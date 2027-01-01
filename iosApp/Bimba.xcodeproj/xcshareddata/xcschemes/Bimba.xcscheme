@@ -29,6 +29,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
    </BuildAction>
    <TestAction
       buildConfiguration = "Debug"
+      language = "en-GB"
+      region = "GB"
       selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "YES">
