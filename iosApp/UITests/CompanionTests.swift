@@ -137,7 +137,7 @@ final class CompanionTests: BimbaUITestCase {
     /// The Live Activity outside the app, and its Stop button.
     func testLiveActivity() throws {
         let app = startCompanion(SimulatedJourney(start: .now, departure: 600))
-        app.buttons["fn_next_leg"].tap()
+        addTeardownBlock { XCUIDevice.shared.press(.home) }
         sleep(2)
         XCUIDevice.shared.press(.home)
         sleep(3)
@@ -151,19 +151,31 @@ final class CompanionTests: BimbaUITestCase {
         sleep(2)
         lock()
         sleep(3)
+        let allow = springboard.buttons["Allow"].firstMatch
+        if allow.waitForExistence(timeout: 5) {
+            screenshot("live-activity-question")
+            tapCentre(of: allow)
+            XCTAssertTrue(allow.waitForNonExistence(timeout: 10))
+            sleep(2)
+        }
         screenshot("live-activity-lock-screen")
-        answer(["Allow"], timeout: 2)
-        let allow = springboard.buttons["Allow"]
-        if allow.exists { allow.tap() }
         let stop = springboard.buttons["Stop journey"].firstMatch
         XCTAssertTrue(stop.waitForExistence(timeout: 10), springboard.debugDescription)
-        stop.tap()
+        tapCentre(of: stop)
         XCTAssertTrue(stop.waitForNonExistence(timeout: 15))
         screenshot("live-activity-stopped")
+        XCUIDevice.shared.press(.home)
         app.activate()
         waitUntil("the journey ended") { !app.buttons["stopJourney"].exists }
         XCTAssertTrue(app.staticTexts["No journey in progress"].waitForExistence(timeout: 10))
         screenshot("companion-none")
+    }
+
+    /// XCTest finds no point to tap in the elements of a Live Activity on the Lock Screen.
+    private func tapCentre(of element: XCUIElement) {
+        let frame = element.frame
+        springboard.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
     }
 
     /// The side button. XCTest has no public function for it.

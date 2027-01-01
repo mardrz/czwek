@@ -50,9 +50,12 @@ final class SpeechTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(200))
     }
 
-    func testRemindersAreReplacedAndRemoved() async {
+    /// Provisional permission, which the system gives without asking, as it keeps no requests without any.
+    func testRemindersAreReplacedAndRemoved() async throws {
         let reminders = CompanionReminders()
         let center = UNUserNotificationCenter.current()
+        let isAllowed = try await center.requestAuthorization(options: [.alert, .sound, .provisional])
+        XCTAssertTrue(isAllowed)
         func notice(_ id: String) -> CompanionNotice {
             CompanionNotice(id: id, time: .now.addingTimeInterval(600), title: "Title", text: "Text")
         }

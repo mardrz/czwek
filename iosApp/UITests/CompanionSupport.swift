@@ -2,6 +2,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import CoreLocation
 import XCTest
 
 extension BimbaUITestCase {
@@ -11,12 +12,16 @@ extension BimbaUITestCase {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch
     }
 
-    /// Opens a list with only this journey, and starts the companion with it.
+    /// Opens a list with only this journey, and starts the companion with it. The user is at the first
+    /// stop, unless `position` says otherwise, so the companion waits for the tram at once.
     @discardableResult
-    func startCompanion(_ journey: SimulatedJourney, dark: Bool = false) -> XCUIApplication {
+    func startCompanion(
+        _ journey: SimulatedJourney, dark: Bool = false, at position: CLLocationCoordinate2D? = nil
+    ) -> XCUIApplication {
         server.replies["/api/v6/plan"] = .json(journey.plan)
         server.replies["/api/v6/trip"] = .json(journey.trip)
-        let app = launch("journeys", dark: dark)
+        let place = position ?? SimulatedJourney.stops[0].position
+        let app = launch("journeys", dark: dark, location: "\(place.latitude),\(place.longitude)")
         tapStart(app)
         return app
     }

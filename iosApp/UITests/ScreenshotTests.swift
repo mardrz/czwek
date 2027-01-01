@@ -60,11 +60,14 @@ final class ScreenshotTests: BimbaUITestCase {
     func testCompanion() {
         for dark in [false, true] {
             let suffix = dark ? "-dark" : ""
-            let app = startCompanion(SimulatedJourney(start: .now, departure: 600), dark: dark)
+            let app = startCompanion(
+                SimulatedJourney(start: .now, departure: 600), dark: dark, at: SimulatedJourney.walkToStop[1]
+            )
             sleep(3)
             screenshot("companion-walking" + suffix)
             app.buttons["fn_next_leg"].tap()
             XCTAssertTrue(element("nextRide", in: app).waitForExistence(timeout: 10))
+            waitUntil("waiting for the tram") { app.staticTexts["instruction"].label.contains("Wait for 99") }
             sleep(3)
             screenshot("companion-waiting" + suffix)
             app.buttons["stopJourney"].tap()

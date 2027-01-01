@@ -122,6 +122,19 @@ final class JourneyTests: BimbaUITestCase {
         screenshot("journeys-page-error")
     }
 
+    /// Cards of different heights that open and close once made the list hang while scrolling.
+    func testScrollingWhileCardsChange() {
+        let app = launch("journeys")
+        let cards = app.buttons.matching(identifier: "journeyCard")
+        XCTAssertTrue(cards.firstMatch.waitForExistence(timeout: 30))
+        for _ in 0..<4 {
+            cards.firstMatch.tap()
+            for _ in 0..<3 { app.swipeUp(velocity: .fast) }
+            for _ in 0..<4 { app.swipeDown(velocity: .fast) }
+            XCTAssertTrue(cards.firstMatch.isHittable)
+        }
+    }
+
     func testListStates() {
         server.replies["/api/v6/plan"] = .silence
         var app = launch("journeys")
