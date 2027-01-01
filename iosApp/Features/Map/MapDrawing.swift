@@ -61,6 +61,7 @@ final class MapDrawing {
     func update(_ map: MLNMapView, with content: Content) {
         if let style = map.style, style.source(withIdentifier: Self.stopsID) != nil {
             let isNew = drawn == nil || drawn?.isDark != content.isDark
+            if isNew { map.attributionButton.tintColor = MapImages.colour(Palette.primary, isDark: content.isDark) }
             if isNew || drawn?.stops != content.stops { draw(content.stops, in: style, isDark: content.isDark) }
             if isNew || drawn?.selected != content.selected {
                 draw(content.selected, in: style, isDark: content.isDark)
@@ -242,7 +243,8 @@ enum MapImages {
         )
     }
 
-    private static func colour(_ colour: Color, isDark: Bool) -> UIColor {
+    /// A colour that fits the map, which can be dark while the device is light.
+    static func colour(_ colour: Color, isDark: Bool) -> UIColor {
         UIColor(colour).resolvedColor(with: UITraitCollection(userInterfaceStyle: isDark ? .dark : .light))
     }
 }
