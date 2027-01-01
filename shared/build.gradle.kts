@@ -1,6 +1,7 @@
 import com.android.build.gradle.internal.tasks.factory.dependsOn
 import de.undercouch.gradle.tasks.download.Download
 import org.jetbrains.kotlin.gradle.plugin.mpp.apple.XCFramework
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 // SPDX-FileCopyrightText: Adam Evyčędo
 //
@@ -55,6 +56,7 @@ openApiGenerate {
 	generatorName.set("kotlin")
 	inputSpec.set("${layout.buildDirectory.get()}/motis2_openapi_patched.yml")
 	outputDir.set("${layout.buildDirectory.get()}/generated")
+	packageName.set("xyz.apiote.bimba.czwek.shared.api.transitous")
 	apiPackage.set("xyz.apiote.bimba.czwek.shared.api.transitous.api")
 	invokerPackage.set("xyz.apiote.bimba.czwek.shared.api.transitous.invoker")
 	modelPackage.set("xyz.apiote.bimba.czwek.shared.api.transitous.model")
@@ -78,9 +80,13 @@ tasks.named("openApiGenerate") {
 	}
 }
 
+tasks.withType<KotlinCompilationTask<*>>().configureEach {
+	dependsOn("openApiGenerate")
+}
+
 tasks.matching {
-	it.name != "openApiGenerate" && (it.name.startsWith("compile") || it.name.endsWith("SourcesJar") ||
-			it.name.startsWith("lintAnalyze") || it.name.startsWith("generate") && it.name.contains("Lint"))
+	it.name.endsWith("SourcesJar") || it.name.startsWith("lintAnalyze") ||
+			it.name.startsWith("generate") && it.name.contains("Lint")
 }.configureEach { dependsOn("openApiGenerate") }
 
 kotlin {

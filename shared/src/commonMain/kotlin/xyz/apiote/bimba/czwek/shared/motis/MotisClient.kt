@@ -10,12 +10,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.builtins.ListSerializer
-import org.openapitools.client.infrastructure.HttpResponse
 import xyz.apiote.bimba.czwek.shared.DepartArrive
 import xyz.apiote.bimba.czwek.shared.api.transitous.api.GeocodeApi
 import xyz.apiote.bimba.czwek.shared.api.transitous.api.MapApi
 import xyz.apiote.bimba.czwek.shared.api.transitous.api.RoutingApi
 import xyz.apiote.bimba.czwek.shared.api.transitous.api.TimetableApi
+import xyz.apiote.bimba.czwek.shared.api.transitous.infrastructure.HttpResponse
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Itinerary
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.LocationType
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Match
