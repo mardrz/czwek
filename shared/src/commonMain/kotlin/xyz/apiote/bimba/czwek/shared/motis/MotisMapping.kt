@@ -53,6 +53,24 @@ internal fun List<Area>.distinguishingNames(): List<String> =
 
 /** Converts responses to domain models. [timeZoneId] is used where the server gives none. */
 internal class MotisMapper(private val timeZoneId: String) {
+	/** Places of a search. Those that share their name and areas get their street or district, too. */
+	fun places(matches: List<Match>): List<Place> {
+		val places = matches.map(::place)
+		val counts = places.groupingBy { it.name to it.areas }.eachCount()
+		return places.zip(matches) { place, match ->
+			if (counts.getValue(place.name to place.areas) == 1) place
+			else place.copy(details = street(match) ?: district(match))
+		}
+	}
+
+	private fun street(match: Match): String? =
+		listOfNotNull(match.street, match.houseNumber).joinToString(" ")
+			.takeIf { it.isNotBlank() && it != match.name }
+
+	private fun district(match: Match): String? =
+		match.areas.maxByOrNull { it.adminLevel }?.name
+			?.takeIf { it !in match.areas.distinguishingNames() }
+
 	fun place(match: Match): Place {
 		val isStop = match.type == LocationType.STOP
 		return Place(

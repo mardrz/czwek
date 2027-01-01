@@ -225,6 +225,23 @@ class MotisRepositoryTest {
 	}
 
 	@Test
+	fun tellsPlacesWithTheSameNameApart() = runTest {
+		fun match(name: String, district: String, more: String = "") =
+			"""{"type":"PLACE","tokens":[],"name":"$name","id":"$name$district","lat":52.4,"lon":16.9,"score":1.0,
+			"areas":[{"name":"Polska","adminLevel":2.0,"matched":false},
+			{"name":"Poznań","adminLevel":8.0,"matched":false,"default":true},
+			{"name":"$district","adminLevel":9.0,"matched":false}]$more}"""
+		val places = answering(
+			"[" + listOf(
+				match("Most", "Jeżyce"), match("Most", "Stare Miasto", ""","street":"Fredry","houseNumber":"1""""),
+				match("Rondo", "Łazarz")
+			).joinToString() + "]"
+		).findPlaces("o", null, false)
+		assertEquals(listOf("Jeżyce", "Fredry 1", null), places.map { it.details })
+		assertEquals(listOf("Poznań, Polska"), places.map { it.areaText }.distinct())
+	}
+
+	@Test
 	fun loadsStopsInTheVisibleArea() = runTest {
 		val stops = answering(Fixtures.MAP_STOPS).stopsIn(GeoArea(52.4, 16.9, 52.41, 16.93))
 		assertEquals("52.4,16.93", parameter("min"))
