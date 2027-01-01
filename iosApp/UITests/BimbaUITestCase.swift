@@ -20,10 +20,12 @@ class BimbaUITestCase: XCTestCase {
     /// - Parameters:
     ///   - screen: a name from `SampleRoutes`, or nil to start as usual
     ///   - language: a language code such as `pl`; English with British formats when nil
+    ///   - favourites: the content of the favourites file, or nil for none
     ///   - textSize: a name such as `UICTContentSizeCategoryAccessibilityL`
     @discardableResult
     func launch(
-        _ screen: String? = nil, dark: Bool = false, language: String? = nil, textSize: String? = nil
+        _ screen: String? = nil, dark: Bool = false, language: String? = nil, textSize: String? = nil,
+        favourites: String? = nil
     ) -> XCUIApplication {
         XCUIDevice.shared.appearance = dark ? .dark : .light
         let app = XCUIApplication()
@@ -32,6 +34,7 @@ class BimbaUITestCase: XCTestCase {
             "-AppleLanguages", "(\(language ?? "en-GB"))", "-AppleLocale", language ?? "en_GB",
         ]
         if let screen { app.launchArguments += ["-BimbaOpen", screen] }
+        if let favourites { app.launchArguments += ["-BimbaFavourites", favourites] }
         if let textSize { app.launchArguments += ["-UIPreferredContentSizeCategoryName", textSize] }
         app.launch()
         return app

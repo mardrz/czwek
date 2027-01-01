@@ -40,9 +40,11 @@ final class AppContainer {
         let defaults = UserDefaults(suiteName: suite) ?? .standard
         defaults.removePersistentDomain(forName: suite)
         let url = URL.temporaryDirectory.appending(path: UUID().uuidString).appending(path: name)
+        let storage = FileTextStorage(url: url)
+        if let favourites = options.favourites { _ = storage.write(text: favourites) }
         return AppContainer(
             options: options, settings: SettingsStore(defaults: defaults),
-            favouritesStorage: FileTextStorage(url: url)
+            favouritesStorage: storage
         )
     }
 
