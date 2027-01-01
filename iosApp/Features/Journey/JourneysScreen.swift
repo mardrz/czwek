@@ -72,6 +72,8 @@ struct JourneysScreen: View {
     }
 }
 
+/// The cards are not in a lazy stack: with cards this different in height it can estimate its length
+/// over and over without an end while the user scrolls, and a page has only a few journeys.
 private struct JourneyList: View {
     @Environment(AppContainer.self) private var container
     let request: JourneyRequest
@@ -81,7 +83,7 @@ private struct JourneyList: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: 12) {
+            VStack(spacing: 12) {
                 header
                 if let error = search.pageError {
                     JourneyWarning(text: Strings.text(error.messageKey))

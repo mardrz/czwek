@@ -261,15 +261,17 @@ struct ChipFlow: Layout {
         }
     }
 
+    /// The bounds can be a fraction of a point narrower than the measured size, which must not start a new row.
     private func arrange(_ subviews: Subviews, width: CGFloat) -> (frames: [CGRect], size: CGSize) {
+        let limit = width + 0.5
         var frames: [CGRect] = []
         var origin = CGPoint.zero
         var rowHeight: CGFloat = 0
         for subview in subviews {
             let ideal = subview.sizeThatFits(.unspecified)
-            let size = ideal.width > width
+            let size = ideal.width > limit
                 ? subview.sizeThatFits(ProposedViewSize(width: width, height: nil)) : ideal
-            if origin.x > 0, origin.x + size.width > width {
+            if origin.x > 0, origin.x + size.width > limit {
                 origin = CGPoint(x: 0, y: origin.y + rowHeight + spacing)
                 rowHeight = 0
             }
