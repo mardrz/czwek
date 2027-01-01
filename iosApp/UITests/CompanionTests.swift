@@ -19,14 +19,8 @@ final class CompanionTests: BimbaUITestCase {
 
     /// Starts without a fixed position, so that the app asks Core Location.
     private func launchWithCoreLocation(_ screen: String) -> XCUIApplication {
-        let app = XCUIApplication()
-        app.resetAuthorizationStatus(for: .location)
-        app.launchArguments = [
-            "-BimbaMockServer", server.address, "-BimbaOpen", screen,
-            "-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB",
-        ]
-        app.launch()
-        return app
+        XCUIApplication().resetAuthorizationStatus(for: .location)
+        return launch(screen, location: nil)
     }
 
     /// A whole journey in real time: two walks by position and a ride by the timetable.

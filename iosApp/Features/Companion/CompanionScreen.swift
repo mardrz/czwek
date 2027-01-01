@@ -142,8 +142,10 @@ struct CompanionBanner: View {
                     .padding(.vertical, 8)
                     .frame(maxWidth: 480, minHeight: 48)
                     .foregroundStyle(Palette.onTertiaryContainer)
-                    .background(Palette.tertiaryContainer, in: RoundedRectangle(cornerRadius: 16))
-                    .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
+                    .background(
+                        Palette.tertiaryContainer.shadow(.drop(color: .black.opacity(0.25), radius: 4, y: 2)),
+                        in: RoundedRectangle(cornerRadius: 16)
+                    )
                 }
                 .buttonStyle(.plain)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
