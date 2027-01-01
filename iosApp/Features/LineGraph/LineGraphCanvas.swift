@@ -82,7 +82,7 @@ final class GraphScrollView: UIScrollView, UIScrollViewDelegate {
         let isFirst = laidOutSize == .zero
         laidOutSize = bounds.size
         let size = content.bounds.size
-        minimumZoomScale = min(1, bounds.width / size.width, bounds.height / size.height)
+        minimumZoomScale = min(1, bounds.width / size.width, visibleHeight / size.height)
         maximumZoomScale = Self.largestZoom
         if isFirst {
             zoomScale = max(minimumZoomScale, min(1, bounds.width / size.width), 0.6)
@@ -91,6 +91,21 @@ final class GraphScrollView: UIScrollView, UIScrollViewDelegate {
         }
         centre()
         if isFirst { scrollToCurrentStop() }
+    }
+
+    override func safeAreaInsetsDidChange() {
+        super.safeAreaInsetsDidChange()
+        centre()
+    }
+
+    /// Lets a finger that rests on a stop still move or zoom the graph, instead of pressing the stop.
+    override func touchesShouldCancel(in view: UIView) -> Bool {
+        true
+    }
+
+    /// The height above the home indicator. The graph goes on behind it, but can be moved out.
+    private var visibleHeight: CGFloat {
+        bounds.height - safeAreaInsets.bottom
     }
 
     func viewForZooming(in scrollView: UIScrollView) -> UIView? {
@@ -108,8 +123,8 @@ final class GraphScrollView: UIScrollView, UIScrollViewDelegate {
     /// Keeps a graph that is smaller than the screen in the middle.
     private func centre() {
         contentInset = UIEdgeInsets(
-            top: max(0, (bounds.height - contentSize.height) / 2), left: max(0, (bounds.width - contentSize.width) / 2),
-            bottom: 0, right: 0
+            top: max(0, (visibleHeight - contentSize.height) / 2), left: max(0, (bounds.width - contentSize.width) / 2),
+            bottom: safeAreaInsets.bottom, right: 0
         )
     }
 
@@ -118,7 +133,7 @@ final class GraphScrollView: UIScrollView, UIScrollViewDelegate {
         let target = content.convert(content.currentCentre, to: self)
         contentOffset = CGPoint(
             x: offset(target.x, visible: bounds.width, total: contentSize.width, inset: contentInset.left),
-            y: offset(target.y, visible: bounds.height, total: contentSize.height, inset: contentInset.top)
+            y: offset(target.y, visible: visibleHeight, total: contentSize.height, inset: contentInset.top)
         )
     }
 

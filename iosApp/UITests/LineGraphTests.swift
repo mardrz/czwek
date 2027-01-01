@@ -40,9 +40,9 @@ final class LineGraphTests: BimbaUITestCase {
         XCTAssertTrue(stop("5", in: app).waitForExistence(timeout: 20))
         let width = stop("5", in: app).frame.width
         graph.pinch(withScale: 2.5, velocity: 2)
-        XCTAssertGreaterThan(stop("5", in: app).frame.width, width * 1.3)
         sleep(1)
         screenshot("line-graph-zoomed")
+        XCTAssertGreaterThan(stop("5", in: app).frame.width, width * 1.3)
         let position = stop("5", in: app).frame.midY
         graph.swipeUp(velocity: .slow)
         XCTAssertNotEqual(stop("5", in: app).frame.midY, position)

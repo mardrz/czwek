@@ -42,6 +42,7 @@ struct LineStopList: View {
                 .accessibilityHint(Strings.text("show_departures"))
                 .accessibilityIdentifier("stop.\(graph.stops[index].id)")
                 .listRowBackground(Palette.surface)
+                .listRowSeparator(position == 0 ? .hidden : .automatic, edges: .top)
             }
         }
         .listStyle(.plain)

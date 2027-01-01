@@ -63,6 +63,7 @@ struct LineGraphScreen: View {
             } else {
                 LineGraphCanvas(graph: graph, line: line.line, open: open)
                     .id(selected)
+                    .ignoresSafeArea(edges: .bottom)
             }
         }
     }
