@@ -76,7 +76,9 @@ enum Strings {
         func add(_ text: Substring, _ attributes: Substring) {
             guard !text.isEmpty else { return }
             segments.append(Segment(
-                text: text.replacing("&lt;", with: "<").replacing("&gt;", with: ">").replacing("&amp;", with: "&"),
+                text: String(
+                    text.replacing("&lt;", with: "<").replacing("&gt;", with: ">").replacing("&amp;", with: "&")
+                ),
                 language: attributes.firstMatch(of: #/lang="([^"]+)"/#).map { String($0.1) },
                 isDecorated: attributes.contains("decoration=")
             ))
