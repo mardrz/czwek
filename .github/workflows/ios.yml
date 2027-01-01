@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+# Runs for every branch ci/<name> and publishes the results on the branch ci-results-<name>.
+# sharedKit and the tests of the shared module run again only when their sources have changed.
 name: iOS
 
 on:
@@ -9,6 +11,7 @@ on:
     branches: ['ci/**']
 
 permissions:
+  actions: read
   contents: write
 
 concurrency:
@@ -16,70 +19,179 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  framework:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      hash: ${{ steps.plan.outputs.hash }}
+      kit: ${{ steps.plan.outputs.kit }}
+      tested: ${{ steps.plan.outputs.tested }}
+      app: ${{ steps.plan.outputs.app }}
+    steps:
+    - uses: actions/checkout@v4
+    - id: plan
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        hash=$(git ls-tree HEAD shared build.gradle.kts settings.gradle.kts gradle.properties gradle | sha1sum | cut -c1-16)
+        find_artifact() { gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$1&per_page=100" -q '[.artifacts[] | select(.expired | not)][0].workflow_run.id // empty'; }
+        {
+          echo "hash=$hash"
+          echo "kit=$(find_artifact "sharedKit-$hash")"
+          echo "tested=$(find_artifact "sharedTests-$hash")"
+          test -d iosApp/Bimba.xcodeproj && echo app=yes || echo app=
+        } | tee -a "$GITHUB_OUTPUT"
+
+  shared:
+    needs: plan
+    if: needs.plan.outputs.tested == ''
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-java@v4
-      with:
-        distribution: temurin
-        java-version: '21'
+      with: { distribution: temurin, java-version: '21' }
     - uses: gradle/actions/setup-gradle@v4
+      with: { cache-read-only: false }
+    - uses: actions/cache@v4
       with:
-        cache-read-only: false
-    - name: Link the shared framework for the Simulator
+        path: ~/.konan
+        key: konan-${{ hashFiles('build.gradle.kts') }}
+    - name: Test the shared module in the Simulator
       run: |
         set -o pipefail
         mkdir -p results
+        ./gradlew :shared:openApiGenerate 2>&1 | tee results/shared-tests.log
+        ./gradlew :shared:iosSimulatorArm64Test 2>&1 | tee -a results/shared-tests.log
+    - name: Collect reports
+      if: always()
+      run: cp -R shared/build/test-results/iosSimulatorArm64Test results/junit || true
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with: { name: results-shared, path: results }
+    - uses: actions/upload-artifact@v4
+      with:
+        name: sharedTests-${{ needs.plan.outputs.hash }}
+        path: results/shared-tests.log
+
+  app:
+    needs: plan
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      KIT: ${{ github.workspace }}/kit
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-java@v4
+      if: needs.plan.outputs.kit == ''
+      with: { distribution: temurin, java-version: '21' }
+    - uses: gradle/actions/setup-gradle@v4
+      if: needs.plan.outputs.kit == ''
+      with: { cache-read-only: false }
+    - uses: actions/cache@v4
+      if: needs.plan.outputs.kit == ''
+      with:
+        path: ~/.konan
+        key: konan-${{ hashFiles('build.gradle.kts') }}
+    - name: Link sharedKit for the Simulator
+      if: needs.plan.outputs.kit == ''
+      run: |
+        set -o pipefail
+        mkdir -p results kit
         ./gradlew :shared:openApiGenerate 2>&1 | tee results/framework.log
         ./gradlew :shared:linkDebugFrameworkIosSimulatorArm64 2>&1 | tee -a results/framework.log
-        find shared/build/bin -name '*.framework' | tee results/framework.txt
+        tar -C shared/build/bin/iosSimulatorArm64/debugFramework -cf kit/sharedKit.tar sharedKit.framework
     - uses: actions/upload-artifact@v4
-      if: always()
+      if: needs.plan.outputs.kit == ''
       with:
-        name: framework
-        path: results
-
-  simulator:
-    runs-on: macos-26
-    timeout-minutes: 20
-    steps:
-    - name: Boot a Simulator and take a screenshot
+        name: sharedKit-${{ needs.plan.outputs.hash }}
+        path: kit/sharedKit.tar
+    - uses: actions/download-artifact@v4
+      if: needs.plan.outputs.kit != ''
+      with:
+        name: sharedKit-${{ needs.plan.outputs.hash }}
+        path: kit
+        run-id: ${{ needs.plan.outputs.kit }}
+        github-token: ${{ github.token }}
+    - name: Unpack sharedKit
       run: |
-        set -eo pipefail
         mkdir -p results
-        xcodebuild -version | tee results/xcode.txt
-        xcrun simctl list runtimes devices available | tee results/simulators.txt
-        udid=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
-        xcrun simctl boot "$udid"
-        xcrun simctl bootstatus "$udid" -b
-        xcrun simctl openurl "$udid" 'https://example.com'
-        sleep 15
-        xcrun simctl io "$udid" screenshot results/simulator.png
+        tar -C kit -xf kit/sharedKit.tar
+        cp kit/sharedKit.framework/Headers/sharedKit.h results/
+    - uses: actions/cache@v4
+      if: needs.plan.outputs.app
+      with:
+        path: spm
+        key: spm-${{ hashFiles('iosApp/**/Package.resolved') }}
+    - name: Build the app and its tests
+      if: needs.plan.outputs.app
+      run: |
+        set -o pipefail
+        xcodebuild build-for-testing -project iosApp/Bimba.xcodeproj -scheme Bimba \
+          -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' -derivedDataPath derived \
+          -clonedSourcePackagesDirPath spm SHARED_KIT_PREBUILT=YES SHARED_KIT_DIR="$KIT" \
+          COMPILER_INDEX_STORE_ENABLE=NO > results/build.log 2>&1 && result=0 || result=$?
+        grep -E '(error|warning): ' results/build.log | sort -u > results/problems.txt || true
+        grep 'error: ' results/problems.txt || true
+        tail -5 results/build.log
+        exit $result
+    - name: Test on an iPhone
+      if: needs.plan.outputs.app
+      run: |
+        set -o pipefail
+        xcodebuild test-without-building -project iosApp/Bimba.xcodeproj -scheme Bimba \
+          -destination 'platform=iOS Simulator,name=iPhone 17,OS=latest' -derivedDataPath derived \
+          -clonedSourcePackagesDirPath spm SHARED_KIT_PREBUILT=YES SHARED_KIT_DIR="$KIT" \
+          -parallel-testing-enabled NO -resultBundlePath iphone.xcresult 2>&1 | tee results/iphone.log | grep -E "^Test |error:|Executed"
+    - name: Test on an iPad
+      if: (success() || failure()) && needs.plan.outputs.app
+      run: |
+        set -o pipefail
+        xcodebuild test-without-building -project iosApp/Bimba.xcodeproj -scheme Bimba \
+          -destination 'platform=iOS Simulator,name=iPad Pro 11-inch (M5),OS=latest' -derivedDataPath derived \
+          -clonedSourcePackagesDirPath spm SHARED_KIT_PREBUILT=YES SHARED_KIT_DIR="$KIT" \
+          -only-testing:BimbaUITests/ScreenshotTests \
+          -parallel-testing-enabled NO -resultBundlePath ipad.xcresult 2>&1 | tee results/ipad.log | grep -E "^Test |error:|Executed"
+    - name: Export screenshots
+      if: (success() || failure()) && needs.plan.outputs.app
+      run: |
+        mkdir -p results/screenshots
+        for device in iphone ipad; do
+          test -d $device.xcresult || continue
+          xcrun xcresulttool get test-results summary --path $device.xcresult > results/$device-summary.json || true
+          xcrun xcresulttool export attachments --path $device.xcresult --output-path attachments-$device || continue
+          jq -r '.[].attachments[] | [.exportedFileName, .suggestedHumanReadableName] | @tsv' attachments-$device/manifest.json |
+          while IFS=$'\t' read -r file name; do
+            case "$file" in *.png) ;; *) continue;; esac
+            sips -Z 1400 "attachments-$device/$file" --out "results/screenshots/$(sed -E 's/_[0-9]+_[0-9A-F-]{36}//' <<< "$name")" > /dev/null
+          done
+        done
+        ls results/screenshots
     - uses: actions/upload-artifact@v4
       if: always()
-      with:
-        name: simulator
-        path: results
+      with: { name: results-app, path: results }
 
   publish:
-    needs: [framework, simulator]
+    needs: [plan, shared, app]
     if: always()
     runs-on: ubuntu-latest
     steps:
     - uses: actions/download-artifact@v4
-      with:
-        path: results
-    - name: Publish results to the ci-results branch
+      with: { pattern: 'results-*', path: results }
+    - name: Publish results
       env:
         TOKEN: ${{ github.token }}
       run: |
-        cd results
-        printf 'commit %s\nframework %s\nsimulator %s\n' '${{ github.sha }}' '${{ needs.framework.result }}' '${{ needs.simulator.result }}' > status.txt
-        git init -q -b ci-results
+        mkdir -p results && cd results
+        {
+          echo 'commit ${{ github.sha }}'
+          echo 'run https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+          echo 'shared ${{ needs.plan.outputs.tested && 'unchanged, passed earlier' || needs.shared.result }}'
+          echo 'app ${{ needs.app.result }}'
+        } > status.txt
+        branch="ci-results-$(sed 's/^ci.//; s/[^A-Za-z0-9_.-]/-/g' <<< '${{ github.ref_name }}')"
+        git init -q -b "$branch"
         git config user.name 'github-actions[bot]'
         git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
         git add -A
         git commit -qm 'results for ${{ github.sha }}'
-        git push -qf "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" ci-results
+        git push -qf "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" "$branch"

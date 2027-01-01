@@ -11,8 +11,12 @@ import kotlinx.datetime.format
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlin.experimental.ExperimentalObjCRefinement
+import kotlin.native.HiddenFromObjC
 import kotlin.time.Instant
 
+@OptIn(ExperimentalObjCRefinement::class)
+@HiddenFromObjC
 data class ZonedDateTime(val datetime: LocalDateTime, val tz: String) {
 	constructor(i: Instant, tz: String) : this(i.toLocalDateTime(TimeZoneContext.System.get(tz)), tz)
 
@@ -27,11 +31,7 @@ data class ZonedDateTime(val datetime: LocalDateTime, val tz: String) {
 		return datetime.format(format)
 	}
 
-	fun daysSince(other: ZonedDateTime): Long {
-		val thisInstant = instant()
-		val otherInstant = other.instant()
-		val thisDays = thisInstant.epochSeconds / (60 * 60 * 24)
-		val otherDays = otherInstant.epochSeconds / (60 * 60 * 24)
-		return thisDays - otherDays
-	}
+	/** Calendar days between the two, both read in this time's zone. */
+	fun daysSince(other: ZonedDateTime): Long =
+		datetime.date.toEpochDays() - ZonedDateTime(other.instant(), tz).datetime.date.toEpochDays()
 }

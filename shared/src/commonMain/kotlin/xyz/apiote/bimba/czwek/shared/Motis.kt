@@ -5,20 +5,21 @@
 package xyz.apiote.bimba.czwek.shared
 
 import io.ktor.client.HttpClient
-import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
-import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.utils.buildHeaders
 import io.ktor.http.ContentType
 import io.ktor.serialization.kotlinx.KotlinxSerializationConverter
 import kotlinx.serialization.json.Json
+import xyz.apiote.bimba.czwek.shared.motis.MotisClient
+import xyz.apiote.bimba.czwek.shared.motis.MotisConfiguration
+import xyz.apiote.bimba.czwek.shared.motis.createHttpClient
+import kotlin.experimental.ExperimentalObjCRefinement
+import kotlin.native.HiddenFromObjC
 
-fun motisClient(appVersion: String, applicationID: String, engine: HttpClientEngine? = null): HttpClient {
-	val configBlock: HttpClientConfig<*>.() -> Unit = {
-		install(HttpTimeout) {
-			requestTimeoutMillis = 60 * 1000
-		}
+@OptIn(ExperimentalObjCRefinement::class)
+@HiddenFromObjC
+fun motisClient(appVersion: String, applicationID: String, engine: HttpClientEngine? = null): HttpClient =
+	createHttpClient("${applicationID}/${appVersion} (https://bimba.app)", engine) {
 		install(ContentNegotiation) {
 			register(
 				ContentType.Any, KotlinxSerializationConverter(
@@ -30,16 +31,7 @@ fun motisClient(appVersion: String, applicationID: String, engine: HttpClientEng
 		}
 	}
 
-	return if (engine != null) {
-		HttpClient(engine, configBlock)
-	} else {
-		HttpClient(configBlock)
-	}.config {
-		buildHeaders {
-			append(
-				"User-Agent", "${applicationID}/${appVersion} (https://bimba.app)"
-			)
-		}
-	}
-
-}
+/** Runs one request of the functions that return generated MOTIS models. */
+internal suspend fun <T> withMotisClient(
+	configuration: MotisConfiguration, engine: HttpClientEngine?, request: suspend MotisClient.() -> T
+): T = MotisClient(configuration, engine).use { it.request() }

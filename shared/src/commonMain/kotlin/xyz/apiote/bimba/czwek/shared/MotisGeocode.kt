@@ -4,62 +4,23 @@
 
 package xyz.apiote.bimba.czwek.shared
 
-import xyz.apiote.bimba.czwek.shared.api.transitous.api.GeocodeApi
+import io.ktor.client.engine.HttpClientEngine
+import kotlinx.coroutines.CancellationException
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.LocationType
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Match
+import xyz.apiote.bimba.czwek.shared.motis.BimbaException
+import xyz.apiote.bimba.czwek.shared.motis.MotisConfiguration
+import kotlin.experimental.ExperimentalObjCRefinement
+import kotlin.native.HiddenFromObjC
 
-suspend fun getGeocodeResults(query: String, stopsOnly: Boolean = false): List<Match> {
-	val locationTypeFilter = if (stopsOnly) {
-		listOf(LocationType.STOP)
-	} else {
-		listOf(LocationType.STOP, LocationType.ADDRESS, LocationType.PLACE)
-	}
-	val client = motisClient(
-		"4.0.0", "xyz.apiote.bimba.czwek"
-	) // TODO applicationID from application
-	// TODO languages
-	// TODO cache
-	// try {
-	return GeocodeApi(
-		baseUrl = "https://api.transitous.org", // TODO from settings
-		httpClient = client
-	).geocode(
-		text = query,
-		type = locationTypeFilter
-		// TODO place // bias
-	).body()
-	// TODO catch exceptions
-	/*} catch (e: ServerException) {		/*
-		emit(
-			TransientException(
-				e.message,
-				Error(e.statusCode, R.string.error_50x, R.drawable.error_server)
-			)
-		)
-		*/
-	} catch (e: ClientException) {		/*
-		emit(
-			xyz.apiote.bimba.czwek.data.exceptions.ClientException(
-				e.message,
-				Error(e.statusCode, R.string.error, R.drawable.error_app)
-			)
-		)
-		 */
-	} catch (e: UnknownHostException) {		/*
-		emit(
-			TransientException(
-				e.message,
-				Error(0, R.string.error_offline, R.drawable.error_net)
-			)
-		)
-		 */
-	} catch (e: IOException) {		/*
-		emit(
-			TransientException(
-				e.message,
-				Error(0, R.string.error_50x, R.drawable.error_server)
-			)
-		)
-		 */
-	}*/
+@OptIn(ExperimentalObjCRefinement::class)
+@HiddenFromObjC
+@Throws(BimbaException::class, CancellationException::class)
+suspend fun getGeocodeResults(
+	query: String,
+	stopsOnly: Boolean = false,
+	configuration: MotisConfiguration? = null,
+	engine: HttpClientEngine? = null
+): List<Match> = withMotisClient(configuration ?: MotisConfiguration.legacy, engine) {
+	geocode(query, if (stopsOnly) listOf(LocationType.STOP) else LocationType.entries, null)
 }

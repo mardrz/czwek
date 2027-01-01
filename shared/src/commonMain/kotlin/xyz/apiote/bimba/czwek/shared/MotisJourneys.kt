@@ -4,79 +4,42 @@
 
 package xyz.apiote.bimba.czwek.shared
 
-import io.ktor.client.call.body
-import xyz.apiote.bimba.czwek.shared.api.transitous.api.RoutingApi
+import io.ktor.client.engine.HttpClientEngine
+import kotlinx.coroutines.CancellationException
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Itinerary
-import xyz.apiote.bimba.czwek.shared.api.transitous.model.PedestrianProfile
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.Place
-import xyz.apiote.bimba.czwek.shared.api.transitous.model.Plan200Response
+import xyz.apiote.bimba.czwek.shared.motis.BimbaException
+import xyz.apiote.bimba.czwek.shared.motis.MotisConfiguration
+import kotlin.experimental.ExperimentalObjCRefinement
+import kotlin.native.HiddenFromObjC
 import kotlin.time.Instant
 
+@OptIn(ExperimentalObjCRefinement::class)
+@HiddenFromObjC
 data class JourneyParamsState(
 	val origin: Place?, val destination: Place?,
 	val departArrive: DepartArrive,
 	val bicycle: Boolean, val accessible: Boolean
 )
 
+@OptIn(ExperimentalObjCRefinement::class)
+@HiddenFromObjC
+@Throws(BimbaException::class, CancellationException::class)
 suspend fun getJourneys(
 	from: Place,
 	to: Place,
 	time: Instant?,
 	departArrive: DepartArrive,
 	bicycle: Boolean,
-	accessible: Boolean
-): List<Itinerary> {
-	val client = motisClient(
-		"4.0.0", "xyz.apiote.bimba.czwek"
-	) // TODO applicationID from application
-	// TODO languages
-	// TODO cache
-	// try {
-	return RoutingApi(
-		baseUrl = "https://api.transitous.org", // TODO from settings
-		httpClient = client
-	).plan(
-		from.stopId ?: "${from.lat},${from.lon},${from.level}",
-		to.stopId ?: "${to.lat},${to.lon},${to.level}",
-		time = time,
-		arriveBy = departArrive == DepartArrive.ARRIVE,
-		requireBikeTransport = bicycle,
-		pedestrianProfile = if (accessible) PedestrianProfile.WHEELCHAIR else PedestrianProfile.FOOT,
-		detailedLegs = false
-	).response.body<Plan200Response>().itineraries
-
-	// TODO catch exceptions
-	/*} catch (e: ServerException) {		/*
-		emit(
-			TransientException(
-				e.message,
-				Error(e.statusCode, R.string.error_50x, R.drawable.error_server)
-			)
-		)
-		*/
-	} catch (e: ClientException) {		/*
-		emit(
-			xyz.apiote.bimba.czwek.data.exceptions.ClientException(
-				e.message,
-				Error(e.statusCode, R.string.error, R.drawable.error_app)
-			)
-		)
-		 */
-	} catch (e: UnknownHostException) {		/*
-		emit(
-			TransientException(
-				e.message,
-				Error(0, R.string.error_offline, R.drawable.error_net)
-			)
-		)
-		 */
-	} catch (e: IOException) {		/*
-		emit(
-			TransientException(
-				e.message,
-				Error(0, R.string.error_50x, R.drawable.error_server)
-			)
-		)
-		 */
-	}*/
+	accessible: Boolean,
+	configuration: MotisConfiguration? = null,
+	engine: HttpClientEngine? = null
+): List<Itinerary> = withMotisClient(configuration ?: MotisConfiguration.legacy, engine) {
+	plan(
+		from.journeyParameter(), to.journeyParameter(), time, departArrive, bicycle, accessible,
+		detailedLegs = false, pageCursor = null
+	).itineraries
 }
+
+private fun Place.journeyParameter() =
+	stopId ?: listOfNotNull(lat, lon, level).joinToString(",")
