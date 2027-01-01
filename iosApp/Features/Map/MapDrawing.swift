@@ -20,6 +20,8 @@ final class MapDrawing {
         var target: MapModel.Target?
         /// Height covered by the sheet.
         var coveredHeight: CGFloat = 0
+        /// Width covered by the card that replaces the sheet on wide screens.
+        var coveredWidth: CGFloat = 0
     }
 
     private static let stopsID = "bimba-stops"
@@ -70,7 +72,7 @@ final class MapDrawing {
         }
         if let target = content.target, target.number != performedMove, !map.bounds.isEmpty {
             performedMove = target.number
-            move(map, to: target, coveredHeight: content.coveredHeight)
+            move(map, to: target, content: content)
         }
     }
 
@@ -126,7 +128,7 @@ final class MapDrawing {
         (style.source(withIdentifier: id) as? MLNShapeSource)?.shape = MLNShapeCollectionFeature(shapes: features)
     }
 
-    private func move(_ map: MLNMapView, to target: MapModel.Target, coveredHeight: CGFloat) {
+    private func move(_ map: MLNMapView, to target: MapModel.Target, content: Content) {
         let zoom = max(map.zoomLevel, target.minimumZoom ?? map.zoomLevel)
         let camera = MLNMapCamera(
             lookingAtCenter: target.centre.coordinate,
@@ -137,7 +139,8 @@ final class MapDrawing {
             camera, withDuration: UIAccessibility.isReduceMotionEnabled ? 0 : 0.5,
             animationTimingFunction: CAMediaTimingFunction(name: .easeInEaseOut),
             edgePadding: UIEdgeInsets(
-                top: 0, left: 0, bottom: max(0, coveredHeight - map.contentInset.bottom), right: 0
+                top: 0, left: min(content.coveredWidth, map.bounds.width / 2),
+                bottom: max(0, content.coveredHeight - map.contentInset.bottom), right: 0
             ),
             completionHandler: nil
         )
@@ -166,10 +169,13 @@ enum MapImages {
         }
     }
 
-    /// The pill of Android's `SelectedPlacePill`, with the platform above a dot. The dot is in the middle
-    /// of the picture, so that it lies on the place.
+    /// The pill of Android's `SelectedPlacePill`, with the platform above a dot, or a ring around the dot
+    /// when there is no platform to show. The dot is in the middle of the picture, so that it lies on
+    /// the place.
     static func selected(platform: String?, isDark: Bool) -> UIImage {
-        let (pill, dot, bottom) = (CGSize(width: 32, height: 72), CGFloat(18), CGFloat(9))
+        let (width, dot): (CGFloat, CGFloat) = (32, 18)
+        let bottom = platform == nil ? (width - dot) / 2 : 9
+        let pill = CGSize(width: width, height: platform == nil ? width : 72)
         let margin: CGFloat = 4
         let centre = CGPoint(x: pill.width / 2 + margin, y: margin + pill.height - bottom - dot / 2)
         let size = CGSize(width: centre.x * 2, height: centre.y * 2)
