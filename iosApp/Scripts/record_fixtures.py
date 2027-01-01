@@ -75,8 +75,40 @@ def record_journeys(time: str) -> None:
     plan = fetch("/api/v6/plan", fromPlace=STOP, toPlace=DESTINATION, detailedLegs="true", time=time)
     plan["itineraries"] = [i for i in plan["itineraries"] if i["transfers"] > 0][:2]
     save("plan.json", plan)
+    save("plan-disrupted.json", disrupt(plan))
     transit = next(leg for leg in plan["itineraries"][0]["legs"] if "tripId" in leg)
     save("trip.json", fetch("/api/v6/trip", tripId=transit["tripId"]))
+
+
+def disrupt(plan: dict) -> dict:
+    """The same journeys with everything that can go wrong, under other IDs."""
+    plan = json.loads(json.dumps(plan))
+    for index, journey in enumerate(plan["itineraries"]):
+        journey["id"] = f"disrupted-{index}"
+    first, second = plan["itineraries"]
+    tram = first["legs"][0]
+    tram["realTime"] = True
+    for call in (tram["from"], *tram["intermediateStops"], tram["to"]):
+        delay(call, 2)
+        call["departureTimestampReason"] = call["arrivalTimestampReason"] = "PREDICTED"
+    tram["startTime"] = first["startTime"] = tram["from"]["departure"]
+    tram["endTime"] = tram["to"]["arrival"]
+    tram["from"] |= {"track": "2", "scheduledTrack": "1"}
+    tram["to"] |= {"track": "4", "scheduledTrack": "4"}
+    tram["intermediateStops"][0] |= {"pickupType": "NOT_ALLOWED", "dropoffType": "NOT_ALLOWED"}
+    tram["intermediateStops"][1]["cancelled"] = True
+    waiting = tram["intermediateStops"][2]
+    waiting["departure"] = (
+        datetime.fromisoformat(waiting["departure"]) + timedelta(minutes=1)
+    ).strftime("%Y-%m-%dT%H:%M:%SZ")
+    tram["alerts"] = [
+        {"headerText": "Track works", "url": "https://example.com/works", "descriptionText":
+         "Trams run every 20 minutes until the end of the month. Allow more time for changes."},
+        {"headerText": "Lifts out of order", "descriptionText": ""},
+    ]
+    first["legs"][2]["scheduled"] = False
+    second["legs"][0]["cancelled"] = True
+    return plan
 
 
 def record_line() -> None:
