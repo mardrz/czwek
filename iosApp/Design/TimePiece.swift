@@ -23,6 +23,7 @@ struct TimePiece: View {
             }
             Text(timeText)
                 .bimbaFont(.body)
+                .alignmentGuide(.clock) { $0[.lastTextBaseline] }
             if let days {
                 Text(days).bimbaFont(.caption)
             }
@@ -50,4 +51,14 @@ struct TimePiece: View {
         [timeText, days, scheduledText.map { Strings.text("scheduled_time", $0) }]
             .compactMap { $0 }.joined(separator: ", ")
     }
+}
+
+extension VerticalAlignment {
+    private enum Clock: AlignmentID {
+        static func defaultValue(in context: ViewDimensions) -> CGFloat { context[.lastTextBaseline] }
+    }
+
+    /// The baseline of the time itself in a `TimePiece`, whatever stands above and below it, and the
+    /// last baseline of other views.
+    static let clock = VerticalAlignment(Clock.self)
 }

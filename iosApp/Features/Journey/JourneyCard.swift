@@ -16,9 +16,9 @@ struct JourneySummary: View {
         VStack(alignment: .leading, spacing: 8) {
             let layout = textSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: 8))
+                : AnyLayout(HStackLayout(alignment: .clock, spacing: 8))
             layout {
-                HStack(alignment: .lastTextBaseline, spacing: 4) {
+                HStack(alignment: .clock, spacing: 4) {
                     TimePiece(time: journey.start, scheduled: journey.legs.first?.scheduledStart, anchor: anchor)
                     Text("–").accessibilityHidden(true)
                     TimePiece(time: journey.end, scheduled: journey.legs.last?.scheduledEnd, anchor: anchor)
