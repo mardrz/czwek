@@ -1,0 +1,62 @@
+<!--
+SPDX-FileCopyrightText: Marcin Drzewiecki
+
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+<!-- Strings that only the iOS app has, in the format of Android. Convert with iosApp/Scripts/convert_strings.py -->
+
+<resources>
+	<string name="title_search">Search</string>
+	<string name="title_favourites">Favourites</string>
+	<string name="no_favourites">No favourites yet</string>
+	<string name="try_again">Try again</string>
+	<string name="save">Save</string>
+	<string name="restore_default">Restore default</string>
+	<string name="error_url">The server address is not valid</string>
+	<!-- read by VoiceOver after the name of the Journey tab, when the map has set the origin or the destination -->
+	<string name="new_place">new place</string>
+	<!-- read by VoiceOver after the number of a platform that differs from the schedule -->
+	<string name="platform_changed">changed</string>
+	<!-- read by VoiceOver after the expected time; argument is clock time (e.g. 13:45) -->
+	<string name="scheduled_time">scheduled %1$s</string>
+	<!-- trinatim is a unit of time in TGM (12^3 bigger than tim) -->
+	<plurals name="time_in_dtm_past_cd">
+		<item quantity="one">%1$s trinatim ago</item>
+		<item quantity="other">%1$s trinatims ago</item>
+	</plurals>
+	<!-- argument is the address of a server -->
+	<string name="crowdsourcing_consent">While the journey companion is guiding you and you are on board a vehicle, Bimba will send:\n\n• your precise position, at most every 15 seconds,\n• the trip you are on,\n• the time.\n\nThe data goes to %1$s, where it is used to calculate delays for everyone. Bimba does not send your name or any account. Nothing is sent when the companion is not running.\n\nYou can turn this off at any time.</string>
+	<string name="agree_and_share">Agree and share</string>
+	<string name="do_not_share">Don’t share</string>
+	<string name="crowdsourcing_address_note">Changing the address turns sharing off, until you agree to it again.</string>
+	<string name="credits_ios">Vehicle icons from Temaki © rapideditor and Maki © Mapbox, CC0-1.0\n\nIcons © DB Systel GmbH, Apache-2.0\n\nTransitous logo © Mathis Brüchert, CC BY-SA 4.0\n\nMap library MapLibre Native (https://maplibre.org) © MapLibre contributors, BSD-2-Clause\n\nMaps by OpenFreeMap (https://openfreemap.org)\n\nTimetables by Transitous (https://transitous.org/sources)\n\nKotlin and Ktor © JetBrains, Apache-2.0</string>
+
+	<!-- kinds of vehicles, read by VoiceOver before the name of a line -->
+	<string name="vehicle_aerial_lift">aerial lift</string>
+	<string name="vehicle_aerial_rail">cable car</string>
+	<string name="vehicle_bus">bus</string>
+	<string name="vehicle_bus_night">night bus</string>
+	<string name="vehicle_bus_school">school bus</string>
+	<string name="vehicle_cable_tram">cable tram</string>
+	<string name="vehicle_chairlift">chairlift</string>
+	<string name="vehicle_coach">coach</string>
+	<string name="vehicle_ferry">ferry</string>
+	<string name="vehicle_funicular">funicular</string>
+	<string name="vehicle_metro">metro</string>
+	<string name="vehicle_monorail">monorail</string>
+	<string name="vehicle_plane">plane</string>
+	<string name="vehicle_taxi">taxi</string>
+	<string name="vehicle_train">train</string>
+	<string name="vehicle_train_distance">long-distance train</string>
+	<string name="vehicle_train_light">suburban train</string>
+	<string name="vehicle_train_night">night train</string>
+	<string name="vehicle_train_rapid">high-speed train</string>
+	<string name="vehicle_tram">tram</string>
+	<string name="vehicle_trolleybus">trolleybus</string>
+	<string name="vehicle_underground">underground</string>
+	<string name="vehicle_urban">urban railway</string>
+	<string name="vehicle_vehicle">vehicle</string>
+	<string name="vehicle_walk">walk</string>
+	<string name="vehicle_water_vehicle">boat</string>
+</resources>
