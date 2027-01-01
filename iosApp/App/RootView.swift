@@ -101,6 +101,7 @@ private struct RouteView: View {
         switch route {
         case let .searchResults(text): SearchResultsScreen(text: text)
         case .stopsNearby: StopsNearbyScreen()
+        case let .stopsNear(place): StopsNearScreen(place: place)
         case let .departures(input): DeparturesScreen(input: input)
         case let .lineGraph(input): LineGraphScreen(input: input)
         case let .journeys(request): JourneysScreen(request: request)

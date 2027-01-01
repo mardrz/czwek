@@ -1209,6 +1209,18 @@
         }
       }
     },
+    "arrow_direction" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrow pointing to the stop, at %1$@ o’clock"
+          }
+        }
+      }
+    },
     "at_time_string" : {
       "comment" : "argument is clock time (e.g. 13:45)",
       "extractionState" : "manual",
@@ -1747,6 +1759,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temizle"
+          }
+        }
+      }
+    },
+    "close" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
           }
         }
       }
@@ -11151,6 +11175,18 @@
         }
       }
     },
+    "no_stops_nearby" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No stops within %1$@"
+          }
+        }
+      }
+    },
     "now" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12591,6 +12627,18 @@
         }
       }
     },
+    "open_settings" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open settings"
+          }
+        }
+      }
+    },
     "optimalJourney" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13264,6 +13312,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "scheduled %1$@"
+          }
+        }
+      }
+    },
+    "search_hint" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for a stop, an address, coordinates or a plus code"
           }
         }
       }
@@ -22820,6 +22880,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sıfır"
+          }
+        }
+      }
+    },
+    "zoom_in_for_stops" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom in to see stops"
           }
         }
       }

@@ -110,7 +110,7 @@ class MotisRepository internal constructor(
 	suspend fun findPlaces(text: String, near: GeoPoint?, stopsOnly: Boolean): List<Place> {
 		val types = if (stopsOnly) listOf(LocationType.STOP) else LocationType.entries
 		val matches = client.geocode(text, types, near)
-		return mappingErrors { matches.map(mapper::place) }
+		return mappingErrors { mapper.places(matches) }
 	}
 
 	/**

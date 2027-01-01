@@ -56,11 +56,14 @@ final class AppContainer {
         options.mockServer.map { "\($0)/crowdsourcing" } ?? settings.crowdsourcingAddress
     }
 
-    /// The style of the map, following the setting and then the device.
+    /// Whether maps are dark, following the setting and then the device.
+    func isMapDark(isDeviceDark: Bool) -> Bool {
+        settings.mapAppearance == .dark || settings.mapAppearance == .device && isDeviceDark
+    }
+
     func mapStyle(isDeviceDark: Bool) -> URL {
         let server = options.mockServer ?? "https://tiles.openfreemap.org"
-        let isDark = settings.mapAppearance == .dark || settings.mapAppearance == .device && isDeviceDark
-        return URL(string: "\(server)/styles/\(isDark ? "dark" : "bright")")!
+        return URL(string: "\(server)/styles/\(isMapDark(isDeviceDark: isDeviceDark) ? "dark" : "bright")")!
     }
 
     /// Saves the address and connects to it. Returns false when it is not a web address.

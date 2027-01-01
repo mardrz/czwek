@@ -13,7 +13,9 @@ enum class PlaceKind { STOP, ADDRESS, POINT_OF_INTEREST, COORDINATE, CURRENT_LOC
  * Anywhere a journey can start or end.
  *
  * [name] is empty for [PlaceKind.CURRENT_LOCATION], which the UI should call "here" in its language.
- * [areas] goes from the smallest administrative area to the country.
+ * [areas] goes from the smallest administrative area to the country. [platform] is
+ * known for some stops only. [details] tells places with the same name apart: a description by the
+ * operator, or the street or district of a found place.
  */
 @Serializable
 data class Place(
@@ -26,8 +28,20 @@ data class Place(
 	val parentStopId: String?,
 	val stopCode: String?,
 	val level: Double?,
-	val lineTypes: List<LineType>
+	val lineTypes: List<LineType>,
+	val platform: String? = null,
+	val details: String? = null
 ) {
+	/** For Swift, which does not see default arguments. */
+	constructor(
+		kind: PlaceKind, name: String, areas: List<String>, position: GeoPoint, timeZoneId: String,
+		stopId: String?, parentStopId: String?, stopCode: String?, level: Double?,
+		lineTypes: List<LineType>
+	) : this(
+		kind, name, areas, position, timeZoneId, stopId, parentStopId, stopCode, level, lineTypes,
+		platform = null, details = null
+	)
+
 	/** [areas] ready to show under the name. */
 	val areaText: String
 		get() = areas.joinToString(", ")
