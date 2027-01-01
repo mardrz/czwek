@@ -28,7 +28,15 @@ STOP = "pl-Poznań_5"
 STOP_AREA = {"min": "52.404,16.925", "max": "52.414,16.905"}
 DESTINATION = "52.4560,16.9300"
 LINE = ("16", "TRAM", "52.410336,16.914349")
-LINE_VARIANTS = 2
+BRANCHING_LINE = (
+    "Franowo|Os. Lecha|Polanka|Kórnicka|Politechnika|Wrocławska|Fredry|Most Teatralny|Słowiańska|Kurpińskiego|Os. Sobieskiego",
+    "Starołęka PKM|Rondo Rataje|Kórnicka|Politechnika|Wrocławska|Fredry|Most Teatralny|Słowiańska|Kurpińskiego|Os. Sobieskiego",
+    "Franowo|Os. Lecha|Polanka|Kórnicka|Politechnika|Most Teatralny|Rynek Jeżycki|Ogrody",
+    "Franowo|Os. Lecha|Polanka|Kórnicka|Politechnika|Wrocławska|Gwarna|Most Teatralny|Słowiańska|Kurpińskiego|Os. Sobieskiego",
+    "Os. Sobieskiego|Kurpińskiego|Słowiańska|Most Teatralny|Fredry|Wrocławska|Politechnika|Kórnicka|Polanka|Os. Lecha|Franowo",
+    "Os. Sobieskiego|Kurpińskiego|Słowiańska|Most Teatralny|Fredry|Gwarna|Wrocławska|Fredry|Most Teatralny|Słowiańska",
+)
+"""Invented variants of the line with branches, a shortcut, and a loop, for its graph."""
 DROPPED = {"debugOutput", "requestParameters", "alternatives", "source", "importance", "agencyUrl",
            "agencyFareUrl", "routeUrl", "communicationPeriod", "tripFrom"}
 
@@ -69,6 +77,25 @@ def record_departures(time: str) -> None:
     calls[3]["place"] |= {"track": "2", "scheduledTrack": "1"}
     calls[4]["cancelled"] = calls[4]["place"]["cancelled"] = True
     save("stoptimes.json", board)
+    save("stoptimes-later.json", next_page(board))
+
+
+def next_page(board: dict) -> dict:
+    """The last page: the same services nine minutes later, in the timetable only."""
+    page = json.loads(json.dumps(board)) | {"nextPageCursor": ""}
+    for call in page["stopTimes"]:
+        place = call["place"]
+        call |= {"tripId": f"{call['tripId']}-later", "realTime": False, "cancelled": False}
+        place["cancelled"] = False
+        place["track"] = place.get("scheduledTrack")
+        for end in ("arrival", "departure"):
+            place.pop(end, None)
+            if scheduled := place.get(f"scheduled{end.capitalize()}"):
+                time = datetime.fromisoformat(scheduled) + timedelta(minutes=9)
+                place[end] = place[f"scheduled{end.capitalize()}"] = time.strftime("%Y-%m-%dT%H:%M:%SZ")
+        if place["track"] is None:
+            place.pop("track")
+    return page
 
 
 def record_journeys(time: str) -> None:
@@ -88,11 +115,29 @@ def record_line() -> None:
     )
     variants = [route | {"segments": []} for route in routes["routes"]
                 if route["mode"] == mode and any(r["id"] == line for r in route["transitRoutes"])]
-    variants = sorted(variants, key=lambda route: -route["numStops"])[:LINE_VARIANTS]
-    save("routes.json", routes | {"routes": variants, "polylines": [], "stops": []})
-    for route in variants:
-        index = route["routeIdx"]
-        save(f"route-details-{index}.json", fetch("/api/experimental/map/route-details", routeIdx=index))
+    details = {}
+    for route in sorted(variants, key=lambda route: -route["numStops"]):
+        found = fetch("/api/experimental/map/route-details", routeIdx=route["routeIdx"])
+        details.setdefault(found["stops"][0]["name"], (route, found))
+    directions = list(details.values())[:2]
+    save("routes.json", routes | {"routes": [route for route, _ in directions], "polylines": [], "stops": []})
+    for route, found in directions:
+        save(f"route-details-{route['routeIdx']}.json", found)
+    write_branching_line(directions[0][0], directions[0][1]["stops"][0])
+
+
+def write_branching_line(route: dict, place: dict) -> None:
+    names = list(dict.fromkeys(name for variant in BRANCHING_LINE for name in variant.split("|")))
+    empty = {"polylines": [], "stops": [], "zoomFiltered": False}
+    routes = []
+    for index, variant in enumerate(BRANCHING_LINE, start=1):
+        stops = [place | {"name": name, "stopId": STOP if name == "Most Teatralny" else f"pl-Poznań_test{names.index(name)}"}
+                 for name in variant.split("|")]
+        for stop in stops:
+            stop["parentId"] = stop["stopId"]
+        routes.append(route | {"routeIdx": index, "numStops": len(stops), "segments": []})
+        save(f"route-details-{index}.json", empty | {"routes": [routes[-1]], "stops": stops})
+    save("routes-branching.json", empty | {"routes": routes})
 
 
 def write_tile() -> None:

@@ -138,7 +138,8 @@ final class MockServer: @unchecked Sendable {
         case "/api/v1/geocode": .fixture("geocode.json")
         case "/api/v1/reverse-geocode": .fixture("reverse-geocode.json")
         case "/api/v6/map/stops": .fixture("stops.json")
-        case "/api/v6/stoptimes": .fixture("stoptimes.json")
+        case "/api/v6/stoptimes":
+            .fixture(request.query["pageCursor"] == nil ? "stoptimes.json" : "stoptimes-later.json")
         case "/api/v6/plan": .fixture("plan.json")
         case "/api/v6/trip": .fixture("trip.json")
         case "/api/experimental/map/routes": .fixture("routes.json")
