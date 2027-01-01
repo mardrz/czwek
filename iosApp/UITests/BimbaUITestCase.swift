@@ -28,10 +28,9 @@ class BimbaUITestCase: XCTestCase {
         _ screen: String? = nil, dark: Bool = false, language: String? = nil, textSize: String? = nil,
         location: String? = "52.4103,16.9143", arguments: [String] = []
     ) -> XCUIApplication {
-        XCUIDevice.shared.appearance = dark ? .dark : .light
         let app = XCUIApplication()
         app.launchArguments = [
-            "-BimbaMockServer", server.address,
+            "-BimbaMockServer", server.address, "-BimbaAppearance", dark ? "dark" : "light",
             "-AppleLanguages", "(\(language ?? "en-GB"))", "-AppleLocale", language ?? "en_GB",
         ] + arguments
         if let location { app.launchArguments += ["-BimbaLocation", location] }
