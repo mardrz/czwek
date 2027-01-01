@@ -54,12 +54,14 @@ extension BimbaUITestCase {
         return false
     }
 
-    /// A failure comes with a picture and the elements of the screen.
+    /// What reached the companion, see `CompanionTrace`.
+    var trace: [String] {
+        server.requests.map(\.path).filter { $0.hasPrefix("/trace/") }.map { String($0.dropFirst(7)) }
+    }
+
     func waitUntil(_ what: String, timeout: TimeInterval = 20, _ condition: () -> Bool) {
         let end = Date().addingTimeInterval(timeout)
         while !condition(), Date() < end { usleep(300_000) }
-        guard !condition() else { return }
-        screenshot("failed-" + what.replacingOccurrences(of: " ", with: "-"))
-        XCTFail("\(what)\n\(XCUIApplication().debugDescription)")
+        XCTAssertTrue(condition(), "\(what); reached the companion: \(trace)")
     }
 }

@@ -40,8 +40,10 @@ final class CompanionSession {
         self.services.location.onPosition = { [weak self] in self?.moved(to: $0) }
         self.services.reminders.onOpen = { [weak self] in self?.requestScreen() }
         CompanionControl.stop = { [weak self] in
+            self?.trace("intent")
             self?.stop()
             await self?.ending?.value
+            self?.trace("intent-done")
         }
     }
 
@@ -92,7 +94,15 @@ final class CompanionSession {
 
     func next() { send(CompanionEvent.NextRequested.shared) }
 
-    func skipLeg() { send(CompanionEvent.SkipLegRequested.shared) }
+    func skipLeg() {
+        let before = state?.legIndex ?? -1
+        send(CompanionEvent.SkipLegRequested.shared)
+        trace("skip-\(before)-\(state?.legIndex ?? -1)")
+    }
+
+    private func trace(_ event: String) {
+        CompanionTrace.note(event, server: container.options.mockServer)
+    }
 
     /// Time has passed. Runs by itself about every 15 seconds.
     func tick() {
