@@ -75,7 +75,9 @@ def delay(call: dict, minutes: int) -> None:
 def record_departures(time: str) -> None:
     board = fetch("/api/v6/stoptimes", stopId=STOP, n=12, time=time)
     calls = board["stopTimes"]
-    calls[1]["realTime"] = calls[3]["realTime"] = True
+    for call in (calls[1], calls[3]):
+        call["realTime"] = True
+        call["place"] |= {"arrivalTimestampReason": "PREDICTED", "departureTimestampReason": "PREDICTED"}
     delay(calls[3]["place"], 2)
     calls[3]["place"] |= {"track": "2", "scheduledTrack": "1"}
     calls[4]["cancelled"] = calls[4]["place"]["cancelled"] = True
@@ -89,7 +91,7 @@ def next_page(board: dict) -> dict:
     for call in page["stopTimes"]:
         place = call["place"]
         call |= {"tripId": f"{call['tripId']}-later", "realTime": False, "cancelled": False}
-        place["cancelled"] = False
+        place |= {"cancelled": False, "arrivalTimestampReason": "NO_RT_DATA", "departureTimestampReason": "NO_RT_DATA"}
         place["track"] = place.get("scheduledTrack")
         for end in ("arrival", "departure"):
             place.pop(end, None)
