@@ -63,4 +63,14 @@ final class ScreenshotTests: BimbaUITestCase {
         XCTAssertTrue(app.navigationBars.firstMatch.waitForExistence(timeout: 20))
         screenshot("search-arabic")
     }
+
+    /// The languages with the longest labels in the rail.
+    func testLabelsOfTheSideRail() throws {
+        try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "An iPhone has no rail")
+        for language in ["de", "et", "ta"] {
+            let app = launch("journey", language: language, textSize: "UICTContentSizeCategoryAccessibilityL")
+            XCTAssertTrue(app.buttons["rail.settings"].waitForExistence(timeout: 20))
+            screenshot("rail-\(language)")
+        }
+    }
 }

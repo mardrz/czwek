@@ -91,7 +91,8 @@ private struct TabButton: View {
     }
 }
 
-/// Settings and about at the side of wide screens.
+/// Settings and about at the side of wide screens. As wide as its longest label, so that none breaks
+/// inside a word.
 struct SideRail: View {
     @Environment(Router.self) private var router
 
@@ -101,17 +102,22 @@ struct SideRail: View {
                 Button { router.open(screen.route) } label: {
                     VStack(spacing: 4) {
                         Icon(screen.iconName)
-                        Text(screen.title).bimbaFont(.caption).lineLimit(2)
+                        Text(screen.title).bimbaFont(.caption).lineLimit(1)
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(minWidth: 80)
                     .contentShape(Rectangle())
+                }
+                .accessibilityShowsLargeContentViewer {
+                    Image(screen.iconName)
+                    Text(screen.title)
                 }
                 .accessibilityIdentifier("rail.\(screen.iconName)")
             }
         }
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .foregroundStyle(Palette.onSurfaceVariant)
         .padding(.horizontal, 8)
-        .frame(width: 96)
+        .fixedSize(horizontal: true, vertical: false)
         .frame(maxHeight: .infinity)
     }
 }
