@@ -28,9 +28,11 @@ STOP = "pl-Poznań_5"
 STOP_AREA = {"min": "52.404,16.925", "max": "52.414,16.905"}
 DESTINATION = "52.4560,16.9300"
 LINE = ("16", "TRAM", "52.410336,16.914349")
-LINE_VARIANTS = 2
-DROPPED = {"debugOutput", "requestParameters", "alternatives", "source", "importance", "agencyUrl",
-           "agencyFareUrl", "routeUrl", "communicationPeriod", "tripFrom"}
+DROPPED = {"alternatives", "importance", "agencyFareUrl", "routeUrl", "communicationPeriod"}
+"""Fields to leave out. They must be optional in the MOTIS specification, or nothing decodes."""
+
+EMPTIED = {"debugOutput", "requestParameters"}
+"""Large fields that the specification requires but the app does not read."""
 
 
 def fetch(path: str, **parameters) -> object:
@@ -44,7 +46,7 @@ def fetch(path: str, **parameters) -> object:
 
 def trimmed(value: object) -> object:
     if isinstance(value, dict):
-        return {k: trimmed(v) for k, v in value.items() if k not in DROPPED}
+        return {k: {} if k in EMPTIED else trimmed(v) for k, v in value.items() if k not in DROPPED}
     return [trimmed(v) for v in value] if isinstance(value, list) else value
 
 
@@ -80,6 +82,7 @@ def record_journeys(time: str) -> None:
 
 
 def record_line() -> None:
+    """The longest variant of the line in each direction."""
     line, mode, place = LINE
     latitude, longitude = map(float, place.split(","))
     routes = fetch(
@@ -88,11 +91,14 @@ def record_line() -> None:
     )
     variants = [route | {"segments": []} for route in routes["routes"]
                 if route["mode"] == mode and any(r["id"] == line for r in route["transitRoutes"])]
-    variants = sorted(variants, key=lambda route: -route["numStops"])[:LINE_VARIANTS]
-    save("routes.json", routes | {"routes": variants, "polylines": [], "stops": []})
-    for route in variants:
-        index = route["routeIdx"]
-        save(f"route-details-{index}.json", fetch("/api/experimental/map/route-details", routeIdx=index))
+    chosen = {}
+    for route in sorted(variants, key=lambda route: -route["numStops"]):
+        details = fetch("/api/experimental/map/route-details", routeIdx=route["routeIdx"])
+        names = [stop["name"] for stop in details["stops"]]
+        if not any(len(set(zip(names, names[1:])) & set(zip(other, other[1:]))) for other in chosen):
+            chosen[tuple(names)] = route
+            save(f"route-details-{route['routeIdx']}.json", details)
+    save("routes.json", routes | {"routes": list(chosen.values()), "polylines": [], "stops": []})
 
 
 def write_tile() -> None:
@@ -132,6 +138,8 @@ def write_style(name: str, background: str, opacity: float) -> None:
 def main() -> None:
     time = sys.argv[1]
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    for old in OUTPUT.glob("route-details-*.json"):
+        old.unlink()
     save("recording.json", {"time": time})
     places = [p for p in fetch("/api/v1/geocode", text="Most Teatralny", place="52.41,16.91")
               if p["lat"] > 0 and p.get("tz")]
