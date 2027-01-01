@@ -1,0 +1,751 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B10CD8FBC4E260EC78FF9BB6 /* MapLibre in Frameworks */ = {
+			isa = PBXBuildFile;
+			productRef = B11AA3AFFDDA114E76F3FE2C /* MapLibre */;
+		};
+		B1CFFF27C96089B93150F355 /* BimbaLiveActivity.appex in Embed Foundation Extensions */ = {
+			isa = PBXBuildFile;
+			fileRef = B1D160436B2863496C07C911 /* BimbaLiveActivity.appex */;
+			settings = {
+				ATTRIBUTES = (
+					RemoveHeadersOnCopy,
+				);
+			};
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		B12729910ACA3D7C6238EC10 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B198F54143AB4E86B28C3AFE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B196A1C5395D8B2087FD125E;
+			remoteInfo = BimbaLiveActivity;
+		};
+		B147631EA27550BF0080B000 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B198F54143AB4E86B28C3AFE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B127A42BBE40E8B61F8F6B80;
+			remoteInfo = Bimba;
+		};
+		B14608628EB7755473ACDE17 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B198F54143AB4E86B28C3AFE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B127A42BBE40E8B61F8F6B80;
+			remoteInfo = Bimba;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B134EC437E5837D0D5F6E620 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B1CFFF27C96089B93150F355 /* BimbaLiveActivity.appex */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		B1291278D1D977B1E84B23BE /* Bimba.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Bimba.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		B1D160436B2863496C07C911 /* BimbaLiveActivity.appex */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = BimbaLiveActivity.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		B1A00E8118D77E59763CD767 /* BimbaTests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = BimbaTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		B12A2032F2D9A038468AFE68 /* BimbaUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = BimbaUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		B10EA1F63DB58DB6EAB431F0 /* App-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "App-Info.plist";
+			sourceTree = "<group>";
+		};
+		B1CB3C038FCD907130BABD4F /* LiveActivity-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "LiveActivity-Info.plist";
+			sourceTree = "<group>";
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		B1FC4A695F02A8A53A129DCB /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		B168836C550EE20FAE0E06B2 /* Core */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Core;
+			sourceTree = "<group>";
+		};
+		B159B035367211A9382930B2 /* Design */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Design;
+			sourceTree = "<group>";
+		};
+		B1FC338F87A058158EB824B5 /* Features */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Features;
+			sourceTree = "<group>";
+		};
+		B1FB41A1855A38AA7207CC1F /* SharedUI */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SharedUI;
+			sourceTree = "<group>";
+		};
+		B187DF60DE337FB58864343E /* Resources */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		B1D586DBF05474895E77B807 /* LiveActivityShared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LiveActivityShared;
+			sourceTree = "<group>";
+		};
+		B14EC8ECCAE9651925454197 /* LiveActivityExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LiveActivityExtension;
+			sourceTree = "<group>";
+		};
+		B16F468820C7E41F905F682A /* TestSupport */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TestSupport;
+			sourceTree = "<group>";
+		};
+		B194D2B8E0EDAC37B3B2B5C4 /* UnitTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UnitTests;
+			sourceTree = "<group>";
+		};
+		B18D5093D2C263EEDEAE2010 /* UITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B132B32527350161AD2CC5B9 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10CD8FBC4E260EC78FF9BB6 /* MapLibre in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B10479FF0C61DBFBA33D7473 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B16FD8480DEBBB2A4FF2DF61 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1F736BA30211C5714C4E470 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B18851142DA56FD885CE668A /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B10EA1F63DB58DB6EAB431F0 /* App-Info.plist */,
+				B1CB3C038FCD907130BABD4F /* LiveActivity-Info.plist */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		B1FE0A091FDBFB3E9C31B7A1 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B1291278D1D977B1E84B23BE /* Bimba.app */,
+				B1D160436B2863496C07C911 /* BimbaLiveActivity.appex */,
+				B1A00E8118D77E59763CD767 /* BimbaTests.xctest */,
+				B12A2032F2D9A038468AFE68 /* BimbaUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B1B28B7AF69320201D1CF206 /* main */ = {
+			isa = PBXGroup;
+			children = (
+				B1FC4A695F02A8A53A129DCB /* App */,
+				B168836C550EE20FAE0E06B2 /* Core */,
+				B159B035367211A9382930B2 /* Design */,
+				B1FC338F87A058158EB824B5 /* Features */,
+				B1FB41A1855A38AA7207CC1F /* SharedUI */,
+				B187DF60DE337FB58864343E /* Resources */,
+				B1D586DBF05474895E77B807 /* LiveActivityShared */,
+				B14EC8ECCAE9651925454197 /* LiveActivityExtension */,
+				B16F468820C7E41F905F682A /* TestSupport */,
+				B194D2B8E0EDAC37B3B2B5C4 /* UnitTests */,
+				B18D5093D2C263EEDEAE2010 /* UITests */,
+				B18851142DA56FD885CE668A /* Config */,
+				B1FE0A091FDBFB3E9C31B7A1 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B127A42BBE40E8B61F8F6B80 /* Bimba */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1DF892D355D07548D51A9AC /* Build configuration list */;
+			buildPhases = (
+				B1B17EB192F8D22D50442F60 /* Build sharedKit */,
+				B1F05C4DF571DDFC2AA64333 /* Sources */,
+				B132B32527350161AD2CC5B9 /* Frameworks */,
+				B1C1386B43DADD62EB0530D3 /* Resources */,
+				B134EC437E5837D0D5F6E620 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B1F83713367345CDFC40B69C /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B1FC4A695F02A8A53A129DCB /* App */,
+				B168836C550EE20FAE0E06B2 /* Core */,
+				B159B035367211A9382930B2 /* Design */,
+				B1FC338F87A058158EB824B5 /* Features */,
+				B1FB41A1855A38AA7207CC1F /* SharedUI */,
+				B187DF60DE337FB58864343E /* Resources */,
+				B1D586DBF05474895E77B807 /* LiveActivityShared */,
+			);
+			name = Bimba;
+			packageProductDependencies = (
+				B11AA3AFFDDA114E76F3FE2C /* MapLibre */,
+			);
+			productName = Bimba;
+			productReference = B1291278D1D977B1E84B23BE /* Bimba.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B196A1C5395D8B2087FD125E /* BimbaLiveActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B16B7982E9820EF5E61A209E /* Build configuration list */;
+			buildPhases = (
+				B169E124521B4CCBBB29F0A5 /* Sources */,
+				B10479FF0C61DBFBA33D7473 /* Frameworks */,
+				B1C9665A31CFBCD5075758BD /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B1FB41A1855A38AA7207CC1F /* SharedUI */,
+				B187DF60DE337FB58864343E /* Resources */,
+				B1D586DBF05474895E77B807 /* LiveActivityShared */,
+				B14EC8ECCAE9651925454197 /* LiveActivityExtension */,
+			);
+			name = BimbaLiveActivity;
+			productName = BimbaLiveActivity;
+			productReference = B1D160436B2863496C07C911 /* BimbaLiveActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		B112D123E40DF80E1F468BA4 /* BimbaTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B13AD1DC95ADAEE7DC7907D4 /* Build configuration list */;
+			buildPhases = (
+				B17C1A2F2F4D69EE46B72AE3 /* Sources */,
+				B16FD8480DEBBB2A4FF2DF61 /* Frameworks */,
+				B14766DD53D4DCE624A7D117 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B1E2580FD909D13187C57BC7 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B16F468820C7E41F905F682A /* TestSupport */,
+				B194D2B8E0EDAC37B3B2B5C4 /* UnitTests */,
+			);
+			name = BimbaTests;
+			productName = BimbaTests;
+			productReference = B1A00E8118D77E59763CD767 /* BimbaTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		B11CB7C09C6842611FC7123E /* BimbaUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B18330C6470B93A7A8151B60 /* Build configuration list */;
+			buildPhases = (
+				B1B900896B2C0592CF04EA1F /* Sources */,
+				B1F736BA30211C5714C4E470 /* Frameworks */,
+				B1D844E57907D51A81692812 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B1B178CF8AFC2D19224157B4 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				B16F468820C7E41F905F682A /* TestSupport */,
+				B18D5093D2C263EEDEAE2010 /* UITests */,
+			);
+			name = BimbaUITests;
+			productName = BimbaUITests;
+			productReference = B12A2032F2D9A038468AFE68 /* BimbaUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B198F54143AB4E86B28C3AFE /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					B112D123E40DF80E1F468BA4 = {
+						TestTargetID = B127A42BBE40E8B61F8F6B80;
+					};
+					B11CB7C09C6842611FC7123E = {
+						TestTargetID = B127A42BBE40E8B61F8F6B80;
+					};
+				};
+			};
+			buildConfigurationList = B1BE675383C8D8962CB77946 /* Build configuration list */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				ar,
+				de,
+				"en-GB",
+				"en-US",
+				es,
+				et,
+				fr,
+				it,
+				pl,
+				ru,
+				ta,
+				tr,
+			);
+			mainGroup = B1B28B7AF69320201D1CF206;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B1776AC8087D0104D915453C /* MapLibre package */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B1FE0A091FDBFB3E9C31B7A1 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B127A42BBE40E8B61F8F6B80 /* Bimba */,
+				B196A1C5395D8B2087FD125E /* BimbaLiveActivity */,
+				B112D123E40DF80E1F468BA4 /* BimbaTests */,
+				B11CB7C09C6842611FC7123E /* BimbaUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B1C1386B43DADD62EB0530D3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1C9665A31CFBCD5075758BD /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B14766DD53D4DCE624A7D117 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1D844E57907D51A81692812 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		B1B17EB192F8D22D50442F60 /* Build sharedKit */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			name = "Build sharedKit";
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "\"$SRCROOT/Scripts/build_shared_kit.sh\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B1F05C4DF571DDFC2AA64333 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B169E124521B4CCBBB29F0A5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B17C1A2F2F4D69EE46B72AE3 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1B900896B2C0592CF04EA1F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B1F83713367345CDFC40B69C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B196A1C5395D8B2087FD125E /* BimbaLiveActivity */;
+			targetProxy = B12729910ACA3D7C6238EC10 /* PBXContainerItemProxy */;
+		};
+		B1E2580FD909D13187C57BC7 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B127A42BBE40E8B61F8F6B80 /* Bimba */;
+			targetProxy = B147631EA27550BF0080B000 /* PBXContainerItemProxy */;
+		};
+		B1B178CF8AFC2D19224157B4 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B127A42BBE40E8B61F8F6B80 /* Bimba */;
+			targetProxy = B14608628EB7755473ACDE17 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		B10DD5DF9413DA76733D4B99 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					sharedKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = xyz.apiote.bimba.czwek;
+			};
+			name = Debug;
+		};
+		B11DA25C950E08573A9AA908 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					sharedKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = xyz.apiote.bimba.czwek;
+			};
+			name = Release;
+		};
+		B1524440AA72E36EA40A766F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				INFOPLIST_FILE = "Config/LiveActivity-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = xyz.apiote.bimba.czwek.LiveActivity;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		B1678F461179D859F32DFC26 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				INFOPLIST_FILE = "Config/LiveActivity-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = xyz.apiote.bimba.czwek.LiveActivity;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		B119D9EEC1A73C6824561A67 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				OTHER_SWIFT_FLAGS = (
+					"$(inherited)",
+					"-Xfrontend",
+					"-disable-autolink-framework",
+					"-Xfrontend",
+					sharedKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = xyz.apiote.bimba.czwek.Tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Bimba.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Bimba";
+			};
+			name = Debug;
+		};
+		B1545FB07506E3BBEDD3D3B1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				OTHER_SWIFT_FLAGS = (
+					"$(inherited)",
+					"-Xfrontend",
+					"-disable-autolink-framework",
+					"-Xfrontend",
+					sharedKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = xyz.apiote.bimba.czwek.Tests;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Bimba.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Bimba";
+			};
+			name = Release;
+		};
+		B1D3EE993366EE998509585D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = xyz.apiote.bimba.czwek.UITests;
+				TEST_TARGET_NAME = Bimba;
+			};
+			name = Debug;
+		};
+		B1AFCD17B0B24CFB93E31BA9 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = xyz.apiote.bimba.czwek.UITests;
+				TEST_TARGET_NAME = Bimba;
+			};
+			name = Release;
+		};
+		B1A9263F6BA8DA996028BA40 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 48;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_DEBUG_DYLIB = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SHARED_KIT_DIR)",
+				);
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 3.99;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SHARED_KIT_DIR = "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B1D3E80A2FFA930D8D7223FB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 48;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_DEBUG_DYLIB = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SHARED_KIT_DIR)",
+				);
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 3.99;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SHARED_KIT_DIR = "$(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B1DF892D355D07548D51A9AC /* Build configuration list for PBXNativeTarget "Bimba" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B10DD5DF9413DA76733D4B99 /* Debug */,
+				B11DA25C950E08573A9AA908 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B16B7982E9820EF5E61A209E /* Build configuration list for PBXNativeTarget "BimbaLiveActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1524440AA72E36EA40A766F /* Debug */,
+				B1678F461179D859F32DFC26 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B13AD1DC95ADAEE7DC7907D4 /* Build configuration list for PBXNativeTarget "BimbaTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B119D9EEC1A73C6824561A67 /* Debug */,
+				B1545FB07506E3BBEDD3D3B1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B18330C6470B93A7A8151B60 /* Build configuration list for PBXNativeTarget "BimbaUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1D3EE993366EE998509585D /* Debug */,
+				B1AFCD17B0B24CFB93E31BA9 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1BE675383C8D8962CB77946 /* Build configuration list for PBXProject "Bimba" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1A9263F6BA8DA996028BA40 /* Debug */,
+				B1D3E80A2FFA930D8D7223FB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		B1776AC8087D0104D915453C /* XCRemoteSwiftPackageReference "maplibre-gl-native-distribution" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/maplibre/maplibre-gl-native-distribution";
+			requirement = {
+				kind = exactVersion;
+				version = 7.2.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B11AA3AFFDDA114E76F3FE2C /* MapLibre */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B1776AC8087D0104D915453C /* MapLibre package */;
+			productName = MapLibre;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = B198F54143AB4E86B28C3AFE /* Project object */;
+}

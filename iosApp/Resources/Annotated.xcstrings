@@ -1,0 +1,599 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "alight_at_this_stop" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Alight at this stop.</s>"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alight at this stop."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alight at this stop."
+          }
+        }
+      }
+    },
+    "approaching_stop" : {
+      "comment" : "parts inside annotations with lang=\"en\" will be read in English; parts inside annotations with lang=\"stop\" will be read in the language of the stop (stop names, street names, &c)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Approaching stop</s> <s lang=\"stop\">%1$@.</s>"
+          }
+        }
+      }
+    },
+    "companion_next_leg_no_platform" : {
+      "comment" : "parts inside annotations with lang=\"en\" will be read in English; parts inside annotations with lang=\"stop\" will be read in the language of the stop (stop names, street names, &c)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Head to stop</s> <s lang=\"stop\">%1$@</s> <s lang=\"en\">and board %2$@ towards</s> <s lang=\"stop\">%3$@</s>"
+          }
+        }
+      }
+    },
+    "companion_next_leg_platform" : {
+      "comment" : "parts inside annotations with lang=\"en\" will be read in English; parts inside annotations with lang=\"stop\" will be read in the language of the stop (stop names, street names, &c)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Head to stop</s> <s lang=\"stop\">%1$@</s><s lang=\"en\">, platform %2$@ and board %3$@ towards</s> <s lang=\"stop\">%4$@</s>"
+          }
+        }
+      }
+    },
+    "companion_transit_start" : {
+      "comment" : "parts inside annotations with lang other than \"stop\" (language must be specified) will be read in the specified language; parts inside annotations with lang=\"stop\" will be read in the language of the stop (stop names, street names, &c)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">This is %1$@ at stop</s> <s lang=\"stop\">%2$@</s> <s lang=\"en\">towards</s> <s lang=\"stop\">%3$@.</s> <s lang=\"en\">Alight at %4$@ stop, </s> <s lang=\"stop\">%5$@.</s>"
+          }
+        }
+      }
+    },
+    "companion_wait" : {
+      "comment" : "parts inside annotations with lang=\"en\" will be read in English; parts inside annotations with lang=\"stop\" will be read in the language of the stop (stop names, street names, &c)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Wait for %1$@ towards</s> <s lang=\"stop\">%2$@</s> <s lang=\"en\">arriving %3$@</s>"
+          }
+        }
+      }
+    },
+    "leg_is_not_rt" : {
+      "comment" : "leg of a journey, not of a human",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">This leg doesn’t have realtime data. Follow onboard instructions and mind the surroundings</s>"
+          }
+        }
+      }
+    },
+    "step_circle_clockwise" : {
+      "comment" : "argument is distance with unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, circle clockwise</s>"
+          }
+        }
+      }
+    },
+    "step_circle_clockwise_onto" : {
+      "comment" : "argument is distance with unit, second one is street name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, circle clockwise onto %2$@</s>"
+          }
+        }
+      }
+    },
+    "step_circle_counterclockwise" : {
+      "comment" : "argument is distance with unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, circle counterclockwise</s>"
+          }
+        }
+      }
+    },
+    "step_circle_counterclockwise_onto" : {
+      "comment" : "argument is distance with unit, second one is street name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, circle counterclockwise onto %2$@</s>"
+          }
+        }
+      }
+    },
+    "step_continue" : {
+      "comment" : "argument is distance with unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Continue for %1$@</s>"
+          }
+        }
+      }
+    },
+    "step_continue_onto" : {
+      "comment" : "argument is distance with unit, second one is street name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Continue for %1$@ onto %2$@</s>"
+          }
+        }
+      }
+    },
+    "step_depart" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Start moving</s>"
+          }
+        }
+      }
+    },
+    "step_hard_left" : {
+      "comment" : "argument is distance with unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, turn sharply left</s>"
+          }
+        }
+      }
+    },
+    "step_hard_left_onto" : {
+      "comment" : "argument is distance with unit, second one is street name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, turn sharply left onto %2$@</s>"
+          }
+        }
+      }
+    },
+    "step_hard_right" : {
+      "comment" : "argument is distance with unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, turn sharply right</s>"
+          }
+        }
+      }
+    },
+    "step_hard_right_onto" : {
+      "comment" : "argument is distance with unit, second one is street name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, turn sharply right onto %2$@</s>"
+          }
+        }
+      }
+    },
+    "step_left" : {
+      "comment" : "argument is distance with unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, turn left</s>"
+          }
+        }
+      }
+    },
+    "step_left_onto" : {
+      "comment" : "argument is distance with unit, second one is street name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, turn left onto %2$@</s>"
+          }
+        }
+      }
+    },
+    "step_lift" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Take the lift</s>"
+          }
+        }
+      }
+    },
+    "step_lift_down" : {
+      "comment" : "argument is number of levels",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Take the lift down %3$@ levels</s>"
+          }
+        }
+      }
+    },
+    "step_lift_up" : {
+      "comment" : "argument is number of levels",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Take the lift up %3$@ levels</s>"
+          }
+        }
+      }
+    },
+    "step_right" : {
+      "comment" : "argument is distance with unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, turn right</s>"
+          }
+        }
+      }
+    },
+    "step_right_onto" : {
+      "comment" : "argument is distance with unit, second one is street name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, turn right onto %2$@</s>"
+          }
+        }
+      }
+    },
+    "step_slightly_left" : {
+      "comment" : "argument is distance with unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, turn slightly left</s>"
+          }
+        }
+      }
+    },
+    "step_slightly_left_onto" : {
+      "comment" : "argument is distance with unit, second one is street name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, turn slightly left onto %2$@</s>"
+          }
+        }
+      }
+    },
+    "step_slightly_right" : {
+      "comment" : "argument is distance with unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, turn slightly right</s>"
+          }
+        }
+      }
+    },
+    "step_slightly_right_onto" : {
+      "comment" : "argument is distance with unit, second one is street name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, turn slightly right onto %2$@</s>"
+          }
+        }
+      }
+    },
+    "step_stairs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Take the stairs</s>"
+          }
+        }
+      }
+    },
+    "step_stairs_down" : {
+      "comment" : "argument is number of levels",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Take the stairs down %3$@ levels</s>"
+          }
+        }
+      }
+    },
+    "step_stairs_up" : {
+      "comment" : "argument is number of levels",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Take the stairs up %3$@ levels</s>"
+          }
+        }
+      }
+    },
+    "step_uturn_left" : {
+      "comment" : "argument is distance with unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, make a U-turn left</s>"
+          }
+        }
+      }
+    },
+    "step_uturn_right" : {
+      "comment" : "argument is distance with unit",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">In %1$@, make a U-turn right</s>"
+          }
+        }
+      }
+    },
+    "step_wait" : {
+      "comment" : "parts inside annotations with lang=\"en\" will be read in English; parts inside annotations with lang=\"stop\" will be read in the language of the stop (stop names, street names, &c)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Wait for %4$@ towards</s> <s lang=\"stop\">%5$@</s> <s lang=\"en\">arriving in %6$@</s>"
+          }
+        }
+      }
+    },
+    "step_wait_no_time" : {
+      "comment" : "parts inside annotations with lang=\"en\" will be read in English; parts inside annotations with lang=\"stop\" will be read in the language of the stop (stop names, street names, &c)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">Wait for %4$@ towards</s> <s lang=\"stop\">%5$@</s>"
+          }
+        }
+      }
+    },
+    "this_will_be_penultimate_stop" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s lang=\"en\">This will be the penultimate stop.</s>"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This will be the penultimate stop."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This will be the penultimate stop."
+          }
+        }
+      }
+    },
+    "vehicle_headsign" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s decoration=\"apply\">%1$@</s> » %2$@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s decoration=\"apply\">%1$@</s> » %2$@"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s decoration=\"apply\">%1$@</s> » %2$@"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s decoration=\"apply\">%1$@</s> » %2$@"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s decoration=\"apply\">%1$@</s> » %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@%2$@"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s decoration=\"apply\">%1$@</s> » %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s decoration=\"apply\">%1$@</s> » %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s decoration=\"apply\">%1$@</s> » %2$@"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s decoration=\"apply\">%1$@</s> » %2$@"
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s decoration=\"apply\">%1$@ </s>» %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "<s decoration=\"apply\">%1$@</s> » %2$@"
+          }
+        }
+      }
+    },
+    "vehicle_headsign_no_headsign" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "line <s decoration=\"apply\">%1$@</s>"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "line <s decoration=\"apply\">%1$@</s>"
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "line <s decoration=\"apply\">%1$@</s>"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linie <s decoration=\"apply\">%1$@</s>"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "línea<s decoration=\"apply\">%1$@</s>"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "liin <s decoration=\"apply\">%1$@</s>"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "linia <s decoration=\"apply\">%1$@</s>"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hat<s decoration=\"apply\">%1$@</s>"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

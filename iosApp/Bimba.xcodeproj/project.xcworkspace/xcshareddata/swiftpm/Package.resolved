@@ -1,0 +1,14 @@
+{
+  "pins" : [
+    {
+      "identity" : "maplibre-gl-native-distribution",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/maplibre/maplibre-gl-native-distribution",
+      "state" : {
+        "revision" : "32d3f5ef5eb82ab18aadbb1e51d495170c30501e",
+        "version" : "7.2.0"
+      }
+    }
+  ],
+  "version" : 2
+}

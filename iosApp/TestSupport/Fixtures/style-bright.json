@@ -1,0 +1,1 @@
+{"version":8,"name":"Mock","sources":{"tiles":{"type":"raster","tiles":["{server}/tiles/{z}/{x}/{y}.png"],"tileSize":256,"maxzoom":18}},"layers":[{"id":"background","type":"background","paint":{"background-color":"#eeeae2"}},{"id":"tiles","type":"raster","source":"tiles","paint":{"raster-opacity":1}}]}

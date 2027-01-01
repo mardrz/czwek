@@ -1,0 +1,89 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSLocationWhenInUseUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permission to use location is needed to find nearby stops, show current position on map, and guide you in the companion mode. Other features will work without it. It can be enabled and disabled in system settings any time."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permission to use location is needed to find nearby stops, show current position on map, and guide you in the companion mode. Other features will work without it. It can be enabled and disabled in system settings any time."
+          }
+        },
+        "en-US" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permission to use location is needed to find nearby stops, show current position on map, and guide you in the companion mode. Other features will work without it. It can be enabled and disabled in system settings any time."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "مطلوب إذن استخدام الموقع للعثور على المحطات القريبة وإظهار الموقع الحالي على الخريطة. ستعمل الميزات الأخرى بدون ذلك. يمكن تمكينه وتعطيله في إعدادات النظام في أي وقت."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standortzugriff ist notwendig um Stationen in der Nähe zu finden und die aktuelle Position auf der Karte anzuzeigen. Die anderen Funktionen funktionieren auch ohne ihn. Er kann später in den Systemeinstellungen aktiviert und deaktiviert werden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El permiso para usar la ubicación se necesita para encontrar paradas cercanas y mostrar la posición actual en el mapa. Otras funciones funcionarán sin él. Puede ser activado y desactivado en a los ajustes en cualquier momento."
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Õigus tuvastada asukohta on vajalik lähimate peatuste leidmiseks ja praeguse asukoha näitamiseks kaardil. Kõik muud funktsionaalsused toimivad ka ilma asukohta teadmata. Sa võid süsteemi seadistustest alati asukoha kasutamise õiguse sisse või välja lülitada - just nii nagu sulle oluline on."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’accès à la position est nécéssaire pour trouver les arrêts à proximité et afficher la position actuelle sur la carte. Les autres fonctions peuvent fonctionner sans cela. L’accès peut être activé ou désactiver dans les paramètres du système à tout moment."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "È necessaria l’autorizzazione all’uso della posizione per trovare le fermate vicine e per mostrare la posizione corrente sulla mappa. Le altre funzioni funzionano anche senza l’autorizzazione. Può essere attivata e disattivata in qualsiasi momento nelle impostazioni di sistema."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uprawnienia do używania lokalizacji są wymagane, aby znaleźć przystanki w pobliżu i pokazać aktualną pozycję na mapie. Pozostałe funkcje będą działały bez tych uprawnień. Mogą być one w każdym momencie nadane i odebrane w ustawieniach systemowych."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешение на использование местоположения необходимо для поиска ближайших остановок и отображения текущего положения на карте. Другие функции будут работать без него. Его можно включить и выключить в системных настройках в любое время."
+          }
+        },
+        "ta" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "அருகிலுள்ள நிறுத்தங்களைக் கண்டுபிடித்து வரைபடத்தில் தற்போதைய நிலையைக் காட்ட இருப்பிடத்தைப் பயன்படுத்த இசைவு தேவை. மற்ற நற்பொருத்தங்கள் இல்லாமல் வேலை செய்யும். கணினி அமைப்புகளில் எந்த நேரத்திலும் இது இயக்கப்பட்டு முடக்கப்படலாம்."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yakındaki durakları bulmak ve haritada mevcut konumunuzu göstermek için konum kullanma izni gereklidir. Diğer özellikler bu izin olmadan da çalışır. Sistem ayarlarından istediğiniz zaman etkinleştirilebilir ve devre dışı bırakılabilir."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
