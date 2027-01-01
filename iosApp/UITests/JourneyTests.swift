@@ -131,7 +131,7 @@ final class JourneyTests: BimbaUITestCase {
             cards.firstMatch.tap()
             for _ in 0..<3 { app.swipeUp(velocity: .fast) }
             for _ in 0..<4 { app.swipeDown(velocity: .fast) }
-            XCTAssertTrue(cards.firstMatch.isHittable)
+            waitUntil("the first card is back") { cards.firstMatch.isHittable }
         }
     }
 

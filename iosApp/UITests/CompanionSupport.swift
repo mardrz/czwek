@@ -54,9 +54,12 @@ extension BimbaUITestCase {
         return false
     }
 
+    /// A failure comes with a picture and the elements of the screen.
     func waitUntil(_ what: String, timeout: TimeInterval = 20, _ condition: () -> Bool) {
         let end = Date().addingTimeInterval(timeout)
         while !condition(), Date() < end { usleep(300_000) }
-        XCTAssertTrue(condition(), what)
+        guard !condition() else { return }
+        screenshot("failed-" + what.replacingOccurrences(of: " ", with: "-"))
+        XCTFail("\(what)\n\(XCUIApplication().debugDescription)")
     }
 }

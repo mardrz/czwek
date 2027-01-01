@@ -162,13 +162,34 @@ final class CompanionTests: BimbaUITestCase {
         let stop = springboard.buttons["Stop journey"].firstMatch
         XCTAssertTrue(stop.waitForExistence(timeout: 10), springboard.debugDescription)
         tapCentre(of: stop)
-        XCTAssertTrue(stop.waitForNonExistence(timeout: 15))
+        waitUntil("Live Activity ends from the Lock Screen") { !stop.exists }
         screenshot("live-activity-stopped")
         XCUIDevice.shared.press(.home)
-        app.activate()
-        waitUntil("the journey ended") { !app.buttons["stopJourney"].exists }
-        XCTAssertTrue(app.staticTexts["No journey in progress"].waitForExistence(timeout: 10))
+        checkStopped(app)
         screenshot("companion-none")
+    }
+
+    /// The Stop button in the expanded Dynamic Island.
+    func testStopFromDynamicIsland() {
+        let app = startCompanion(SimulatedJourney(start: .now, departure: 600))
+        sleep(2)
+        XCUIDevice.shared.press(.home)
+        sleep(3)
+        springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.03)).press(forDuration: 1.5)
+        let stop = springboard.buttons["Stop journey"].firstMatch
+        XCTAssertTrue(stop.waitForExistence(timeout: 10), springboard.debugDescription)
+        sleep(1)
+        tapCentre(of: stop)
+        waitUntil("Live Activity ends from the Dynamic Island") { !stop.exists }
+        checkStopped(app)
+    }
+
+    /// Opens the app, in which the journey must have ended.
+    private func checkStopped(_ app: XCUIApplication) {
+        app.activate()
+        waitUntil("no journey in progress") {
+            !app.buttons["stopJourney"].exists && app.staticTexts["No journey in progress"].exists
+        }
     }
 
     /// XCTest finds no point to tap in the elements of a Live Activity on the Lock Screen.
