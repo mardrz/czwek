@@ -15,7 +15,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Permission to use location is needed to find nearby stops and show current position on map. Other features will work without it. It can be enabled and disabled in system settings any time.</string>
+	<string>Permission to use location is needed to find nearby stops, show current position on map, and guide you in the companion mode. Other features will work without it. It can be enabled and disabled in system settings any time.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIAppFonts</key>
