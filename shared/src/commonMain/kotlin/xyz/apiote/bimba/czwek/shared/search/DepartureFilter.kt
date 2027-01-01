@@ -7,14 +7,17 @@ package xyz.apiote.bimba.czwek.shared.search
 import xyz.apiote.bimba.czwek.shared.model.Departure
 import xyz.apiote.bimba.czwek.shared.model.LineInfo
 
-/** Limits a departure board to chosen lines and platforms. An empty list does not limit anything. */
+/**
+ * Limits a departure board to chosen lines and platforms. An empty list does not limit anything.
+ * [platforms] are values of [Departure.platformKey].
+ */
 data class DepartureFilter(val lineNames: List<String>, val platforms: List<String>) {
 	val isEmpty: Boolean
 		get() = lineNames.isEmpty() && platforms.isEmpty()
 
 	fun matches(departure: Departure): Boolean =
 		(lineNames.isEmpty() || departure.line.shortName in lineNames) &&
-				(platforms.isEmpty() || departure.call.platform in platforms)
+				(platforms.isEmpty() || departure.platformKey in platforms)
 
 	fun apply(departures: List<Departure>): List<Departure> = departures.filter(::matches)
 
@@ -28,7 +31,7 @@ data class DepartureFilter(val lineNames: List<String>, val platforms: List<Stri
 
 		/** Platforms to choose from, in natural order. */
 		fun platformsIn(departures: List<Departure>): List<String> =
-			departures.mapNotNull { it.call.platform }.distinct().sortedWith(NaturalOrder)
+			departures.map { it.platformKey }.distinct().sortedWith(NaturalOrder)
 	}
 }
 
