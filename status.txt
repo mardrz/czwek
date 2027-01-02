@@ -1,0 +1,5 @@
+commit edd7e868f0675a5ed122671c0b63332e7cfb6ad8
+run https://github.com/mardrz/czwek/actions/runs/53257683225
+shared unchanged, passed earlier
+app cancelled
+runner macos-15

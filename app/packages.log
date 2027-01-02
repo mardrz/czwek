@@ -1,0 +1,16 @@
+Command line invocation:
+    /Applications/Xcode_26.3.app/Contents/Developer/usr/bin/xcodebuild -resolvePackageDependencies -project iosApp/Bimba.xcodeproj -scheme Bimba -clonedSourcePackagesDirPath spm
+
+Resolve Package Graph
+
+Fetching from https://github.com/maplibre/maplibre-gl-native-distribution
+
+Creating working copy of package ‘maplibre-gl-native-distribution’
+
+Checking out 7.2.0 of package ‘maplibre-gl-native-distribution’
+
+
+Resolved source packages:
+  MapLibre Native: https://github.com/maplibre/maplibre-gl-native-distribution @ 7.2.0
+
+resolved source packages: MapLibre Native
