@@ -74,6 +74,25 @@ final class DepartureBoardTests: XCTestCase {
         XCTAssertEqual(model.cursor, "5")
     }
 
+    /// iOS can stop and start the task of a screen while the first request is on its way.
+    func testBoardStartedAgainDoesNotWaitForTheNextRefresh() async {
+        stub.boards[nil] = TestDepartures.board([TestDepartures.departure("9", in: 1)])
+        stub.holdsNextAnswer = true
+        let model = model()
+        let first = Task { await model.run() }
+        while stub.requests.isEmpty { await Task.yield() }
+        first.cancel()
+        let second = Task { await model.run() }
+        for _ in 0..<200 where model.state.value == nil { try? await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(names(model), ["9@1"])
+        XCTAssertEqual(stub.requests.count, 2)
+        stub.release()
+        await first.value
+        XCTAssertEqual(names(model), ["9@1"])
+        second.cancel()
+        await second.value
+    }
+
     func testFailedRefreshKeepsDepartures() async {
         stub.boards[nil] = TestDepartures.board([TestDepartures.departure("9", in: 1)])
         let model = model()

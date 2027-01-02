@@ -58,10 +58,22 @@ enum TestDepartures {
 final class DeparturesStub {
     var boards: [String?: DepartureBoard] = [:]
     var error: Error?
+    /// Keeps the answer to the next request back until `release` is called.
+    var holdsNextAnswer = false
     private(set) var requests: [DeparturesRequest] = []
+    private var held: CheckedContinuation<Void, Never>?
+
+    func release() {
+        held?.resume()
+        held = nil
+    }
 
     func fetch(_ request: DeparturesRequest) async throws -> DepartureBoard {
         requests.append(request)
+        if holdsNextAnswer {
+            holdsNextAnswer = false
+            await withCheckedContinuation { held = $0 }
+        }
         if let error { throw error }
         return boards[request.pageCursor] ?? TestDepartures.board([])
     }
