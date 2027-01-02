@@ -38,6 +38,8 @@ final class DepartureBoardModel {
     @ObservationIgnored private var pageCount = 0
     /// Changes when the board starts anew, which makes late answers to older requests worthless.
     @ObservationIgnored private var generation = 0
+    /// Changes when a refresh is given up, so that it neither blocks the next one nor changes the board.
+    @ObservationIgnored private var refreshNumber = 0
     private var fruitlessPages = 0
 
     init(input: DeparturesInput, fetch: @escaping Fetch) {
@@ -81,6 +83,7 @@ final class DepartureBoardModel {
 
     /// Refreshes until the task is cancelled, which the screen does when it is not visible.
     func run() async {
+        giveUpRefresh()
         while !Task.isCancelled {
             await refresh()
             try? await Task.sleep(for: .seconds(Self.refreshInterval))
@@ -104,8 +107,14 @@ final class DepartureBoardModel {
         fruitlessPages = 0
         pageError = nil
         refreshError = nil
-        isRefreshing = false
+        giveUpRefresh()
         await refresh()
+    }
+
+    /// A cancelled refresh can still be waiting for its answer, which will not be shown.
+    private func giveUpRefresh() {
+        refreshNumber += 1
+        isRefreshing = false
     }
 
     func refresh() async {
@@ -115,15 +124,15 @@ final class DepartureBoardModel {
         }
         guard !isRefreshing else { return }
         isRefreshing = true
-        let current = generation
-        defer { if current == generation { isRefreshing = false } }
+        let current = refreshNumber
+        defer { if current == refreshNumber { isRefreshing = false } }
         let request = DeparturesRequest(
             stopId: stopId, time: filter.period?.startTime(timeZoneId: timeZoneId),
             limit: DeparturesRequest.companion.DEFAULT_LIMIT, isExactStop: isExactStop, pageCursor: nil
         )
         let pages = min(max(pageCount, 1), Self.refreshedPages)
         let result = await Loadable.from { try await self.load(pages, startingWith: request) }
-        guard current == generation, let result else { return }
+        guard current == refreshNumber, let result else { return }
         switch result {
         case let .loaded(loaded): show(loaded)
         case let .failed(kind):
