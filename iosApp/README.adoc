@@ -1,0 +1,34 @@
+// SPDX-FileCopyrightText: Marcin Drzewiecki
+//
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+= Bimba for iOS
+
+A native SwiftUI app for iPhone and iPad with iOS 17 or later.
+It gets its data and logic from the `shared` module, which Xcode uses as the framework `sharedKit`.
+
+== Building
+
+Needed are a Mac with Xcode 26 and JDK 21.
+
+. Open `iosApp/Bimba.xcodeproj`.
+. Choose the scheme `Bimba` and a simulator, then run.
+
+Xcode builds `sharedKit` with Gradle and fetches MapLibre by itself.
+To run on a device, choose your own team under _Signing & Capabilities_ for both the app and the Live Activity.
+
+== Testing
+
+[source,sh]
+----
+xcodebuild test -project iosApp/Bimba.xcodeproj -scheme Bimba \
+  -destination 'platform=iOS Simulator,name=iPhone 17'
+----
+
+The tests use a mock server with the answers in `TestSupport/Fixtures`, and need no network.
+`Scripts/record_fixtures.py` records them again.
+
+== Texts
+
+The catalogues in `Resources` are generated from the Android strings and from `Localisation/strings.xml`, which has the texts that only iOS needs.
+After changing either, run `Scripts/convert_strings.py`.
