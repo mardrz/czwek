@@ -15,6 +15,16 @@ struct MapScreen: View {
             .screen(title: Strings.text("title_map"), isRoot: true)
             .toolbarBackground(Palette.surface, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
+            .toolbar { ToolbarItem(placement: .principal) { title } }
+    }
+
+    /// The usual title would be in the system font, because the bar has its own background here.
+    private var title: some View {
+        Text(Strings.text("title_map"))
+            .bimbaFont(.headline)
+            .lineLimit(1)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
