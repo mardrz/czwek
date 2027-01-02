@@ -21,13 +21,16 @@ class DepartureFilterTest {
 		assertEquals(listOf("9@2", "9@4"), minutes(DepartureFilter(listOf("9"), emptyList())))
 		assertEquals(listOf("9@2"), minutes(DepartureFilter(listOf("9"), listOf("10"))))
 		assertEquals(listOf("10@1", "1A@3"), minutes(DepartureFilter(emptyList(), listOf("1", "2"))))
+		val stopId = departures.last().call.place.id
+		assertEquals(listOf("9@4"), minutes(DepartureFilter(emptyList(), listOf(stopId))))
 		assertTrue(DepartureFilter.NONE.isEmpty)
 	}
 
 	@Test
 	fun listsChoicesInNaturalOrder() {
 		assertEquals(listOf("1A", "9", "10"), DepartureFilter.linesIn(departures).map { it.shortName })
-		assertEquals(listOf("1", "2", "10"), DepartureFilter.platformsIn(departures))
+		val stopId = departures.last().call.place.id
+		assertEquals(listOf("1", "2", "10", stopId), DepartureFilter.platformsIn(departures))
 	}
 
 	@Test

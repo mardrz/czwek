@@ -12,9 +12,10 @@ struct TimePiece: View {
     let time: ZonedTime
     let scheduled: ZonedTime?
     var anchor: ZonedTime?
+    var alignment = HorizontalAlignment.trailing
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 0) {
+        VStack(alignment: alignment, spacing: 0) {
             if let old = scheduledText {
                 Text(old)
                     .bimbaFont(.caption)

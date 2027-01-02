@@ -2472,6 +2472,18 @@
         }
       }
     },
+    "delete_favourite" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete favourite"
+          }
+        }
+      }
+    },
     "depart_after" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3257,6 +3269,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sil"
+          }
+        }
+      }
+    },
+    "discard_favourites" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete and start again"
+          }
+        }
+      }
+    },
+    "discard_favourites_question" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All saved favourites will be lost."
           }
         }
       }
@@ -8644,6 +8680,18 @@
         }
       }
     },
+    "favourites_damaged" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The saved favourites cannot be read"
+          }
+        }
+      }
+    },
     "filtered" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9326,6 +9374,18 @@
         }
       }
     },
+    "later_departures" : {
+      "comment" : "button that loads departures after the last one in the list Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later departures"
+          }
+        }
+      }
+    },
     "lef" : {
       "comment" : "dozenal/duodecimal prefix 12^11",
       "extractionState" : "manual",
@@ -9706,6 +9766,30 @@
         }
       }
     },
+    "line_not_found" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The stops of this line are not available"
+          }
+        }
+      }
+    },
+    "line_stops" : {
+      "comment" : "button that opens a graph with the stops of a line Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stops of the line"
+          }
+        }
+      }
+    },
     "loading" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9832,6 +9916,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ek_sonuçlar_yükleniyor"
+          }
+        }
+      }
+    },
+    "loading_line" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading the stops of the line…"
           }
         }
       }
@@ -11183,6 +11279,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Harita uygulaması yüklü değil"
+          }
+        }
+      }
+    },
+    "no_matching_departures" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No departures match the filters"
           }
         }
       }
@@ -13841,6 +13949,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "näita selle reisisegmendi teateid ja hoiatusi"
+          }
+        }
+      }
+    },
+    "show_as_graph" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show as a graph"
+          }
+        }
+      }
+    },
+    "show_as_list" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show as a list"
           }
         }
       }

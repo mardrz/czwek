@@ -36,8 +36,6 @@ final class ScreenshotTests: BimbaUITestCase {
     func testFeaturePlaceholders() {
         capture("searchResults", title: "Results for ‘Most Teatralny’")
         capture("stopsNearby", title: "Stops nearby")
-        capture("departures", title: "Most Teatralny")
-        capture("lineGraph", title: "16")
         capture("journeys", title: "Journey")
         capture("companion", title: "Companion")
     }

@@ -164,6 +164,13 @@ data class Departure(
 	val scheduledTime: ZonedTime
 		get() = call.scheduledDeparture ?: call.scheduledArrival ?: time
 
+	/**
+	 * What platform filters compare: the number of the platform, or the ID of the stop when the
+	 * timetable has no numbers, as each side of a street is a stop of its own.
+	 */
+	val platformKey: String
+		get() = call.platform ?: call.place.id
+
 	/** Whether the trip ends here, so nobody can board. */
 	val isTerminusArrival: Boolean
 		get() = call.departure == null

@@ -34,6 +34,11 @@ final class FixtureTests: XCTestCase {
                 case "stoptimes":
                     let board = try await motis.departures(request: DeparturesRequest.companion.departingNow(stopId: "pl-Poznań_5"))
                     XCTAssertFalse(board.departures.isEmpty, name)
+                case "stoptimes-later":
+                    let first = DeparturesRequest.companion.departingNow(stopId: "pl-Poznań_5")
+                    let board = try await motis.departures(request: first.withPage(cursor: "LATER|1"))
+                    XCTAssertFalse(board.departures.isEmpty, name)
+                    XCTAssertNil(board.nextPageCursor, name)
                 case "plan":
                     let request = JourneyRequest.companion.departingNow(origin: stop, destination: SampleRoutes.address)
                     let page = try await motis.planJourneys(request: request)
@@ -44,9 +49,18 @@ final class FixtureTests: XCTestCase {
                 case "routes":
                     let line = try await motis.line(routeId: "pl-Poznań_16", stop: stop)
                     XCTAssertEqual(line.directions.count, 2, name)
+                case "routes-branching":
+                    server.replies["/api/experimental/map/routes"] = .fixture("routes-branching.json")
+                    let line = try await motis.line(routeId: "pl-Poznań_16", stop: stop)
+                    XCTAssertEqual(line.directions.count, 2, name)
+                    server.replies = [:]
                 case let name where name.hasPrefix("route-details-"):
-                    _ = try await motis.line(routeId: "pl-Poznań_16", stop: stop)
                     let index = name.replacing("route-details-", with: "")
+                    if index.count == 1 {
+                        server.replies["/api/experimental/map/routes"] = .fixture("routes-branching.json")
+                    }
+                    _ = try await motis.line(routeId: "pl-Poznań_16", stop: stop)
+                    server.replies = [:]
                     XCTAssertTrue(server.requests.contains { $0.query["routeIdx"] == index }, "\(name) is not in routes")
                 case "recording", "style-bright", "style-dark":
                     continue
