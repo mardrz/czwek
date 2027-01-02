@@ -44,7 +44,7 @@ struct PlaceCard: View {
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             if place.stopId != nil {
-                FavouriteButton(place: place, isExactStop: selection.isExactStop).id(place.id)
+                PlaceFavouriteButton(place: place, isExactStop: selection.isExactStop).id(place.id)
             }
             Button(action: onClose) { HeaderIcon(name: "cancel", label: Strings.text("close")) }
                 .accessibilityIdentifier("closePlace")
@@ -111,7 +111,7 @@ private struct HeaderIcon: View {
 }
 
 /// Saves the stop as a favourite or removes it. Undoing a removal by mistake keeps its filters and position.
-private struct FavouriteButton: View {
+private struct PlaceFavouriteButton: View {
     @Environment(AppContainer.self) private var container
     let place: Place
     let isExactStop: Bool
