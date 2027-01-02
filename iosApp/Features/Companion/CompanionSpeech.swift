@@ -6,58 +6,75 @@ import AVFoundation
 
 /// Speaks announcements, turning down music and podcasts for that time.
 @MainActor
-final class CompanionSpeech: NSObject, CompanionSpeaking {
-    private let synthesizer = AVSpeechSynthesizer()
-    /// What is being said or waits for its turn. The audio session ends when it is empty.
-    private var pending: [AVSpeechUtterance] = []
-
-    override init() {
-        super.init()
-        synthesizer.delegate = self
-    }
+final class CompanionSpeech: CompanionSpeaking {
+    private let speaker = Speaker()
 
     func say(_ parts: [Strings.Segment], stopLanguage: String?) {
-        synthesizer.stopSpeaking(at: .immediate)
-        pending = SpeechVoices.passages(parts, stopLanguage: stopLanguage, userLanguage: Strings.language)
-            .map { passage in
+        speaker.say(SpeechVoices.passages(parts, stopLanguage: stopLanguage, userLanguage: Strings.language))
+    }
+
+    func stop() {
+        speaker.say([])
+    }
+}
+
+/// Does the work on a queue of its own, as switching the audio session on and off and looking up
+/// voices can take long enough to hold up the screen. Everything happens in the order of the calls.
+private final class Speaker: NSObject, AVSpeechSynthesizerDelegate, @unchecked Sendable {
+    private let queue = DispatchQueue(label: "CompanionSpeech")
+    private var synthesizer: AVSpeechSynthesizer?
+    /// What is being said or waits for its turn. The audio session ends when it is empty.
+    private var pending: [AVSpeechUtterance] = []
+    private var isSessionActive = false
+
+    /// Speaks in place of what is being said. Without passages it only becomes silent.
+    func say(_ passages: [SpeechVoices.Passage]) {
+        queue.async { [self] in
+            synthesizer?.stopSpeaking(at: .immediate)
+            pending = passages.map { passage in
                 let utterance = AVSpeechUtterance(string: passage.text)
                 utterance.voice = SpeechVoices.voice(for: passage.language)
                 return utterance
             }
-        guard !pending.isEmpty else { return endSession() }
+            guard !pending.isEmpty else { return endSession() }
+            startSession()
+            let synthesizer = synthesizer ?? AVSpeechSynthesizer()
+            synthesizer.delegate = self
+            self.synthesizer = synthesizer
+            pending.forEach(synthesizer.speak)
+        }
+    }
+
+    private func startSession() {
         let session = AVAudioSession.sharedInstance()
         try? session.setCategory(
             .playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers]
         )
         try? session.setActive(true)
-        pending.forEach(synthesizer.speak)
-    }
-
-    func stop() {
-        synthesizer.stopSpeaking(at: .immediate)
-        pending = []
-        endSession()
-    }
-
-    private func ended(_ utterance: AVSpeechUtterance) {
-        guard let index = pending.firstIndex(where: { $0 === utterance }) else { return }
-        pending.remove(at: index)
-        if pending.isEmpty { endSession() }
+        isSessionActive = true
     }
 
     /// Lets other apps play at their usual volume again.
     private func endSession() {
+        guard isSessionActive else { return }
+        isSessionActive = false
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
     }
-}
 
-extension CompanionSpeech: AVSpeechSynthesizerDelegate {
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        Task { @MainActor in ended(utterance) }
+    private func ended(_ utterance: AVSpeechUtterance) {
+        queue.async { [self] in
+            guard let index = pending.firstIndex(where: { $0 === utterance }) else { return }
+            pending.remove(at: index)
+            if pending.isEmpty { endSession() }
+        }
     }
 
-    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        Task { @MainActor in ended(utterance) }
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        ended(utterance)
+    }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        ended(utterance)
     }
 }
 
