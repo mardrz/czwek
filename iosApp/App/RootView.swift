@@ -26,6 +26,12 @@ struct RootView: View {
         .onChange(of: phase, initial: true) { _, phase in
             if phase == .active { container.companion.resume() }
         }
+        .onChange(of: container.companion.screenRequests, initial: true) { _, requests in
+            if requests > 0 { router.open(.companion) }
+        }
+        .onOpenURL { url in
+            if url == CompanionLink.url { container.companion.requestScreen() }
+        }
     }
 }
 
@@ -101,6 +107,7 @@ private struct RouteView: View {
         switch route {
         case let .searchResults(text): SearchResultsScreen(text: text)
         case .stopsNearby: StopsNearbyScreen()
+        case let .stopsNear(place): StopsNearScreen(place: place)
         case let .departures(input): DeparturesScreen(input: input)
         case let .lineGraph(input): LineGraphScreen(input: input)
         case let .journeys(request): JourneysScreen(request: request)

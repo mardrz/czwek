@@ -19,7 +19,11 @@ struct MapCanvas: UIViewRepresentable {
     var insets = UIEdgeInsets.zero
     var onStyle: (MLNMapView, MLNStyle) -> Void = { _, _ in }
     var onUpdate: (MLNMapView) -> Void = { _ in }
-    /// The map came to rest after moving.
+    /// The map stopped moving, whether or not its tiles have arrived. The reason tells who moved it.
+    var onMove: (MLNMapView, MLNCameraChangeReason) -> Void = { _, _ in }
+    /// The style could not be loaded, for example without a connection.
+    var onFailure: (MLNMapView) -> Void = { _ in }
+    /// The map came to rest after moving, with all its tiles.
     var onIdle: (MLNMapView) -> Void = { _ in }
     var onTap: (MLNMapView, CGPoint) -> Void = { _, _ in }
     var onLongPress: (MLNMapView, CGPoint) -> Void = { _, _ in }
@@ -70,6 +74,16 @@ struct MapCanvas: UIViewRepresentable {
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
             canvas.onStyle(mapView, style)
             canvas.onUpdate(mapView)
+        }
+
+        func mapViewDidFailLoadingMap(_ mapView: MLNMapView, withError error: Error) {
+            canvas.onFailure(mapView)
+        }
+
+        func mapView(
+            _ mapView: MLNMapView, regionDidChangeWith reason: MLNCameraChangeReason, animated: Bool
+        ) {
+            canvas.onMove(mapView, reason)
         }
 
         func mapViewDidBecomeIdle(_ mapView: MLNMapView) {

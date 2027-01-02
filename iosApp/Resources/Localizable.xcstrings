@@ -1209,6 +1209,18 @@
         }
       }
     },
+    "arrow_direction" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arrow pointing to the stop, at %1$@ o’clock"
+          }
+        }
+      }
+    },
     "at_time_string" : {
       "comment" : "argument is clock time (e.g. 13:45)",
       "extractionState" : "manual",
@@ -1668,6 +1680,18 @@
         }
       }
     },
+    "choose_journey_ends" : {
+      "comment" : "journeys and the companion Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the origin and the destination to find journeys"
+          }
+        }
+      }
+    },
     "clear_date_selection" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1747,6 +1771,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temizle"
+          }
+        }
+      }
+    },
+    "close" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
           }
         }
       }
@@ -1857,6 +1893,18 @@
         }
       }
     },
+    "companion_arrived" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You have reached your destination"
+          }
+        }
+      }
+    },
     "companion_next_leg_no_platform" : {
       "comment" : "parts inside annotations with lang=\"en\" will be read in English; parts inside annotations with lang=\"stop\" will be read in the language of the stop (stop names, street names, &c)",
       "extractionState" : "manual",
@@ -1877,6 +1925,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Head to stop %1$@, platform %2$@ and board %3$@ towards %4$@"
+          }
+        }
+      }
+    },
+    "companion_not_running" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No journey in progress"
           }
         }
       }
@@ -2444,6 +2504,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Current stop:"
+          }
+        }
+      }
+    },
+    "delete_favourite" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete favourite"
           }
         }
       }
@@ -3233,6 +3305,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sil"
+          }
+        }
+      }
+    },
+    "discard_favourites" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete and start again"
+          }
+        }
+      }
+    },
+    "discard_favourites_question" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All saved favourites will be lost."
           }
         }
       }
@@ -6888,6 +6984,18 @@
         }
       }
     },
+    "earlier_journeys" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Earlier journeys"
+          }
+        }
+      }
+    },
     "eight" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8620,6 +8728,18 @@
         }
       }
     },
+    "favourites_damaged" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The saved favourites cannot be read"
+          }
+        }
+      }
+    },
     "filtered" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9302,6 +9422,30 @@
         }
       }
     },
+    "later_departures" : {
+      "comment" : "button that loads departures after the last one in the list Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later departures"
+          }
+        }
+      }
+    },
+    "later_journeys" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later journeys"
+          }
+        }
+      }
+    },
     "lef" : {
       "comment" : "dozenal/duodecimal prefix 12^11",
       "extractionState" : "manual",
@@ -9682,6 +9826,30 @@
         }
       }
     },
+    "line_not_found" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The stops of this line are not available"
+          }
+        }
+      }
+    },
+    "line_stops" : {
+      "comment" : "button that opens a graph with the stops of a line Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stops of the line"
+          }
+        }
+      }
+    },
     "loading" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9812,6 +9980,18 @@
         }
       }
     },
+    "loading_line" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading the stops of the line…"
+          }
+        }
+      }
+    },
     "loading_results" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -9932,6 +10112,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "yerel saat"
+          }
+        }
+      }
+    },
+    "location_permission" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permission to use location is needed to find nearby stops, show current position on map, and guide you in the companion mode. Other features will work without it. It can be enabled and disabled in system settings any time."
           }
         }
       }
@@ -11147,6 +11339,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Harita uygulaması yüklü değil"
+          }
+        }
+      }
+    },
+    "no_matching_departures" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No departures match the filters"
+          }
+        }
+      }
+    },
+    "no_stops_nearby" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No stops within %1$@"
           }
         }
       }
@@ -12591,6 +12807,18 @@
         }
       }
     },
+    "open_settings" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open settings"
+          }
+        }
+      }
+    },
     "optimalJourney" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -12840,6 +13068,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İlgi çekici yer"
+          }
+        }
+      }
+    },
+    "position_is_not_shared" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The vehicle’s position is not being shared now"
+          }
+        }
+      }
+    },
+    "position_is_shared" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The vehicle’s position is being shared"
           }
         }
       }
@@ -13264,6 +13516,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "scheduled %1$@"
+          }
+        }
+      }
+    },
+    "search_hint" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search for a stop, an address, coordinates or a plus code"
           }
         }
       }
@@ -13769,6 +14033,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "näita selle reisisegmendi teateid ja hoiatusi"
+          }
+        }
+      }
+    },
+    "show_all_journeys" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show all journeys"
+          }
+        }
+      }
+    },
+    "show_as_graph" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show as a graph"
+          }
+        }
+      }
+    },
+    "show_as_list" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show as a list"
           }
         }
       }
@@ -16511,6 +16811,18 @@
         }
       }
     },
+    "stop_sharing_position" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stop sharing"
+          }
+        }
+      }
+    },
     "stop_stub_in_zone" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -19091,6 +19403,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@%2$@Terametre önce"
+          }
+        }
+      }
+    },
+    "time_is_local_in" : {
+      "comment" : "shown when picking the time of a journey in another time zone; argument is the name of a place Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This is the local time in %1$@"
+          }
+        }
+      }
+    },
+    "times_may_be_outdated" : {
+      "comment" : "shown below the reason, such as being offline Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The times may be out of date."
           }
         }
       }
@@ -21753,6 +22089,18 @@
         }
       }
     },
+    "vehicle_bicycle" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bicycle"
+          }
+        }
+      }
+    },
     "vehicle_bus" : {
       "comment" : "Only on iOS, not translated yet.",
       "extractionState" : "manual",
@@ -21797,6 +22145,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "cable tram"
+          }
+        }
+      }
+    },
+    "vehicle_car" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "car"
           }
         }
       }
@@ -22820,6 +23180,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sıfır"
+          }
+        }
+      }
+    },
+    "zoom_in_for_stops" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zoom in to see stops"
           }
         }
       }

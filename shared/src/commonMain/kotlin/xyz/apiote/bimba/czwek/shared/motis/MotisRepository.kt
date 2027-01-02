@@ -17,6 +17,7 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import xyz.apiote.bimba.czwek.shared.DepartArrive
+import xyz.apiote.bimba.czwek.shared.api.transitous.model.Itinerary
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.LocationType
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.RouteDetails200Response
 import xyz.apiote.bimba.czwek.shared.api.transitous.model.RouteInfo
@@ -68,14 +69,16 @@ class MotisRepository internal constructor(
 			request.isWheelchairNeeded, detailedLegs = true, request.pageCursor
 		)
 		return mappingErrors {
-			val journeys = response.itineraries.mapNotNull(mapper::journey)
+			fun journeys(itineraries: List<Itinerary>) = itineraries.mapNotNull(mapper::journey)
+				.map { it.between(request.origin, request.destination) }
+			val journeys = journeys(response.itineraries)
 			JourneyPage(
 				if (request.departArrive == DepartArrive.ARRIVE) {
 					journeys.sortedByDescending { it.end.epochMilliseconds }
 				} else {
 					journeys
 				},
-				response.direct.mapNotNull(mapper::journey),
+				journeys(response.direct),
 				response.previousPageCursor.ifEmpty { null },
 				response.nextPageCursor.ifEmpty { null }
 			)
@@ -110,7 +113,7 @@ class MotisRepository internal constructor(
 	suspend fun findPlaces(text: String, near: GeoPoint?, stopsOnly: Boolean): List<Place> {
 		val types = if (stopsOnly) listOf(LocationType.STOP) else LocationType.entries
 		val matches = client.geocode(text, types, near)
-		return mappingErrors { matches.map(mapper::place) }
+		return mappingErrors { mapper.places(matches) }
 	}
 
 	/**

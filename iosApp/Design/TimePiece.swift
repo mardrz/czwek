@@ -12,9 +12,10 @@ struct TimePiece: View {
     let time: ZonedTime
     let scheduled: ZonedTime?
     var anchor: ZonedTime?
+    var alignment = HorizontalAlignment.trailing
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 0) {
+        VStack(alignment: alignment, spacing: 0) {
             if let old = scheduledText {
                 Text(old)
                     .bimbaFont(.caption)
@@ -23,6 +24,7 @@ struct TimePiece: View {
             }
             Text(timeText)
                 .bimbaFont(.body)
+                .alignmentGuide(.clock) { $0[.lastTextBaseline] }
             if let days {
                 Text(days).bimbaFont(.caption)
             }
@@ -50,4 +52,14 @@ struct TimePiece: View {
         [timeText, days, scheduledText.map { Strings.text("scheduled_time", $0) }]
             .compactMap { $0 }.joined(separator: ", ")
     }
+}
+
+extension VerticalAlignment {
+    private enum Clock: AlignmentID {
+        static func defaultValue(in context: ViewDimensions) -> CGFloat { context[.lastTextBaseline] }
+    }
+
+    /// The baseline of the time itself in a `TimePiece`, whatever stands above and below it, and the
+    /// last baseline of other views.
+    static let clock = VerticalAlignment(Clock.self)
 }

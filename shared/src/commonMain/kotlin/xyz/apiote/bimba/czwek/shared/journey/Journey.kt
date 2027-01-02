@@ -44,6 +44,18 @@ data class Journey(
 			end = if (index == legs.lastIndex) leg.end else end
 		)
 	}
+
+	/**
+	 * A copy that starts at [origin] and ends at [destination]. MOTIS calls ends that are not stops
+	 * "START" and "END", and does not know their time zone.
+	 */
+	internal fun between(origin: Place, destination: Place): Journey {
+		val first = legs.first()
+		val started = if (first.origin.place.stopId != null) this else withLeg(0, first.startingAt(origin))
+		val last = started.legs.last()
+		if (last.destination.place.stopId != null) return started
+		return started.withLeg(legs.lastIndex, last.endingAt(destination))
+	}
 }
 
 /** One part of a journey, without a change of vehicle. A full trip is also represented as a leg. */
@@ -100,6 +112,16 @@ data class Leg(
 		val arrives = stops[next].arrivalOrDeparture?.epochMilliseconds ?: return next
 		return if ((nowMilliseconds - departed) * 2 > arrives - departed) next else next - 1
 	}
+
+	internal fun startingAt(place: Place): Leg = copy(
+		origin = origin.copy(place = place), start = start.inZone(place.timeZoneId),
+		scheduledStart = scheduledStart.inZone(place.timeZoneId)
+	)
+
+	internal fun endingAt(place: Place): Leg = copy(
+		destination = destination.copy(place = place), end = end.inZone(place.timeZoneId),
+		scheduledEnd = scheduledEnd.inZone(place.timeZoneId)
+	)
 
 	/** Snaps a position to this leg's shape. */
 	fun snap(position: GeoPoint): SnappedPosition = Path(shape).snap(position)
