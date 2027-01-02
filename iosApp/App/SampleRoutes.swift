@@ -11,6 +11,10 @@ enum SampleRoutes {
     static func open(_ screen: String, router: Router, container: AppContainer) {
         if let tab = AppTab(rawValue: screen) {
             router.tab = tab
+        } else if screen == "plannedJourney" {
+            container.journeyDraft.origin = stop
+            container.journeyDraft.destination = address
+            router.tab = .journey
         } else if let route = route(screen) {
             router.open(route)
         }

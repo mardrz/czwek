@@ -113,6 +113,19 @@ class MotisRepositoryTest {
 	}
 
 	@Test
+	fun endsOfAJourneyAreThoseAskedFor() = runTest {
+		val there = Place.coordinate("there", centre, "Europe/Lisbon")
+		val journey = answering(Fixtures.PLAN).planJourneys(JourneyRequest.departingNow(here, there))
+			.journeys.single()
+		assertEquals(here, journey.legs.first().origin.place)
+		assertEquals(there, journey.legs.last().destination.place)
+		assertEquals("Europe/Lisbon", journey.end.timeZoneId)
+		assertEquals("Europe/Lisbon", journey.legs.last().scheduledEnd.timeZoneId)
+		assertEquals(WARSAW, journey.start.timeZoneId)
+		assertNotNull(journey.legs.first().destination.place.stopId)
+	}
+
+	@Test
 	fun sendsAllPlanningOptions() = runTest {
 		val arrival = assertNotNull(ZonedTime.fromLocal(2027, 1, 4, 9, 0, WARSAW))
 		answering(Fixtures.PLAN).planJourneys(

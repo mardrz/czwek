@@ -43,6 +43,15 @@ final class FixtureTests: XCTestCase {
                     let request = JourneyRequest.companion.departingNow(origin: stop, destination: SampleRoutes.address)
                     let page = try await motis.planJourneys(request: request)
                     XCTAssertEqual(page.journeys.count, 2, name)
+                case "plan-disrupted":
+                    server.replies["/api/v6/plan"] = .fixture("plan-disrupted.json")
+                    defer { server.replies["/api/v6/plan"] = nil }
+                    let request = JourneyRequest.companion.departingNow(origin: stop, destination: SampleRoutes.address)
+                    let legs = try await motis.planJourneys(request: request).journeys.flatMap(\.legs)
+                    XCTAssertTrue(legs.contains { $0.isCancelled }, name)
+                    XCTAssertTrue(legs.contains { $0.isAdditionalService }, name)
+                    XCTAssertTrue(legs.contains { $0.origin.isPlatformChanged }, name)
+                    XCTAssertTrue(legs.contains { $0.alerts.count == 2 }, name)
                 case "trip":
                     let trip = try await motis.trip(tripId: "x")
                     XCTAssertGreaterThan(trip.stops.count, 2, name)

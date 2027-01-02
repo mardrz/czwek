@@ -46,13 +46,30 @@ SPDX-License-Identifier: GPL-3.0-or-later
 	<string name="crowdsourcing_address_note">Changing the address turns sharing off, until you agree to it again.</string>
 	<string name="credits_ios">Vehicle icons from Temaki © rapideditor and Maki © Mapbox, CC0-1.0\n\nIcons © DB Systel GmbH, Apache-2.0\n\nTransitous logo © Mathis Brüchert, CC BY-SA 4.0\n\nMap library MapLibre Native (https://maplibre.org) © MapLibre contributors, BSD-2-Clause\n\nMaps by OpenFreeMap (https://openfreemap.org)\n\nTimetables by Transitous (https://transitous.org/sources)\n\nKotlin and Ktor © JetBrains, Apache-2.0</string>
 
+	<!-- journeys and the companion -->
+	<string name="choose_journey_ends">Choose the origin and the destination to find journeys</string>
+	<string name="show_all_journeys">Show all journeys</string>
+	<string name="earlier_journeys">Earlier journeys</string>
+	<string name="later_journeys">Later journeys</string>
+	<!-- shown when picking the time of a journey in another time zone; argument is the name of a place -->
+	<string name="time_is_local_in">This is the local time in %1$s</string>
+	<string name="companion_arrived">You have reached your destination</string>
+	<string name="companion_not_running">No journey in progress</string>
+	<!-- shown below the reason, such as being offline -->
+	<string name="times_may_be_outdated">The times may be out of date.</string>
+	<string name="position_is_shared">The vehicle’s position is being shared</string>
+	<string name="position_is_not_shared">The vehicle’s position is not being shared now</string>
+	<string name="stop_sharing_position">Stop sharing</string>
+
 	<!-- kinds of vehicles, read by VoiceOver before the name of a line -->
 	<string name="vehicle_aerial_lift">aerial lift</string>
 	<string name="vehicle_aerial_rail">cable car</string>
+	<string name="vehicle_bicycle">bicycle</string>
 	<string name="vehicle_bus">bus</string>
 	<string name="vehicle_bus_night">night bus</string>
 	<string name="vehicle_bus_school">school bus</string>
 	<string name="vehicle_cable_tram">cable tram</string>
+	<string name="vehicle_car">car</string>
 	<string name="vehicle_chairlift">chairlift</string>
 	<string name="vehicle_coach">coach</string>
 	<string name="vehicle_ferry">ferry</string>
