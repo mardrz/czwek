@@ -1,0 +1,53 @@
+{
+  "devicesAndConfigurations" : [
+    {
+      "device" : {
+        "architecture" : "arm64",
+        "deviceId" : "E52FF063-C6C6-41ED-ABC5-DCA85E02BEF5",
+        "deviceName" : "iPad Pro 11-inch (M5)",
+        "modelName" : "iPad Pro 11-inch (M5)",
+        "osBuildNumber" : "23F77",
+        "osVersion" : "26.5",
+        "platform" : "iOS Simulator"
+      },
+      "expectedFailures" : 0,
+      "failedTests" : 1,
+      "passedTests" : 14,
+      "skippedTests" : 0,
+      "testPlanConfiguration" : {
+        "configurationId" : "1",
+        "configurationName" : "Test Scheme Action"
+      }
+    }
+  ],
+  "environmentDescription" : "Bimba · Built with macOS 26.7.3",
+  "expectedFailures" : 0,
+  "failedTests" : 1,
+  "finishTime" : 1798868134.816,
+  "passedTests" : 14,
+  "result" : "Failed",
+  "skippedTests" : 0,
+  "startTime" : 1798867263.129,
+  "statistics" : [
+
+  ],
+  "testFailures" : [
+    {
+      "failureText" : "XCTAssertTrue failed - the companion did not start",
+      "targetName" : "BimbaUITests",
+      "testIdentifier" : 1,
+      "testIdentifierString" : "ScreenshotTests/testCompanion()",
+      "testIdentifierURL" : "test://com.apple.xcode/Bimba/BimbaUITests/ScreenshotTests/testCompanion",
+      "testName" : "testCompanion()"
+    }
+  ],
+  "title" : "Test - Bimba",
+  "topInsights" : [
+    {
+      "category" : "Longest Test Runs",
+      "impact" : "20% of duration",
+      "text" : "1 longest test run with outlier durations exceeding 131.31s (three standard deviations)"
+    }
+  ],
+  "totalTestCount" : 15
+}

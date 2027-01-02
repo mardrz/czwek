@@ -1,0 +1,5 @@
+commit dd4bab55cc0f823b70fd3f458af1489c762a7abd
+run https://github.com/mardrz/czwek/actions/runs/53248646610
+shared unchanged, passed earlier
+app failure
+runner macos-26

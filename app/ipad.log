@@ -1,0 +1,1140 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild test-without-building -project iosApp/Bimba.xcodeproj -scheme Bimba -destination "platform=iOS Simulator,name=iPad Pro 11-inch (M5),OS=latest" -derivedDataPath derived -clonedSourcePackagesDirPath spm SHARED_KIT_PREBUILT=YES SHARED_KIT_DIR=/Users/runner/work/czwek/czwek/kit "-only-testing:BimbaUITests/ScreenshotTests" -parallel-testing-enabled NO -resultBundlePath ipad.xcresult
+
+Build settings from command line:
+    SHARED_KIT_DIR = /Users/runner/work/czwek/czwek/kit
+    SHARED_KIT_PREBUILT = YES
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  MapLibre Native: https://github.com/maplibre/maplibre-gl-native-distribution @ 7.2.0
+
+Writing result bundle at path:
+	/Users/runner/work/czwek/czwek/ipad.xcresult
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:E52FF063-C6C6-41ED-ABC5-DCA85E02BEF5, OS:26.5, name:iPad Pro 11-inch (M5) }
+{ platform:iOS Simulator, arch:x86_64, id:E52FF063-C6C6-41ED-ABC5-DCA85E02BEF5, OS:26.5, name:iPad Pro 11-inch (M5) }
+2027-01-02 05:23:33.303234+0000 BimbaUITests-Runner[90873:248565] [Default] Running tests...
+2027-01-02 05:23:33.440321+0000 BimbaUITests-Runner[90873:248565] [UIKit App Config] Update the Info.plist: Launch screens will soon be required.
+objc[90873]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x108634310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x108668398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+Test Suite 'Selected tests' started at 2027-01-02 05:24:03.267.
+Test Suite 'BimbaUITests.xctest' started at 2027-01-02 05:24:03.268.
+Test Suite 'ScreenshotTests' started at 2027-01-02 05:24:03.268.
+Test Case '-[BimbaUITests.ScreenshotTests testCompanion]' started.
+    t =     0.00s Start Test at 2027-01-02 05:24:03.269
+    t =     1.54s Set Up
+2027-01-02 05:24:04.822611+0000 BimbaUITests-Runner[90873:249888] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     1.57s Open xyz.apiote.bimba.czwek
+    t =     1.57s     Launch xyz.apiote.bimba.czwek
+2027-01-02 05:24:17.386 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:24:17.387 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    90.24s         Setting up automation session
+    t =    90.64s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    92.83s Waiting 30.0s for "startCompanion" Button to exist
+    t =    93.89s     Checking `Expect predicate `existsNoRetry == 1` for object "startCompanion" Button`
+    t =    93.89s         Checking existence of `"startCompanion" Button`
+    t =    94.24s Find the "startCompanion" Button
+    t =    94.43s Find the "startCompanion" Button
+    t =    94.52s Find the "startCompanion" Button
+    t =    94.65s Find the "startCompanion" Button
+    t =    94.74s Find the "startCompanion" Button
+    t =    94.86s Find the "startCompanion" Button
+    t =    94.96s Tap "startCompanion" Button
+    t =    94.96s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    94.97s     Find the "startCompanion" Button
+    t =    95.04s     Check for interrupting elements affecting "startCompanion" Button
+    t =    95.34s         Wait for com.apple.springboard to idle
+    t =    95.74s     Synthesize event
+    t =    96.19s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    96.20s Waiting 1.0s for "stopJourney" Button to exist
+    t =    97.21s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =    97.23s         Checking existence of `"stopJourney" Button`
+    t =    97.36s         Capturing element debug description
+    t =    97.36s     Checking existence of `"stopJourney" Button`
+    t =    97.44s Collecting debug information to assist test failure triage
+    t =    97.44s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =    97.59s Checking existence of `"Allow" Button`
+    t =    97.67s Waiting 1.0s for "stopJourney" Button to exist
+    t =    98.68s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =    98.68s         Checking existence of `"stopJourney" Button`
+    t =    98.75s         Capturing element debug description
+    t =    98.75s     Checking existence of `"stopJourney" Button`
+    t =    98.81s Collecting debug information to assist test failure triage
+    t =    98.81s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =    98.89s Checking existence of `"Allow" Button`
+    t =    98.91s Waiting 1.0s for "stopJourney" Button to exist
+    t =    99.92s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =    99.92s         Checking existence of `"stopJourney" Button`
+    t =    99.99s         Capturing element debug description
+    t =    99.99s     Checking existence of `"stopJourney" Button`
+    t =   100.04s Collecting debug information to assist test failure triage
+    t =   100.04s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =   100.11s Checking existence of `"Allow" Button`
+    t =   100.14s Waiting 1.0s for "stopJourney" Button to exist
+    t =   101.14s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =   101.15s         Checking existence of `"stopJourney" Button`
+    t =   101.26s         Capturing element debug description
+    t =   101.27s     Checking existence of `"stopJourney" Button`
+    t =   101.31s Collecting debug information to assist test failure triage
+    t =   101.31s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =   101.40s Checking existence of `"Allow" Button`
+    t =   101.43s Waiting 1.0s for "stopJourney" Button to exist
+    t =   102.44s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =   102.44s         Checking existence of `"stopJourney" Button`
+    t =   102.53s         Capturing element debug description
+    t =   102.53s     Checking existence of `"stopJourney" Button`
+    t =   102.64s Collecting debug information to assist test failure triage
+    t =   102.64s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =   102.71s Checking existence of `"Allow" Button`
+    t =   102.75s Waiting 1.0s for "stopJourney" Button to exist
+    t =   103.75s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =   103.75s         Checking existence of `"stopJourney" Button`
+    t =   103.81s         Capturing element debug description
+    t =   103.81s     Checking existence of `"stopJourney" Button`
+    t =   103.88s Collecting debug information to assist test failure triage
+    t =   103.88s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =   103.96s Checking existence of `"Allow" Button`
+    t =   104.00s Waiting 1.0s for "stopJourney" Button to exist
+    t =   105.00s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =   105.00s         Checking existence of `"stopJourney" Button`
+    t =   105.07s         Capturing element debug description
+    t =   105.07s     Checking existence of `"stopJourney" Button`
+    t =   105.19s Collecting debug information to assist test failure triage
+    t =   105.19s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =   105.26s Checking existence of `"Allow" Button`
+    t =   105.29s Waiting 1.0s for "stopJourney" Button to exist
+    t =   106.30s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =   106.30s         Checking existence of `"stopJourney" Button`
+    t =   106.36s         Capturing element debug description
+    t =   106.36s     Checking existence of `"stopJourney" Button`
+    t =   106.47s Collecting debug information to assist test failure triage
+    t =   106.47s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =   106.54s Checking existence of `"Allow" Button`
+    t =   106.57s Waiting 1.0s for "stopJourney" Button to exist
+    t =   107.59s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =   107.60s         Checking existence of `"stopJourney" Button`
+    t =   107.85s         Capturing element debug description
+    t =   107.86s     Checking existence of `"stopJourney" Button`
+    t =   108.69s Collecting debug information to assist test failure triage
+    t =   108.69s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =   108.77s Checking existence of `"Allow" Button`
+    t =   108.84s Waiting 1.0s for "stopJourney" Button to exist
+    t =   109.84s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =   109.84s         Checking existence of `"stopJourney" Button`
+    t =   109.93s         Capturing element debug description
+    t =   109.93s     Checking existence of `"stopJourney" Button`
+    t =   109.97s Collecting debug information to assist test failure triage
+    t =   109.98s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =   110.05s Checking existence of `"Allow" Button`
+    t =   110.08s Waiting 1.0s for "stopJourney" Button to exist
+    t =   111.08s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =   111.08s         Checking existence of `"stopJourney" Button`
+    t =   111.18s         Capturing element debug description
+    t =   111.18s     Checking existence of `"stopJourney" Button`
+    t =   111.26s Collecting debug information to assist test failure triage
+    t =   111.26s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =   111.31s Checking existence of `"Allow" Button`
+    t =   114.21s Waiting 1.0s for "stopJourney" Button to exist
+    t =   115.21s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =   115.21s         Checking existence of `"stopJourney" Button`
+    t =   115.26s         Capturing element debug description
+    t =   115.26s     Checking existence of `"stopJourney" Button`
+    t =   115.32s Collecting debug information to assist test failure triage
+    t =   115.32s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =   115.39s Checking existence of `"Allow" Button`
+    t =   115.42s Waiting 1.0s for "stopJourney" Button to exist
+    t =   116.42s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =   116.43s         Checking existence of `"stopJourney" Button`
+    t =   116.48s         Capturing element debug description
+    t =   116.48s     Checking existence of `"stopJourney" Button`
+    t =   116.52s Collecting debug information to assist test failure triage
+    t =   116.53s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =   116.59s Checking existence of `"Allow" Button`
+    t =   116.62s Waiting 1.0s for "stopJourney" Button to exist
+    t =   117.63s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =   117.63s         Checking existence of `"stopJourney" Button`
+    t =   117.68s         Capturing element debug description
+    t =   117.68s     Checking existence of `"stopJourney" Button`
+    t =   117.72s Collecting debug information to assist test failure triage
+    t =   117.72s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =   117.78s Checking existence of `"Allow" Button`
+    t =   117.80s Waiting 1.0s for "stopJourney" Button to exist
+    t =   118.80s     Checking `Expect predicate `existsNoRetry == 1` for object "stopJourney" Button`
+    t =   118.80s         Checking existence of `"stopJourney" Button`
+    t =   118.86s         Capturing element debug description
+    t =   118.86s     Checking existence of `"stopJourney" Button`
+    t =   118.91s Collecting debug information to assist test failure triage
+    t =   118.91s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =   118.99s Checking existence of `"Allow" Button`
+    t =   119.02s Checking existence of `"stopJourney" Button`
+/Users/runner/work/czwek/czwek/iosApp/UITests/CompanionSupport.swift:40: error: -[BimbaUITests.ScreenshotTests testCompanion] : XCTAssertTrue failed - the companion did not start
+    t =   132.21s Tear Down
+    t =   132.76s     Added attachment named 'failure-testCompanion-ipad'
+    t =   132.76s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+    t =   133.18s     Requesting snapshot of accessibility hierarchy for app with pid 91845
+Elements at the failure of testCompanion:
+Attributes: Application, 0x107b94b40, pid: 91845, label: 'Bimba'
+Element subtree:
+ →Application, 0x107b94b40, pid: 91845, label: 'Bimba'
+    Window (Main), 0x107b94280, {{0.0, 0.0}, {834.0, 1210.0}}
+      Other, 0x107b96f80, {{0.0, 0.0}, {834.0, 1210.0}}
+        Other, 0x107b94500, {{0.0, 0.0}, {834.0, 1210.0}}
+          Other, 0x107b943c0, {{0.0, 0.0}, {834.0, 1210.0}}
+            Other, 0x107b96bc0, {{0.0, 0.0}, {834.0, 1210.0}}
+              Other, 0x107b97c00, {{0.0, 0.0}, {834.0, 1210.0}}
+                Button, 0x107b97200, {{8.0, 555.5}, {80.0, 43.5}}, identifier: 'rail.settings', label: 'Settings'
+                  Image, 0x107b97340, {{36.0, 555.5}, {24.0, 24.0}}
+                  StaticText, 0x107b975c0, {{8.0, 555.5}, {80.0, 43.5}}, label: 'Settings'
+                Button, 0x107b94780, {{8.0, 623.0}, {80.0, 43.5}}, identifier: 'rail.info', label: 'About'
+                  Image, 0x107b94640, {{36.0, 623.0}, {24.0, 24.0}}
+                  StaticText, 0x107b97ac0, {{8.0, 623.0}, {80.0, 43.5}}, label: 'About'
+                Other, 0x107b95180, {{96.0, 0.0}, {738.0, 1210.0}}
+                  NavigationBar, 0x107b97e80, {{96.0, 32.0}, {738.0, 54.0}}, identifier: 'Journey'
+                    Button, 0x107b97700, {{106.0, 32.0}, {44.0, 44.0}}, identifier: 'BackButton', label: 'Search'
+                    StaticText, 0x107b96d00, {{435.0, 43.0}, {59.5, 22.0}}, label: 'Journey'
+                  Other, 0x107b970c0, {{96.0, 0.0}, {738.0, 1210.0}}
+                    Other, 0x107b94f00, {{96.0, 0.0}, {738.0, 1210.0}}
+                      Other, 0x107b94c80, {{96.0, 0.0}, {738.0, 1210.0}}
+                        Other, 0x107b94dc0, {{96.0, 0.0}, {738.0, 1210.0}}
+                          ScrollView, 0x107b97980, {{96.0, 0.0}, {420.0, 1210.0}}
+                            Other, 0x107b95540, {{96.0, 0.0}, {420.0, 1210.0}}
+                              Other, 0x107b95040, {{96.0, 0.0}, {420.0, 140.8}}
+                            Other, 0x107b952c0, {{96.0, 0.0}, {420.0, 1210.0}}
+                            Other, 0x1151dfd40, {{96.0, 86.0}, {420.0, 520.0}}
+                              StaticText, 0x115272080, {{112.0, 102.0}, {288.5, 22.0}}, label: 'Most Teatralny » 9F4RFW4J+CX'
+                              Button, 0x115271cc0, {{128.0, 152.0}, {356.0, 81.5}}, identifier: 'journeyCard', label: '06:24, 06:37, 13 minutes, local time, walk, tram 99, walk', Selected
+                                Other, 0x115271e00, {{128.0, 152.0}, {47.0, 22.0}}, label: '06:24'
+                                  StaticText, 0x115271900, {{128.0, 152.0}, {47.0, 22.0}}, label: '06:24'
+                                StaticText, 0x115271b80, {{179.0, 152.0}, {8.5, 22.0}}, label: '–'
+                                Other, 0x115271a40, {{191.5, 152.0}, {47.0, 22.0}}, label: '06:37'
+                                  StaticText, 0x115271680, {{191.5, 152.0}, {47.0, 22.0}}, label: '06:37'
+                                StaticText, 0x1152717c0, {{410.5, 154.0}, {41.5, 19.5}}, label: '13 minutes'
+                                StaticText, 0x115271400, {{128.0, 182.0}, {52.5, 15.5}}, label: 'local time'
+                                Image, 0x115271540, {{128.0, 209.5}, {20.0, 20.0}}, label: 'walk'
+                                Other, 0x115271040, {{154.0, 205.5}, {55.0, 28.0}}, label: 'tram 99'
+                                  Image, 0x1152712c0, {{158.0, 209.5}, {20.0, 20.0}}
+                                  StaticText, 0x115271180, {{182.0, 209.8}, {19.0, 19.5}}, label: '99'
+                                Image, 0x115270f00, {{215.0, 209.5}, {20.0, 20.0}}, label: 'walk'
+                                Image, 0x115270c80, {{460.0, 152.0}, {24.0, 24.0}}
+                              Image, 0x115270dc0, {{224.0, 270.0}, {24.0, 24.0}}, label: 'walk'
+                              StaticText, 0x115270b40, {{256.0, 272.2}, {95.0, 19.5}}, label: '360 yards, 9 minutes'
+                              Other, 0x115270a00, {{145.0, 302.0}, {318.5, 136.0}}, identifier: 'ride'
+                                Other, 0x1152708c0, {{145.0, 306.0}, {47.0, 22.0}}, label: '06:34'
+                                  StaticText, 0x115270780, {{145.0, 306.0}, {47.0, 22.0}}, label: '06:34'
+                                Other, 0x115270500, {{200.0, 302.0}, {16.0, 30.0}}
+                                StaticText, 0x115270640, {{224.0, 306.0}, {114.0, 22.0}}, label: 'Most Teatralny'
+                                Other, 0x115270140, {{200.0, 332.0}, {16.0, 76.0}}
+                                Other, 0x1152703c0, {{224.0, 336.0}, {55.0, 28.0}}, label: 'tram 99'
+                                  Image, 0x115270280, {{228.0, 340.0}, {20.0, 20.0}}
+                                  StaticText, 0x115270000, {{252.0, 340.2}, {19.0, 19.5}}, label: '99'
+                                StaticText, 0x11526c000, {{287.0, 340.0}, {148.5, 19.5}}, label: 'towards Os. Sobieskiego'
+                                Image, 0x11526c140, {{443.5, 340.0}, {20.0, 20.0}}, label: 'departure is realtime'
+                                Button, 0x11526c280, {{224.0, 372.0}, {73.5, 32.0}}, identifier: 'stops', label: '3 stops'
+                                  StaticText, 0x11526c3c0, {{224.0, 372.0}, {73.5, 32.0}}, label: '3 stops'
+                                  Image, 0x11526c500, {{277.5, 378.0}, {20.0, 20.0}}
+                                Other, 0x11526c640, {{145.0, 412.0}, {47.0, 22.0}}, label: '06:35'
+                                  StaticText, 0x11526c780, {{145.0, 412.0}, {47.0, 22.0}}, label: '06:35'
+                                Other, 0x11526c8c0, {{200.0, 408.0}, {16.0, 30.0}}
+                                StaticText, 0x11526ca00, {{224.0, 412.0}, {94.0, 22.0}}, label: 'Kurpińskiego'
+                              Image, 0x11526cb40, {{224.0, 446.0}, {24.0, 24.0}}, label: 'walk'
+                              StaticText, 0x11526cc80, {{256.0, 448.2}, {95.0, 19.5}}, label: '240 yards, 2 minutes'
+                              Other, 0x11526cdc0, {{145.0, 478.0}, {47.0, 22.0}}, label: '06:37'
+                                StaticText, 0x11526cf00, {{145.0, 478.0}, {47.0, 22.0}}, label: '06:37'
+                              StaticText, 0x11526d040, {{224.0, 478.0}, {115.0, 22.0}}, label: '9F4RFW4J+CX'
+                              Button, 0x11526d180, {{128.0, 520.0}, {356.0, 54.0}}, identifier: 'startCompanion', label: 'start journey companion'
+                                Image, 0x11526d2c0, {{200.5, 535.0}, {24.0, 24.0}}
+                                StaticText, 0x11526d400, {{128.0, 520.0}, {356.0, 54.0}}, label: 'start journey companion'
+                            Other, 0x11526d540, {{483.0, 86.0}, {30.0, 1124.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                              Other, 0x11526d680, {{510.0, 673.0}, {3.0, 534.0}}
+                            Other, 0x11526d7c0, {{483.0, 86.0}, {30.0, 1124.0}}, label: 'Vertical scroll bar, 1 page', value: 0%
+                              Other, 0x11526d900, {{510.0, 673.0}, {3.0, 534.0}}
+                          Other, 0x11526da40, {{516.0, 86.0}, {318.0, 1124.0}}, identifier: 'map', label: 'Map', value: Zoom 16x.
+                            Button, 0x11526db80, {{786.0, 94.0}, {40.0, 40.0}}, label: 'Compass', value: north
+                            Button, 0x11526dcc0, {{800.0, 1156.0}, {26.0, 26.0}}, label: 'About this map'
+                  Other, 0x11526de00, {{96.0, 0.0}, {738.0, 1210.0}}
+                    Other, 0x11526df40, {{96.0, 0.0}, {738.0, 1210.0}}
+Path to element:
+ →Application, 0x107b94b40, pid: 91845, label: 'Bimba'
+Query chain:
+ →Find: Target Application 'xyz.apiote.bimba.czwek'
+  Output: {
+    Application, 0x11526e080, pid: 91845, label: 'Bimba'
+  }
+
+Test Case '-[BimbaUITests.ScreenshotTests testCompanion]' failed (133.773 seconds).
+Test Case '-[BimbaUITests.ScreenshotTests testDepartureScreens]' started.
+    t =     0.00s Start Test at 2027-01-02 05:26:17.044
+    t =     0.22s Set Up
+2027-01-02 05:26:17.283369+0000 BimbaUITests-Runner[90873:253761] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     0.25s Open xyz.apiote.bimba.czwek
+    t =     0.25s     Launch xyz.apiote.bimba.czwek
+    t =     0.25s         Terminate xyz.apiote.bimba.czwek:91845
+2027-01-02 05:26:18.417 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:26:18.417 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     4.94s         Setting up automation session
+    t =     7.60s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    10.94s Waiting 20.0s for "departure" Button to exist
+    t =    11.98s     Checking `Expect predicate `existsNoRetry == 1` for object "departure" Button`
+    t =    11.98s         Checking existence of `"departure" Button`
+    t =    13.50s Added attachment named 'departures-ipad'
+    t =    13.50s Waiting 20.0s for "departure" Button to exist
+    t =    14.54s     Checking `Expect predicate `existsNoRetry == 1` for object "departure" Button`
+    t =    14.54s         Checking existence of `"departure" Button`
+    t =    15.72s Checking existence of `"departure" Button`
+    t =    16.40s Find the "departure" Button
+    t =    17.06s Checking existence of `"departure" Button`
+    t =    17.66s Find the "departure" Button
+    t =    18.58s Checking existence of `"departure" Button`
+    t =    19.31s Find the "departure" Button
+    t =    19.88s Checking existence of `"departure" Button`
+    t =    20.62s Find the "departure" Button
+    t =    21.02s Checking existence of `"departure" Button`
+    t =    21.29s Find the "departure" Button
+    t =    21.57s Checking existence of `"departure" Button`
+    t =    21.86s Find the "departure" Button
+    t =    22.16s Checking existence of `"departure" Button`
+    t =    22.39s Find the "departure" Button
+    t =    22.69s Checking existence of `"departure" Button`
+    t =    22.99s Find the "departure" Button
+    t =    23.23s Checking existence of `"departure" Button`
+    t =    23.55s Find the "departure" Button
+    t =    24.02s Tap "departure" Button
+    t =    24.02s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    24.02s     Find the "departure" Button
+    t =    24.33s     Check for interrupting elements affecting "departure" Button
+    t =    24.59s         Wait for com.apple.springboard to idle
+    t =    24.69s     Synthesize event
+    t =    25.08s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    25.77s Waiting 5.0s for "closeDetails" Button to exist
+    t =    26.78s     Checking `Expect predicate `existsNoRetry == 1` for object "closeDetails" Button`
+    t =    26.78s         Checking existence of `"closeDetails" Button`
+    t =    28.45s Added attachment named 'departure-details-ipad'
+    t =    28.45s Tap "closeDetails" Button
+    t =    28.45s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    28.46s     Find the "closeDetails" Button
+    t =    28.80s     Check for interrupting elements affecting "closeDetails" Button
+    t =    28.99s         Wait for com.apple.springboard to idle
+    t =    29.04s     Synthesize event
+    t =    29.37s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    30.36s Waiting 5.0s for "closeDetails" Button to not exist
+    t =    31.38s     Checking `Expect predicate `existsNoRetry == 0` for object "closeDetails" Button`
+    t =    31.38s         Checking existence of `"closeDetails" Button`
+    t =    31.56s Tap "filter" Button
+    t =    31.56s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    31.56s     Find the "filter" Button
+    t =    31.73s     Check for interrupting elements affecting "filter" Button
+    t =    31.87s         Wait for com.apple.springboard to idle
+    t =    31.93s     Synthesize event
+    t =    32.25s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    33.56s Waiting 5.0s for "line.16" Button to exist
+    t =    34.59s     Checking `Expect predicate `existsNoRetry == 1` for object "line.16" Button`
+    t =    34.60s         Checking existence of `"line.16" Button`
+    t =    37.07s Tap "line.16" Button
+    t =    37.07s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    37.13s     Find the "line.16" Button
+    t =    38.53s     Check for interrupting elements affecting "line.16" Button
+    t =    38.99s         Wait for com.apple.springboard to idle
+    t =    39.02s     Synthesize event
+    t =    39.42s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    40.49s Added attachment named 'departures-filter-ipad'
+    t =    40.49s Swipe up Target Application 'xyz.apiote.bimba.czwek'
+    t =    40.49s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    40.50s     Find the Target Application 'xyz.apiote.bimba.czwek'
+    t =    41.05s     Check for interrupting elements affecting "Bimba" Application
+    t =    42.28s         Wait for com.apple.springboard to idle
+    t =    42.31s     Synthesize event
+    t =    42.83s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    45.29s Added attachment named 'departures-filter-platforms-ipad'
+    t =    45.29s Open xyz.apiote.bimba.czwek
+    t =    45.29s     Launch xyz.apiote.bimba.czwek
+    t =    45.29s         Terminate xyz.apiote.bimba.czwek:93536
+2027-01-02 05:27:03.416 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:27:03.416 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    48.01s         Setting up automation session
+    t =    49.76s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    52.01s Waiting 20.0s for "departure" Button to exist
+    t =    53.04s     Checking `Expect predicate `existsNoRetry == 1` for object "departure" Button`
+    t =    53.05s         Checking existence of `"departure" Button`
+    t =    55.76s Added attachment named 'departures-dark-ipad'
+    t =    55.76s Waiting 20.0s for "departure" Button to exist
+    t =    56.78s     Checking `Expect predicate `existsNoRetry == 1` for object "departure" Button`
+    t =    56.78s         Checking existence of `"departure" Button`
+    t =    58.84s Checking existence of `"departure" Button`
+    t =    61.22s Find the "departure" Button
+    t =    64.19s Checking existence of `"departure" Button`
+    t =    65.34s Find the "departure" Button
+    t =    66.18s Checking existence of `"departure" Button`
+    t =    67.39s Find the "departure" Button
+    t =    68.80s Checking existence of `"departure" Button`
+    t =    69.72s Find the "departure" Button
+    t =    71.18s Checking existence of `"departure" Button`
+    t =    72.37s Find the "departure" Button
+    t =    72.68s Checking existence of `"departure" Button`
+    t =    72.90s Find the "departure" Button
+    t =    73.31s Checking existence of `"departure" Button`
+    t =    73.71s Find the "departure" Button
+    t =    74.12s Checking existence of `"departure" Button`
+    t =    74.43s Find the "departure" Button
+    t =    74.76s Checking existence of `"departure" Button`
+    t =    75.08s Find the "departure" Button
+    t =    75.99s Tap "departure" Button
+    t =    76.00s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    76.01s     Find the "departure" Button
+    t =    77.69s     Check for interrupting elements affecting "departure" Button
+    t =    77.91s         Wait for com.apple.springboard to idle
+    t =    77.99s     Synthesize event
+    t =    78.30s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    78.64s Waiting 5.0s for "closeDetails" Button to exist
+    t =    79.64s     Checking `Expect predicate `existsNoRetry == 1` for object "closeDetails" Button`
+    t =    79.65s         Checking existence of `"closeDetails" Button`
+    t =    81.29s Added attachment named 'departure-details-dark-ipad'
+    t =    81.29s Tap "closeDetails" Button
+    t =    81.29s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    81.31s     Find the "closeDetails" Button
+    t =    81.64s     Check for interrupting elements affecting "closeDetails" Button
+    t =    81.80s         Wait for com.apple.springboard to idle
+    t =    81.83s     Synthesize event
+    t =    82.15s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    82.95s Waiting 5.0s for "closeDetails" Button to not exist
+    t =    83.98s     Checking `Expect predicate `existsNoRetry == 0` for object "closeDetails" Button`
+    t =    83.98s         Checking existence of `"closeDetails" Button`
+    t =    84.09s Tap "filter" Button
+    t =    84.09s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    84.09s     Find the "filter" Button
+    t =    84.21s     Check for interrupting elements affecting "filter" Button
+    t =    84.33s         Wait for com.apple.springboard to idle
+    t =    84.38s     Synthesize event
+    t =    84.72s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    86.50s Waiting 5.0s for "line.16" Button to exist
+    t =    87.53s     Checking `Expect predicate `existsNoRetry == 1` for object "line.16" Button`
+    t =    87.53s         Checking existence of `"line.16" Button`
+    t =    87.85s Tap "line.16" Button
+    t =    87.85s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    87.86s     Find the "line.16" Button
+    t =    88.16s     Check for interrupting elements affecting "line.16" Button
+    t =    88.61s         Wait for com.apple.springboard to idle
+    t =    88.65s     Synthesize event
+    t =    88.99s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    89.40s Added attachment named 'departures-filter-dark-ipad'
+    t =    89.40s Swipe up Target Application 'xyz.apiote.bimba.czwek'
+    t =    89.40s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    89.41s     Find the Target Application 'xyz.apiote.bimba.czwek'
+    t =    89.61s     Check for interrupting elements affecting "Bimba" Application
+    t =    89.97s         Wait for com.apple.springboard to idle
+    t =    90.01s     Synthesize event
+    t =    90.45s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    92.83s Added attachment named 'departures-filter-platforms-dark-ipad'
+    t =    92.84s Tear Down
+Test Case '-[BimbaUITests.ScreenshotTests testDepartureScreens]' passed (93.348 seconds).
+Test Case '-[BimbaUITests.ScreenshotTests testDepartureScreensWithLargeText]' started.
+    t =     0.00s Start Test at 2027-01-02 05:27:50.393
+    t =     0.04s Set Up
+2027-01-02 05:27:50.429767+0000 BimbaUITests-Runner[90873:253761] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     0.04s Open xyz.apiote.bimba.czwek
+    t =     0.04s     Launch xyz.apiote.bimba.czwek
+    t =     0.04s         Terminate xyz.apiote.bimba.czwek:94493
+2027-01-02 05:27:51.446 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:27:51.446 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     1.65s         Setting up automation session
+    t =     3.93s         Wait for xyz.apiote.bimba.czwek to idle
+    t =     6.21s Waiting 20.0s for "departure" Button to exist
+    t =     7.25s     Checking `Expect predicate `existsNoRetry == 1` for object "departure" Button`
+    t =     7.25s         Checking existence of `"departure" Button`
+    t =     7.70s Added attachment named 'departures-large-text-ipad'
+    t =     7.70s Tap "departure" Button
+    t =     7.70s     Wait for xyz.apiote.bimba.czwek to idle
+    t =     7.70s     Find the "departure" Button
+    t =     7.84s     Check for interrupting elements affecting "departure" Button
+    t =     7.93s         Wait for com.apple.springboard to idle
+    t =     7.97s     Synthesize event
+    t =     8.30s     Wait for xyz.apiote.bimba.czwek to idle
+    t =     8.54s Waiting 5.0s for "closeDetails" Button to exist
+    t =     9.58s     Checking `Expect predicate `existsNoRetry == 1` for object "closeDetails" Button`
+    t =     9.58s         Checking existence of `"closeDetails" Button`
+    t =    11.09s Added attachment named 'departure-details-large-text-ipad'
+    t =    11.09s Open xyz.apiote.bimba.czwek
+    t =    11.09s     Launch xyz.apiote.bimba.czwek
+    t =    11.09s         Terminate xyz.apiote.bimba.czwek:95701
+2027-01-02 05:28:02.531 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:28:02.531 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    13.23s         Setting up automation session
+    t =    14.84s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    17.89s Checking `Expect predicate `label CONTAINS "tram "` for object "favourite.pl-Poznań_5" Button`
+    t =    17.89s     Find the "favourite.pl-Poznań_5" Button
+    t =    18.21s Added attachment named 'favourites-large-text-ipad'
+    t =    18.21s Open xyz.apiote.bimba.czwek
+    t =    18.21s     Launch xyz.apiote.bimba.czwek
+    t =    18.21s         Terminate xyz.apiote.bimba.czwek:95850
+2027-01-02 05:28:09.659 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:28:09.659 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    20.49s         Setting up automation session
+    t =    21.95s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    24.26s Waiting 20.0s for "stop.pl-Poznań_5" Button to exist
+    t =    25.30s     Checking `Expect predicate `existsNoRetry == 1` for object "stop.pl-Poznań_5" Button`
+    t =    25.30s         Checking existence of `"stop.pl-Poznań_5" Button`
+    t =    25.64s Added attachment named 'line-graph-large-text-ipad'
+    t =    25.64s Open xyz.apiote.bimba.czwek
+    t =    25.64s     Launch xyz.apiote.bimba.czwek
+    t =    25.64s         Terminate xyz.apiote.bimba.czwek:96222
+2027-01-02 05:28:17.111 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:28:17.112 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    27.88s         Setting up automation session
+    t =    29.90s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    32.00s Waiting 20.0s for "departure" Button to exist
+    t =    33.03s     Checking `Expect predicate `existsNoRetry == 1` for object "departure" Button`
+    t =    33.03s         Checking existence of `"departure" Button`
+    t =    35.00s Added attachment named 'departures-polish-ipad'
+    t =    35.01s Tear Down
+Test Case '-[BimbaUITests.ScreenshotTests testDepartureScreensWithLargeText]' passed (35.361 seconds).
+Test Case '-[BimbaUITests.ScreenshotTests testFavouriteScreens]' started.
+    t =     0.00s Start Test at 2027-01-02 05:28:25.754
+    t =     0.04s Set Up
+2027-01-02 05:28:25.797608+0000 BimbaUITests-Runner[90873:253761] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     0.05s Open xyz.apiote.bimba.czwek
+    t =     0.05s     Launch xyz.apiote.bimba.czwek
+    t =     0.05s         Terminate xyz.apiote.bimba.czwek:96285
+2027-01-02 05:28:27.071 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:28:27.071 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.90s         Setting up automation session
+    t =     4.55s         Wait for xyz.apiote.bimba.czwek to idle
+    t =     7.82s Checking `Expect predicate `label CONTAINS "tram "` for object "favourite.pl-Poznań_4" Button`
+    t =     7.82s     Find the "favourite.pl-Poznań_4" Button
+    t =     8.20s Added attachment named 'favourites-cards-ipad'
+    t =     8.20s Open xyz.apiote.bimba.czwek
+    t =     8.20s     Launch xyz.apiote.bimba.czwek
+    t =     8.20s         Terminate xyz.apiote.bimba.czwek:96635
+2027-01-02 05:28:34.988 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:28:34.989 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    11.76s         Setting up automation session
+    t =    12.45s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    15.80s Checking `Expect predicate `label CONTAINS "tram "` for object "favourite.pl-Poznań_4" Button`
+    t =    15.80s     Find the "favourite.pl-Poznań_4" Button
+    t =    16.27s Added attachment named 'favourites-cards-dark-ipad'
+    t =    16.27s Tear Down
+Test Case '-[BimbaUITests.ScreenshotTests testFavouriteScreens]' passed (16.684 seconds).
+Test Case '-[BimbaUITests.ScreenshotTests testFeaturePlaceholders]' started.
+    t =     0.00s Start Test at 2027-01-02 05:28:42.439
+    t =     0.04s Set Up
+2027-01-02 05:28:42.479757+0000 BimbaUITests-Runner[90873:249674] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     0.05s Open xyz.apiote.bimba.czwek
+    t =     0.05s     Launch xyz.apiote.bimba.czwek
+    t =     0.05s         Terminate xyz.apiote.bimba.czwek:96875
+2027-01-02 05:28:43.526 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:28:43.526 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.36s         Setting up automation session
+    t =     3.86s         Wait for xyz.apiote.bimba.czwek to idle
+    t =     6.13s Waiting 20.0s for "Results for ‘Most Teatralny’" NavigationBar to exist
+    t =     7.18s     Checking `Expect predicate `existsNoRetry == 1` for object "Results for ‘Most Teatralny’" NavigationBar`
+    t =     7.18s         Checking existence of `"Results for ‘Most Teatralny’" NavigationBar`
+    t =     7.52s Added attachment named 'searchResults-ipad'
+    t =     7.52s Open xyz.apiote.bimba.czwek
+    t =     7.53s     Launch xyz.apiote.bimba.czwek
+    t =     7.53s         Terminate xyz.apiote.bimba.czwek:97195
+2027-01-02 05:28:51.029 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:28:51.029 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     9.86s         Setting up automation session
+    t =    13.39s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    15.97s Waiting 20.0s for "Stops nearby" NavigationBar to exist
+    t =    16.98s     Checking `Expect predicate `existsNoRetry == 1` for object "Stops nearby" NavigationBar`
+    t =    16.98s         Checking existence of `"Stops nearby" NavigationBar`
+    t =    17.42s Added attachment named 'stopsNearby-ipad'
+    t =    17.42s Open xyz.apiote.bimba.czwek
+    t =    17.42s     Launch xyz.apiote.bimba.czwek
+    t =    17.42s         Terminate xyz.apiote.bimba.czwek:97293
+2027-01-02 05:29:00.946 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:29:00.946 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    19.86s         Setting up automation session
+    t =    21.79s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    24.49s Waiting 20.0s for "Journey" NavigationBar to exist
+    t =    25.53s     Checking `Expect predicate `existsNoRetry == 1` for object "Journey" NavigationBar`
+    t =    25.53s         Checking existence of `"Journey" NavigationBar`
+    t =    25.94s Added attachment named 'journeys-ipad'
+    t =    25.94s Open xyz.apiote.bimba.czwek
+    t =    25.94s     Launch xyz.apiote.bimba.czwek
+    t =    25.94s         Terminate xyz.apiote.bimba.czwek:97565
+2027-01-02 05:29:09.399 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:29:09.399 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    27.98s         Setting up automation session
+    t =    29.62s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    31.83s Waiting 20.0s for "Companion" NavigationBar to exist
+    t =    32.85s     Checking `Expect predicate `existsNoRetry == 1` for object "Companion" NavigationBar`
+    t =    32.85s         Checking existence of `"Companion" NavigationBar`
+    t =    33.25s Added attachment named 'companion-ipad'
+    t =    33.25s Tear Down
+Test Case '-[BimbaUITests.ScreenshotTests testFeaturePlaceholders]' passed (33.583 seconds).
+Test Case '-[BimbaUITests.ScreenshotTests testJourneys]' started.
+    t =     0.00s Start Test at 2027-01-02 05:29:16.022
+    t =     0.05s Set Up
+2027-01-02 05:29:16.069550+0000 BimbaUITests-Runner[90873:249675] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     0.05s Open xyz.apiote.bimba.czwek
+    t =     0.05s     Launch xyz.apiote.bimba.czwek
+    t =     0.05s         Terminate xyz.apiote.bimba.czwek:97820
+2027-01-02 05:29:17.119 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:29:17.119 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.49s         Setting up automation session
+    t =     3.96s         Wait for xyz.apiote.bimba.czwek to idle
+    t =     6.00s Waiting 30.0s for "bestJourney" Button to exist
+    t =     7.01s     Checking `Expect predicate `existsNoRetry == 1` for object "bestJourney" Button`
+    t =     7.01s         Checking existence of `"bestJourney" Button`
+    t =     7.41s Added attachment named 'journey-planned-ipad'
+    t =     7.41s Open xyz.apiote.bimba.czwek
+    t =     7.41s     Launch xyz.apiote.bimba.czwek
+    t =     7.41s         Terminate xyz.apiote.bimba.czwek:97878
+2027-01-02 05:29:24.458 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:29:24.458 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    10.24s         Setting up automation session
+    t =    11.10s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    13.87s Waiting 30.0s for "startCompanion" Button to exist
+    t =    14.95s     Checking `Expect predicate `existsNoRetry == 1` for object "startCompanion" Button`
+    t =    14.95s         Checking existence of `"startCompanion" Button`
+    t =    18.95s Added attachment named 'journeys-disrupted-ipad'
+    t =    18.95s Open xyz.apiote.bimba.czwek
+    t =    18.95s     Launch xyz.apiote.bimba.czwek
+    t =    18.95s         Terminate xyz.apiote.bimba.czwek:98076
+2027-01-02 05:29:36.097 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:29:36.097 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    21.41s         Setting up automation session
+    t =    22.89s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    24.92s Waiting 30.0s for "bestJourney" Button to exist
+    t =    25.95s     Checking `Expect predicate `existsNoRetry == 1` for object "bestJourney" Button`
+    t =    25.95s         Checking existence of `"bestJourney" Button`
+    t =    26.45s Added attachment named 'journey-planned-dark-ipad'
+    t =    26.45s Open xyz.apiote.bimba.czwek
+    t =    26.45s     Launch xyz.apiote.bimba.czwek
+    t =    26.45s         Terminate xyz.apiote.bimba.czwek:98445
+2027-01-02 05:29:43.508 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:29:43.508 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    28.94s         Setting up automation session
+    t =    30.63s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    33.27s Waiting 30.0s for "startCompanion" Button to exist
+    t =    34.33s     Checking `Expect predicate `existsNoRetry == 1` for object "startCompanion" Button`
+    t =    34.33s         Checking existence of `"startCompanion" Button`
+    t =    37.94s Added attachment named 'journeys-disrupted-dark-ipad'
+    t =    37.94s Tear Down
+Test Case '-[BimbaUITests.ScreenshotTests testJourneys]' passed (38.267 seconds).
+Test Case '-[BimbaUITests.ScreenshotTests testLabelsOfTheSideRail]' started.
+    t =     0.00s Start Test at 2027-01-02 05:29:54.290
+    t =     0.05s Set Up
+2027-01-02 05:29:54.342861+0000 BimbaUITests-Runner[90873:253761] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     0.06s Open xyz.apiote.bimba.czwek
+    t =     0.06s     Launch xyz.apiote.bimba.czwek
+    t =     0.06s         Terminate xyz.apiote.bimba.czwek:98460
+2027-01-02 05:29:55.723 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:29:55.723 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     3.07s         Setting up automation session
+    t =     4.72s         Wait for xyz.apiote.bimba.czwek to idle
+    t =     6.90s Waiting 20.0s for "rail.settings" Button to exist
+    t =     7.93s     Checking `Expect predicate `existsNoRetry == 1` for object "rail.settings" Button`
+    t =     7.94s         Checking existence of `"rail.settings" Button`
+    t =     8.45s Added attachment named 'rail-de-ipad'
+    t =     8.45s Open xyz.apiote.bimba.czwek
+    t =     8.45s     Launch xyz.apiote.bimba.czwek
+    t =     8.45s         Terminate xyz.apiote.bimba.czwek:99135
+2027-01-02 05:30:03.765 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:30:03.766 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    10.74s         Setting up automation session
+    t =    12.04s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    14.04s Waiting 20.0s for "rail.settings" Button to exist
+    t =    15.07s     Checking `Expect predicate `existsNoRetry == 1` for object "rail.settings" Button`
+    t =    15.07s         Checking existence of `"rail.settings" Button`
+    t =    15.41s Added attachment named 'rail-et-ipad'
+    t =    15.41s Open xyz.apiote.bimba.czwek
+    t =    15.41s     Launch xyz.apiote.bimba.czwek
+    t =    15.41s         Terminate xyz.apiote.bimba.czwek:99293
+2027-01-02 05:30:10.742 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:30:10.742 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    17.69s         Setting up automation session
+    t =    18.77s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    20.86s Waiting 20.0s for "rail.settings" Button to exist
+    t =    21.88s     Checking `Expect predicate `existsNoRetry == 1` for object "rail.settings" Button`
+    t =    21.88s         Checking existence of `"rail.settings" Button`
+    t =    22.47s Added attachment named 'rail-ta-ipad'
+    t =    22.47s Tear Down
+Test Case '-[BimbaUITests.ScreenshotTests testLabelsOfTheSideRail]' passed (22.949 seconds).
+Test Case '-[BimbaUITests.ScreenshotTests testLargeTextAndTranslation]' started.
+    t =     0.00s Start Test at 2027-01-02 05:30:17.239
+    t =     0.04s Set Up
+2027-01-02 05:30:17.283248+0000 BimbaUITests-Runner[90873:249673] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     0.05s Open xyz.apiote.bimba.czwek
+    t =     0.05s     Launch xyz.apiote.bimba.czwek
+    t =     0.05s         Terminate xyz.apiote.bimba.czwek:99401
+2027-01-02 05:30:19.323 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:30:19.323 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.73s         Setting up automation session
+    t =     4.86s         Wait for xyz.apiote.bimba.czwek to idle
+    t =     7.37s Waiting 20.0s for "Settings" NavigationBar to exist
+    t =     8.40s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" NavigationBar`
+    t =     8.40s         Checking existence of `"Settings" NavigationBar`
+    t =     8.89s Added attachment named 'settings-large-text-ipad'
+    t =     8.90s Open xyz.apiote.bimba.czwek
+    t =     8.90s     Launch xyz.apiote.bimba.czwek
+    t =     8.90s         Terminate xyz.apiote.bimba.czwek:99770
+2027-01-02 05:30:27.251 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:30:27.251 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    13.18s         Setting up automation session
+    t =    14.74s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    16.78s Waiting 20.0s for "Search" NavigationBar to exist
+    t =    17.80s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" NavigationBar`
+    t =    17.80s         Checking existence of `"Search" NavigationBar`
+    t =    18.13s Added attachment named 'search-large-text-ipad'
+    t =    18.13s Open xyz.apiote.bimba.czwek
+    t =    18.13s     Launch xyz.apiote.bimba.czwek
+    t =    18.13s         Terminate xyz.apiote.bimba.czwek:157
+2027-01-02 05:30:36.412 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:30:36.412 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    20.62s         Setting up automation session
+    t =    22.11s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    24.58s Waiting 20.0s for "Ustawienia" NavigationBar to exist
+    t =    25.60s     Checking `Expect predicate `existsNoRetry == 1` for object "Ustawienia" NavigationBar`
+    t =    25.60s         Checking existence of `"Ustawienia" NavigationBar`
+    t =    26.05s Added attachment named 'settings-polish-ipad'
+    t =    26.05s Open xyz.apiote.bimba.czwek
+    t =    26.05s     Launch xyz.apiote.bimba.czwek
+    t =    26.05s         Terminate xyz.apiote.bimba.czwek:203
+2027-01-02 05:30:44.298 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:30:44.298 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    28.37s         Setting up automation session
+    t =    29.86s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    31.87s Waiting 20.0s for NavigationBar (First Match) to exist
+    t =    32.92s     Checking `Expect predicate `existsNoRetry == 1` for object NavigationBar (First Match)`
+    t =    32.92s         Checking existence of `NavigationBar (First Match)`
+    t =    33.17s Added attachment named 'search-arabic-ipad'
+    t =    33.17s Tear Down
+Test Case '-[BimbaUITests.ScreenshotTests testLargeTextAndTranslation]' passed (33.474 seconds).
+Test Case '-[BimbaUITests.ScreenshotTests testLineScreens]' started.
+    t =     0.00s Start Test at 2027-01-02 05:30:50.714
+    t =     0.04s Set Up
+2027-01-02 05:30:50.753497+0000 BimbaUITests-Runner[90873:249673] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     0.04s Open xyz.apiote.bimba.czwek
+    t =     0.04s     Launch xyz.apiote.bimba.czwek
+    t =     0.04s         Terminate xyz.apiote.bimba.czwek:663
+2027-01-02 05:30:51.817 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:30:51.817 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.15s         Setting up automation session
+    t =     3.62s         Wait for xyz.apiote.bimba.czwek to idle
+    t =     5.88s Waiting 20.0s for "stop.pl-Poznań_5" Button to exist
+    t =     6.93s     Checking `Expect predicate `existsNoRetry == 1` for object "stop.pl-Poznań_5" Button`
+    t =     6.93s         Checking existence of `"stop.pl-Poznań_5" Button`
+    t =     7.26s Added attachment named 'line-graph-ipad'
+    t =     7.26s Open xyz.apiote.bimba.czwek
+    t =     7.26s     Launch xyz.apiote.bimba.czwek
+    t =     7.26s         Terminate xyz.apiote.bimba.czwek:920
+2027-01-02 05:30:59.027 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:30:59.027 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     9.97s         Setting up automation session
+    t =    11.27s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    13.69s Waiting 20.0s for "stop.pl-Poznań_5" Button to exist
+    t =    14.73s     Checking `Expect predicate `existsNoRetry == 1` for object "stop.pl-Poznań_5" Button`
+    t =    14.73s         Checking existence of `"stop.pl-Poznań_5" Button`
+    t =    15.07s Added attachment named 'line-graph-branches-ipad'
+    t =    15.07s Tap "direction.1" Button
+    t =    15.07s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    15.08s     Find the "direction.1" Button
+    t =    15.14s     Check for interrupting elements affecting "direction.1" Button
+    t =    15.19s         Wait for com.apple.springboard to idle
+    t =    15.24s     Synthesize event
+    t =    15.55s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    16.78s Added attachment named 'line-graph-loop-ipad'
+    t =    16.78s Tap "graphMode" Button
+    t =    16.78s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    16.78s     Find the "graphMode" Button
+    t =    16.84s     Check for interrupting elements affecting "graphMode" Button
+    t =    16.90s         Wait for com.apple.springboard to idle
+    t =    16.94s     Synthesize event
+    t =    17.27s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    20.07s Added attachment named 'line-graph-list-ipad'
+    t =    20.08s Open xyz.apiote.bimba.czwek
+    t =    20.08s     Launch xyz.apiote.bimba.czwek
+    t =    20.08s         Terminate xyz.apiote.bimba.czwek:936
+2027-01-02 05:31:11.882 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:31:11.883 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    22.78s         Setting up automation session
+    t =    24.01s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    26.10s Waiting 20.0s for "stop.pl-Poznań_5" Button to exist
+    t =    27.11s     Checking `Expect predicate `existsNoRetry == 1` for object "stop.pl-Poznań_5" Button`
+    t =    27.11s         Checking existence of `"stop.pl-Poznań_5" Button`
+    t =    27.45s Added attachment named 'line-graph-dark-ipad'
+    t =    27.45s Open xyz.apiote.bimba.czwek
+    t =    27.45s     Launch xyz.apiote.bimba.czwek
+    t =    27.45s         Terminate xyz.apiote.bimba.czwek:1548
+2027-01-02 05:31:19.176 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:31:19.176 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    29.68s         Setting up automation session
+    t =    31.01s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    33.02s Waiting 20.0s for "stop.pl-Poznań_5" Button to exist
+    t =    34.06s     Checking `Expect predicate `existsNoRetry == 1` for object "stop.pl-Poznań_5" Button`
+    t =    34.06s         Checking existence of `"stop.pl-Poznań_5" Button`
+    t =    34.42s Added attachment named 'line-graph-branches-dark-ipad'
+    t =    34.42s Tap "direction.1" Button
+    t =    34.42s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    34.43s     Find the "direction.1" Button
+    t =    34.50s     Check for interrupting elements affecting "direction.1" Button
+    t =    34.61s         Wait for com.apple.springboard to idle
+    t =    34.65s     Synthesize event
+    t =    34.98s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    36.22s Added attachment named 'line-graph-loop-dark-ipad'
+    t =    36.22s Tap "graphMode" Button
+    t =    36.22s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    36.22s     Find the "graphMode" Button
+    t =    36.32s     Check for interrupting elements affecting "graphMode" Button
+    t =    36.42s         Wait for com.apple.springboard to idle
+    t =    36.46s     Synthesize event
+    t =    36.82s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    39.20s Added attachment named 'line-graph-list-dark-ipad'
+    t =    39.20s Tear Down
+Test Case '-[BimbaUITests.ScreenshotTests testLineScreens]' passed (39.563 seconds).
+Test Case '-[BimbaUITests.ScreenshotTests testMap]' started.
+    t =     0.00s Start Test at 2027-01-02 05:31:30.277
+    t =     0.04s Set Up
+2027-01-02 05:31:30.314790+0000 BimbaUITests-Runner[90873:258593] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     0.04s Open xyz.apiote.bimba.czwek
+    t =     0.04s     Launch xyz.apiote.bimba.czwek
+    t =     0.04s         Terminate xyz.apiote.bimba.czwek:1724
+2027-01-02 05:31:31.337 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:31:31.337 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.65s         Setting up automation session
+    t =     3.94s         Wait for xyz.apiote.bimba.czwek to idle
+    t =     6.10s Waiting 20.0s for "map" Other to exist
+    t =     7.14s     Checking `Expect predicate `existsNoRetry == 1` for object "map" Other`
+    t =     7.15s         Checking existence of `"map" Other`
+    t =    11.52s Added attachment named 'map-ipad'
+    t =    11.52s Open xyz.apiote.bimba.czwek
+    t =    11.52s     Launch xyz.apiote.bimba.czwek
+    t =    11.52s         Terminate xyz.apiote.bimba.czwek:2247
+2027-01-02 05:31:43.834 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:31:43.834 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    14.75s         Setting up automation session
+    t =    16.44s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    18.53s Waiting 20.0s for "map" Other to exist
+    t =    19.58s     Checking `Expect predicate `existsNoRetry == 1` for object "map" Other`
+    t =    19.58s         Checking existence of `"map" Other`
+    t =    24.00s Added attachment named 'map-dark-ipad'
+    t =    24.00s Tear Down
+Test Case '-[BimbaUITests.ScreenshotTests testMap]' passed (24.430 seconds).
+Test Case '-[BimbaUITests.ScreenshotTests testMapAndSearchWithLargeText]' started.
+    t =     0.00s Start Test at 2027-01-02 05:31:54.709
+    t =     0.07s Set Up
+2027-01-02 05:31:54.774162+0000 BimbaUITests-Runner[90873:249675] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     0.07s Open xyz.apiote.bimba.czwek
+    t =     0.07s     Launch xyz.apiote.bimba.czwek
+    t =     0.07s         Terminate xyz.apiote.bimba.czwek:2562
+2027-01-02 05:31:55.849 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:31:55.849 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.59s         Setting up automation session
+    t =     4.91s         Wait for xyz.apiote.bimba.czwek to idle
+    t =     7.25s Waiting 20.0s for "place.pl-Poznań_6" Button to exist
+    t =     8.30s     Checking `Expect predicate `existsNoRetry == 1` for object "place.pl-Poznań_6" Button`
+    t =     8.30s         Checking existence of `"place.pl-Poznań_6" Button`
+    t =     8.61s Added attachment named 'nearby-large-text-ipad'
+    t =     8.62s Open xyz.apiote.bimba.czwek
+    t =     8.62s     Launch xyz.apiote.bimba.czwek
+    t =     8.62s         Terminate xyz.apiote.bimba.czwek:3131
+2027-01-02 05:32:05.398 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:32:05.399 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    12.04s         Setting up automation session
+    t =    13.95s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    16.06s Waiting 20.0s for "searchField" TextField to exist
+    t =    17.10s     Checking `Expect predicate `existsNoRetry == 1` for object "searchField" TextField`
+    t =    17.10s         Checking existence of `"searchField" TextField`
+    t =    17.21s Tap "searchField" TextField
+    t =    17.21s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    17.22s     Find the "searchField" TextField
+    t =    17.25s     Check for interrupting elements affecting "searchField" TextField
+    t =    17.30s         Wait for com.apple.springboard to idle
+    t =    17.34s     Synthesize event
+    t =    17.64s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    20.03s Type 'Most' into "searchField" TextField
+    t =    20.03s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    20.53s     Find the "searchField" TextField
+    t =    23.07s     Check for interrupting elements affecting "searchField" TextField
+    t =    23.17s         Wait for com.apple.springboard to idle
+    t =    23.23s     Synthesize event
+    t =    23.52s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    23.67s Waiting 10.0s for "place.pl-Poznań_5" Button to exist
+    t =    24.73s     Checking `Expect predicate `existsNoRetry == 1` for object "place.pl-Poznań_5" Button`
+    t =    24.74s         Checking existence of `"place.pl-Poznań_5" Button`
+    t =    25.00s Tap "place.pl-Poznań_5" Button
+    t =    25.00s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    25.00s     Find the "place.pl-Poznań_5" Button
+    t =    25.08s     Check for interrupting elements affecting "place.pl-Poznań_5" Button
+    t =    25.20s         Wait for com.apple.springboard to idle
+    t =    25.25s     Synthesize event
+    t =    25.65s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    26.23s Waiting 10.0s for "placeName" StaticText to exist
+    t =    27.32s     Checking `Expect predicate `existsNoRetry == 1` for object "placeName" StaticText`
+    t =    27.32s         Checking existence of `"placeName" StaticText`
+    t =    30.64s Added attachment named 'map-place-large-text-ipad'
+    t =    30.64s Tear Down
+Test Case '-[BimbaUITests.ScreenshotTests testMapAndSearchWithLargeText]' passed (30.911 seconds).
+Test Case '-[BimbaUITests.ScreenshotTests testMapWithStops]' started.
+    t =     0.00s Start Test at 2027-01-02 05:32:25.621
+    t =     0.04s Set Up
+2027-01-02 05:32:25.657039+0000 BimbaUITests-Runner[90873:253761] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     0.04s Open xyz.apiote.bimba.czwek
+    t =     0.04s     Launch xyz.apiote.bimba.czwek
+    t =     0.04s         Terminate xyz.apiote.bimba.czwek:3240
+2027-01-02 05:32:26.705 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:32:26.705 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.20s         Setting up automation session
+    t =     3.72s         Wait for xyz.apiote.bimba.czwek to idle
+    t =     6.78s Waiting 20.0s for "showLocation" Button to exist
+    t =     7.82s     Checking `Expect predicate `existsNoRetry == 1` for object "showLocation" Button`
+    t =     7.82s         Checking existence of `"showLocation" Button`
+    t =     8.93s Tap "showLocation" Button
+    t =     8.93s     Wait for xyz.apiote.bimba.czwek to idle
+    t =     8.94s     Find the "showLocation" Button
+    t =     9.01s     Check for interrupting elements affecting "showLocation" Button
+    t =     9.08s         Wait for com.apple.springboard to idle
+    t =     9.12s     Synthesize event
+    t =     9.49s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    13.80s Added attachment named 'map-around-ipad'
+    t =    13.81s Tap "searchField" TextField
+    t =    13.81s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    13.85s     Find the "searchField" TextField
+    t =    14.02s     Check for interrupting elements affecting "searchField" TextField
+    t =    14.10s         Wait for com.apple.springboard to idle
+    t =    14.16s     Synthesize event
+    t =    14.47s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    15.55s Type 'Most' into "searchField" TextField
+    t =    15.56s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    15.98s     Find the "searchField" TextField
+    t =    16.16s     Check for interrupting elements affecting "searchField" TextField
+    t =    16.24s         Wait for com.apple.springboard to idle
+    t =    16.27s     Synthesize event
+    t =    16.55s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    16.56s Waiting 10.0s for "place.pl-Poznań_5" Button to exist
+    t =    17.58s     Checking `Expect predicate `existsNoRetry == 1` for object "place.pl-Poznań_5" Button`
+    t =    17.59s         Checking existence of `"place.pl-Poznań_5" Button`
+    t =    17.91s Added attachment named 'map-suggestions-ipad'
+    t =    17.91s Tap "place.pl-Poznań_5" Button
+    t =    17.91s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    17.91s     Find the "place.pl-Poznań_5" Button
+    t =    18.03s     Check for interrupting elements affecting "place.pl-Poznań_5" Button
+    t =    18.12s         Wait for com.apple.springboard to idle
+    t =    18.16s     Synthesize event
+    t =    18.48s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    18.64s Waiting 10.0s for "placeName" StaticText to exist
+    t =    19.67s     Checking `Expect predicate `existsNoRetry == 1` for object "placeName" StaticText`
+    t =    19.67s         Checking existence of `"placeName" StaticText`
+    t =    22.97s Added attachment named 'map-place-ipad'
+    t =    22.97s Open xyz.apiote.bimba.czwek
+    t =    22.98s     Launch xyz.apiote.bimba.czwek
+    t =    22.98s         Terminate xyz.apiote.bimba.czwek:4194
+2027-01-02 05:32:49.686 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:32:49.686 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    25.22s         Setting up automation session
+    t =    26.79s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    28.93s Waiting 20.0s for "showLocation" Button to exist
+    t =    29.97s     Checking `Expect predicate `existsNoRetry == 1` for object "showLocation" Button`
+    t =    29.97s         Checking existence of `"showLocation" Button`
+    t =    31.13s Tap "showLocation" Button
+    t =    31.13s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    31.14s     Find the "showLocation" Button
+    t =    31.17s     Check for interrupting elements affecting "showLocation" Button
+    t =    31.20s         Wait for com.apple.springboard to idle
+    t =    31.23s     Synthesize event
+    t =    31.54s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    35.85s Added attachment named 'map-around-dark-ipad'
+    t =    35.85s Tap "searchField" TextField
+    t =    35.85s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    35.86s     Find the "searchField" TextField
+    t =    35.93s     Check for interrupting elements affecting "searchField" TextField
+    t =    35.97s         Wait for com.apple.springboard to idle
+    t =    36.02s     Synthesize event
+    t =    36.33s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    37.19s Type 'Most' into "searchField" TextField
+    t =    37.20s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    37.52s     Find the "searchField" TextField
+    t =    37.70s     Check for interrupting elements affecting "searchField" TextField
+    t =    37.78s         Wait for com.apple.springboard to idle
+    t =    37.83s     Synthesize event
+    t =    38.11s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    38.11s Waiting 10.0s for "place.pl-Poznań_5" Button to exist
+    t =    39.15s     Checking `Expect predicate `existsNoRetry == 1` for object "place.pl-Poznań_5" Button`
+    t =    39.15s         Checking existence of `"place.pl-Poznań_5" Button`
+    t =    39.54s Added attachment named 'map-suggestions-dark-ipad'
+    t =    39.54s Tap "place.pl-Poznań_5" Button
+    t =    39.54s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    39.55s     Find the "place.pl-Poznań_5" Button
+    t =    39.65s     Check for interrupting elements affecting "place.pl-Poznań_5" Button
+    t =    39.73s         Wait for com.apple.springboard to idle
+    t =    39.77s     Synthesize event
+    t =    40.33s     Wait for xyz.apiote.bimba.czwek to idle
+    t =    40.81s Waiting 10.0s for "placeName" StaticText to exist
+    t =    41.83s     Checking `Expect predicate `existsNoRetry == 1` for object "placeName" StaticText`
+    t =    41.83s         Checking existence of `"placeName" StaticText`
+    t =    45.13s Added attachment named 'map-place-dark-ipad'
+    t =    45.13s Tear Down
+Test Case '-[BimbaUITests.ScreenshotTests testMapWithStops]' passed (45.400 seconds).
+Test Case '-[BimbaUITests.ScreenshotTests testSearchLists]' started.
+    t =     0.00s Start Test at 2027-01-02 05:33:11.023
+    t =     0.05s Set Up
+2027-01-02 05:33:11.072711+0000 BimbaUITests-Runner[90873:253761] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     0.05s Open xyz.apiote.bimba.czwek
+    t =     0.05s     Launch xyz.apiote.bimba.czwek
+    t =     0.05s         Terminate xyz.apiote.bimba.czwek:4924
+2027-01-02 05:33:12.129 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:33:12.129 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.61s         Setting up automation session
+    t =     3.99s         Wait for xyz.apiote.bimba.czwek to idle
+    t =     6.27s Waiting 20.0s for "place.pl-Poznań_5" Button to exist
+    t =     7.38s     Checking `Expect predicate `existsNoRetry == 1` for object "place.pl-Poznań_5" Button`
+    t =     7.38s         Checking existence of `"place.pl-Poznań_5" Button`
+    t =     8.38s Added attachment named 'results-ipad'
+    t =     8.38s Open xyz.apiote.bimba.czwek
+    t =     8.38s     Launch xyz.apiote.bimba.czwek
+    t =     8.38s         Terminate xyz.apiote.bimba.czwek:5995
+2027-01-02 05:33:20.433 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:33:20.433 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    10.81s         Setting up automation session
+    t =    12.03s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    14.32s Waiting 20.0s for "place.pl-Poznań_6" Button to exist
+    t =    15.33s     Checking `Expect predicate `existsNoRetry == 1` for object "place.pl-Poznań_6" Button`
+    t =    15.33s         Checking existence of `"place.pl-Poznań_6" Button`
+    t =    15.76s Added attachment named 'nearby-ipad'
+    t =    15.76s Open xyz.apiote.bimba.czwek
+    t =    15.76s     Launch xyz.apiote.bimba.czwek
+    t =    15.76s         Terminate xyz.apiote.bimba.czwek:6013
+2027-01-02 05:33:27.826 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:33:27.826 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    18.37s         Setting up automation session
+    t =    19.99s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    22.28s Waiting 20.0s for "place.pl-Poznań_5" Button to exist
+    t =    23.31s     Checking `Expect predicate `existsNoRetry == 1` for object "place.pl-Poznań_5" Button`
+    t =    23.31s         Checking existence of `"place.pl-Poznań_5" Button`
+    t =    23.67s Added attachment named 'results-dark-ipad'
+    t =    23.67s Open xyz.apiote.bimba.czwek
+    t =    23.67s     Launch xyz.apiote.bimba.czwek
+    t =    23.67s         Terminate xyz.apiote.bimba.czwek:6537
+2027-01-02 05:33:35.857 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:33:35.857 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    25.91s         Setting up automation session
+    t =    27.52s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    29.96s Waiting 20.0s for "place.pl-Poznań_6" Button to exist
+    t =    30.98s     Checking `Expect predicate `existsNoRetry == 1` for object "place.pl-Poznań_6" Button`
+    t =    30.98s         Checking existence of `"place.pl-Poznań_6" Button`
+    t =    31.35s Added attachment named 'nearby-dark-ipad'
+    t =    31.36s Tear Down
+Test Case '-[BimbaUITests.ScreenshotTests testSearchLists]' passed (31.634 seconds).
+Test Case '-[BimbaUITests.ScreenshotTests testSettingsAndAbout]' started.
+    t =     0.00s Start Test at 2027-01-02 05:33:42.657
+    t =     0.03s Set Up
+2027-01-02 05:33:42.687663+0000 BimbaUITests-Runner[90873:278431] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     0.03s Open xyz.apiote.bimba.czwek
+    t =     0.03s     Launch xyz.apiote.bimba.czwek
+    t =     0.03s         Terminate xyz.apiote.bimba.czwek:6638
+2027-01-02 05:33:43.724 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:33:43.724 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.33s         Setting up automation session
+    t =     3.87s         Wait for xyz.apiote.bimba.czwek to idle
+    t =     6.20s Waiting 20.0s for "Settings" NavigationBar to exist
+    t =     7.23s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" NavigationBar`
+    t =     7.23s         Checking existence of `"Settings" NavigationBar`
+    t =     7.57s Added attachment named 'settings-ipad'
+    t =     7.57s Open xyz.apiote.bimba.czwek
+    t =     7.57s     Launch xyz.apiote.bimba.czwek
+    t =     7.58s         Terminate xyz.apiote.bimba.czwek:6883
+2027-01-02 05:33:51.271 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:33:51.271 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     9.78s         Setting up automation session
+    t =    11.27s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    13.68s Waiting 20.0s for "Settings" NavigationBar to exist
+    t =    14.71s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" NavigationBar`
+    t =    14.71s         Checking existence of `"Settings" NavigationBar`
+    t =    15.13s Added attachment named 'settings-dark-ipad'
+    t =    15.14s Open xyz.apiote.bimba.czwek
+    t =    15.14s     Launch xyz.apiote.bimba.czwek
+    t =    15.14s         Terminate xyz.apiote.bimba.czwek:7257
+2027-01-02 05:33:58.931 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:33:58.931 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    18.11s         Setting up automation session
+    t =    19.45s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    21.72s Waiting 20.0s for "About" NavigationBar to exist
+    t =    22.77s     Checking `Expect predicate `existsNoRetry == 1` for object "About" NavigationBar`
+    t =    22.77s         Checking existence of `"About" NavigationBar`
+    t =    23.71s Added attachment named 'about-ipad'
+    t =    23.71s Open xyz.apiote.bimba.czwek
+    t =    23.72s     Launch xyz.apiote.bimba.czwek
+    t =    23.72s         Terminate xyz.apiote.bimba.czwek:7274
+2027-01-02 05:34:07.434 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:34:07.435 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    27.06s         Setting up automation session
+    t =    28.80s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    31.10s Waiting 20.0s for "About" NavigationBar to exist
+    t =    32.15s     Checking `Expect predicate `existsNoRetry == 1` for object "About" NavigationBar`
+    t =    32.15s         Checking existence of `"About" NavigationBar`
+    t =    32.46s Added attachment named 'about-dark-ipad'
+    t =    32.46s Tear Down
+Test Case '-[BimbaUITests.ScreenshotTests testSettingsAndAbout]' passed (36.795 seconds).
+Test Case '-[BimbaUITests.ScreenshotTests testTabs]' started.
+    t =     0.00s Start Test at 2027-01-02 05:34:19.453
+    t =     0.06s Set Up
+2027-01-02 05:34:19.508319+0000 BimbaUITests-Runner[90873:258593] [] nw_listener_socket_inbox_create_socket setsockopt SO_NECP_LISTENUUID failed [2: No such file or directory]
+    t =     0.06s Open xyz.apiote.bimba.czwek
+    t =     0.06s     Launch xyz.apiote.bimba.czwek
+    t =     0.06s         Terminate xyz.apiote.bimba.czwek:7579
+2027-01-02 05:34:20.601 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:34:20.601 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     2.85s         Setting up automation session
+    t =     4.10s         Wait for xyz.apiote.bimba.czwek to idle
+    t =     6.16s Waiting 20.0s for "Search" NavigationBar to exist
+    t =     7.19s     Checking `Expect predicate `existsNoRetry == 1` for object "Search" NavigationBar`
+    t =     7.19s         Checking existence of `"Search" NavigationBar`
+    t =     7.54s Added attachment named 'search-ipad'
+    t =     7.54s Open xyz.apiote.bimba.czwek
+    t =     7.54s     Launch xyz.apiote.bimba.czwek
+    t =     7.54s         Terminate xyz.apiote.bimba.czwek:8072
+2027-01-02 05:34:28.025 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:34:28.025 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =     9.49s         Setting up automation session
+    t =    11.35s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    13.42s Waiting 20.0s for "Favourites" NavigationBar to exist
+    t =    14.44s     Checking `Expect predicate `existsNoRetry == 1` for object "Favourites" NavigationBar`
+    t =    14.44s         Checking existence of `"Favourites" NavigationBar`
+    t =    14.72s Added attachment named 'favourites-ipad'
+    t =    14.72s Open xyz.apiote.bimba.czwek
+    t =    14.72s     Launch xyz.apiote.bimba.czwek
+    t =    14.72s         Terminate xyz.apiote.bimba.czwek:8342
+2027-01-02 05:34:35.222 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:34:35.222 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    17.53s         Setting up automation session
+    t =    18.56s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    20.79s Waiting 20.0s for "Journey" NavigationBar to exist
+    t =    21.82s     Checking `Expect predicate `existsNoRetry == 1` for object "Journey" NavigationBar`
+    t =    21.82s         Checking existence of `"Journey" NavigationBar`
+    t =    22.22s Added attachment named 'journey-ipad'
+    t =    22.22s Open xyz.apiote.bimba.czwek
+    t =    22.22s     Launch xyz.apiote.bimba.czwek
+    t =    22.22s         Terminate xyz.apiote.bimba.czwek:8356
+2027-01-02 05:34:42.716 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: The operation couldn’t be completed. (DebuggerLLDB.DebuggerVersionStore.StoreError error 0.)
+2027-01-02 05:34:42.716 xcodebuild[89586:243323] [MT] IDELaunchParametersSnapshot: no debugger version
+    t =    24.64s         Setting up automation session
+    t =    26.29s         Wait for xyz.apiote.bimba.czwek to idle
+    t =    28.24s Waiting 20.0s for "Journey" NavigationBar to exist
+    t =    29.27s     Checking `Expect predicate `existsNoRetry == 1` for object "Journey" NavigationBar`
+    t =    29.27s         Checking existence of `"Journey" NavigationBar`
+    t =    29.61s Added attachment named 'journey-dark-ipad'
+    t =    29.62s Tear Down
+Test Case '-[BimbaUITests.ScreenshotTests testTabs]' passed (29.895 seconds).
+Test Suite 'ScreenshotTests' failed at 2027-01-02 05:34:49.348.
+	 Executed 15 tests, with 1 failure (0 unexpected) in 646.068 (646.080) seconds
+Test Suite 'BimbaUITests.xctest' failed at 2027-01-02 05:34:49.349.
+	 Executed 15 tests, with 1 failure (0 unexpected) in 646.068 (646.081) seconds
+Test Suite 'Selected tests' failed at 2027-01-02 05:34:49.350.
+	 Executed 15 tests, with 1 failure (0 unexpected) in 646.068 (646.082) seconds
+2027-01-02 05:35:34.277 xcodebuild[89586:243323] [MT] IDETestOperationsObserverDebug: 870.741 elapsed -- Testing started completed.
+2027-01-02 05:35:34.277 xcodebuild[89586:243323] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2027-01-02 05:35:34.277 xcodebuild[89586:243323] [MT] IDETestOperationsObserverDebug: 870.741 sec, +870.741 sec -- end
+
+Test session results, code coverage, and logs:
+	/Users/runner/work/czwek/czwek/ipad.xcresult
+
+Failing tests:
+	ScreenshotTests.testCompanion()
+
+** TEST EXECUTE FAILED **
+
+Testing started
