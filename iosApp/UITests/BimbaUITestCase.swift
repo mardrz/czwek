@@ -14,16 +14,19 @@ class BimbaUITestCase: XCTestCase {
     }
 
     override func tearDown() {
+        keepEvidenceOfFailure()
         server.stop()
     }
 
-    /// Keeps what was on the screen at a failure: a picture, and all elements in the log.
-    override func record(_ issue: XCTIssue) {
+    /// Keeps what is on the screen after a failure: a picture, and all elements in the log.
+    ///
+    /// It counts failures, as `record` also gets warnings that do not fail the test.
+    private func keepEvidenceOfFailure() {
+        guard let testRun, testRun.totalFailureCount > 0 else { return }
         let test = name.split(separator: " ").last.map { $0.trimmingCharacters(in: .punctuationCharacters) } ?? name
         screenshot("failure-\(test)")
         let app = XCUIApplication()
         if app.state == .runningForeground { print("Elements at the failure of \(test):\n\(app.debugDescription)") }
-        super.record(issue)
     }
 
     /// - Parameters:
