@@ -10032,6 +10032,18 @@
         }
       }
     },
+    "location_permission" : {
+      "comment" : "Only on iOS, not translated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permission to use location is needed to find nearby stops, show current position on map, and guide you in the companion mode. Other features will work without it. It can be enabled and disabled in system settings any time."
+          }
+        }
+      }
+    },
     "map_attribution" : {
       "extractionState" : "manual",
       "localizations" : {

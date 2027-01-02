@@ -46,7 +46,8 @@ ANDROID_ONLY = re.compile(
     r"acra_.*|foreground_service_not_allowed|title_activity_.*|icu_format_for_ordinal_stop"
     r"|journey_companion_channel.*|home_fab_description|will_be_applied_on_app_restart"
 )
-INFO_PLIST = {"NSLocationWhenInUseUsageDescription": "no_location_message"}
+INFO_PLIST = {"NSLocationWhenInUseUsageDescription": ("no_location_message", "location_permission")}
+"""The Android string with the translations, and the string for iOS that replaces it in English."""
 UNTRANSLATED = "Only on iOS, not translated yet."
 
 Element = ElementTree.Element
@@ -171,8 +172,12 @@ def convert() -> dict[str, str]:
     for name, (element, comment) in ios_only.items():
         value = plural(element) if element.tag == "plurals" else unit(plain(element))
         texts[name] = entry(f"{comment} {UNTRANSLATED}".strip(), {"en": value})
-    for key, name in INFO_PLIST.items():
-        info_plist[key] = texts[name]
+    for key, (name, english) in INFO_PLIST.items():
+        found = {locale: strings[name][0] for locale, strings in resources.items() if name in strings}
+        found |= {locale: ios_only[english][0] for locale in found if locale.split("-")[0] == "en"}
+        info_plist[key] = entry(
+            ios_only[english][1], {locale: unit(plain(e)) for locale, e in found.items()}
+        )
     return {
         "Localizable.xcstrings": catalog(texts),
         "Annotated.xcstrings": catalog(annotations),
